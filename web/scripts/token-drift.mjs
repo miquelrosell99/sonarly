@@ -52,6 +52,13 @@ export const CSS_COMMENT_RE = /\/\*[\s\S]*?\*\//g;
 export const HEX_RE = /#[0-9a-fA-F]{3,8}\b/;
 export const RGB_FN_RE = /\brgba?\(\s*\d/;
 export const HSL_LITERAL_RE = /\bhsla?\(\s*\d/;
+/** The tinted-alias seam (ruling 2026-12-09 "one seed, whole scheme"):
+ *  surface aliases defined as color-mix tints of the accent seed over the
+ *  palette's REGISTERED identity bases, plus the OLED untinted statics.
+ *  The seed side is var-driven; the base literal is the palette data (the
+ *  fleet recipe bases) — the one place a color literal is law, not drift. */
+export const TINTED_ALIAS_RE =
+  /^\s*--(background|foreground|card|card-foreground|popover|popover-foreground|muted|muted-foreground|accent-foreground|secondary-foreground|border|input|primary-foreground|destructive-foreground)\s*:\s*(color-mix\(in oklab,|hsl\()/;
 export const PX_FONT_SIZE_RE = /font-size\s*:\s*-?[\d.]+px\b/i;
 export const PX_BORDER_RADIUS_RE = /border-radius\s*:\s*([^;]*?)(-?[\d.]+px)\b/i;
 export const VAR_FALLBACK_RE = /var\(([^)]*)\)/g;
@@ -245,7 +252,11 @@ export function collectDrift(webRoot, options = {}) {
     }
 
     eachLine(file, source, (line, lineNo) => {
-      if (HEX_RE.test(line) || RGB_FN_RE.test(line) || HSL_LITERAL_RE.test(line)) {
+      const tintedAlias = TINTED_ALIAS_RE.test(line);
+      if (
+        !tintedAlias &&
+        (HEX_RE.test(line) || RGB_FN_RE.test(line) || HSL_LITERAL_RE.test(line))
+      ) {
         violations.push({ rule: 'css/color-literal', file: fileRel, line: lineNo, snippet: line });
       }
       if (PX_FONT_SIZE_RE.test(line)) {

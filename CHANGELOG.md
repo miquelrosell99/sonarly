@@ -5,6 +5,18 @@ All notable changes to Sonarly are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.25] - 2026-12-09
+
+### Changed
+- **Theme: one seed, whole scheme (fleet ruling 2026-12-09) — the accent now tints every surface in BOTH modes.** Until now the curated accents (Echo Copper, green, purple, blue) painted primary chrome while the surface ladder stayed pinned warm-sand constants — the "accent over unrelated neutrals" clash the ruling retires. The shadcn alias layer's surface keys (`--background`, `--foreground`, `--card`, `--popover`, `--muted`, `--border`, `--input`, the `-foreground` family) are now **seed-tinted full colors**: dark over the Archive Ink bases at the fleet's fixed percentages (6–13%), light over the Signal Archive paper bases (5–10%), `color-mix(in oklab, hsl(var(--md-sys-color-primary)) N%, <base>)` per theme block in `index.css`. OLED keeps the fleet's ONLY pure-black surface (untinted statics override the aliases). The Monochrome accent needs no special case — its seed IS the ink, so its drops are neutral by construction. Tailwind consumes the tinted keys via `rgb(from var(--*) r g b / <alpha-value>)` (relative color), so existing alpha modifiers (`bg-surface/80`, `text-on-surface-variant/70`, …) keep working untouched. The md-sys ladder triplets stay as the registered Signal Archive bases.
+- **Design-token drift gate: registered exception for the tinted-alias seam.** The fleet recipe bases are the one place a color literal is law, not drift — `TINTED_ALIAS_RE` scopes the `css/color-literal` rule to the alias definitions (`color-mix(in oklab, …)` tints and the OLED statics); every other file keeps the zero-baseline ban.
+
+### Fixed
+- **Latent-invalid `color-mix` expressions now parse.** The container/soft-wash tokens mixed the raw HSL *triplets* (`color-mix(in srgb, var(--md-sys-color-primary) 22%, …)` — `26 69% 36% 22%` is not a valid color-mix grammar and computed to the invalid-at-computed-value fallback); the seed and error operands are `hsl()`-wrapped now, so `--md-sys-color-primary-container`, `-on-primary-container`, `-error-container`, and the four `-*-soft` washes resolve to their intended colors.
+
+### Verified
+- `pnpm install && pnpm -r build` (bundle budget clean) + `pnpm test` (108 files, 821 tests green — including the token-drift gate at its widened seam and the theme-contrast suite over the tinted ladders). The Go gate cannot run on this host (no Go toolchain installed); the release workflow's image build compiles the untouched server as the authoritative check.
+
 ## [Unreleased]
 
 - Ops(deployment): the live deployment moves from the repo checkout to the

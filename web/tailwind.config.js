@@ -49,30 +49,32 @@ export default {
            surface (--md-sys-color-hover-overlay); the seed is `primary`.
            ⚠ `muted` is a CONTAINER (surface-container); muted TEXT is
            muted-foreground (on-surface-variant). */
-        background: 'hsl(var(--background) / <alpha-value>)',
-        foreground: 'hsl(var(--foreground) / <alpha-value>)',
-        card: 'hsl(var(--card) / <alpha-value>)',
-        'card-foreground': 'hsl(var(--card-foreground) / <alpha-value>)',
-        popover: 'hsl(var(--popover) / <alpha-value>)',
-        'popover-foreground': 'hsl(var(--popover-foreground) / <alpha-value>)',
+        background: 'rgb(from var(--background) r g b / <alpha-value>)',
+        foreground: 'rgb(from var(--foreground) r g b / <alpha-value>)',
+        card: 'rgb(from var(--card) r g b / <alpha-value>)',
+        'card-foreground': 'rgb(from var(--card-foreground) r g b / <alpha-value>)',
+        popover: 'rgb(from var(--popover) r g b / <alpha-value>)',
+        'popover-foreground': 'rgb(from var(--popover-foreground) r g b / <alpha-value>)',
         primary: 'hsl(var(--primary) / <alpha-value>)',
-        'primary-foreground': 'hsl(var(--primary-foreground) / <alpha-value>)',
+        'primary-foreground': 'rgb(from var(--primary-foreground) r g b / <alpha-value>)',
         secondary: 'hsl(var(--secondary) / <alpha-value>)',
-        'secondary-foreground': 'hsl(var(--secondary-foreground) / <alpha-value>)',
-        muted: 'hsl(var(--muted) / <alpha-value>)',
-        'muted-foreground': 'hsl(var(--muted-foreground) / <alpha-value>)',
+        'secondary-foreground': 'rgb(from var(--secondary-foreground) r g b / <alpha-value>)',
+        muted: 'rgb(from var(--muted) r g b / <alpha-value>)',
+        'muted-foreground': 'rgb(from var(--muted-foreground) r g b / <alpha-value>)',
         accent: 'hsl(var(--accent) / <alpha-value>)',
-        'accent-foreground': 'hsl(var(--accent-foreground) / <alpha-value>)',
+        'accent-foreground': 'rgb(from var(--accent-foreground) r g b / <alpha-value>)',
         destructive: 'hsl(var(--destructive) / <alpha-value>)',
         'destructive-foreground':
-          'hsl(var(--destructive-foreground) / <alpha-value>)',
-        border: 'hsl(var(--border) / <alpha-value>)',
-        input: 'hsl(var(--input) / <alpha-value>)',
+          'rgb(from var(--destructive-foreground) r g b / <alpha-value>)',
+        border: 'rgb(from var(--border) r g b / <alpha-value>)',
+        input: 'rgb(from var(--input) r g b / <alpha-value>)',
         ring: 'hsl(var(--ring) / <alpha-value>)',
         /* Roles the app cites directly (beyond the alias layer above).
            primary-container / on-primary-container / error-soft hold FULL
            colors (color-mix outputs) — consumed raw, no hsl() wrap, no
-           alpha modifiers (rulings v2.0.4/2.0.7. */
+           alpha modifiers (rulings v2.0.4/2.0.7). The TINTED surface keys
+           above are also full colors (ruling 2026-12-09) — consumed via
+           relative-color so alpha modifiers keep working. */
         surface: 'hsl(var(--md-sys-color-surface) / <alpha-value>)',
         'on-primary': 'hsl(var(--md-sys-color-on-primary) / <alpha-value>)',
         'on-surface': 'hsl(var(--md-sys-color-on-surface) / <alpha-value>)',
