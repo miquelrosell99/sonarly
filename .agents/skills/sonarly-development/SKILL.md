@@ -30,6 +30,15 @@ user-facing `docs/development.md` / `docs/architecture.md`.
    embedded, one transaction each, ledgered in `schema_migrations`, and run
    automatically at container start. Update `docs/db-schema.md` in the same
    pass.
+2a. **The burden of proof rides every new test** (fleet law,
+   `rosellramos-coding-standards` → `references/testing-discipline.md`):
+   a test names the regression it catches or it doesn't ship — no
+   tautologies, no render-smoke, no auto-accepted snapshots, no coverage
+   theater, no duplicate suites. The contract suites are load-bearing by
+   design (the OpenAPI contract tests + `spec_test.go`, the
+   appearance-bootstrap parity, the token-drift gate); everything else
+   earns its place per the law. Deleted behavior takes its tests in the
+   same commit; flaky is fixed or deleted in the slice.
 3. **The pre-merge bar is real suites, not lint:** there is no lint
    configured (root `package.json` says so) — `go test ./... -count=1` +
    `go vet ./...` (from `server/`) + `pnpm -r build` + `pnpm test` (web).
