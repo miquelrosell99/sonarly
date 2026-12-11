@@ -6,7 +6,7 @@ Source report: `.audits/2026-12-11-ui-ux-audit/report.md` in the main checkout.
 2. Add the reusable 48px hit-area utility to raw compact controls and primitives (W5).
 3. Reflow phone Home/player/Now Playing at 200% text and remove the tablet About overflow (W6–W7).
 4. Repair page and section heading levels (W8), then add global link focus and distinct hub document titles (N9–N10).
-5. Stabilize the top-bar brand at enlarged text sizes and add decorative track-cover thumbnails after the number column in every track list except album detail.
+5. Stabilize the top-bar brand at enlarged text sizes, add decorative track-cover thumbnails after the number column in every track list except album detail, and constrain table columns with fixed layout plus ellipsis.
 6. Add regression tests for each changed behavior and run the full web build/test gates plus server build/vet/tests.
 7. Build the worktree into a fresh disposable container, rerun the affected live flows, and capture 1440/768/390 evidence. Commit, merge, release, and deploy only after those checks pass.
 

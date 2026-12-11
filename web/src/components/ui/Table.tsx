@@ -162,12 +162,16 @@ export function Table<T>({
 
   return (
     <div className="overflow-x-auto" onKeyDown={selectable ? handleContainerKeyDown : undefined}>
-      <table className={cn('w-full text-left text-sm', className)}>
-        <thead className="border-b border-outline text-on-surface-variant">
+      <table className={cn('w-full min-w-[640px] text-left text-sm', className)}>
+        <thead className="border-b border-outline text-xs text-on-surface-variant sm:text-sm">
           <tr>
             {onPlay && <th className="w-12 py-2 px-2 text-center font-medium" aria-hidden />}
             {columns.map((col) => (
-              <th key={col.key} className={cn('py-2 pr-4 font-medium', col.className)}>
+              <th
+                key={col.key}
+                className={cn('truncate py-2 pr-3 font-medium sm:pr-6', col.className)}
+                title={typeof col.header === 'string' ? col.header : undefined}
+              >
                 {col.header}
               </th>
             ))}
@@ -193,7 +197,7 @@ export function Table<T>({
                 const isSelected = selectable && selectedIds.has(id);
                 const isPlayingTitle = playingId !== undefined && playingId === id;
                 const cells = columns.map((col) => (
-                  <td key={col.key} className={cn('truncate py-2 pr-4', col.className)}>
+                  <td key={col.key} className={cn('truncate py-2 pr-4 sm:pr-6', col.className)}>
                     {col.render(row)}
                   </td>
                 ));

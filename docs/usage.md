@@ -46,7 +46,7 @@ The sidebar is the front door:
 
 Everything you see is scoped to the libraries assigned to you (see [admin: users](#users-and-library-assignment)). If the library has more than one folder, the library selector at the top of the sidebar switches your view.
 
-Track lists show a small album thumbnail beside the title, after the track number. Album detail is the exception because its header already presents that album's cover.
+Track lists show a small album thumbnail beside the title, after the track number. Album detail is the exception because its header already presents that album's cover. Fixed column widths (50% desktop / 40% compact for the title), inter-column padding, and ellipsis keep the remaining columns visible on long titles; hover the title for the full text. Below 1024px, favorite and rating move out of the row and remain available through the track detail and context actions so artist, album, and duration stay visible.
 
 The catalog as cards and as a sortable list:
 

@@ -43,6 +43,7 @@ describe('SongTable column configurator', () => {
     const { container } = renderTable();
 
     expect(headerTexts(container)).toEqual(['Title', 'Artist', 'Album', 'Duration']);
+    expect(container.querySelector('table')?.className).toContain('table-fixed');
     expect(screen.getByRole('button', { name: 'Configure columns' })).toBeTruthy();
 
     // The shared key is what tracks/search/album/playlist views use too.

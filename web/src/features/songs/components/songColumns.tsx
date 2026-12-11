@@ -45,13 +45,13 @@ export function createSongColumns<T extends Song>({
     column('title', 'Title', (song) => (
       <div className="flex min-w-0 items-center gap-3">
         <TrackCover coverArt={song.coverArt} albumCoverArt={song.albumCoverArt} />
-        <ExplicitTitle explicit={song.explicit} blur={blurExplicitTitles}>
+        <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
           <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
             {song.title}
           </Link>
         </ExplicitTitle>
       </div>
-    )),
+    ), 'w-2/5 md:w-1/2'),
     column('rowIndex', 'Row Index', (_song, index) => (
       <span className="font-mono tabular-nums">{index + 1}</span>
     ), 'w-20'),
@@ -59,7 +59,7 @@ export function createSongColumns<T extends Song>({
       <div className="flex min-w-0 items-center gap-3">
         <TrackCover coverArt={song.coverArt} albumCoverArt={song.albumCoverArt} />
         <span className="min-w-0">
-          <ExplicitTitle explicit={song.explicit} blur={blurExplicitTitles}>
+          <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
             <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
               {song.title}
             </Link>
@@ -67,15 +67,15 @@ export function createSongColumns<T extends Song>({
           <span className="block truncate text-xs font-normal text-on-surface-variant">{artistName(song)}</span>
         </span>
       </div>
-    )),
+    ), 'w-2/5 md:w-1/2'),
     column('titleArtist', 'Title (artist)', (song) => (
-      <ExplicitTitle explicit={song.explicit} blur={blurExplicitTitles}>
+      <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
         <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
           {song.title}
         </Link>
         <span className="font-normal text-on-surface-variant"> — {artistName(song)}</span>
       </ExplicitTitle>
-    )),
+    ), 'w-2/5 md:w-1/2'),
     column('artist', 'Artist', (song) => text(artistName(song))),
     column('album', 'Album', (song) => (
       song.albumName ? (

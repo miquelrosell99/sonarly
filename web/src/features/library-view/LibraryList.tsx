@@ -185,7 +185,7 @@ export function LibraryList<T>({
         indexLabel={indexLabel}
       >
         {columns.map((col) => (
-          <td key={col.key} className={cn('truncate py-2 pr-4', col.className)}>
+          <td key={col.key} className={cn('truncate py-2 pr-4 sm:pr-6', col.className)}>
             {col.render(item, index)}
           </td>
         ))}
@@ -195,18 +195,22 @@ export function LibraryList<T>({
   };
 
   const table = (
-    <table className="w-full text-left text-sm">
-      <thead className="border-b border-outline text-on-surface-variant">
+    <table className="w-full min-w-[640px] table-fixed text-left text-sm">
+      <thead className="border-b border-outline text-xs text-on-surface-variant sm:text-sm">
         <tr>
           {sortable && <th className="w-8 py-2 pr-2 font-medium" aria-label="Reorder" />}
           <th className="w-12 py-2 px-2 text-center font-medium">#</th>
           {columns.map((col) => (
-            <th key={col.key} className={cn('py-2 pr-4 font-medium', col.className)}>
+            <th
+              key={col.key}
+              className={cn('truncate py-2 pr-3 font-medium sm:pr-6', col.className)}
+              title={typeof col.header === 'string' ? col.header : undefined}
+            >
               {col.header}
             </th>
           ))}
-          {onFavorite && <th className="w-10 py-2 pr-4 font-medium" aria-label="Favorite" />}
-          {onRate && <th className="w-32 py-2 pr-4 font-medium" aria-label="Rating" />}
+          {onFavorite && <th className="hidden w-10 py-2 pr-4 font-medium lg:table-cell" aria-label="Favorite" />}
+          {onRate && <th className="hidden w-32 py-2 pr-4 font-medium lg:table-cell" aria-label="Rating" />}
         </tr>
       </thead>
       {useVirtualRows ? (

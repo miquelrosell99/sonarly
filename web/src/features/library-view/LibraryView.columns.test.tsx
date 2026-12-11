@@ -63,6 +63,8 @@ describe('LibraryView column configurator', () => {
     const { container } = renderView();
 
     expect(headerTexts(container)).toEqual(['#', 'Title', 'Artist', 'Duration']);
+    expect(container.querySelector('table')?.className).toContain('min-w-[640px]');
+    expect(screen.getByText('Title').className).toContain('truncate');
     expect(screen.getByRole('button', { name: 'Configure columns' })).toBeTruthy();
   });
 
@@ -168,6 +170,10 @@ describe('LibraryView column configurator', () => {
     });
 
     expect(headerTexts(container)).toEqual(['#', 'Title', 'Artist', 'Duration', 'Favorite', 'Rating']);
+    expect(screen.getByText('Favorite').className).toContain('lg:table-cell');
+    expect(screen.getByText('Rating').className).toContain('lg:table-cell');
+    expect(container.querySelector('tbody tr td:nth-last-child(2)')?.className).toContain('lg:table-cell');
+    expect(container.querySelector('tbody tr td:last-child')?.className).toContain('lg:table-cell');
     fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
     expect(screen.getByRole('checkbox', { name: 'Favorite column' })).toHaveProperty('disabled', false);
     expect(screen.getByRole('checkbox', { name: 'Rating column' })).toHaveProperty('disabled', false);

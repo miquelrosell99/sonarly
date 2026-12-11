@@ -92,6 +92,7 @@ export function SongTable<T extends SongListItem>({
     {
       key: 'title',
       header: 'Title',
+      className: 'w-2/5 md:w-1/2',
       render: (s) => (
         <span className="flex min-w-0 items-center gap-3">
           {showCover && <TrackCover coverArt={s.coverArt} albumCoverArt={s.albumCoverArt} />}
@@ -99,6 +100,7 @@ export function SongTable<T extends SongListItem>({
             title={s.title}
             explicit={s.explicit}
             blur={blurExplicit}
+            className="block min-w-0 truncate"
           />
         </span>
       ),
@@ -188,6 +190,7 @@ export function SongTable<T extends SongListItem>({
         </div>
       )}
       <Table
+        className="table-fixed"
         columns={visibleColumns}
         rows={songs}
         rowKey={(s) => s.id}

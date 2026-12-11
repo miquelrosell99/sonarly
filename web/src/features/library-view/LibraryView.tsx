@@ -65,7 +65,7 @@ export function LibraryView<T>({
     interactionColumns.push({
       key: 'favorite',
       header: 'Favorite',
-      className: 'w-10',
+      className: 'hidden w-20 lg:table-cell',
       render: (item) => {
         const starred = getFavorite?.(item);
         return (
@@ -85,7 +85,7 @@ export function LibraryView<T>({
     interactionColumns.push({
       key: 'rating',
       header: 'Rating',
-      className: 'w-32',
+      className: 'hidden w-32 lg:table-cell',
       render: (item) => {
         const rating = getRating?.(item);
         return (

@@ -190,7 +190,7 @@ export function ListRow({
       {favorite && (
         <td
           className={cn(
-            'py-2 pr-4 transition-opacity',
+            'hidden py-2 pr-4 transition-opacity lg:table-cell',
             // Hover-reveal keeps rows quiet on desktop; .hover-reveal forces
             // full opacity on touch (no hover). A set favorite stays visible.
             !favorite.starred && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
@@ -202,7 +202,7 @@ export function ListRow({
       {rating && (
         <td
           className={cn(
-            'py-2 pr-4 transition-opacity',
+            'hidden py-2 pr-4 transition-opacity lg:table-cell',
             !rating.value && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
           )}
         >

@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Configurable song-list columns.** The column-settings gear now opens a modal with Favorite, Rating, and a comprehensive set of opt-in song metadata columns: track/disc numbers, combined titles, genres and credits, dates, audio properties, and more. Stage show/hide and reorder changes in a draft, then Save to apply them or Cancel/close to discard. Artwork is embedded in Title (except album-detail tracks), existing layouts stay visible by default, and saved layouts persist across visits.
 
+### Fixed
+- **Long track titles no longer push other columns off-screen.** Library lists and song tables use fixed column layout with a 50% desktop / 40% compact title column, inter-column padding, and true title ellipsis, while full titles remain available through title attributes. Track rows keep their compact 57px density and cover thumbnails. Below 1024px, favorite/rating cells collapse into the track detail/context paths so artist, album, and duration remain visible without horizontal scrolling.
+
 ## [3.1.27] - 2026-12-11
 
 ### Added

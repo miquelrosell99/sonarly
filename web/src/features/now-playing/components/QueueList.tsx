@@ -150,6 +150,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
     {
       key: 'title',
       header: 'Title',
+      className: 'w-2/5 md:w-1/2',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-2">
           <TrackCover coverArt={item.song.coverArt} albumCoverArt={item.song.albumCoverArt} />
