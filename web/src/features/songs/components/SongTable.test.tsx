@@ -48,6 +48,7 @@ describe('SongTable column configurator', () => {
     // The shared key is what tracks/search/album/playlist views use too.
     fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Artist column' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const stored = JSON.parse(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)!);
     expect(Object.keys(stored.views)).toEqual([SONG_COLUMN_CONFIG_KEY]);
@@ -61,6 +62,7 @@ describe('SongTable column configurator', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Duration column' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(headerTexts(container)).toEqual(['Title', 'Artist']);
 
     const stored = JSON.parse(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)!);
@@ -68,11 +70,12 @@ describe('SongTable column configurator', () => {
     expect(stored.views['album-entries-test']).toBeTruthy();
   });
 
-  it('reorders columns via the popover and the rows follow', () => {
+  it('reorders columns via the modal and the rows follow', () => {
     const { container } = renderTable();
 
     fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
     fireEvent.click(screen.getByRole('button', { name: 'Move Duration up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(headerTexts(container)).toEqual(['Title', 'Artist', 'Duration', 'Album']);
     // Row cells follow the same order: duration before album.

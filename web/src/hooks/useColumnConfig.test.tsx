@@ -33,9 +33,32 @@ describe('useColumnConfig', () => {
     expect(result.current.entries.map((entry) => entry.label)).toEqual(['Title', 'Artist', 'Album', 'Duration']);
   });
 
+  it('keeps opt-in columns hidden by default, including when loading an older saved layout', () => {
+    const available = [...AVAILABLE, { key: 'genre', label: 'Genre', defaultVisible: false }];
+    window.localStorage.setItem(
+      COLUMN_CONFIG_STORAGE_KEY,
+      JSON.stringify({ version: 1, views: { songs: { order: naturalKeys, hidden: [] } } }),
+    );
+    const first = renderHook(() => useColumnConfig('songs', available));
+
+    expect(first.result.current.visibleKeys).toEqual(naturalKeys);
+    expect(first.result.current.entries.find((entry) => entry.key === 'genre')?.visible).toBe(false);
+
+    act(() => first.result.current.save(first.result.current.entries.map((entry) => (
+      entry.key === 'genre' ? { ...entry, visible: true } : entry
+    ))));
+    expect(first.result.current.visibleKeys).toEqual([...naturalKeys, 'genre']);
+    first.unmount();
+
+    const second = renderHook(() => useColumnConfig('songs', available));
+    expect(second.result.current.visibleKeys).toEqual([...naturalKeys, 'genre']);
+  });
+
   it('hides a column and persists the config across hook instances (round-trip)', () => {
     const first = renderHook(() => useColumnConfig('songs', AVAILABLE));
-    act(() => first.result.current.toggle('duration'));
+    act(() => first.result.current.save(first.result.current.entries.map((entry) => (
+      entry.key === 'duration' ? { ...entry, visible: false } : entry
+    ))));
     expect(first.result.current.visibleKeys).toEqual(['title', 'artist', 'album']);
     first.unmount();
 
@@ -49,10 +72,10 @@ describe('useColumnConfig', () => {
 
   it('never hides locked columns, even from hand-edited storage', () => {
     const first = renderHook(() => useColumnConfig('songs', AVAILABLE));
-    act(() => first.result.current.toggle('title'));
-    // Locked toggle is a no-op: nothing persisted, nothing hidden.
+    act(() => first.result.current.save(first.result.current.entries.map((entry) => (
+      entry.key === 'title' ? { ...entry, visible: false } : entry
+    ))));
     expect(first.result.current.visibleKeys).toEqual(naturalKeys);
-    expect(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)).toBeNull();
     first.unmount();
 
     // Poisoned storage: title listed as hidden anyway.
@@ -66,8 +89,10 @@ describe('useColumnConfig', () => {
 
   it('reorders columns, persists the order, and keeps hidden columns hidden', () => {
     const first = renderHook(() => useColumnConfig('songs', AVAILABLE));
-    act(() => first.result.current.toggle('album'));
-    act(() => first.result.current.move('duration', -1));
+    const draft = first.result.current.entries.map((entry) => (
+      entry.key === 'album' ? { ...entry, visible: false } : entry
+    ));
+    act(() => first.result.current.save([draft[0], draft[1], draft[3], draft[2]]));
     expect(first.result.current.visibleKeys).toEqual(['title', 'artist', 'duration']);
     first.unmount();
 
@@ -77,20 +102,6 @@ describe('useColumnConfig', () => {
 
     const second = renderHook(() => useColumnConfig('songs', AVAILABLE));
     expect(second.result.current.visibleKeys).toEqual(['title', 'artist', 'duration']);
-  });
-
-  it('lets locked columns reorder but clamps moves at the edges', () => {
-    const { result } = renderHook(() => useColumnConfig('songs', AVAILABLE));
-
-    act(() => result.current.move('title', 1));
-    expect(result.current.visibleKeys).toEqual(['artist', 'title', 'album', 'duration']);
-
-    act(() => result.current.move('title', -1));
-    act(() => result.current.move('title', -1)); // already first: clamped
-    expect(result.current.visibleKeys).toEqual(naturalKeys);
-
-    act(() => result.current.move('duration', 1)); // already last: clamped
-    expect(result.current.visibleKeys).toEqual(naturalKeys);
   });
 
   it('keeps per-view configs isolated under one storage key', () => {
@@ -103,8 +114,11 @@ describe('useColumnConfig', () => {
       ]),
     );
 
-    act(() => songs.result.current.toggle('artist'));
-    act(() => artistTracks.result.current.move('duration', -1));
+    act(() => songs.result.current.save(songs.result.current.entries.map((entry) => (
+      entry.key === 'artist' ? { ...entry, visible: false } : entry
+    ))));
+    const artistDraft = artistTracks.result.current.entries;
+    act(() => artistTracks.result.current.save([artistDraft[0], artistDraft[2], artistDraft[1]]));
 
     expect(songs.result.current.visibleKeys).toEqual(['title', 'album', 'duration']);
     expect(artistTracks.result.current.visibleKeys).toEqual(['title', 'duration', 'album']);
@@ -143,8 +157,9 @@ describe('useColumnConfig', () => {
 
   it('does nothing when no config key is provided', () => {
     const { result } = renderHook(() => useColumnConfig(undefined, AVAILABLE));
-    act(() => result.current.toggle('duration'));
-    act(() => result.current.move('duration', -1));
+    act(() => result.current.save(result.current.entries.map((entry) => (
+      entry.key === 'duration' ? { ...entry, visible: false } : entry
+    ))));
     expect(result.current.visibleKeys).toEqual(naturalKeys);
     expect(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)).toBeNull();
   });

@@ -4,8 +4,10 @@ import type { ViewMode } from '../../hooks/usePersistentViewMode.js';
 export interface LibraryViewColumn<T> {
   key: string;
   header: ReactNode;
-  render: (row: T) => ReactNode;
+  render: (row: T, index: number) => ReactNode;
   className?: string;
+  /** Optional columns are unchecked until explicitly enabled in configurable views. */
+  defaultVisible?: boolean;
 }
 
 export interface LibraryViewCardField<T> {
@@ -51,8 +53,9 @@ export interface LibraryViewProps<T> {
   viewModeKey?: string;
   /**
    * Stable per-view key ('songs', 'artist-tracks', …) for the column
-   * configurator: a gear in the list toolbar opens a popover with show/hide
+   * configurator: a gear in the list toolbar opens a modal with show/hide
    * toggles and reorder controls, persisted per view (see useColumnConfig).
+   * Favorite and rating controls join the configurable columns when supplied.
    * Views that reuse the same column definitions share one key so the
    * configuration follows the user across pages. Omit for fixed layouts.
    */

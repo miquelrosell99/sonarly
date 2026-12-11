@@ -43,7 +43,7 @@ export function QueueModal({ user }: QueueModalProps) {
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     setStyle(computePosition(trigger, panel));
     // Non-modal popover, but keyboard users still land inside the dialog on
-    // open (mirrors ColumnConfigMenu's first-focusable pattern) instead of
+    // open (mirrors the shared Modal's first-focusable pattern) instead of
     // tabbing through the page behind it.
     panel.querySelector<HTMLElement>('button:not([disabled])')?.focus();
     return () => {

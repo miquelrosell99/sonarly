@@ -9,9 +9,9 @@ import { EntityDetail } from '../../entities/EntityDetail.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { PlayButton } from '../../player/PlayButton.js';
 import { ScrollRow } from '../../entities/ScrollRow.js';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView, type LibraryViewCardField } from '../../library-view/index.js';
+import { createSongColumns } from '../../songs/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
-import { TrackCover } from '../../entities/TrackCover.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -24,7 +24,6 @@ import { useSongsContextMenu } from '../../../hooks/useSongsContextMenu.js';
 import { useArtistDetail, type ArtistAlbum } from '../../../hooks/useEntityDetails.js';
 import { useLibraryStore, buildLibraryQuery } from '../../../stores/libraryStore.js';
 import { usePlayer } from '../../../stores/playerStore.js';
-import { formatDuration } from '../../../lib/format.js';
 import { patchToPlayerSong } from '../../../lib/songPatch.js';
 import type { SongWithNames } from '../../../lib/types.js';
 
@@ -222,48 +221,10 @@ export function Artist({ user }: { user: User }) {
     }
   };
 
-  const columns: LibraryViewColumn<SongWithNames>[] = [
-    {
-      key: 'title',
-      header: 'Title',
-      render: (track) => (
-        <span className="flex min-w-0 items-center gap-3">
-          <TrackCover coverArt={track.coverArt} albumCoverArt={track.albumCoverArt} />
-          <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
-            <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
-              {track.title}
-            </Link>
-          </ExplicitTitle>
-        </span>
-      ),
-    },
-    {
-      key: 'album',
-      header: 'Album',
-      render: (track) =>
-        track.albumName ? (
-          track.albumId ? (
-            <Link href={`/albums/${track.albumId}`} className="hover:text-on-surface-variant">
-              {track.albumName}
-            </Link>
-          ) : (
-            track.albumName
-          )
-        ) : (
-          '-'
-        ),
-    },
-    {
-      key: 'duration',
-      header: 'Duration',
-      className: 'w-24',
-      render: (track) => (
-        <span className="font-mono tabular-nums">
-          {track.duration ? formatDuration(track.duration) : '-'}
-        </span>
-      ),
-    },
-  ];
+  const columns = createSongColumns<SongWithNames>({
+    blurExplicitTitles,
+    defaultVisible: ['title', 'album', 'duration'],
+  });
 
   const cardFields: LibraryViewCardField<SongWithNames>[] = [
     {

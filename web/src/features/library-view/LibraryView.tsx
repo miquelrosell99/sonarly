@@ -8,12 +8,13 @@ import {
   DEFAULT_LOCKED_COLUMN_KEYS,
   type ColumnConfigColumn,
 } from '../../hooks/useColumnConfig.js';
-import { ColumnConfigMenu } from './ColumnConfigMenu.js';
+import { ColumnConfigModal } from './ColumnConfigModal.js';
+import { FavoriteButton, StarRating } from '../entities/ActionButtons.js';
 import { cn } from '../../lib/cn.js';
 import { LibraryList } from './LibraryList.js';
 import { LibraryGrid } from './LibraryGrid.js';
 import { useLibrarySelection } from './useLibrarySelection.js';
-import type { LibraryViewProps } from './types.js';
+import type { LibraryViewColumn, LibraryViewProps } from './types.js';
 
 export function LibraryView<T>({
   title,
@@ -57,14 +58,61 @@ export function LibraryView<T>({
   const effectiveDefaultView = availableViews.includes(defaultView) ? defaultView : availableViews[0];
   const [viewMode, setViewMode] = usePersistentViewMode(viewModeKey, effectiveDefaultView, availableViews);
   // Column configuration (audit: column configurator) — order + visibility
-  // persist per view key; locked columns (title, row actions) reorder but
-  // never hide. Without a key the view renders its natural column set.
-  const availableColumns: ColumnConfigColumn[] = columns.map((column) => ({
+  // persist per view key on Save. Title reorders but never hides; fixed row
+  // actions are not listed. Without a key the view renders its natural set.
+  const interactionColumns: LibraryViewColumn<T>[] = [];
+  if (columnConfigKey !== undefined && onFavorite) {
+    interactionColumns.push({
+      key: 'favorite',
+      header: 'Favorite',
+      className: 'w-10',
+      render: (item) => {
+        const starred = getFavorite?.(item);
+        return (
+          <span
+            className={cn(
+              'inline-flex transition-opacity',
+              !starred && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
+            )}
+          >
+            <FavoriteButton starred={starred} onClick={() => onFavorite(item, !starred)} />
+          </span>
+        );
+      },
+    });
+  }
+  if (columnConfigKey !== undefined && onRate) {
+    interactionColumns.push({
+      key: 'rating',
+      header: 'Rating',
+      className: 'w-32',
+      render: (item) => {
+        const rating = getRating?.(item);
+        return (
+          <span
+            className={cn(
+              'inline-flex transition-opacity',
+              !rating && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
+            )}
+          >
+            <StarRating rating={rating} onRate={(value) => onRate(item, value || undefined)} />
+          </span>
+        );
+      },
+    });
+  }
+  const configurableColumns = [
+    ...columns.filter((column) => column.defaultVisible !== false),
+    ...interactionColumns,
+    ...columns.filter((column) => column.defaultVisible === false),
+  ];
+  const availableColumns: ColumnConfigColumn[] = configurableColumns.map((column) => ({
     key: column.key,
     label: typeof column.header === 'string' ? column.header : column.key,
+    defaultVisible: column.defaultVisible,
   }));
   const columnConfig = useColumnConfig(columnConfigKey, availableColumns, DEFAULT_LOCKED_COLUMN_KEYS);
-  const visibleColumns = resolveColumns(columns, columnConfig.visibleKeys);
+  const visibleColumns = resolveColumns(configurableColumns, columnConfig.visibleKeys);
   const selection = useLibrarySelection(data, getId, onPlaySelection);
   const { ref: scrollAnchorRef, scrollParent } = useScrollParent<HTMLDivElement>();
 
@@ -164,11 +212,9 @@ export function LibraryView<T>({
               </div>
             )}
             {showColumnConfig && (
-              <ColumnConfigMenu
+              <ColumnConfigModal
                 entries={columnConfig.entries}
-                actionsLabel="Row actions"
-                onToggle={columnConfig.toggle}
-                onMove={columnConfig.move}
+                onSave={columnConfig.save}
               />
             )}
           </div>
@@ -177,6 +223,8 @@ export function LibraryView<T>({
       {viewMode === 'list' ? (
         <LibraryList
           {...shared}
+          onFavorite={columnConfigKey === undefined ? onFavorite : undefined}
+          onRate={columnConfigKey === undefined ? onRate : undefined}
           columns={visibleColumns}
           sortable={sortable}
           onReorder={onReorder}

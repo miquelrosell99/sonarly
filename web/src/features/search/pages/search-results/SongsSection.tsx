@@ -1,43 +1,16 @@
-import { Link } from 'wouter';
 import type { Song } from '../../../../types';
 import { ExplicitTitle } from '../../../entities/ExplicitTitle.js';
-import { TrackCover } from '../../../entities/TrackCover.js';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../../library-view/index.js';
-import { SONG_COLUMN_CONFIG_KEY } from '../../../songs/components/SongTable.js';
+import { LibraryView, type LibraryViewCardField } from '../../../library-view/index.js';
+import { createSongColumns, SONG_COLUMN_CONFIG_KEY } from '../../../songs/index.js';
 import { SongContextMenu } from './contextMenus.js';
-import { formatDuration } from './searchModel.js';
 import type { SearchPageState } from './useSearchPage.js';
 
 export function SongsSection({ page, songs }: { page: SearchPageState; songs: Song[] }) {
   const { query, isLoading, error, blurExplicitTitles } = page;
-  const columns: LibraryViewColumn<Song>[] = [
-    {
-      key: 'title',
-      header: 'Title',
-      render: (song) => (
-        <span className="flex min-w-0 items-center gap-3">
-          <TrackCover coverArt={song.coverArt} albumCoverArt={song.albumCoverArt} />
-          <ExplicitTitle explicit={song.explicit} blur={blurExplicitTitles}>
-            <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
-              {song.title}
-            </Link>
-          </ExplicitTitle>
-        </span>
-      ),
-    },
-    { key: 'artist', header: 'Artist', render: (song) => song.artistName ?? '-' },
-    { key: 'album', header: 'Album', render: (song) => song.albumName ?? '-' },
-    {
-      key: 'duration',
-      header: 'Duration',
-      className: 'w-24',
-      render: (song) => (
-        <span className="font-mono tabular-nums">
-          {song.duration ? formatDuration(song.duration) : '-'}
-        </span>
-      ),
-    },
-  ];
+  const columns = createSongColumns<Song>({
+    blurExplicitTitles,
+    defaultVisible: ['title', 'artist', 'album', 'duration'],
+  });
   const cardFields: LibraryViewCardField<Song>[] = [
     {
       key: 'title',

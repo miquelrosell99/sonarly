@@ -4,7 +4,7 @@ import type { SyncedLyricLine } from '../../../types';
 import { Table, type TableColumn } from '../../../components/ui/Table.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { TrackCover } from '../../entities/TrackCover.js';
-import { ColumnConfigMenu } from '../../library-view/ColumnConfigMenu.js';
+import { ColumnConfigModal } from '../../library-view/ColumnConfigModal.js';
 import {
   useColumnConfig,
   resolveColumns,
@@ -181,11 +181,9 @@ export function SongTable<T extends SongListItem>({
     <div>
       {columnConfigKey && (
         <div className="mb-2 flex justify-end">
-          <ColumnConfigMenu
+          <ColumnConfigModal
             entries={columnConfig.entries}
-            actionsLabel="Row actions"
-            onToggle={columnConfig.toggle}
-            onMove={columnConfig.move}
+            onSave={columnConfig.save}
           />
         </div>
       )}

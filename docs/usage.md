@@ -54,6 +54,8 @@ The catalog as cards and as a sortable list:
 |---|---|
 | ![Albums grid](img/screenshots/dark/albums.jpg) | ![Tracks list](img/screenshots/dark/tracks.jpg) |
 
+In list view, use **Configure columns** (the gear above the table) to stage show/hide and ordering changes, then choose **Save** to apply them. Cancel, the close button, Escape, and backdrop clicks discard the draft. Song lists offer Favorite, Rating, track/disc numbers, combined titles, genres and credits, dates, audio properties, and other metadata as independent columns. Additional fields start unchecked, artwork is embedded in Title (hidden for album-detail tracks), and saved layouts are remembered across visits.
+
 ## Search
 
 The search box in the top bar searches titles, albums, and artists (full-text, prefix matching). Results are grouped (songs, albums, artists) and scoped to your libraries.

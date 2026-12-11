@@ -15,7 +15,7 @@ import { useState } from 'react';
 export const COLUMN_CONFIG_STORAGE_KEY = 'sonarly-columns';
 export const COLUMN_CONFIG_VERSION = 1;
 
-/** Pseudo-key for the non-data actions column (play/#/favorite/rating). */
+/** Legacy pseudo-key for fixed non-data row chrome (play/index/actions). */
 export const ACTIONS_COLUMN_KEY = '__actions';
 
 /** Columns that can be reordered but never hidden. */
@@ -24,6 +24,8 @@ export const DEFAULT_LOCKED_COLUMN_KEYS = ['title', ACTIONS_COLUMN_KEY];
 export interface ColumnConfigColumn {
   key: string;
   label: string;
+  /** Opt-in columns stay hidden until the user enables them. Defaults to visible. */
+  defaultVisible?: boolean;
 }
 
 export interface ColumnConfigEntry {
@@ -105,7 +107,12 @@ export function resolveColumnState(
   const storedOrder = (stored?.order ?? []).filter((key) => availableKeys.includes(key));
   const order = [...storedOrder, ...availableKeys.filter((key) => !storedOrder.includes(key))];
   const locked = new Set(lockedKeys);
-  const hidden = [...new Set((stored?.hidden ?? []).filter((key) => availableKeys.includes(key) && !locked.has(key)))];
+  const hidden = [...new Set([
+    ...(stored?.hidden ?? []),
+    ...available
+      .filter((column) => column.defaultVisible === false && !storedOrder.includes(column.key))
+      .map((column) => column.key),
+  ])].filter((key) => availableKeys.includes(key) && !locked.has(key));
   return { order, hidden };
 }
 
@@ -114,8 +121,8 @@ export interface ColumnConfig {
   entries: ColumnConfigEntry[];
   /** Keys of the columns to render, in display order. */
   visibleKeys: string[];
-  toggle: (key: string) => void;
-  move: (key: string, delta: -1 | 1) => void;
+  /** Validate and persist a completed modal draft. */
+  save: (entries: ColumnConfigEntry[]) => void;
 }
 
 /** Map the resolved visible keys back onto the caller's column definitions. */
@@ -146,24 +153,12 @@ export function useColumnConfig(
   const resolved = resolveColumnState(available, lockedKeys, state.config);
   const hiddenSet = new Set(resolved.hidden);
 
-  const toggle = (key: string) => {
-    if (!configKey || locked.has(key) || !resolved.order.includes(key)) return;
-    const hidden = hiddenSet.has(key)
-      ? resolved.hidden.filter((entry) => entry !== key)
-      : [...resolved.hidden, key];
-    const next = { order: resolved.order, hidden };
-    writeStoredColumnConfig(configKey, next);
-    setState((prev) => ({ ...prev, config: next }));
-  };
-
-  const move = (key: string, delta: -1 | 1) => {
+  const save = (entries: ColumnConfigEntry[]) => {
     if (!configKey) return;
-    const index = resolved.order.indexOf(key);
-    const target = index + delta;
-    if (index === -1 || target < 0 || target >= resolved.order.length) return;
-    const order = [...resolved.order];
-    [order[index], order[target]] = [order[target], order[index]];
-    const next = { order, hidden: resolved.hidden };
+    const next = resolveColumnState(available, lockedKeys, {
+      order: entries.map((entry) => entry.key),
+      hidden: entries.filter((entry) => !entry.visible).map((entry) => entry.key),
+    });
     writeStoredColumnConfig(configKey, next);
     setState((prev) => ({ ...prev, config: next }));
   };
@@ -176,7 +171,6 @@ export function useColumnConfig(
       locked: locked.has(key),
     })),
     visibleKeys: resolved.order.filter((key) => !hiddenSet.has(key)),
-    toggle,
-    move,
+    save,
   };
 }

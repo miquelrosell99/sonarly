@@ -80,7 +80,7 @@ export function SortableLibraryRow<T>({
     >
       {columns.map((col) => (
         <td key={col.key} className={cn('truncate py-2 pr-4', col.className)}>
-          {col.render(item)}
+          {col.render(item, index)}
         </td>
       ))}
     </ListRow>

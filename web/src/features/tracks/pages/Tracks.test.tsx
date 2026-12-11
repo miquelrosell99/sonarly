@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, cleanup, waitFor } from '@testing-library/react';
+import { screen, cleanup, waitFor, fireEvent, within } from '@testing-library/react';
 import { Router } from 'wouter';
 import type { User } from '../../../types';
 import { Tracks } from './Tracks.js';
@@ -20,11 +20,12 @@ afterEach(() => {
 
 describe('Tracks', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     mockApi.mockImplementation(async (path: string) => {
       if (path === '/songs') {
         return {
           songs: [
-            { id: 'song-1', title: 'Track One', artistName: 'Artist A', albumName: 'Album A', duration: 60 },
+            { id: 'song-1', title: 'Track One', artistName: 'Artist A', albumName: 'Album A', duration: 60, genre: 'Jazz', coverArt: 'cover-one', albumCoverArt: 'album-one' },
             { id: 'song-2', title: 'Track Two', artistName: 'Artist B', albumName: 'Album B', duration: 90 },
           ],
         };
@@ -45,6 +46,76 @@ describe('Tracks', () => {
     });
     expect(screen.getByText('Track Two')).toBeTruthy();
     expect(mockApi).toHaveBeenCalledWith('/songs');
+  });
+
+  it('offers every song metadata column as opt-in and renders a field when enabled', async () => {
+    const { container } = renderWithQueryClient(
+      <Router>
+        <Tracks user={user} />
+      </Router>,
+    );
+    await waitFor(() => expect(screen.getByText('Track One')).toBeTruthy());
+    const artwork = container.querySelector('img');
+    expect(artwork?.getAttribute('src')).toBe('/api/cover-art/album-one');
+    expect(artwork?.getAttribute('alt')).toBe('');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+    const dialog = screen.getByRole('dialog', { name: 'Configure columns' });
+    const names = within(dialog).getAllByRole('checkbox').map((checkbox) => checkbox.getAttribute('aria-label'));
+    expect(names).toEqual([
+      'Title column',
+      'Artist column',
+      'Album column',
+      'Duration column',
+      'Favorite column',
+      'Rating column',
+      'Row Index column',
+      'Title (combined) column',
+      'Title (artist) column',
+      'Album Artist column',
+      'Genre column',
+      'Year column',
+      'Original Year column',
+      'Original Release Date column',
+      'Release Date column',
+      'Track Number column',
+      'Disc Number column',
+      'Total Tracks column',
+      'Total Discs column',
+      'Bit Depth column',
+      'Bit Rate column',
+      'Sample Rate column',
+      'Channels column',
+      'Codec column',
+      'Atmos column',
+      'BPM column',
+      'Replay Gain column',
+      'Average Rating column',
+      'Display Artist column',
+      'Display Album Artist column',
+      'Composers column',
+      'Producers column',
+      'ISRCs column',
+      'Comment column',
+      'Sort Name column',
+      'Mood column',
+      'Media Type column',
+      'Original Artist column',
+      'Remix Of column',
+      'Modified column',
+      'MusicBrainz ID column',
+      'MusicBrainz Track ID column',
+      'MusicBrainz Work ID column',
+      'MusicBrainz Disc ID column',
+    ]);
+    expect(screen.getByRole('checkbox', { name: 'Genre column' }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('checkbox', { name: 'Bit Depth column' }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('checkbox', { name: 'Favorite column' }).getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Genre column' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('columnheader', { name: 'Genre' })).toBeTruthy();
+    expect(screen.getByText('Jazz')).toBeTruthy();
   });
 
   it('drops its cache when the library:changed prefixes are invalidated (SSE contract)', async () => {

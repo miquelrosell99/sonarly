@@ -1,16 +1,14 @@
-import { Link, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView, type LibraryViewCardField } from '../../library-view/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
-import { TrackCover } from '../../entities/TrackCover.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useSongsList } from '../../../hooks/useLibraryLists.js';
-import { SONG_COLUMN_CONFIG_KEY } from '../../songs/components/SongTable.js';
-import { formatDuration } from '../../../lib/format.js';
+import { createSongColumns, SONG_COLUMN_CONFIG_KEY } from '../../songs/index.js';
 
 interface TracksProps {
   user: User;
@@ -85,34 +83,10 @@ export function Tracks({ user }: TracksProps) {
     }
   };
 
-  const columns: LibraryViewColumn<Track>[] = [
-    {
-      key: 'title',
-      header: 'Title',
-      render: (track) => (
-        <span className="flex min-w-0 items-center gap-3">
-          <TrackCover coverArt={track.coverArt} albumCoverArt={track.albumCoverArt} />
-          <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
-            <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
-              {track.title}
-            </Link>
-          </ExplicitTitle>
-        </span>
-      ),
-    },
-    { key: 'artist', header: 'Artist', render: (track) => track.artistName ?? '-' },
-    { key: 'album', header: 'Album', render: (track) => track.albumName ?? '-' },
-    {
-      key: 'duration',
-      header: 'Duration',
-      className: 'w-24',
-      render: (track) => (
-        <span className="font-mono tabular-nums">
-          {track.duration ? formatDuration(track.duration) : '-'}
-        </span>
-      ),
-    },
-  ];
+  const columns = createSongColumns<Track>({
+    blurExplicitTitles,
+    defaultVisible: ['title', 'artist', 'album', 'duration'],
+  });
 
   const cardFields: LibraryViewCardField<Track>[] = [
     {
