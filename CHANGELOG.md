@@ -17,13 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Verified
 - `pnpm install && pnpm -r build` (bundle budget clean) + `pnpm test` (108 files, 821 tests green — including the token-drift gate at its widened seam and the theme-contrast suite over the tinted ladders). The Go gate cannot run on this host (no Go toolchain installed); the release workflow's image build compiles the untouched server as the authoritative check.
 
-## [3.1.28] - 2026-12-11
+## [3.1.29] - 2026-12-11
 
 ### Added
 - **Configurable song-list columns.** The column-settings gear now opens a modal with Favorite, Rating, and a comprehensive set of opt-in song metadata columns: track/disc numbers, combined titles, genres and credits, dates, audio properties, and more. Stage show/hide and reorder changes in a draft, then Save to apply them or Cancel/close to discard. Artwork is embedded in Title (except album-detail tracks), existing layouts stay visible by default, and saved layouts persist across visits.
 
 ### Fixed
-- **Long track titles no longer push other columns off-screen.** Library lists and song tables use fixed column layout with a 50% desktop / 40% compact title column, inter-column padding, and true title ellipsis, while full titles remain available through title attributes. Track rows keep their compact 57px density and cover thumbnails. Below 1024px, favorite/rating cells collapse into the track detail/context paths so artist, album, and duration remain visible without horizontal scrolling.
+- **Long track titles no longer push other columns off-screen or overlap adjacent metadata.** Library lists and song tables use fixed column layout with a 50% desktop / 40% compact title column, inter-column padding, and true header/cell ellipsis, while full titles remain available through title attributes. Track rows keep their compact 57px density and cover thumbnails. Tables have a 640px minimum width with horizontal scrolling on narrower screens instead of squeezing columns together; below 1024px, favorite/rating cells also collapse into the track detail/context paths.
 
 ## [3.1.27] - 2026-12-11
 
@@ -536,7 +536,8 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.28...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.29...HEAD
+[3.1.29]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.29
 [3.1.28]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.28
 [3.1.27]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.27
 [3.1.26]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.26
