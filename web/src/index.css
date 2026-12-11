@@ -134,6 +134,25 @@
     --md-sys-color-hover-overlay: 0 0% 0%;
     --md-sys-color-focus-overlay: 0 0% 0%;
     --md-sys-color-pressed-overlay: 0 0% 0%;
+
+    /* TINTED surface aliases — light (percentages are fleet LAW; bases are
+       the Signal Archive paper identity). Must live in this first :root
+       block so [data-theme='dark'] below (equal specificity) overrides them
+       by source order. */
+    --background: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(45 19% 92%));
+    --foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
+    --card: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 6%, hsl(0 0% 100%));
+    --card-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
+    --popover: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(0 0% 100%));
+    --popover-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
+    --muted: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(0 0% 100%));
+    --muted-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 7%, hsl(30 5% 33%));
+    --accent-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
+    --primary-foreground: var(--background);
+    --secondary-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
+    --destructive-foreground: var(--background);
+    --border: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(43 13% 78%));
+    --input: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 10%, hsl(43 13% 78%));
   }
 
   [data-theme='dark'] {
@@ -283,6 +302,23 @@
     --md-sys-color-hover-overlay: 0 0% 100%;
     --md-sys-color-focus-overlay: 0 0% 100%;
     --md-sys-color-pressed-overlay: 0 0% 100%;
+
+    /* UNTINTED OLED surface aliases (the ruling's exception): static hsl()
+       values so dark's tinted aliases above never bleed into OLED. */
+    --background: hsl(0 0% 0%);
+    --foreground: hsl(40 11% 97%);
+    --card: hsl(30 6% 7%);
+    --card-foreground: hsl(40 11% 97%);
+    --popover: hsl(30 6% 7%);
+    --popover-foreground: hsl(40 11% 97%);
+    --muted: hsl(30 6% 7%);
+    --muted-foreground: hsl(30 6% 65%);
+    --accent-foreground: hsl(40 11% 97%);
+    --primary-foreground: var(--background);
+    --secondary-foreground: hsl(40 11% 97%);
+    --destructive-foreground: var(--background);
+    --border: hsl(30 5% 18%);
+    --input: hsl(30 5% 18%);
   }
 
   /* shadcn catalog alias layer (rosellramos-design-system rulings.mjs
@@ -292,35 +328,21 @@
        alias the canonical roles as before; --accent is shadcn's HOVER
        surface (the seed is --primary), --muted-foreground is
        on-surface-variant.
-     - The SURFACE keys are TINTED FULL COLORS — the light recipe below,
-       the dark recipe in [data-theme='dark'], untinted statics under OLED.
-       The accent seed tints every surface in both modes at the fleet's
-       fixed percentages (law/spec.md §3) over these Signal Archive bases;
-       consumed as rgb(from var(--*) r g b / …) in tailwind.config.js.
-       Catalog components added later resolve through these with zero
-       edits on theme/accent swaps. */
+     - The SURFACE keys are TINTED FULL COLORS — the light recipe in the
+       first :root block, the dark recipe in [data-theme='dark'], untinted
+       statics under [data-oled='true'] (all inside @layer base so equal-
+       specificity overrides resolve by source order). The accent seed tints
+       every surface in both modes at the fleet's fixed percentages
+       (law/spec.md §3) over these Signal Archive bases; consumed as
+       rgb(from var(--*) r g b / …) in tailwind.config.js. Catalog components
+       added later resolve through these with zero edits on theme/accent
+       swaps. */
   :root {
     --primary: var(--md-sys-color-primary);
     --secondary: var(--md-sys-color-secondary-container);
     --accent: var(--md-sys-color-hover-overlay);
     --destructive: var(--md-sys-color-error);
     --ring: var(--md-sys-color-primary);
-    /* TINTED surface aliases — light (percentages are fleet LAW; bases are
-       the Signal Archive paper identity). */
-    --background: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(45 19% 92%));
-    --foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --card: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 6%, hsl(0 0% 100%));
-    --card-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --popover: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(0 0% 100%));
-    --popover-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --muted: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(0 0% 100%));
-    --muted-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 7%, hsl(30 5% 33%));
-    --accent-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --primary-foreground: var(--background);
-    --secondary-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --destructive-foreground: var(--background);
-    --border: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(43 13% 78%));
-    --input: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 10%, hsl(43 13% 78%));
     /* The fleet card radius (tailwind rounded-card); shadcn internals read
        --radius. */
     --radius: 20px;

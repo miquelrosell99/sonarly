@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Dark and OLED themes: cream ground under near-white text (login visibility).** The tinted shadcn surface aliases for light mode sat in a second `:root` block *after* `[data-theme='dark']` inside `@layer base`; with equal specificity, source order made the light cream `--background`/`--card` override the dark ladder while dark-mode text stayed near-white (~1.1:1 contrast). Light tinted aliases now live in the first `:root` block so dark overrides them, `[data-oled='true']` emits its untinted static surface aliases, and `theme-contrast.test.ts` resolves the full cross-block cascade across all modes and accents against WCAG AA.
+
 - Ops(deployment): the live deployment moves from the repo checkout to the
   fleet stacks folder (`/etc/periphery/stacks/sonarly/`) — fleet-wide shape
   (owner 2026-11-16): every live stack lives in its periphery stacks folder,
