@@ -83,7 +83,7 @@ export function StarRating({ rating = 0, onRate, className, variant = 'default' 
 
   return (
     <span
-      className={cn('inline-flex items-center', isOverlay ? 'gap-0' : 'gap-0.5', className)}
+      className={cn('inline-flex items-center justify-center', isOverlay ? 'gap-0' : 'gap-0.5', className)}
       onMouseLeave={() => setHover(null)}
       onKeyDown={handleKeyDown}
       role="group"

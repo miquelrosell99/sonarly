@@ -190,7 +190,11 @@ export function ItemContextMenu({ sections, children, anchorToTrigger = false, p
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
-    childRef.current = e.currentTarget as HTMLElement;
+    const trigger = e.currentTarget as HTMLElement;
+    if (!trigger.matches('a[href],button,input,select,textarea,[tabindex]')) {
+      trigger.setAttribute('tabindex', '-1');
+    }
+    childRef.current = trigger;
     openedFromKeyboardRef.current = false;
     if (anchorToTrigger) {
       setOpen(true);

@@ -128,7 +128,7 @@ export function LibraryView<T>({
                 aria-label="Shuffle play"
                 onClick={() => onShufflePlay(data)}
                 disabled={data.length === 0}
-                className="inline-flex items-center rounded-item border border-outline bg-surface p-2 text-on-surface transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                className="hit-area inline-flex items-center rounded-item border border-outline bg-surface p-2 text-on-surface transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               >
                 <Icon name="mdi-shuffle" size={20} />
               </button>
@@ -141,7 +141,7 @@ export function LibraryView<T>({
                     aria-label="List view"
                     onClick={() => setViewMode('list')}
                     className={cn(
-                      'rounded-full aspect-square p-1 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      'rounded-full aspect-square p-1 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
                       viewMode === 'list' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >
@@ -154,7 +154,7 @@ export function LibraryView<T>({
                     aria-label="Grid view"
                     onClick={() => setViewMode('grid')}
                     className={cn(
-                      'rounded-full aspect-square p-1 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      'rounded-full aspect-square p-1 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
                       viewMode === 'grid' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >

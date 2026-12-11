@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import type { SyncedLyricLine } from '../../../types';
 import { Table, type TableColumn } from '../../../components/ui/Table.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
+import { TrackCover } from '../../entities/TrackCover.js';
 import { ColumnConfigMenu } from '../../library-view/ColumnConfigMenu.js';
 import {
   useColumnConfig,
@@ -49,6 +50,7 @@ interface SongTableProps<T extends SongListItem> {
   blurExplicit?: boolean;
   showArtist?: boolean;
   showAlbum?: boolean;
+  showCover?: boolean;
   onPlay?: (song: T) => void;
   onShufflePlay?: (song: T) => void;
   onPlaySelection?: (songs: T[], startIndex: number) => void;
@@ -75,6 +77,7 @@ export function SongTable<T extends SongListItem>({
   blurExplicit,
   showArtist = true,
   showAlbum = true,
+  showCover = true,
   onPlay,
   onShufflePlay,
   onPlaySelection,
@@ -90,11 +93,14 @@ export function SongTable<T extends SongListItem>({
       key: 'title',
       header: 'Title',
       render: (s) => (
-        <ExplicitTitle
-          title={s.title}
-          explicit={s.explicit}
-          blur={blurExplicit}
-        />
+        <span className="flex min-w-0 items-center gap-3">
+          {showCover && <TrackCover coverArt={s.coverArt} albumCoverArt={s.albumCoverArt} />}
+          <ExplicitTitle
+            title={s.title}
+            explicit={s.explicit}
+            blur={blurExplicit}
+          />
+        </span>
       ),
     },
   ];

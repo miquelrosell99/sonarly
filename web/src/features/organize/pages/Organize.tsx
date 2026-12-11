@@ -45,7 +45,7 @@ export function Organize() {
 
   return (
     <div>
-      <h2 className="mb-4 text-lg font-semibold">Organize Library</h2>
+      <h1 className="mb-4 text-lg font-semibold">Organize Library</h1>
       <PageState loading={loading}>
         <p className="mb-4 text-sm text-on-surface-variant">
           Current pattern: <code className="rounded-item bg-surface px-1 py-0.5 font-mono">{pattern}</code>

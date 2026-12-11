@@ -325,7 +325,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
           <div className="flex h-[58vh] min-h-[320px] min-w-0 flex-col overflow-hidden rounded-card border border-outline/50 bg-surface/80 backdrop-blur-xl md:h-full md:min-h-0">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline/50 px-3 py-2.5 sm:px-4">
               <div
-                className="flex items-center gap-1 rounded-input border border-outline/50 bg-background/60 p-1"
+                className="flex max-w-full flex-wrap items-center gap-1 rounded-input border border-outline/50 bg-background/60 p-1"
                 role="tablist"
                 aria-label="Now playing panels"
                 onKeyDown={handleTabListKeyDown}

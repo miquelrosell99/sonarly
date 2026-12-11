@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import type { Song } from '../../../types';
 import { formatDuration } from '../../../lib/format.js';
 import type { SongWithNames } from '../../../lib/types.js';
+import { TrackCover } from '../../entities/TrackCover.js';
 
 type Track = SongWithNames | Song;
 
@@ -36,20 +37,23 @@ export function TrackList({
         if (showAlbum && albumName) details.push(albumName);
 
         const content = (
-          <>
-            <span>{track.title}</span>
-            {(details.length > 0 || (showDuration && track.duration)) && (
-              <span className="text-on-surface-variant">
-                {details.join(' • ')}
-                {showDuration && track.duration !== undefined && (
-                  <>
-                    {details.length > 0 && ' • '}
-                    <span className="font-mono tabular-nums">{formatDuration(track.duration)}</span>
-                  </>
-                )}
-              </span>
-            )}
-          </>
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            <TrackCover coverArt={track.coverArt} albumCoverArt={track.albumCoverArt} />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate">{track.title}</span>
+              {(details.length > 0 || (showDuration && track.duration)) && (
+                <span className="truncate text-on-surface-variant">
+                  {details.join(' • ')}
+                  {showDuration && track.duration !== undefined && (
+                    <>
+                      {details.length > 0 && ' • '}
+                      <span className="font-mono tabular-nums">{formatDuration(track.duration)}</span>
+                    </>
+                  )}
+                </span>
+              )}
+            </span>
+          </span>
         );
 
         return (
@@ -58,14 +62,14 @@ export function TrackList({
               <button
                 type="button"
                 onClick={() => onItemClick(track)}
-                className="flex min-h-11 w-full items-center justify-between rounded-item px-2 py-2 text-left text-sm hover:bg-surface-container-high"
+                className="flex min-h-14 w-full items-center justify-between rounded-item px-2 py-2 text-left text-sm hover:bg-surface-container-high"
               >
                 {content}
               </button>
             ) : (
               <Link
                 href={`/tracks/${track.id}`}
-                className="flex min-h-11 items-center justify-between rounded-item px-2 py-2 text-sm hover:bg-surface-container-high"
+                className="flex min-h-14 items-center justify-between rounded-item px-2 py-2 text-sm hover:bg-surface-container-high"
               >
                 {content}
               </Link>

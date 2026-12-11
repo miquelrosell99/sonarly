@@ -21,7 +21,7 @@ export function FavoriteRatingGroup({
   size = 'md',
 }: FavoriteRatingGroupProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
+    <span className={cn('inline-flex flex-wrap items-center justify-center gap-2', className)}>
       <FavoriteButton
         starred={starred}
         onClick={onToggleFavorite}
@@ -31,7 +31,7 @@ export function FavoriteRatingGroup({
       <StarRating
         rating={rating}
         onRate={onRate}
-        className={cn(size === 'sm' && 'gap-0')}
+        className={cn('flex-wrap', size === 'sm' && 'gap-0')}
       />
     </span>
   );

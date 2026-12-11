@@ -293,9 +293,9 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
         {error && !createOpen && !editingLibrary && <p className="text-sm text-error" role="alert">{error}</p>}
 
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-on-surface-variant">
+          <h2 className="text-sm font-medium text-on-surface-variant">
             {libraries.length} library{libraries.length === 1 ? '' : 'ies'}
-          </h3>
+          </h2>
           <Button onClick={openCreate}>Add Library</Button>
         </div>
 
@@ -476,7 +476,7 @@ function LibraryUsersSection({ libraryId }: { libraryId: string }) {
 
   return (
     <div className="space-y-3 border-t border-outline pt-4">
-      <h4 className="text-sm font-medium text-on-surface-variant">Users</h4>
+      <h3 className="text-sm font-medium text-on-surface-variant">Users</h3>
       {!users || users.length === 0 ? (
         <p className="text-sm text-on-surface-variant">No users found.</p>
       ) : (

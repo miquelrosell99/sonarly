@@ -357,6 +357,7 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
     >
       <SongTable
         songs={detail?.songs ?? []}
+        showCover={false}
         playingId={playingId}
         blurExplicit={blurExplicitTitles}
         onPlay={handlePlay}

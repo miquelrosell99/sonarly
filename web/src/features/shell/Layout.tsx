@@ -1,5 +1,5 @@
 import { useLocation, useSearch } from 'wouter';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '../../types';
 import { api } from '../../lib/api.js';
 import { ProfileModal } from '../../features/profile/index.js';
@@ -23,6 +23,29 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+const routeTitles: Record<string, string> = {
+  '/home': 'Home',
+  '/albums': 'Albums',
+  '/tracks': 'Tracks',
+  '/artists': 'Artists',
+  '/album-artists': 'Album Artists',
+  '/genres': 'Genres',
+  '/years': 'Years',
+  '/composers': 'Composers',
+  '/labels': 'Labels',
+  '/playlists': 'Playlists',
+  '/statistics': 'Statistics',
+  '/organize': 'Organize',
+  '/search': 'Search',
+  '/now-playing': 'Now Playing',
+  '/settings/profile': 'Profile',
+  '/settings/appearance': 'Appearance',
+  '/settings/library': 'Library',
+  '/settings/playback': 'Playback',
+  '/settings/sidebar': 'Sidebar',
+  '/settings/about': 'About',
+};
+
 function useProfileModal(location: string, search: string, setLocation: (to: string) => void) {
   const params = new URLSearchParams(search);
   const isOpen = params.get('profile') === 'open';
@@ -44,6 +67,10 @@ export function Layout({ user, onUserChange, children }: LayoutProps) {
   const { isOpen: createPlaylistOpen, editingPlaylistId, close: closeCreatePlaylist } = useCreatePlaylistModal();
   const { data: preferences } = usePreferences();
   useSyncThemePreferences();
+  useEffect(() => {
+    const title = location.startsWith('/admin') ? 'Admin' : routeTitles[location];
+    if (title) document.title = `${title} - Sonarly`;
+  }, [location]);
   const { data: playlists } = usePlaylists();
   const currentSong = usePlayer((state) => state.currentSong);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

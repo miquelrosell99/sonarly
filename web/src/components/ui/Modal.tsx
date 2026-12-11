@@ -31,6 +31,12 @@ export function Modal({ open, onClose, title, children, footer, className, close
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  if (open && !wasOpenRef.current && typeof document !== 'undefined') {
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+  }
+  wasOpenRef.current = open;
 
   useEffect(() => {
     if (!open) return;
@@ -50,12 +56,14 @@ export function Modal({ open, onClose, title, children, footer, className, close
 
   useEffect(() => {
     if (!open) return;
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
 
     const dialog = dialogRef.current;
     if (dialog) {
-      const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-      (firstFocusable ?? dialog).focus();
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !dialog.contains(active)) {
+        const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+        (firstFocusable ?? dialog).focus();
+      }
     }
 
     return () => {
@@ -117,7 +125,7 @@ export function Modal({ open, onClose, title, children, footer, className, close
         )}
       >
         <div className="flex items-center justify-between border-b border-outline px-6 py-4">
-          <h3 id={titleId} className="text-lg font-semibold">{title}</h3>
+          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}

@@ -73,7 +73,7 @@ const TrackInfo = memo(function TrackInfo({ song, blur }: TrackInfoProps) {
   const handleOpenNowPlaying = useOpenNowPlaying(song);
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex w-full min-w-0 items-center gap-3 md:w-auto">
       {song ? (
         <>
           <button
@@ -275,15 +275,15 @@ export function PlayerBar({ user }: PlayerBarProps) {
       />
 
       <div
-        className="relative z-10 grid grid-cols-3 items-center gap-4 px-4"
-        style={{ height: PLAYER_BAR_HEIGHT }}
+        className="relative z-10 flex flex-col gap-3 px-4 py-3 md:grid md:grid-cols-3 md:items-center md:gap-4"
+        style={{ minHeight: PLAYER_BAR_HEIGHT }}
       >
         {/* Left: cover + metadata */}
         <TrackInfo song={currentSong} blur={user?.blurExplicitTitles === true} />
 
         {/* Center: transport controls + progress */}
-        <div className="flex min-w-0 flex-col items-center gap-1">
-          <div className="flex items-center gap-1">
+        <div className="flex w-full min-w-0 flex-col items-center gap-1 md:w-auto">
+          <div className="flex flex-wrap items-center justify-center gap-1">
             <ControlButton onClick={toggleShuffle} label="Shuffle" active={shuffle}>
               <Icon name="mdi-shuffle" size={18} />
             </ControlButton>
@@ -307,8 +307,8 @@ export function PlayerBar({ user }: PlayerBarProps) {
         </div>
 
         {/* Right: favorite + rating paired on one row; DJ + queue beside them; more + volume below */}
-        <div className="flex min-w-0 flex-col items-end justify-center gap-1">
-          <div className="flex items-center gap-2">
+        <div className="flex w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2 md:w-auto md:flex-col md:items-end md:justify-center md:gap-1">
+          <div className="flex flex-wrap items-center gap-2">
             <FavoriteButton
               starred={starred}
               onClick={() => handleFavorite(!starred)}
@@ -366,7 +366,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
               </Suspense>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TrackActionsMenu song={currentSong} />
             <ControlButton
               onClick={() => setVolume(volume > 0 ? 0 : 1)}

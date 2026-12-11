@@ -2,6 +2,7 @@ import { Link, useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
 import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
+import { TrackCover } from '../../entities/TrackCover.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
@@ -89,11 +90,14 @@ export function Tracks({ user }: TracksProps) {
       key: 'title',
       header: 'Title',
       render: (track) => (
-        <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
-          <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
-            {track.title}
-          </Link>
-        </ExplicitTitle>
+        <span className="flex min-w-0 items-center gap-3">
+          <TrackCover coverArt={track.coverArt} albumCoverArt={track.albumCoverArt} />
+          <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
+            <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
+              {track.title}
+            </Link>
+          </ExplicitTitle>
+        </span>
       ),
     },
     { key: 'artist', header: 'Artist', render: (track) => track.artistName ?? '-' },
@@ -133,6 +137,7 @@ export function Tracks({ user }: TracksProps) {
 
   return (
     <LibraryView
+      title="Tracks"
       viewModeKey="tracks"
       columnConfigKey={SONG_COLUMN_CONFIG_KEY}
       data={filteredTracks}

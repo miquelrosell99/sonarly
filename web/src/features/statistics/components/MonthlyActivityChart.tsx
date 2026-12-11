@@ -295,7 +295,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Icon name="mdi-chart-bar" size={20} className="text-primary" />
-            <h3 className="font-display text-lg font-semibold tracking-tight text-on-surface">Listening Activity</h3>
+            <h2 className="font-display text-lg font-semibold tracking-tight text-on-surface">Listening Activity</h2>
           </div>
           <div className="flex items-center gap-2">
             <GroupBySelect value={groupBy} onChange={setGroupBy} />

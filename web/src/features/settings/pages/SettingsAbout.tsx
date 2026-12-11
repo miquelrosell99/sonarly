@@ -20,7 +20,7 @@ export function SettingsAbout() {
         <dl className="mt-6 space-y-3 text-sm">
           <div className="flex items-center justify-between gap-4">
             <dt className="text-on-surface-variant">Source</dt>
-            <dd>
+            <dd className="min-w-0 break-words text-right">
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="text-on-surface">
                 github.com/miquelrosell99/sonarly
               </a>

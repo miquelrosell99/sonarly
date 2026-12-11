@@ -102,7 +102,7 @@ export function IngestStatusCard({
     <div className="w-full rounded-card border border-outline bg-surface p-4 text-left">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold">Latest ingest</h3>
+          <h2 className="text-base font-semibold">Latest ingest</h2>
           <StatusPill status={ingest.status} />
         </div>
         <div className="flex items-center gap-2">

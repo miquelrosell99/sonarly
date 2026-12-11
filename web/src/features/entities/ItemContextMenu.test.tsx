@@ -280,6 +280,21 @@ describe('ItemContextMenu', () => {
     expect(parseInt(menu.style.left, 10)).toBe(100); // trigger left edge
   });
 
+  it('restores focus to a non-focusable card wrapper after a pointer open', () => {
+    render(
+      <ItemContextMenu sections={sections}>
+        <div data-testid="target">Right click me</div>
+      </ItemContextMenu>,
+    );
+    const target = screen.getByTestId('target');
+
+    fireEvent.contextMenu(target);
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(target.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(target);
+  });
+
   it('closes on Escape and returns focus to the trigger', () => {
     render(
       <ItemContextMenu sections={sections}>

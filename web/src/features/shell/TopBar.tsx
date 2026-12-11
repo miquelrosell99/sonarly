@@ -132,6 +132,7 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
+          aria-label="Account menu"
           className="flex items-center gap-2 rounded-full p-1 pr-3 text-left transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Avatar user={user} className="h-8 w-8" />
@@ -278,23 +279,23 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
   const setSelectedLibraryId = useLibraryStore((state) => state.setSelectedLibraryId);
 
   return (
-    <header className="relative z-50 grid h-16 shrink-0 grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-outline bg-background px-4 sm:grid-cols-[1fr_2fr_1fr] min-[640px]:px-6">
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="relative z-50 flex min-h-[64px] shrink-0 flex-wrap items-center gap-4 border-b border-outline bg-background px-4 py-2 sm:grid sm:grid-cols-[1fr_2fr_1fr] min-[640px]:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Toggle navigation"
           title="Toggle navigation"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
         >
           <Icon name="mdi-menu" size={20} />
         </button>
         <Link
           href="/home"
-          className="flex items-center gap-2 text-xl font-semibold tracking-tight text-on-surface hover:text-on-surface"
+          className="flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight text-on-surface hover:text-on-surface"
         >
-          <BrandMark className="h-7 w-7" />
-          <span className="hidden font-display min-[420px]:block">Sonarly</span>
+          <BrandMark className="h-[28px] w-[28px] shrink-0" />
+          <span className="shrink-0 font-display">Sonarly</span>
         </Link>
         <div className="ml-2 hidden w-44 shrink-0 pl-2 md:block">
           <LibrarySelector
@@ -314,7 +315,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:ml-0">
         <Link
           href="/search"
           aria-label="Search"

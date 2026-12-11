@@ -22,7 +22,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
   if (!user.isAdmin) {
     return (
       <div className="w-full">
-        <h2 className="font-display text-lg font-semibold">Admin panel</h2>
+        <h1 className="font-display text-lg font-semibold">Admin panel</h1>
         <p className="mt-2 text-sm text-on-surface-variant">You do not have permission to view this page.</p>
       </div>
     );
@@ -40,7 +40,7 @@ function AdminChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="w-full">
       <div className="mb-4 flex min-h-9 items-center justify-between gap-4">
-        <h2 className="font-display text-lg font-semibold">Admin panel</h2>
+        <h1 className="font-display text-lg font-semibold">Admin panel</h1>
         {controller && <SaveBar controller={controller} />}
       </div>
       <TabNav items={tabs} className="mb-6 border-b border-outline" />

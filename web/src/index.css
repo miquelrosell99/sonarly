@@ -356,6 +356,11 @@
     @apply text-on-surface transition hover:text-primary;
   }
 
+  :focus-visible {
+    outline: 2px solid hsl(var(--md-sys-color-primary));
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -440,7 +445,7 @@
    * (components/ui/button.tsx); the old .btn/.btn-ghost/.btn-danger blocks
    * and their coarse-pointer floor retired with the last raw call sites
    * (migration 2026-10-19) — the primitive carries the tactile press, the
-   * focus ring, and the 44px coarse-pointer floor in utilities. */
+   * focus ring, and the 48px coarse-pointer floor in utilities. */
   /* Dialog entrance (design system: ~400ms ease-out). Class applied by
    * ui/Modal on mount; keyframes at root so they survive layer ordering. */
   .dialog-enter {
@@ -450,6 +455,20 @@
     .dialog-enter {
       animation: none;
     }
+  }
+
+  .hit-area {
+    position: relative;
+  }
+
+  .hit-area::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3rem;
+    height: 3rem;
+    transform: translate(-50%, -50%);
   }
 
   /* Shared tactile press for the app's icon-button bases (PlayerControls
@@ -487,7 +506,7 @@
   /* Touch floor: seek/volume sliders are primary controls on coarse pointers. */
   @media (pointer: coarse) {
     .slider {
-      height: 44px !important;
+      height: 48px !important;
     }
   }
 

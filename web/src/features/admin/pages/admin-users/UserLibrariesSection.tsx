@@ -51,7 +51,7 @@ export function UserLibrariesSection({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-3 border-t border-outline pt-4">
-      <h4 className="text-sm font-medium text-on-surface-variant">Libraries</h4>
+      <h3 className="text-sm font-medium text-on-surface-variant">Libraries</h3>
       {!libraries || libraries.length === 0 ? (
         <p className="text-sm text-on-surface-variant">No libraries found.</p>
       ) : (

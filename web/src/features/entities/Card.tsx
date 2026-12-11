@@ -56,22 +56,25 @@ export function Card({
       onContextMenu={onContextMenu}
     >
       {cover ? (
-        <Link
-          href={href}
-          draggable={false}
-          onDragStart={(e) => e.preventDefault()}
-          onContextMenu={(e) => {
-            e.stopPropagation();
-            onContextMenu?.(e);
-          }}
-          className="relative block overflow-hidden rounded-card outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          <div className="transition duration-300 group-hover/card:scale-105">{cover}</div>
-          {isPlaying && (
-            <div className="pointer-events-none absolute bottom-2 right-2 z-20 rounded-full bg-background/80 p-1.5 text-primary opacity-100 transition-opacity duration-200 group-hover/card:opacity-0">
-              <PlayingIndicator size={16} />
-            </div>
-          )}
+        <div className="relative overflow-hidden rounded-card">
+          <Link
+            href={href}
+            aria-label={typeof title === 'string' ? title : undefined}
+            draggable={false}
+            onDragStart={(e) => e.preventDefault()}
+            onContextMenu={(e) => {
+              e.stopPropagation();
+              onContextMenu?.(e);
+            }}
+            className="relative block outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <div className="transition duration-300 group-hover/card:scale-105">{cover}</div>
+            {isPlaying && (
+              <div className="pointer-events-none absolute bottom-2 right-2 z-20 rounded-full bg-background/80 p-1.5 text-primary opacity-100 transition-opacity duration-200 group-hover/card:opacity-0">
+                <PlayingIndicator size={16} />
+              </div>
+            )}
+          </Link>
           <div className="hover-reveal pointer-events-none absolute inset-0 flex flex-col justify-between bg-black/50 opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100">
             {(favorite || rating) && (
               <div className="pointer-events-auto flex items-start justify-between p-2">
@@ -100,7 +103,7 @@ export function Card({
               />
             )}
           </div>
-        </Link>
+        </div>
       ) : null}
       <div className={cn('space-y-0.5 px-1', !cover && 'rounded-card border border-outline bg-surface p-3')}>
         <Link href={href} className="line-clamp-2 break-words text-sm font-semibold text-on-surface hover:text-on-surface-variant">

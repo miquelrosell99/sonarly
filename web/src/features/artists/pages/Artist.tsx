@@ -11,6 +11,7 @@ import { PlayButton } from '../../player/PlayButton.js';
 import { ScrollRow } from '../../entities/ScrollRow.js';
 import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
+import { TrackCover } from '../../entities/TrackCover.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -226,11 +227,14 @@ export function Artist({ user }: { user: User }) {
       key: 'title',
       header: 'Title',
       render: (track) => (
-        <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
-          <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
-            {track.title}
-          </Link>
-        </ExplicitTitle>
+        <span className="flex min-w-0 items-center gap-3">
+          <TrackCover coverArt={track.coverArt} albumCoverArt={track.albumCoverArt} />
+          <ExplicitTitle explicit={track.explicit} blur={blurExplicitTitles}>
+            <Link href={`/tracks/${track.id}`} className="hover:text-on-surface-variant">
+              {track.title}
+            </Link>
+          </ExplicitTitle>
+        </span>
       ),
     },
     {

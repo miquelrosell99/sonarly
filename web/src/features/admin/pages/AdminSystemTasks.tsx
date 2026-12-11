@@ -193,7 +193,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
     <AdminShell user={user}>
       <div className="w-full space-y-6">
         <div className="space-y-4">
-          <h3 className="text-base font-medium">System tasks</h3>
+          <h2 className="text-base font-medium">System tasks</h2>
           <p className="text-sm text-on-surface-variant">
             Background maintenance tasks run automatically on a schedule. You can also queue them manually.
           </p>
@@ -207,7 +207,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="font-medium">{task.name}</h4>
+                      <h3 className="font-medium">{task.name}</h3>
                       {task.status && <StatusPill status={task.status} />}
                     </div>
                     <p className="mt-1 text-sm text-on-surface-variant">{task.description}</p>
@@ -235,7 +235,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
             className="flex w-full items-center justify-between rounded-item border border-outline bg-surface p-4 text-left transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div>
-              <h3 className="text-base font-medium">History</h3>
+              <h2 className="text-base font-medium">History</h2>
               <p className="text-sm text-on-surface-variant">Recent system task runs.</p>
             </div>
             <Icon

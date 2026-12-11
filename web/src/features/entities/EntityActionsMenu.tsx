@@ -32,7 +32,7 @@ export function EntityActionsMenu({ sections, label = 'More actions' }: EntityAc
           type="button"
           aria-label={label}
           title={label}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
         >
           <Icon name="mdi-dots-horizontal" size={18} />
         </button>

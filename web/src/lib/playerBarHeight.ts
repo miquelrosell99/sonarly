@@ -1,7 +1,6 @@
 /**
- * Height of the persistent PlayerBar footer in px. The bar renders this via
- * an inline style; popovers that clamp above it (QueueModal,
- * AutoDjTunePopover) position against the same constant so the two can never
- * drift apart.
+ * Minimum height of the persistent PlayerBar footer in px. Compact and
+ * enlarged-text layouts can grow beyond this floor; anchored popovers position
+ * from their actual trigger rectangles rather than assuming a fixed bar height.
  */
 export const PLAYER_BAR_HEIGHT = 96;

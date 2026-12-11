@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 import type { AutoDjMode, User } from '../../../types';
 import { LibraryView, type LibraryViewColumn } from '../../library-view/index.js';
 import { Icon } from '../../../components/ui/Icon.js';
+import { TrackCover } from '../../entities/TrackCover.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { cn } from '../../../lib/cn.js';
 import { usePlayer, type PlayerSong } from '../../../stores/playerStore.js';
@@ -151,6 +152,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
       header: 'Title',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-2">
+          <TrackCover coverArt={item.song.coverArt} albumCoverArt={item.song.albumCoverArt} />
           <span className="min-w-0">
             <span
               className={cn('block truncate', item.status === 'current' && 'font-medium text-primary')}

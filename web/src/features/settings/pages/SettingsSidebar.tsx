@@ -87,17 +87,19 @@ function SidebarSettings() {
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
-                  className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30"
+                  className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
                   aria-label="Move up"
                 >
                   <Icon name="mdi-chevron-up" size={18} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => move(index, 1)}
                   disabled={index === items.length - 1}
-                  className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30"
+                  className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
                   aria-label="Move down"
                 >
                   <Icon name="mdi-chevron-down" size={18} />

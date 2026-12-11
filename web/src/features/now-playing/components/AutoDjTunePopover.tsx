@@ -7,7 +7,6 @@ import { Input } from '../../../components/ui/input.js';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
 import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types/index.js';
 import type { AutoDjExcludeWindow, AutoDjMode } from '../../../types/index.js';
-import { PLAYER_BAR_HEIGHT } from '../../../lib/playerBarHeight.js';
 
 interface AutoDjTunePopoverProps {
   anchorRef: React.RefObject<HTMLElement | null>;
@@ -40,7 +39,7 @@ function computePosition(trigger: HTMLElement, panel: HTMLElement) {
   const top = clamp(
     triggerRect.top - panelRect.height - margin,
     margin,
-    window.innerHeight - panelRect.height - margin - PLAYER_BAR_HEIGHT,
+    window.innerHeight - panelRect.height - margin,
   );
   return { top, left };
 }

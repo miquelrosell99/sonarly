@@ -5,7 +5,6 @@ import { cn } from '../../../lib/cn.js';
 import { Icon } from '../../../components/ui/Icon.js';
 import { ControlButton } from '../../player/PlayerControls.js';
 import { QueueList } from './QueueList.js';
-import { PLAYER_BAR_HEIGHT } from '../../../lib/playerBarHeight.js';
 
 interface QueueModalProps {
   user: User;
@@ -24,7 +23,7 @@ function computePosition(trigger: HTMLElement, panel: HTMLElement) {
   const top = clamp(
     triggerRect.top - panelRect.height - margin,
     margin,
-    window.innerHeight - panelRect.height - margin - PLAYER_BAR_HEIGHT,
+    window.innerHeight - panelRect.height - margin,
   );
   return { top, left };
 }

@@ -17,7 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Verified
 - `pnpm install && pnpm -r build` (bundle budget clean) + `pnpm test` (108 files, 821 tests green — including the token-drift gate at its widened seam and the theme-contrast suite over the tinted ladders). The Go gate cannot run on this host (no Go toolchain installed); the release workflow's image build compiles the untouched server as the authoritative check.
 
-## [Unreleased]
+## [3.1.27] - 2026-12-11
+
+### Added
+- **Track-list cover thumbnails:** song tables, Tracks, search results, artist pages, the playback queue, and genre/year/composer/label lists now show decorative album art inside the title cell after the track number. Album detail opts out to avoid repeating the header artwork.
+
+### Fixed
+- **Full UI/UX audit remediation:** dialog autofocus now lands on the intended form field and restores the invoker; context menus restore focus from non-focusable card wrappers; the mobile account menu and artist cards have meaningful accessible names and valid interactive structure; compact raw controls meet the 48px touch floor; Home, the player, and Now Playing reflow at enlarged text sizes; Settings → About no longer clips at tablet width; Tracks, Admin, Organize, Settings, and Statistics use logical heading levels; plain-link focus is consistently visible; hub routes have distinct document titles; and the top-bar brand remains stable while its controls wrap safely at enlarged text sizes.
 
 ### Changed
 - **CI/CD: `:nightly` now publishes on every shippable push to `main`** (`publish-docker.yml`, the fleet per-push pattern): a thin gate (`pnpm -r build` + token-drift check) runs before buildx moves `:nightly`, with `cancel-in-progress` coalescing rapid merges and a `workflow_dispatch` (main-only guard) for on-demand rebuilds. The `nightly-docker.yml` cron now owns only the immutable `nightly-YYYYMMDD` dated snapshots (no longer claims the moving `:nightly` name or `sha-*` tags), so a redeploy after a merge always pulls the merged code.
@@ -522,7 +528,8 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.26...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.27...HEAD
+[3.1.27]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.27
 [3.1.26]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.26
 [3.1.25]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.25
 [3.1.24]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.24

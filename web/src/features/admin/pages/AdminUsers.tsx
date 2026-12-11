@@ -27,9 +27,9 @@ export function AdminUsers({ user }: { user: User }) {
         {error && !create.open && !edit.editingUser && <p className="text-sm text-error" role="alert">{error}</p>}
 
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-on-surface-variant">
+          <h2 className="text-sm font-medium text-on-surface-variant">
             {users.length} user{users.length === 1 ? '' : 's'}
-          </h3>
+          </h2>
           <Button onClick={create.openCreate}>Add User</Button>
         </div>
 

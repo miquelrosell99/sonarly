@@ -4,7 +4,7 @@ import { SongTable, SONG_COLUMN_CONFIG_KEY } from './SongTable.js';
 import { COLUMN_CONFIG_STORAGE_KEY } from '../../../hooks/useColumnConfig.js';
 
 const songs = [
-  { id: '1', title: 'Alpha', artistName: 'Artist A', albumName: 'Album A', duration: 180 },
+  { id: '1', title: 'Alpha', artistName: 'Artist A', albumName: 'Album A', duration: 180, coverArt: 'track-cover', albumCoverArt: 'album-cover' },
   { id: '2', title: 'Beta', artistName: 'Artist B', albumName: 'Album B', duration: 240 },
 ];
 
@@ -23,6 +23,19 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+});
+
+describe('SongTable track covers', () => {
+  it('renders decorative thumbnails in title cells and suppresses them for album context', () => {
+    const { container } = renderTable();
+    const images = container.querySelectorAll('img');
+    expect(images).toHaveLength(1);
+    expect(images[0].getAttribute('src')).toBe('/api/cover-art/album-cover');
+    expect(images[0].getAttribute('alt')).toBe('');
+
+    const { container: albumContext } = renderTable({ showCover: false });
+    expect(albumContext.querySelectorAll('img')).toHaveLength(0);
+  });
 });
 
 describe('SongTable column configurator', () => {

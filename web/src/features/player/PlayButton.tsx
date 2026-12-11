@@ -115,7 +115,7 @@ function PlayButtonContent({
       <button
         {...baseProps}
         className={cn(
-          'group icon-btn relative flex h-11 w-11 items-center justify-center rounded-full bg-primary text-on-primary transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40',
+          'group icon-btn relative flex h-11 w-11 items-center justify-center rounded-full bg-primary text-on-primary transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
           className,
         )}
         onClick={handleClick}
@@ -137,7 +137,7 @@ function PlayButtonContent({
       <button
         {...baseProps}
         className={cn(
-          'group relative inline-flex h-6 w-6 items-center justify-center text-primary transition hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+          'group relative inline-flex h-6 w-6 items-center justify-center text-primary transition hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
           className,
         )}
         onClick={handleClick}
@@ -158,7 +158,7 @@ function PlayButtonContent({
     <button
       {...baseProps}
       className={cn(
-        'btn group relative inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-40',
+        'btn group relative inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:min-h-12',
         className,
       )}
       onClick={handleClick}

@@ -113,7 +113,7 @@ Implementation: `web/src/hooks/useDominantColor.ts` samples cover art via an off
 ### Buttons
 
 - **Primary:** the catalog `Button` (`web/src/components/ui/button.tsx`) — corner-full pill radius (`rounded-button` token, 9999px fleet-wide per the ruling), accent background, ground-colored label.
-- **Register:** a borderless weight ladder: no visible border on any variant — accent fill > neutral fills > ghost > soft-danger wash. Danger rests on the translucent `error-soft` wash with error text and escalates to the solid error fill on hover. An invisible 48px hit-area overlay rides every button (the M3 touch floor without stretching compact rows).
+- **Register:** a borderless weight ladder: no visible border on any variant — accent fill > neutral fills > ghost > soft-danger wash. Danger rests on the translucent `error-soft` wash with error text and escalates to the solid error fill on hover. An invisible 48px hit-area overlay rides every button (the M3 touch floor without stretching compact rows). Isolated raw compact controls reuse the `.hit-area` utility; adjacent toggles and reorder controls use actual 48px boxes on coarse pointers so their targets never overlap.
 
 ### Cards
 

@@ -8,12 +8,12 @@ The app is a full-height shell with four regions:
 
 - **Sidebar (left).** Navigation (Home, Albums, Tracks, Album Artists, Artists, Genres, Years, Composers, Labels), the library selector at the top when multiple libraries exist, and your playlists (right-click or long-press a playlist for play/shuffle/edit/share/delete). On narrow screens the sidebar becomes a drawer opened from the top bar.
 - **Top bar.** Logo/wordmark, the search box, and the user menu (statistics, upload, settings, logout). It stays minimal; navigation lives in the sidebar.
-- **Main area.** The scrollable content region. Every page renders here; a "skip to content" link is the first focus stop.
-- **Player bar (bottom, persistent).** Full-width progress scrubber, album thumbnail, centered transport (previous, play/pause, next, shuffle, repeat), and volume plus track actions on the right. Expanding it opens the Now Playing overlay — a large hero with the cover, favorite/rating controls, and Queue / Lyrics tabs.
+- **Main area.** The scrollable content region. Every page renders here; a "skip to content" link is the first focus stop. Hub routes and detail pages carry distinct document titles for browser tabs, history, and screen-reader orientation.
+- **Player bar (bottom, persistent).** Full-width progress scrubber, album thumbnail, centered transport (previous, play/pause, next, shuffle, repeat), and volume plus track actions on the right. On compact screens the controls stack and wrap with a content-driven height so enlarged text remains readable. Expanding the bar opens the Now Playing overlay — a large hero with the cover, favorite/rating controls, and Queue / Lyrics tabs.
 
 ## Design language in practice
 
-- **Modes.** Light (archival paper), dark (Archive Ink), and OLED themes (Settings → Appearance). OLED keeps a pure-black ground with warm-tinted surfaces. The default accent is Echo Copper, the Signal Archive brand signal; nine other palette accents are user-overridable.
+- **Modes.** Light (archival paper), dark (Archive Ink), and OLED themes (Settings → Appearance). OLED keeps a pure-black ground with warm-tinted surfaces. The default accent is Echo Copper, the Signal Archive brand signal; five curated accents are available.
 - **Ambient color.** The player chrome tints itself from a muted dominant color sampled from the current album art — a gradient line above the player bar and a soft background wash. It is subtle by design; it never competes with the artwork.
 - **Typography.** Bricolage Grotesque for display and UI text (page titles, the player track title, labels, buttons), IBM Plex Mono for durations, counters, timestamps, and catalogue metadata.
 - **Surfaces.** Rounded cards with soft shadows for artwork; muted text for navigation; a thin accent indicator on the active sidebar item. Components use the design tokens (`--md-sys-color-background`, `--md-sys-color-surface`, `--md-sys-color-primary`, …), not raw colors.
@@ -34,7 +34,7 @@ Light-mode variants: [img/screenshots/light/](img/screenshots/light/).
 
 ## States
 
-- **Loading.** Pages render skeletons shaped like the content (grid, list, or detail skeletons) instead of spinners, so layout does not jump when data arrives.
+- **Loading.** Lazy routes render content-shaped skeletons after a 300ms delay; list queries use a delayed spinner and status message. Fast loads do not flash either treatment, and failed requests end in a retryable error state.
 - **Empty.** Empty states say what is missing and offer the next action — e.g. a "Clear filters" button on a filtered-to-nothing list, or an upload pointer on an empty library. Copy is sentence case and plain.
 - **Errors.** Errors say what happened and what to do: page-level errors render through the same state component with a retry action, and a full "Could not reach the server" screen offers Try again. If the session expires, the app bounces you to login.
 - **Job feedback.** Background work (scans, ingest, organize) reports through the events feed, so long-running admin operations show progress without blocking navigation.

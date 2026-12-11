@@ -36,7 +36,7 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
       aria-hidden={!active || undefined}
       className="relative z-10 flex w-full min-w-0 shrink-0 flex-col gap-4 md:flex-row md:items-start md:gap-6"
     >
-      <div className="w-40 shrink-0 overflow-hidden rounded-card sm:w-52 md:w-64 lg:w-72">
+      <div className="w-full max-w-40 shrink-0 overflow-hidden rounded-card sm:w-52 sm:max-w-52 md:w-64 md:max-w-64 lg:w-72 lg:max-w-72">
         <CoverArt
           coverArt={album.coverArt}
           alt={`Cover art for ${album.name}`}

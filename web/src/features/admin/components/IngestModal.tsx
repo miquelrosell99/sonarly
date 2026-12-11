@@ -106,7 +106,7 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
         <div className="space-y-8">
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-medium">Recent runs</h4>
+              <h3 className="text-sm font-medium">Recent runs</h3>
               <Button
                 variant="danger"
                 onClick={() => setConfirmClearOpen(true)}

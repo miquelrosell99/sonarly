@@ -36,7 +36,7 @@ export function SectionCard({
     >
       <div className="mb-4 flex items-center gap-2">
         <Icon name={icon} size={20} className="text-on-surface-variant" />
-        <h3 className="font-display text-lg font-semibold tracking-tight text-on-surface">{title}</h3>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-on-surface">{title}</h2>
       </div>
       {children}
     </section>

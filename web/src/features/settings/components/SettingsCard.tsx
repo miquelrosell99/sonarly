@@ -21,7 +21,7 @@ export function SettingsCard({ icon, title, description, actions, children }: Se
             {icon && (
               <Icon name={icon} size={18} className="shrink-0 text-on-surface-variant" aria-hidden />
             )}
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-on-surface-variant">{title}</h3>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-on-surface-variant">{title}</h2>
           </div>
           {description && <p className="mt-1 text-sm text-on-surface-variant">{description}</p>}
         </div>

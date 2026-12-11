@@ -43,7 +43,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
       >
         <div className="flex items-center justify-between gap-2 border-b border-outline px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <h3 id="synced-lyrics-title" className="font-display text-lg font-semibold">Synced Lyrics</h3>
+            <h2 id="synced-lyrics-title" className="font-display text-lg font-semibold">Synced Lyrics</h2>
             <p className="truncate text-sm text-on-surface-variant">{title}{artistName ? ` • ${artistName}` : ''}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
