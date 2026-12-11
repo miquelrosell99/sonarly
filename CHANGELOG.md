@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.26] - 2026-12-11
+
 ### Fixed
 - **Dark and OLED themes: cream ground under near-white text (login visibility).** The tinted shadcn surface aliases for light mode sat in a second `:root` block *after* `[data-theme='dark']` inside `@layer base`; with equal specificity, source order made the light cream `--background`/`--card` override the dark ladder while dark-mode text stayed near-white (~1.1:1 contrast). Light tinted aliases now live in the first `:root` block so dark overrides them, `[data-oled='true']` emits its untinted static surface aliases, and `theme-contrast.test.ts` resolves the full cross-block cascade across all modes and accents against WCAG AA.
 
@@ -516,7 +518,9 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.24...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.26...HEAD
+[3.1.26]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.26
+[3.1.25]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.25
 [3.1.24]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.24
 [3.1.12]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.12
 [3.1.11]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.11
