@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **CI/CD: `:nightly` now publishes on every shippable push to `main`** (`publish-docker.yml`, the fleet per-push pattern): a thin gate (`pnpm -r build` + token-drift check) runs before buildx moves `:nightly`, with `cancel-in-progress` coalescing rapid merges and a `workflow_dispatch` (main-only guard) for on-demand rebuilds. The `nightly-docker.yml` cron now owns only the immutable `nightly-YYYYMMDD` dated snapshots (no longer claims the moving `:nightly` name or `sha-*` tags), so a redeploy after a merge always pulls the merged code.
+- **Fleet skills consolidated:** `rosellramos-coding-standards` merged into `app-development` (coding constitution + required per-push `:nightly` rule for deployed self-hosted apps) and `rosellramos-design-system` renamed to `design-system`; project skills, docs, and live code comments updated.
+
 ## [3.1.26] - 2026-12-11
 
 ### Fixed

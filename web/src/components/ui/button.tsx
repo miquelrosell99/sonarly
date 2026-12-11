@@ -1,4 +1,4 @@
-// shadcn catalog copy, NORMALIZED per rosellramos-design-system
+// shadcn catalog copy, NORMALIZED per design-system
 // components/shadcn-bridge.md (checklist run at add time):
 //   - theme-key utilities only; the drift gate bans the legacy accent/muted
 //     class stems, so hover/highlight refs cite the app's verified hover

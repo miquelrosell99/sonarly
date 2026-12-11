@@ -80,6 +80,12 @@ docker compose up -d         # recreates with the new image, migrates in place
 
 If you build from source, rebuild the image and `up -d` (note: tagging your local build with an existing registry tag shadows the registry image until the next `pull`).
 
+### Image channels
+
+- **`:latest`** — latest stable `v*` release only (prereleases never move it). The default in `docker/compose.yaml.example`.
+- **`:nightly`** — published automatically on every push to `main` that touches shippable source (`publish-docker.yml`, behind a thin build/typecheck/drift gate). Deployments tracking `:nightly` (with Komodo `auto_update`) receive merged changes within minutes, without waiting for a daily cron.
+- **`nightly-YYYYMMDD`** — immutable daily snapshot published by the scheduled `nightly-docker.yml` cron. Pin this tag (or an older semver tag) when you want a fixed, roll-back-able version instead of the moving `:nightly` channel.
+
 ## Backup and rollback
 
 **Backup** — copy the data folder while the database is consistent:

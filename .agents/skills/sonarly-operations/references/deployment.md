@@ -8,9 +8,10 @@ template `docker/compose.yaml.example`.
 1. Back up first (`references/backups.md`) — migrations run automatically at
    container start and are forward-only.
 2. The live stack tracks the `:nightly` channel
-   (`ghcr.io/miquelrosell99/sonarly:nightly` — the scheduled CI build of
-   main's head), so pulling is enough. Rollback / hold a version = pin an
-   explicit `nightly-YYYYMMDD` or short-SHA tag in the compose file.
+   (`ghcr.io/miquelrosell99/sonarly:nightly` — published per push to `main`
+   by `publish-docker.yml` once the thin gate passes), so pulling is enough.
+   Rollback / hold a version = pin an explicit `nightly-YYYYMMDD` or older
+   semver tag in the compose file.
 3. Redeploy from the live stack location (below), then confirm healthy
    (`references/health-checks.md`) + `docker logs sonarly` shows migrations
    applied (ledger `schema_migrations`).
@@ -24,8 +25,8 @@ the tracked template is `docker/compose.yaml.example`), and the live
 database + ingest live in the same folder (`config/sonarly/...`) via
 absolute `SONARLY_DATA_DIR`/`SONARLY_INGEST_PATH` in `.env`. Checkouts stay
 off the prod host — development happens on the desktop host. Update = merge
-to main, let the scheduled nightly publish, and Komodo `auto_update`
-redeploys; the manual path from the stacks folder:
+to main, wait for `publish-docker.yml` to move `:nightly` (`gh run watch`),
+and Komodo `auto_update` redeploys; the manual path from the stacks folder:
 
 ```sh
 cd /etc/periphery/stacks/sonarly && docker compose pull && docker compose up -d
@@ -35,8 +36,8 @@ Komodo's Redeploy is an optional equivalent (the stack's run directory is
 the stacks folder; it pulls `:nightly` too) — not required, and no longer
 the prescribed path (owner ruling 2026-10-28: the compose path is the
 standard; owner 2026-11-16: `auto_update` is ON, so the channel moves
-hands-off). Rollbacks pin an explicit `nightly-YYYYMMDD` / short-SHA /
-semver tag in the compose file.
+hands-off). Rollbacks pin an explicit `nightly-YYYYMMDD` or semver tag in
+the compose file.
 
 ### Fresh host (no live stack)
 
@@ -85,7 +86,9 @@ Compose-level: `SONARLY_PORT`, `PUID`/`PGID`, `LIBRARY_MUSIC`, build-arg
 ## Image tags
 
 A pushed `v*` tag publishes `:vX.Y.Z`, `:X.Y.Z`, `:X.Y`, `:latest` to
-`ghcr.io/miquelrosell99/sonarly`. The live stack tracks the `:nightly`
-channel (scheduled main build) for upgrades; rollbacks pin an explicit
-`nightly-YYYYMMDD`, short-SHA, or older semver tag. Never re-tag; next
-patch instead.
+`ghcr.io/miquelrosell99/sonarly`. A push to `main` touching shippable source
+(`server/**`, `web/**`, `docker/**`, lockfile) runs `publish-docker.yml`
+(thin gate: web build + token drift) and moves `:nightly`; the nightly cron
+publishes the immutable `nightly-YYYYMMDD` snapshot. The live stack tracks
+`:nightly` for upgrades; rollbacks pin an explicit `nightly-YYYYMMDD` or
+older semver tag. Never re-tag; next patch instead.

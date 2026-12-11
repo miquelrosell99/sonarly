@@ -1,5 +1,5 @@
 // Bridge fixture spec — proves the shadcn bridge COMPUTED-BEHAVIORALLY, not
-// just by token reference (rosellramos-design-system components/shadcn-bridge.md
+// just by token reference (design-system components/shadcn-bridge.md
 // "CI fixture"). Adapted from the skill's assets/templates/bridge-fixture.spec.ts
 // template to sonarly's canonical seam and registers:
 //   - the appearance seam is the data-attribute trio (data-theme /

@@ -41,7 +41,7 @@ export default {
         popover: '8px',
       },
       colors: {
-        /* Canonical Material You roles (rosellramos-design-system law/spec.md
+        /* Canonical Material You roles (design-system law/spec.md
            §2; Single-track alignment). Values are
            HSL triplets in src/index.css, consumed as hsl(var(--role) /
            <alpha-value>). Cite the role, never a hue.

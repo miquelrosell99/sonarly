@@ -10,11 +10,11 @@ whenToUse: When deploying or upgrading the Sonarly stack, or when it is unhealth
 Production stack = one all-in-one container. The live deployment is the
 gitignored repo-root `compose.yaml` + `.env` (host-local artifacts, never
 committed, enforced by the
-`rosellramos-coding-standards` skill); the tracked template is
+`app-development` skill); the tracked template is
 `docker/compose.yaml.example` (fresh hosts copy it to the repo root). The
-image is prebuilt (`ghcr.io/miquelrosell99/sonarly:nightly` — the scheduled
-CI build of main's head, also tagged with the date and the short commit SHA;
-host port
+image is prebuilt (`ghcr.io/miquelrosell99/sonarly:nightly` — published per
+push to `main` by `publish-docker.yml` behind a thin gate; immutable
+`nightly-YYYYMMDD` daily snapshots come from `nightly-docker.yml`; host port
 `${SONARLY_PORT:-4533}` → app `:3000`); the fleet host's data
 (SQLite DB under `./config/sonarly/data` by default, ingest drop folder,
 library bind per `.env`) overrides the bind via `SONARLY_DATA_DIR` /
@@ -49,7 +49,7 @@ by rescan (playlists/ratings are NOT — they live in the DB).
    `users.subscript_password_encrypted` (AES-256-GCM) and signs cookies;
    rotation logs everyone out and breaks every Subsonic client's stored
    password.
-5. **The live deployment lives at the fleet stacks folder; neither it nor the data lives in a checkout** (owner 2026-11-16 fleet shape; the 2026-10-22 collapse-into-the-checkout was reverted). The live `compose.yaml` + `.env` are gitignored host-local artifacts at `/etc/periphery/stacks/sonarly/` on the fleet host; the repo ships `docker/compose.yaml.example` + `.env.example` only. Komodo manages the stack (run directory = the stacks folder, `auto_update` ON) and tracks `:nightly` (no `build:` in the live file; redeploys are `pull && up -d`, rollbacks pin an explicit `nightly-YYYYMMDD` / short-SHA / semver tag). The live DB and ingest folder bind from the same folder via `SONARLY_DATA_DIR` / `SONARLY_INGEST_PATH` (absolute paths) in `.env`. Operate the stack from the stacks folder (or Komodo Redeploy); development happens on the desktop host, not the fleet host. Never tag a local build with a registry tag — it shadows the registry image until the next pull.
+5. **The live deployment lives at the fleet stacks folder; neither it nor the data lives in a checkout** (owner 2026-11-16 fleet shape; the 2026-10-22 collapse-into-the-checkout was reverted). The live `compose.yaml` + `.env` are gitignored host-local artifacts at `/etc/periphery/stacks/sonarly/` on the fleet host; the repo ships `docker/compose.yaml.example` + `.env.example` only. Komodo manages the stack (run directory = the stacks folder, `auto_update` ON) and tracks `:nightly` (no `build:` in the live file; redeploys are `pull && up -d`, rollbacks pin an explicit `nightly-YYYYMMDD` or semver tag). The live DB and ingest folder bind from the same folder via `SONARLY_DATA_DIR` / `SONARLY_INGEST_PATH` (absolute paths) in `.env`. Operate the stack from the stacks folder (or Komodo Redeploy) on the fleet host — prod never runs on the dev workstation; development happens on the desktop host. Never tag a local build with a registry tag — it shadows the registry image until the next pull.
 6. **Never re-tag; same-day fix = next patch.** Tags are immutable releases.
 7. **Fleet-agnostic artifacts** — never hardcode host names, IPs, or tailnet
    names; write `<host>`, `<tailnet>`, `<lan-ip>` or "the fleet host". Real

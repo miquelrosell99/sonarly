@@ -1,0 +1,121 @@
+# Publish Docker image (per-push nightly) — fleet CD pattern (Notees precedent).
+#
+# Every push to main that touches shippable source moves `:nightly` so a host
+# tracking the channel (or Komodo auto_update) gets the merged slice as soon as
+# the publish run is green. Docs-only pushes never trigger a build (the `paths:`
+# filter). A burst of merges coalesces into one build at the newest head
+# (concurrency cancels the stale build before the push step — buildx pushes only
+# the finished manifest).
+#
+# The publish is GATED on the thin tier only (web build + typecheck + bundle
+# budget + token drift) — the full web/server suites ride the local pre-landing
+# gate and ci.yml's nightly cron. NEVER publishes `:latest` (stable v* releases
+# only, release-docker.yml) and never claims the dated snapshots (the
+# nightly-docker.yml cron owns `nightly-YYYYMMDD`). Manual dispatch rebuilds
+# `:nightly` from main on demand.
+name: Publish Docker image (per-push nightly)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "web/**"
+      - "docker/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/publish-docker.yml"
+  workflow_dispatch:
+    inputs:
+      git-ref:
+        description: 'Ref to build — must be the default branch (main)'
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-docker
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Fail loudly on a dispatch of a non-default-branch ref
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.git-ref != github.event.repository.default_branch }}
+        run: |
+          echo "::error::Nightly is the default branch's head — dispatches must target main (pass the branch name, not a SHA or tag)."
+          exit 1
+
+  gate:
+    needs: guard
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.git-ref || github.ref }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (tsc + vite + bundle budget)
+        run: pnpm -r build
+
+      - name: Design-token drift check
+        working-directory: web
+        run: node scripts/token-drift.mjs
+
+  docker:
+    needs: [guard, gate]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.git-ref || github.ref }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=nightly
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SONARLY_VERSION=nightly-${{ github.sha }}
+          cache-from: type=gha,scope=sonarly
+          cache-to: type=gha,mode=max,scope=sonarly

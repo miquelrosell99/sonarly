@@ -6,7 +6,7 @@
   :root {
     color-scheme: light;
     /* Signal Archive light theme expressed as canonical Material You color
-       roles (rosellramos-design-system law/spec.md §2; full single-track alignment, no legacy-name aliases).
+       roles (design-system law/spec.md §2; full single-track alignment, no legacy-name aliases).
        Values are the Signal Archive identity, byte-identical to the
        pre-migration tokens (register: .agents/design-overrides.md; canonical
        doc: docs/design-language.md). Triplets: consumed as
@@ -321,7 +321,7 @@
     --input: hsl(30 5% 18%);
   }
 
-  /* shadcn catalog alias layer (rosellramos-design-system rulings.mjs
+  /* shadcn catalog alias layer (design-system rulings.mjs
      ALIAS_LAYER, components/shadcn-bridge.md), split by the 2026-12-09
      ruling ("one seed, whole scheme"):
      - The PASSTHROUGH keys (primary, secondary, accent, destructive, ring)

@@ -1,14 +1,14 @@
 # Design Overrides Register — Sonarly
 
-Documented deviations from the [RosellRamos design system](/root/.agents/skills/rosellramos-design-system/SKILL.md). Contract: `rosellramos-design-system/references/overrides.md` — an undocumented deviation is drift; a documented one is a decision. Newest first; write the entry in the same pass as the deviation it records.
+Documented deviations from the [RosellRamos design system](~/.agents/skills/design-system/SKILL.md). Contract: `design-system/references/overrides.md` — an undocumented deviation is drift; a documented one is a decision. Newest first; write the entry in the same pass as the deviation it records.
 
 ## Identity (adoption decisions)
 
-Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's hue direction, default theme, brand accent, and type stack are decided once at adoption. They are decisions, not deviations: the audit treats a registered identity as PASS-with-note. Full documentation lives in `docs/design-language.md` (the Signal Archive identity, adopted 2026-10-07; kit at `brand-identity/sonarly/kit/B/`).
+Recorded per `design-system/identity/procedure.md` — the palette's hue direction, default theme, brand accent, and type stack are decided once at adoption. They are decisions, not deviations: the audit treats a registered identity as PASS-with-note. Full documentation lives in `docs/design-language.md` (the Signal Archive identity, adopted 2026-10-07; kit at `brand-identity/sonarly/kit/B/`).
 
 ### Identity — palette: warm
 
-- **Rule**: `rosellramos-design-system/law/constitution.md` default 2 "Monochrome surfaces on a deliberate ground" — surfaces and text derive from ONE hue direction (warm / cold / neutral), chosen per app at adoption and recorded here.
+- **Rule**: `design-system/law/constitution.md` default 2 "Monochrome surfaces on a deliberate ground" — surfaces and text derive from ONE hue direction (warm / cold / neutral), chosen per app at adoption and recorded here.
 - **Decision**: **Warm.** Ground `--md-sys-color-background` (legacy `--bg-primary`) `#EEECE6` (light, archival paper) / `#171513` (dark, Archive Ink) / `#000000` (OLED); text `--md-sys-color-on-surface` `#231A11` / `#F4F3F1`; surfaces `--md-sys-color-surface` `#FFFFFF` / `#322920` near-neutral-warm; hover `--md-sys-color-surface-container-high` `#E4E2DC` / `#493F35`; hairline `--md-sys-color-outline(-variant)` `#CFCBC1` / `#5D534A` (exact values in `web/src/index.css` theme blocks and `docs/design-language.md` "Color tokens").
 - **Rationale**: The Signal Archive identity — a warm archival paper stage by day, a warm ink dark room by night, so album artwork (the actual content) stays the hero. Canonical doc: `docs/design-language.md` (aesthetic recipe + color-token table).
 - **Scope**: global — all three theme modes.
@@ -17,7 +17,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Identity — default theme: Auto (follow system)
 
-- **Rule**: `rosellramos-design-system/law/constitution.md` default 1 "Themes ship complete" — "Which theme is the default is a per-app identity decision — dark-first is common in the fleet, not law."
+- **Rule**: `design-system/law/constitution.md` default 1 "Themes ship complete" — "Which theme is the default is a per-app identity decision — dark-first is common in the fleet, not law."
 - **Decision**: **Auto.** `web/src/stores/themeStore.ts` boots with `themeMode: 'auto'` and resolves against `prefers-color-scheme` (light/dark), persisting the resolved value; OLED is opt-in only. The `index.html` pre-paint bootstrap mirrors the same defaults.
 - **Rationale**: A music library is used around the clock; matching the system respects the user's environment without a first-run forced choice. Owner never ruled dark-first for sonarly.
 - **Scope**: global — the appearance seam default (Settings → Appearance can still pin light/dark/OLED per user).
@@ -26,7 +26,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Identity — brand accent: Echo Copper
 
-- **Rule**: `rosellramos-design-system/law/constitution.md` default 4 "One functional accent active at a time, from a small curated picker" — the brand accent is a per-app identity decision made at adoption; there is no fleet default hue.
+- **Rule**: `design-system/law/constitution.md` default 4 "One functional accent active at a time, from a small curated picker" — the brand accent is a per-app identity decision made at adoption; there is no fleet default hue.
 - **Decision**: **Echo Copper**, the brand's single signal: seed pair `#9B541C` (light, `--accent-copper: 26 69% 36%` → `[data-accent='copper']`) / `#DB8342` (dark + OLED, `25 68% 56%`). Picker ships the curated five(commit `65b154d`): Copper (default), Monochrome (the seed follows `--md-sys-color-on-surface`), Green, Purple, Blue. Saturated hues lighten on dark/OLED grounds so the ground-colored `--md-sys-color-on-primary` label keeps WCAG AA.
 - **Rationale**: "One stamp of colour" on the archival paper — Echo Copper is the signal nobody on the streaming shelf owns (rejected alternative: blue-family category code; `docs/design-language.md` "Rejected alternatives"). Superseding the launch-day monochrome default.
 - **Scope**: global — the accent seam (`[data-accent]` blocks + the `--accent-*` picker ramp vars, `web/src/index.css`).
@@ -35,7 +35,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Identity — type stack: Bricolage Grotesque + IBM Plex Mono
 
-- **Rule**: `rosellramos-design-system/law/constitution.md` default 5 "Typography: sans for chrome" — UI chrome in a grotesque sans (Instrument Sans or Bricolage Grotesque); monospace only for code/data.
+- **Rule**: `design-system/law/constitution.md` default 5 "Typography: sans for chrome" — UI chrome in a grotesque sans (Instrument Sans or Bricolage Grotesque); monospace only for code/data.
 - **Decision**: **Bricolage Grotesque** (variable, opsz `10..96`) for display + body/UI — 600 display/headings/wordmark, 400/500 labels/lists/captions; **IBM Plex Mono** (400/500) for data — durations, counters, timestamps, catalogue metadata. Tailwind: `font-display` / `font-sans` / `font-mono` (`web/tailwind.config.js`).
 - **Rationale**: A catalogue's typographic discipline is half the Signal Archive identity; Bricolage's optical-size axis gives headings and the wordmark the same voice. Canonical doc: `docs/design-language.md` "Typography".
 - **Scope**: global.
@@ -46,7 +46,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### shadcn catalog adoption — button radius (SUPERSEDED 2026-10-19: fleet corner-full ruling applied)
 
-- **Rule**: `rosellramos-design-system/law/spec.md` shape scale (M3 values refresh): **buttons are corner-full (9999px)** across the fleet.
+- **Rule**: `design-system/law/spec.md` shape scale (M3 values refresh): **buttons are corner-full (9999px)** across the fleet.
 - **Original decision** (2026-10-19 catalog migration): the normalized shadcn catalog (commit `b01253a`) kept sonarly's **registered 16px button shape** (`rounded-button` in `web/tailwind.config.js`; the `.btn` register in `web/src/index.css`) instead of the fleet's corner-full ruling, flagging it for the owner rather than applying it silently.
 - **Supersession** (same day, owner order "full alignment, no shortcuts"): the owner ordered the ruling applied — sonarly's buttons flipped to corner-full in one token change (`rounded-button` 16px → 9999px, commit `30e8ba8`); the `.btn-pill` Login exception was absorbed (its pill is now the fleet default, class removed). Login surface and bridge-fixture captures at 1440/390 verified: every catalog button computes 9999px, no component assumed 16px, no scoped exception was needed. The bridge spec (`web/e2e/bridge-fixture.spec.ts`) now asserts the corner-full radius computed-behaviorally. The `rounded-full` circular-controls convention entry below is unchanged (it already was 9999px).
 - **Ruled**: 2026-10-19 catalog migration (original entry); superseded by the fleet ruling the same day on the owner's order.
@@ -54,7 +54,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Overlay authority — the app Modal stack owns dialogs; Radix catalog overlays for new surfaces
 
-- **Rule**: `rosellramos-design-system/components/shadcn-bridge.md` checklist #8 "ONE overlay/Escape authority": reconcile the app's overlay manager with Radix's built-in overlay/focus-trap/Escape — pick one authority.
+- **Rule**: `design-system/components/shadcn-bridge.md` checklist #8 "ONE overlay/Escape authority": reconcile the app's overlay manager with Radix's built-in overlay/focus-trap/Escape — pick one authority.
 - **Decision**: The migration attempted porting `web/src/components/ui/Modal.tsx` onto the Radix Dialog primitives; it surfaced an unbridgeable contract conflict and was **reverted with the app implementation kept** (same-day attempt, not committed). The conflict: sonarly legitimately stacks INDEPENDENT sibling modals (a `ConfirmModal` over an edit `Modal` — the FF11 scenario) and its contract keeps the underneath layer fully accessible while the top is open (see `SyncedLyricsEditor.test.tsx` "Not applied before confirming"); Radix modal semantics hide everything outside the topmost dialog from the accessibility tree, and two sibling modal roots each hide the other — no stacking arrangement preserves the contract. Per the notees precedent (app overlay stack owns Escape; Radix's built-in disabled), **the app's Modal remains the dialog authority**; the normalized catalog `dialog`/`alert-dialog` (and the menu/popover/select/tooltip/command overlays, which carry no conflicting contract) are available for new surfaces. Migrating Modal to Radix remains possible only with a nested-dialog conversion of every sibling-stack call site.
 - **Scope**: dialog-class overlays only. The catalog's non-dialog overlays (dropdown/popover/select/tooltip/command) are live and canonical. `ConfirmModal` is governed by this entry: every call site can open over another modal (the FF11 sibling stack — e.g. ConfirmModal over an edit Modal in SyncedLyricsEditor), so it composes the app `Modal` for the overlay and the catalog `Button` for the actions; converting any call site to the Radix `alert-dialog` would split the confirm contract into two accessibility behaviors. The catalog `alert-dialog` remains available for new surfaces that never stack as siblings.
 - **Ruled**: 2026-10-19 catalog migration (attempt + reversion same session).
@@ -62,7 +62,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Single-track canonical token architecture (2026-10-19 migration)
 
-- **Rule**: `rosellramos-design-system/law/spec.md` §1 (three-tier token architecture: one token file owns every value; color system tokens carry `--md-sys-color-*` and the §2 role names), §2 (the complete color-role map), §3 (the seed model: `[data-accent]` presets set only the seed, everything else derives) — FULL alignment, no shortcuts, no legacy-name aliases.
+- **Rule**: `design-system/law/spec.md` §1 (three-tier token architecture: one token file owns every value; color system tokens carry `--md-sys-color-*` and the §2 role names), §2 (the complete color-role map), §3 (the seed model: `[data-accent]` presets set only the seed, everything else derives) — FULL alignment, no shortcuts, no legacy-name aliases.
 - **Decision**: Sonarly's web token file (`web/src/index.css`) was rebuilt on the canonical architecture in one single-track migration (commits `55e545b` tokens + rename, seam migration same day; the notees 2026-10-14 precedent). Every legacy role was re-expressed as a canonical role carrying the app's exact pre-migration values (byte-identical rendering; a rename, not a reskin): `--bg-primary` → `--md-sys-color-background`; `--fg-primary` → `--md-sys-color-on-surface` (+ `on-background`, same values); `--fg-secondary` and `--muted` → `--md-sys-color-on-surface-variant`; `--surface` → `--md-sys-color-surface`; `--surface-hover` → `--md-sys-color-surface-container-high` (the app's one neutral step-up surface owns the `-high` rung; `surface-container` rides the card surface for popovers/menus); `--rule` → `--md-sys-color-outline` AND `--md-sys-color-outline-variant` (one rule register for hairlines and interactive borders, both roles intentionally share the value); `--accent` (seed) → `--md-sys-color-primary`; `--danger` → `--md-sys-color-error`; `success`/`warning`/`info` keep their names as registered fleet semantic extensions. The 18-key prep alias layer was replaced by the canonical 20-key shadcn alias layer (`rulings.mjs` ALIAS_LAYER) — `--accent` is now the HOVER surface (`hover-overlay`) and `--muted` a container, the old name-collision deviation is resolved below. The derived primary family (`primary-container`/`on-primary-container`/`primary-hover`/`primary-pressed`, `error-container` pair) derives via `color-mix` per §3 and holds full colors (consumed raw, never `hsl()`-wrapped); state-layer overlays (`hover/focus/pressed-overlay`), `scrim`/`shadow`/`surface-tint` ship per §2/§4. The chart palette (`--chart-1…10`) stays a registered `--md-sys`-adjacent data extension consumed directly by canvas paints.
 - **Identity decisions recorded alongside the architecture** (values unchanged by the migration): the ground-colored-label contract — `--md-sys-color-on-primary` and `--md-sys-color-on-error` are bound to the `background` role via a `var()` chain, so accent/destructive fills carry ground-colored labels in every theme and accent; and the single-hue identity has no second accent family, so `secondary` rides the neutral ramp (`secondary-container` shares the `-high` step). The appearance seam is the canonical `data-theme` / `data-oled` / `data-accent` attribute trio (constitution default 1, ONE writer): `useTheme.apply()` in `web/src/stores/themeStore.ts` resolves through the one pure resolver `web/src/lib/appearance.ts::resolveAppearanceAttributes`, and the pre-paint inline bootstrap in `web/index.html` mirrors it verbatim — `web/src/appearance-bootstrap-parity.test.ts` executes both against a scenario matrix and fails the gate on drift (constitution ruling 2026-10-15 closure). The `.theme-*` / `.accent-*` class seam was removed entirely.
 - **Rationale**: the skill is the single structural source of truth; one architecture across the fleet, per-app identity only in values. Byte-identical output was the acceptance criterion: the warm ground (`#EEECE6`/`#171513`/`#000000`), Echo Copper accent, radii, elevation, and type stack are unchanged in computed values.
@@ -72,7 +72,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### shadcn alias layer — `--accent` / `--muted` name collisions (RESOLVED 2026-10-19)
 
-- **Rule**: `rosellramos-design-system/components/shadcn-bridge.md` "The alias mapping (what the generator emits)" — the alias layer defines all 20 shadcn theme keys as `var()` aliases of the role tokens, including `--accent` → hover overlay and `--muted` → surface container.
+- **Rule**: `design-system/components/shadcn-bridge.md` "The alias mapping (what the generator emits)" — the alias layer defines all 20 shadcn theme keys as `var()` aliases of the role tokens, including `--accent` → hover overlay and `--muted` → surface container.
 - **Original decision** (2026-10-19 prep pass): the app predated the md-sys role names, so the prep layer emitted 18 of 20 keys and deliberately did NOT redefine `--accent` (the brand seed app-wide) or `--muted` (the muted TEXT color); catalog refs were to be rewritten during per-component normalization.
 - **Resolution**: the single-track canonical migration (entry above) renamed every seed use to `--md-sys-color-primary` and every muted-text use to `--md-sys-color-on-surface-variant`, freeing both names. The canonical 20-key alias layer is now emitted verbatim: `--accent` = `--md-sys-color-hover-overlay` (shadcn's hover surface), `--muted` = `--md-sys-color-surface-container`, `--muted-foreground` = `--md-sys-color-on-surface-variant`. No catalog rewrites needed for these two keys.
 - **Review trigger**: a catalog component that cannot be normalized without a live reference to the old meanings (none expected).
@@ -96,7 +96,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### `rounded-full` pill convention (icon buttons, avatars, chips) (CONFIRMED 2026-10-26: circles, the notees precedent)
 
-- **Rule**: `rosellramos-design-system/references/tokens.md` shape scale — `corner-full` (9999px) owns "avatars, circular icon buttons, toggle thumbs, sliders"; the DS table has no square icon-button step.
+- **Rule**: `design-system/references/tokens.md` shape scale — `corner-full` (9999px) owns "avatars, circular icon buttons, toggle thumbs, sliders"; the DS table has no square icon-button step.
 - **Decision**: `rounded-full` (9999px) is the app's convention for circular controls and containers: icon buttons, avatars, the play button, chips, pager dots, and toggle pills. Every icon-only button across the app rides it — top bar, sidebar (the playlists-section collapse/all/create trio included), catalog `size="icon"`, player-transport ghosts, queue and row actions, card hover actions and star ratings, modal chrome buttons, the search-box filter toggle, settings-rail and view-mode toggles, rule-block actions.
 - **Ruling trail**: 2026-10-18 audit registered the convention; a same-day 2026-10-26 sweep squared every icon-only button to `rounded-item` on a misread of the owner's ask — the owner corrected it within the hour (hamburger screenshot vs the notees top bar): icon-only buttons are CIRCLES, "the correct pattern, skill should drink from it". The square detour was fully reverted and the remaining square icon-only buttons (sidebar, modal closes, view-mode toggles, etc.) converted to circles. The notees `Button` (shadcn catalog, `rounded-button` at every size including `icon`) is the reference implementation; the skill's law now states the register explicitly.
 - **Scope**: global convention — icon-only controls, avatars, and chips are circular; icon CHIPS that are emblems inside tinted squares (statistics rank/avatar chips, stat-card leading icons) are containers, not buttons, and stay `rounded-item`.
@@ -123,7 +123,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Card grid-item recipe (cover radius, hover zoom, hover fill, metadata size)
 
-- **Rule**: `rosellramos-design-system/references/audit-checklist.md` §5 grid-item anatomy — cover radius 12px, hover raises the item border hairline→outline (no shadow, no scale above 1.02), metadata 12px muted.
+- **Rule**: `design-system/references/audit-checklist.md` §5 grid-item anatomy — cover radius 12px, hover raises the item border hairline→outline (no shadow, no scale above 1.02), metadata 12px muted.
 - **Decision**: Sonarly cards (`web/src/components/Card.tsx`) use `rounded-card` (20px) covers with a `scale-105` hover zoom on the cover, a `bg-surface` full-item hover fill instead of a border raise, and 14px (`text-sm`) metadata.
 - **Rationale**: Canonical project doc `docs/design-language.md` documents exactly this anatomy ("Rounded-card (20px) cover art with a hover zoom"); the Signal Archive identity treats the cover as the card's visual anchor. The scale applies to the cover only, never the card frame, and no shadow is involved.
 - **Scope**: component — `Card.tsx` and surfaces rendered through it (all card grids).
@@ -141,7 +141,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Statistics hero 700 weight tier
 
-- **Rule**: `rosellramos-design-system/references/tokens.md` typography roles — 600 for titles/labels, one deliberate 700 tier at most.
+- **Rule**: `design-system/references/tokens.md` typography roles — 600 for titles/labels, one deliberate 700 tier at most.
 - **Decision**: The statistics hero number (`web/src/features/statistics/components/StatisticsView.tsx`, `text-5xl font-bold`) is the app's single 700 use, marked with an in-code comment.
 - **Rationale**: One high-impact data moment; the rest of the app is uniformly 600.
 - **Scope**: component — that one hero stat only.
@@ -150,7 +150,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Unlayered accent-override block in index.css
 
-- **Rule**: `rosellramos-design-system/law/spec.md` §1 token architecture (layered cascade).
+- **Rule**: `design-system/law/spec.md` §1 token architecture (layered cascade).
 - **Decision**: The `[data-accent]` accent-override rules in `web/src/index.css` are deliberately outside `@layer base` (comment in the file explains).
 - **Rationale**: Tailwind 3.4 intermittently drops small hand-written rule runs inside layers; unlayered CSS passes through untouched and beats `@layer base` in the cascade — exactly what an override wants.
 - **Scope**: global token file.
@@ -159,7 +159,7 @@ Recorded per `rosellramos-design-system/identity/procedure.md` — the palette's
 
 ### Off-grid breakpoint usages (`min-[640px]` / `min-[1280px]` / `min-[420px]`)
 
-- **Rule**: `rosellramos-design-system/references/tokens.md` breakpoints — 480 / 768 / 1024 / 1440.
+- **Rule**: `design-system/references/tokens.md` breakpoints — 480 / 768 / 1024 / 1440.
 - **Decision**: `web/tailwind.config.js` ships the spec grid (`sm 480 / md 768 / lg 1024 / xl 1440`). A finite set of usages keeps an explicit off-grid boundary instead: `min-[640px]`/`min-[1280px]` in `TopBar.tsx` and `StatisticsView.tsx` (documented in the config comment), and `min-[420px]` in `web/src/features/shell/TopBar.tsx:305` (wordmark) + `web/src/features/statistics/components/statistics-view/HeroStats.tsx` (hero-stat grid; was StatisticsView.tsx before the 2026-10-19 monolith split) — 420px exists so large phones (~430px CSS width) get the wordmark and a two-stat row that `sm:` (480px) would deny them.
 - **Rationale**: migrating the 640/1280 boundaries changes layout at 640–1024px / 1280–1440px widths and needs visual verification, not a blind find-replace; the 420px boundary is a deliberate large-phone floor below the spec's smallest step.
 - **Scope**: global, finite list — grep `min-\[640px\]|min-\[1280px\]|min-\[420px\]` before closing this entry.

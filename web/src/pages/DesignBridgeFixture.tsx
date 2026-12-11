@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '../components/ui/dialog.js';
 
-// Design-bridge fixture (rosellramos-design-system components/shadcn-bridge.md
+// Design-bridge fixture (design-system components/shadcn-bridge.md
 // "CI fixture"): mounts the NORMALIZED catalog components with data-fix hooks
 // so the Playwright spec (e2e/bridge-fixture.spec.ts) can assert computed
 // behavior — token resolution, contrast, interaction states, the accent seam

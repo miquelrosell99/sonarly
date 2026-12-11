@@ -31,7 +31,7 @@ user-facing `docs/development.md` / `docs/architecture.md`.
    automatically at container start. Update `docs/db-schema.md` in the same
    pass.
 2a. **The burden of proof rides every new test** (fleet law,
-   `rosellramos-coding-standards` → `references/testing-discipline.md`):
+   `app-development` → `references/testing-discipline.md`):
    a test names the regression it catches or it doesn't ship — no
    tautologies, no render-smoke, no auto-accepted snapshots, no coverage
    theater, no duplicate suites. The contract suites are load-bearing by
