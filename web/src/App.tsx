@@ -23,7 +23,7 @@ import { getShareToken } from './lib/shareToken.js';
 // Lazy so the Radix dialog chain the fixture mounts stays out of the entry
 // chunk (bundle budget) — the route is a CI/visual-QA surface, not user chrome.
 const DesignBridgeFixture = lazy(() =>
-  import('./pages/DesignBridgeFixture.js').then((m) => ({ default: m.default })),
+  import('./test/fixtures/DesignBridgeFixture.js').then((m) => ({ default: m.default })),
 );
 
 // FF2: every route is lazy so first paint only downloads the shell + the

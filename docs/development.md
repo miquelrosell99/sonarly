@@ -70,8 +70,8 @@ The request-parity and dual-run harnesses existed only during the 2026-09 server
 
 ## Conventions
 
-- The server is a Go **modular monolith**: one package per domain under `server/internal/modules/<name>/`, with small exported surfaces. Cross-module imports go through the owning module, never its internal files.
-- The web client is **feature-first**: pages and components live under `web/src/features/<name>/`; shared primitives under `web/src/components/` (+ `components/ui/`). Domain types live in `web/src/types/`.
+- The server is a Go **modular monolith**: one package per domain under `server/internal/modules/<name>/`, with small exported surfaces. Cross-module imports go through the owning module, never its internal files. Import rings are CI-gated (`pnpm test:gates`): platform packages under `server/internal/` never import `modules/`, and domain modules never import `modules/opensubsonic` (the outer `/rest` adapter).
+- The web client is **feature-first**: pages and components live under `web/src/features/<name>/`; shared primitives under `web/src/components/` (+ `components/ui/`). Domain types live in `web/src/types/`. Features belong to one of three module-boundary contexts (`playback`, `curation`, `system` in `scripts/gates/check-web-module-boundaries.mjs`): within-context and into-`shell` imports are free, and other cross-context imports must be listed in the gate's measured `ALLOWED_CROSS` baseline (CI-gated via `pnpm test:gates`).
 - UI conventions and the reusable component inventory: [agents/ui-components.md](../agents/ui-components.md), [agents/development-conventions.md](../agents/development-conventions.md).
 
 ## Making changes

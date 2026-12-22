@@ -10,6 +10,8 @@ Background work runs on a DB-backed job queue (`scan_jobs` with typed JSON paylo
 
 ### Module map (`server/internal/modules/`)
 
+Import rings (enforced by `scripts/gates/check-go-rings.mjs`, `pnpm test:gates`): platform packages (`internal/config`, `internal/db`, `internal/httpserver`, `internal/staticfs`, `internal/audio`, `internal/buildinfo`, …) never import `internal/modules/*`; domain modules never import `modules/opensubsonic`; `opensubsonic` is the outer adapter reaching inward. Web features are grouped into `playback`, `curation`, and `system` contexts enforced by `scripts/gates/check-web-module-boundaries.mjs` (cross-context edges beyond the measured `ALLOWED_CROSS` baseline fail; imports into the `shell` chrome feature are free).
+
 | Module | Responsibility |
 |---|---|
 | `system` | health probes (`/health`, `/healthz`, `/ready`) |

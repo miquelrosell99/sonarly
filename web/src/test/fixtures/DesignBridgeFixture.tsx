@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button } from '../components/ui/button.js';
+import { Button } from '../../components/ui/button.js';
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '../components/ui/dialog.js';
+} from '../../components/ui/dialog.js';
 
 // Design-bridge fixture (design-system components/shadcn-bridge.md
 // "CI fixture"): mounts the NORMALIZED catalog components with data-fix hooks

@@ -7,6 +7,7 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "test": "pnpm -r --no-bail test",
+    "test:gates": "node --test scripts/gates/*.test.mjs && node scripts/gates/check-go-rings.mjs && node scripts/gates/check-web-module-boundaries.mjs",
     "lint": "echo 'Linting not configured'"
   },
   "devDependencies": {

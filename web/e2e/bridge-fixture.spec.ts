@@ -11,7 +11,7 @@
 //   - the scrim is black at 60% (bg-black/60 convention; --md-sys-color-scrim
 //     carries the hue at full alpha)
 // The spec needs the dev server (baseURL below); the fixture page is
-// auth-free by design (web/src/pages/DesignBridgeFixture.tsx).
+// auth-free by design (web/src/test/fixtures/DesignBridgeFixture.tsx).
 import { test, expect } from '@playwright/test';
 
 const FIXTURE = '/__design-bridge-fixture';

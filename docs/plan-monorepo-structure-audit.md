@@ -6,6 +6,22 @@ area, dependency graph, ownership/god-files, dependency hygiene, test
 distribution, tooling/CI, docs, change coupling). Counting commands are
 recorded inline so every number is reproducible.
 
+Status (2026-12-22): cleanup items #1, #2, #4, #5, #6 landed on `main` with
+gates + `node --test` self-tests wired into CI (`pnpm test:gates`). Verified:
+web `build` (bundle budget), `pnpm test` (849 passed, 11 skipped), Go
+build/vet/full test suite in a `golang:1.23-alpine` + ffmpeg container, and
+token-drift gate. No release tag per §5. Corrections to S4:
+`tailwindcss-animate` is kept because
+its `animate-in`/`fade-in-*`/`zoom-in-*` utilities are used by the Radix
+overlay components (JS import count missed CSS utilities); `cmdk` was dropped
+together with its only importer, the unreferenced `components/ui/command.tsx`;
+`cn()` already owns `clsx`+`tailwind-merge`. Deferred: #3 (`libraries` →
+`library` fold) until the concurrent `.worktrees/user-libraries` slice lands
+(it has uncommitted edits/new files in `libraries/`); #7 (`browsing.go` split)
+per its "when it next grows" condition; #8 (playback Playwright specs) pending
+a reproducible seeded-stack e2e harness so specs are verified rather than
+unrun.
+
 > Sonarly is a two-stack repo, not a pnpm monorepo: a Go server
 > (`server/`, single Go module) and a Vite/React web client (`web/`, the
 > only pnpm workspace member). The audit lens maps accordingly: Go

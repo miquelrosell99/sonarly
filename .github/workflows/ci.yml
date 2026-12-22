@@ -41,6 +41,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Structure boundary gates (Go rings + web module boundaries)
+        run: pnpm test:gates
+
       - name: Design-token drift check
         working-directory: web
         run: node scripts/token-drift.mjs

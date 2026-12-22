@@ -36,6 +36,8 @@ docker/                 # Dockerfile (all-in-one image), entrypoint.sh, compose 
 docs/                   # user-facing documentation
 ```
 
+Import rings (`pnpm test:gates` in CI): platform packages (`internal/config`, `db`, `httpserver`, `staticfs`, `audio`, `buildinfo`) never import `modules/`, and domain modules never import `modules/opensubsonic`. Web features are grouped into `playback`, `curation`, and `system` contexts whose cross-context imports are ratcheted by `scripts/gates/check-web-module-boundaries.mjs`.
+
 ## Server modules (`server/internal/modules/`)
 
 The server is a modular monolith: each domain owns its package, its repository functions (parameterized SQL), and its HTTP handlers. Cross-module imports go through the owning module, never its internal files.

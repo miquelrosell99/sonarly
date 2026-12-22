@@ -5,6 +5,14 @@ All notable changes to Sonarly are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Module boundary gates (Go rings + web feature contexts).** `scripts/gates/check-go-rings.mjs` enforces that platform packages under `server/internal/` never import `modules/` and domain modules never import `modules/opensubsonic`; `scripts/gates/check-web-module-boundaries.mjs` groups `web/src/features/*` into `playback`, `curation`, and `system` contexts with a measured `ALLOWED_CROSS` baseline ratchet (into-`shell` imports free). Both ship with `node --test` self-tests and run in CI via `pnpm test:gates`.
+
+### Removed
+- **Dead web dependencies and orphaned spike modules.** Dropped `lucide-react` (zero importers) and `cmdk` (only imported by the unreferenced shadcn `command.tsx` catalog wrapper, removed with it). Deleted `server/spikes/` (nested, orphaned Go modules with committed media binaries and Python bytecode; still in git history). Retired `web/src/pages/` by moving `DesignBridgeFixture.tsx` to `web/src/test/fixtures/`.
+
 ## [3.1.30] - 2026-12-22
 
 ### Added

@@ -7,6 +7,9 @@ pnpm install
 # Run tests (web client, Vitest)
 pnpm test
 
+# Structure gates + their self-tests (Go rings, web module boundaries)
+pnpm test:gates
+
 # Build the web client (tsc + vite build + bundle budget)
 pnpm -r build
 
