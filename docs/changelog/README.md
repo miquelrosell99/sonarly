@@ -16,13 +16,14 @@ Record boundaries:
 
 ## Months
 
-- [2026-12](2026-12.md) — 19 entries across 3 days
+- [2026-12](2026-12.md) — 20 entries across 3 days
 - [2026-10](2026-10.md) — 47 entries across 7 days
 - [2026-09](2026-09.md) — 20 entries across 3 days
 - [2026-07](2026-07.md) — 1 entry across 1 day
 
 ## Latest 15 entries
 
+- 2026-12-22 — [fix(web): upload dialog defaults to the active uploadable library, then the personal library.](entries/2026-12/2026-12-22-0009-upload-modal-active-or-personal-default.md)
 - 2026-12-22 — [### v3.1.32 — Added](entries/2026-12/2026-12-22-0008-personal-library-self-uploads-and-gb-storage-quotas.md)
 - 2026-12-22 — [docs(changelog): align repository and product docs with the docs-generator schema.](entries/2026-12/2026-12-22-0007-docs-generator-schema-alignment.md)
 - 2026-12-22 — [### v3.1.31 — Added](entries/2026-12/2026-12-22-0006-module-boundary-gates-go-rings-web-feature-contexts.md)
@@ -37,4 +38,3 @@ Record boundaries:
 - 2026-12-11 — [### v3.1.27 — Fixed](entries/2026-12/2026-12-11-0005-full-ui-ux-audit-remediation.md)
 - 2026-12-11 — [### v3.1.27 — Changed](entries/2026-12/2026-12-11-0004-ci-cd-nightly-now-publishes-on-every-shippable-push-to-main.md)
 - 2026-12-11 — [### v3.1.26 — Fixed](entries/2026-12/2026-12-11-0003-dark-and-oled-themes-cream-ground-under-near-white-text-logi.md)
-- 2026-12-11 — [### v3.1.26 — Fixed](entries/2026-12/2026-12-11-0002-smart-playlist-compiler-test-suite-green-again.md)
