@@ -310,7 +310,7 @@ func (h *Handler) setup(w http.ResponseWriter, r *http.Request) {
 // signup creates a regular (non-admin) account and starts a session for it.
 // Only mounted when SONARLY_SIGNUP_ENABLED is true; when disabled the route
 // answers 404 so the surface does not exist at all. Signups get no library
-// assignment — an admin scopes content afterwards.
+// assignment unless SONARLY_USER_LIBRARIES_PATH auto-provisions a personal one.
 func (h *Handler) signup(w http.ResponseWriter, r *http.Request) {
 	if !h.signupEnabled {
 		httpserver.Error(w, http.StatusNotFound, "Not found")

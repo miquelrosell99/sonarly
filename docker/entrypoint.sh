@@ -33,5 +33,13 @@ fi
 mkdir -p /data/db /data/ingest
 chown -R "$PUID:$PGID" /data
 
+# Per-user libraries root is bind-mounted by Docker; never mkdir it here (a
+# missing mount must not become an overlay directory). Chown only the mount
+# root non-recursively so the app can auto-create per-user <uuid> folders.
+if [ -n "$SONARLY_USER_LIBRARIES_PATH" ] && [ -d "$SONARLY_USER_LIBRARIES_PATH" ]; then
+  chown "$PUID:$PGID" "$SONARLY_USER_LIBRARIES_PATH" 2>/dev/null || \
+    echo "Warning: could not chown $SONARLY_USER_LIBRARIES_PATH to $PUID:$PGID" >&2
+fi
+
 echo "Starting Sonarly as $APP_USER (UID=$(id -u "$APP_USER"), GID=$(id -g "$APP_USER"))"
 exec su-exec "$APP_USER" /app/sonarly

@@ -13,7 +13,7 @@ Sonarly runs as a single Docker container: the Go server, the built web UI, SQLi
 ```bash
 git clone https://github.com/miquelrosell99/sonarly.git   # or copy the two files below
 cd sonarly
-cp .env.example .env          # set SESSION_SECRET and LIBRARY_MUSIC
+cp .env.example .env          # set SESSION_SECRET and MUSIC_LIBRARY_PATH
 cp docker/compose.yaml.example compose.yaml
 docker compose up -d
 ```
@@ -26,13 +26,16 @@ The compose file runs the published image `ghcr.io/miquelrosell99/sonarly:latest
 |-----------|----------------|---------|
 | `./config/sonarly/data` | `/data/db` | SQLite database and server-owned state (avatars, artist images, upload staging) |
 | `${SONARLY_INGEST_PATH:-./config/sonarly/ingest}` | `/data/ingest` | Drop folder for ingest (per-library subfolders inside) |
-| `${LIBRARY_MUSIC:-./config/sonarly/library}` | `/media/music` | The music library. Read-only is sufficient for scanning/streaming; tag editing and organize need write access. |
+| `${MUSIC_LIBRARY_PATH:-${LIBRARY_MUSIC:-./config/sonarly/library}}` | `/media/music` | The music library. Read-only is sufficient for scanning/streaming; tag editing and organize need write access. |
+| `${USER_LIBRARIES_PATH:-./config/sonarly/user-libraries}` | `/media/users` | Dedicated root for auto-created per-user private libraries (`<user-uuid>` subfolders). Only used when `SONARLY_USER_LIBRARIES_PATH` is non-empty. |
 
 Create the data directories first and make sure they are writable by the container user (see Permissions):
 
 ```bash
-mkdir -p ./config/sonarly/data ./config/sonarly/ingest
+mkdir -p ./config/sonarly/data ./config/sonarly/ingest ./config/sonarly/user-libraries
 ```
+
+The user-libraries mount root must already exist (Docker creates bind-mount targets on `up`) and be writable by `PUID`: Sonarly deliberately refuses to create a missing root so an unmounted volume can never be masked by an empty container directory. It auto-creates each user's `<uuid>` folder inside it, and auto-heals folders, library rows, and owner grants every 10 minutes and on startup.
 
 ### Building from source
 
@@ -48,7 +51,7 @@ then point `compose.yaml` at `sonarly:local`.
 
 ## Permissions (PUID/PGID)
 
-The container never runs as root: the entrypoint creates a `sonarly` user adjusted to the `PUID`/`PGID` environment variables (default `1000:1000`) and drops privileges with `su-exec`. The data directories are created and chowned on every start; the library mount keeps its existing ownership, so it only needs to be readable by that UID (and writable if you use tag editing or organize).
+The container never runs as root: the entrypoint creates a `sonarly` user adjusted to the `PUID`/`PGID` environment variables (default `1000:1000`) and drops privileges with `su-exec`. The data directories are created and chowned on every start; the user-libraries mount root (when `SONARLY_USER_LIBRARIES_PATH` is set and present) gets a non-recursive `chown` to `PUID:PGID`; other library mounts keep their existing ownership, so they only need to be readable by that UID (and writable if you use tag editing or organize).
 
 Match the variables to the owner of your bind mounts:
 

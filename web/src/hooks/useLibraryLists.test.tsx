@@ -9,6 +9,7 @@ import {
   type SearchResultsResponse,
 } from './useLibraryLists.js';
 import { createTestQueryClient } from '../lib/testing.js';
+import { useLibraryStore } from '../stores/libraryStore.js';
 
 const mockApi = vi.hoisted(() => vi.fn());
 
@@ -19,6 +20,30 @@ vi.mock('../lib/api.js', () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  useLibraryStore.setState({ selectedLibraryId: null });
+});
+
+describe('useLibraries selection validation', () => {
+  it('clears a persisted selection that is not in the caller\'s libraries', async () => {
+    useLibraryStore.setState({ selectedLibraryId: 'stale-library-id' });
+    mockApi.mockResolvedValue({
+      libraries: [{ id: 'lib-allowed', name: 'Allowed', isDefault: false, isUserLibrary: true }],
+    });
+    renderHook(() => useLibraries(), { wrapper: hookWrapper() });
+
+    await waitFor(() => expect(useLibraryStore.getState().selectedLibraryId).toBeNull());
+  });
+
+  it('keeps a persisted selection that is in the caller\'s libraries', async () => {
+    useLibraryStore.setState({ selectedLibraryId: 'lib-private' });
+    mockApi.mockResolvedValue({
+      libraries: [{ id: 'lib-private', name: 'Private', isDefault: false, isUserLibrary: true }],
+    });
+    const { result } = renderHook(() => useLibraries(), { wrapper: hookWrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(useLibraryStore.getState().selectedLibraryId).toBe('lib-private');
+  });
 });
 
 const previewData: SearchResultsResponse = {

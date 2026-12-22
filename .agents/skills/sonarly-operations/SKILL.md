@@ -25,7 +25,7 @@ library bind per `.env`) overrides the bind via `SONARLY_DATA_DIR` /
   `${SONARLY_PORT:-4533}` → app `:3000`
 - volumes: `./config/sonarly/data:/data/db` (SQLite DB + avatars + artist
   images + upload staging), `${SONARLY_INGEST_PATH:-./config/sonarly/ingest}:/data/ingest`,
-  `${LIBRARY_MUSIC:-./config/sonarly/library}:/media/music`
+  `${MUSIC_LIBRARY_PATH:-${LIBRARY_MUSIC:-./config/sonarly/library}}:/media/music`, optional user libraries `${USER_LIBRARIES_PATH:-./config/sonarly/user-libraries}:/media/users` when `SONARLY_USER_LIBRARIES_PATH` is set
 - entrypoint adjusts a `sonarly` user to `${PUID:-1000}`/`${PGID:-1000}` and
   `su-exec`s — never root; healthcheck `wget /healthz` (30 s/5 s/3×/15 s)
 

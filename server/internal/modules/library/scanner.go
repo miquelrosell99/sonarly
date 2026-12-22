@@ -337,11 +337,13 @@ func (s *Scanner) processFileInner(ctx context.Context, path string, payload Sca
 	switch {
 	case existing == nil:
 		// Move detection before import: a new path whose content hash
-		// matches a known row whose old path is gone means the file was
-		// moved, not copied — update the path, keep the row (and its user
-		// data). Replaced-file detection reuses an inactive row with
-		// matching title/album/artist for the same reason.
-		target, err := s.findMoveTarget(ctx, checksum, foundPaths, meta)
+		// matches a known row IN THE SAME LIBRARY whose old path is gone
+		// from disk means the file was moved, not copied — update the path,
+		// keep the row (and its user data). Scoping by library_id prevents a
+		// file copied or dropped into another user's library from stealing
+		// the source library's row. Replaced-file detection reuses an
+		// inactive row in the same library with matching title/album/artist.
+		target, err := s.findMoveTarget(ctx, checksum, foundPaths, meta, libraryID)
 		if err != nil {
 			return err
 		}
@@ -367,13 +369,15 @@ func (s *Scanner) processFileInner(ctx context.Context, path string, payload Sca
 	}
 }
 
-// findMoveTarget locates the row a new file at path was moved FROM (checksum
-// match whose old path has not been seen this scan), or an inactive row with
-// matching title/album/artist (file replaced in place). Returns nil for a
-// genuinely new file.
-func (s *Scanner) findMoveTarget(ctx context.Context, checksum string, foundPaths map[string]struct{}, meta *audio.Metadata) (*songRow, error) {
+// findMoveTarget locates the row IN libraryID a new file at path was moved FROM
+// (checksum match whose old path has not been seen this scan and is missing on
+// disk), or an inactive row in the same library with matching title/album/artist
+// (file replaced in place). Returns nil for a genuinely new file.
+func (s *Scanner) findMoveTarget(ctx context.Context, checksum string, foundPaths map[string]struct{}, meta *audio.Metadata, libraryID *string) (*songRow, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, file_path, cover_art_id FROM songs WHERE checksum = ? ORDER BY rowid`, checksum)
+		`SELECT id, file_path, cover_art_id FROM songs
+		 WHERE checksum = ? AND (library_id = ? OR (? IS NULL AND library_id IS NULL))
+		 ORDER BY rowid`, checksum, val(libraryID), val(libraryID))
 	if err != nil {
 		return nil, fmt.Errorf("find moved song: %w", err)
 	}
@@ -383,9 +387,16 @@ func (s *Scanner) findMoveTarget(ctx context.Context, checksum string, foundPath
 		if err := rows.Scan(&r.id, &r.filePath, &r.coverArtID); err != nil {
 			return nil, fmt.Errorf("find moved song: %w", err)
 		}
-		if _, seen := foundPaths[r.filePath]; !seen {
-			return &r, nil
+		if _, seen := foundPaths[r.filePath]; seen {
+			continue
 		}
+		// A candidate whose source file still exists on disk is a copy, not a
+		// move — and during a partial scan an out-of-root path is unconfirmed.
+		// Only a confirmed ENOENT source may have its row path rewritten.
+		if _, statErr := os.Stat(r.filePath); !errors.Is(statErr, os.ErrNotExist) {
+			continue
+		}
+		return &r, nil
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("find moved song: %w", err)
@@ -416,10 +427,12 @@ func (s *Scanner) findMoveTarget(ctx context.Context, checksum string, foundPath
 		 WHERE active = 0 AND LOWER(title) = LOWER(?)
 		   AND (album_id IS ? OR album_id = ?)
 		   AND (artist_id IS ? OR artist_id = ?)
+		   AND (library_id = ? OR (? IS NULL AND library_id IS NULL))
 		 LIMIT 1`,
 		meta.Title,
 		val(albumID), val(albumID),
-		val(artistID), val(artistID))
+		val(artistID), val(artistID),
+		val(libraryID), val(libraryID))
 	var r songRow
 	if err := row.Scan(&r.id, &r.filePath, &r.coverArtID); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

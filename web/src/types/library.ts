@@ -4,6 +4,8 @@ export interface Library {
   path: string;
   organizePattern: string;
   isDefault: boolean;
+  ownerUserId?: string | null;
+  isUserLibrary?: boolean;
   createdAt: string;
   updatedAt: string;
 }

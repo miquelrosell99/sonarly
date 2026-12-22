@@ -99,7 +99,7 @@ The server is a modular monolith: each domain owns its package, its repository f
 
 ## Libraries and scoping
 
-Libraries are admin-managed folders in the `libraries` table; the first is seeded from `SONARLY_LIBRARY_PATH`. Assignment to users is a security boundary: `user_libraries` is enforced on every content query and stream/download path (admins bypass; share-token grants stay scoped to playlist content).
+Libraries are admin-managed folders in the `libraries` table; the first is seeded from `SONARLY_LIBRARY_PATH`. Assignment to users is a security boundary: `user_libraries` is enforced on every content query and stream/download path (admins bypass; share-token grants stay scoped to playlist content). Optionally `SONARLY_USER_LIBRARIES_PATH` enables app-managed per-user libraries at `<root>/<user-uuid>` for non-admin users (`owner_user_id` tracks ownership and auto-heal lifecycle; `user_libraries` still grants access). Auto-heal creates/heals per-user subfolders, rows, and owner grants at startup, user creation, and every 10 minutes without ever creating a missing top-level root, and account deletion preserves folders on disk while detaching access.
 
 ## OpenSubsonic compatibility
 

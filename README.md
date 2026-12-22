@@ -38,7 +38,7 @@ git clone https://github.com/miquelrosell99/sonarly.git
 cd sonarly
 
 cp .env.example .env
-# Edit .env: SESSION_SECRET=$(openssl rand -hex 32) and LIBRARY_MUSIC=/path/to/music
+# Edit .env: SESSION_SECRET=$(openssl rand -hex 32) and MUSIC_LIBRARY_PATH=/path/to/music
 cp docker/compose.yaml.example compose.yaml
 
 docker compose up -d

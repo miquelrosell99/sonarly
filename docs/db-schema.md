@@ -102,7 +102,7 @@ Multi-value relations, all `(owner_id, value_id, position)` with composite PKs, 
 
 ### `libraries`
 
-Admin-managed folders: `id`, `name`, `path` (UNIQUE), `organize_pattern` (default `{albumArtist}/({year}) {album}/{disc:00}{track:00} - {title}`), `is_default`, timestamps. A default library is seeded from `SONARLY_LIBRARY_PATH` on first start.
+Admin-managed folders: `id`, `name`, `path` (UNIQUE), `organize_pattern` (default `{albumArtist}/({year}) {album}/{disc:00}{track:00} - {title}`), `is_default`, `owner_user_id` → `users(id)` `ON DELETE SET NULL` (added in `0008`), timestamps. A default library is seeded from `SONARLY_LIBRARY_PATH` on first start. `owner_user_id` is non-null on app-managed per-user libraries (partial UNIQUE index `idx_libraries_owner_user` enforces one per user); `user_libraries` remains the sole content ACL, and `owner_user_id` is set to NULL on account deletion (keeping the folder/library for admin reassignment). Managed user libraries have `is_default = 0` enforced.
 
 ### `user_libraries`
 

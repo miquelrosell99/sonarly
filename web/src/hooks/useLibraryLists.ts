@@ -32,6 +32,7 @@ import { keepPreviousData, useQuery, useQueryClient, type UseQueryResult } from 
 import type { components } from '../contract/schema.js';
 import type { Album, Artist, Library, Song } from '../types';
 import { api } from '../lib/api.js';
+import { useLibraryStore } from '../stores/libraryStore.js';
 
 const LIBRARY_LIST_STALE_TIME = 30_000;
 
@@ -61,12 +62,23 @@ export function useLibraries(enabled = true) {
     return () => window.removeEventListener('sonarly:library-changed', refresh);
   }, [queryClient]);
 
-  return useQuery<LibrariesResponse, Error>({
+  const query = useQuery<LibrariesResponse, Error>({
     queryKey: ['libraries'],
     queryFn: () => api<LibrariesResponse>('/libraries'),
     staleTime: LIBRARY_LIST_STALE_TIME,
     enabled,
   });
+
+  const libraries = query.data?.libraries;
+  useEffect(() => {
+    if (!libraries) return;
+    const { selectedLibraryId, setSelectedLibraryId } = useLibraryStore.getState();
+    if (selectedLibraryId !== null && !libraries.some((l) => l.id === selectedLibraryId)) {
+      setSelectedLibraryId(null);
+    }
+  }, [libraries]);
+
+  return query;
 }
 
 export interface LibraryListParams {

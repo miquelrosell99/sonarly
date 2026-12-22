@@ -108,10 +108,19 @@ type Service struct {
 	secret   string
 	dataDir  string
 	throttle *auth.LoginThrottle
+	// userLibraryHook provisions an owned library inside the user-insert
+	// transaction and returns an optional post-commit callback (scan enqueue).
+	userLibraryHook func(ctx context.Context, tx *sql.Tx, userID, username string, isAdmin bool) (afterCommit func(), err error)
 }
 
 func NewService(db *sql.DB, sessions *auth.Store, sessionSecret, dataDir string) *Service {
 	return &Service{db: db, sessions: sessions, secret: sessionSecret, dataDir: dataDir, throttle: auth.NewLoginThrottle()}
+}
+
+// SetUserLibraryHook wires optional per-user library provisioning into
+// CreateUser (which also backs public signup). Must be set before serving HTTP.
+func (s *Service) SetUserLibraryHook(hook func(ctx context.Context, tx *sql.Tx, userID, username string, isAdmin bool) (func(), error)) {
+	s.userLibraryHook = hook
 }
 
 // LoginLocked reports whether the ip:username pair is login-throttled.
@@ -310,8 +319,15 @@ func (s *Service) CreateUser(ctx context.Context, in CreateInput) error {
 	if err != nil {
 		return err
 	}
-	err = Insert(ctx, s.db, InsertParams{
-		ID: uuid.NewString(), Username: username,
+	id := uuid.NewString()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin create user: %w", err)
+	}
+	defer tx.Rollback()
+
+	err = Insert(ctx, tx, InsertParams{
+		ID: id, Username: username,
 		PasswordHash: passwordHash, SubsonicPasswordEncrypted: subsonicEnc,
 		IsAdmin: in.IsAdmin, CreatedAt: nowISO(),
 		Name: optTrimmed(in.Name), Surname: optTrimmed(in.Surname), Email: optTrimmed(in.Email),
@@ -322,6 +338,19 @@ func (s *Service) CreateUser(ctx context.Context, in CreateInput) error {
 			return ErrUsernameTaken
 		}
 		return fmt.Errorf("insert user: %w", err)
+	}
+	var afterCommit func()
+	if s.userLibraryHook != nil {
+		afterCommit, err = s.userLibraryHook(ctx, tx, id, username, in.IsAdmin)
+		if err != nil {
+			return fmt.Errorf("provision user library: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit user: %w", err)
+	}
+	if afterCommit != nil {
+		afterCommit()
 	}
 	return nil
 }

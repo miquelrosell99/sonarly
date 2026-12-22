@@ -5,6 +5,17 @@ All notable changes to Sonarly are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Auto-provisioned per-user private libraries with auto-heal.** Setting `SONARLY_USER_LIBRARIES_PATH` (container path, default `/media/users` in the compose example, with host mount `USER_LIBRARIES_PATH`) creates a dedicated `<root>/<user-uuid>` folder, library row, and owner-only `user_libraries` grant for every non-admin user — on startup, on admin user creation and public signup, and on a 10-minute auto-heal pass. Folder/row/grant healing never creates a missing top-level root (protecting against unmounted bind mounts masking as empty overlay directories), rejects overlapping library roots, locks user libraries out of `is_default` and path edits, and preserves custom names and extra grants. User libraries show a lock indicator in the library selector and Admin → Libraries. Deleting an account revokes access and detaches `owner_user_id` while keeping files on disk. The library selector also clears a persisted selection that is not in the caller's libraries (e.g. after switching accounts on a shared browser).
+
+### Changed
+- **Host music path variable renamed `MUSIC_LIBRARY_PATH` (compose `.env`).** `LIBRARY_MUSIC` remains supported as a fallback alias in `docker/compose.yaml.example`.
+
+### Fixed
+- **Cross-library move detection and watcher scans stay library-scoped.** Checksum and inactive-metadata move/replace matching now only match rows in the same `library_id` (and checksum moves require the source path to be missing on disk), so copying an identical file into a private library cannot steal or rewrite another library's song row. The filesystem watcher now enqueues `resync` jobs scoped to the library that actually drifted instead of a global all-libraries scan.
+
 ## [3.1.25] - 2026-12-09
 
 ### Changed

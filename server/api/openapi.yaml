@@ -293,8 +293,9 @@ paths:
       description: >
         Public self-signup, gated by the SONARLY_SIGNUP_ENABLED env var
         (default off; when off this route answers 404). Creates a non-admin
-        user with no library assignment — an admin scopes content afterwards —
-        and starts a session exactly like login.
+        user (assigned a personal library automatically when
+        SONARLY_USER_LIBRARIES_PATH is set, otherwise no library assignment
+        until an admin scopes one) and starts a session exactly like login.
       security: []
       requestBody:
         required: true
@@ -2202,9 +2203,10 @@ paths:
       tags: [libraries]
       summary: Libraries visible to the caller (picker DTO)
       description: >
-        The scope-trimmed list every library picker renders: only
-        `id`/`name`/`isDefault`, in the caller's assignment order — never
-        host paths or organize patterns. Admins see everything.
+        The scope-trimmed list every library picker renders: `id`, `name`,
+        `isDefault` and `isUserLibrary` (true for per-user private libraries),
+        in the caller's assignment order — never container paths or organize
+        patterns. Admins see everything.
       responses:
         '200':
           description: Visible libraries.
@@ -3474,18 +3476,20 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
-        path: { type: string, description: 'Host filesystem path — admin surface only, never in the picker DTO.' }
+        path: { type: string, description: 'Container filesystem path — admin surface only, never in the picker DTO.' }
         organizePattern: { type: string }
         isDefault: { type: boolean }
+        ownerUserId: { type: string, nullable: true, description: 'Non-null when this library is an app-managed per-user library for the given user id.' }
         createdAt: { type: string }
         updatedAt: { type: string }
     LibraryPicker:
       type: object
-      required: [id, name, isDefault]
+      required: [id, name, isDefault, isUserLibrary]
       properties:
         id: { type: string }
         name: { type: string }
         isDefault: { type: boolean }
+        isUserLibrary: { type: boolean, description: 'True for per-user private libraries; selectors may render a lock indicator.' }
     # --- tag editing -------------------------------------------------------------
     SongTags:
       type: object

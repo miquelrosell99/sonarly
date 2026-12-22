@@ -14,6 +14,7 @@ type Config struct {
 	DBPath              string // SQLite database file
 	DataDir             string // server-owned state (artist images, uploads)
 	LibraryPath         string // root of the music library
+	UserLibrariesPath   string // root of per-user private libraries (<root>/<user id>); "" disables
 	IngestPath          string // drop folder for ingest
 	WebDist             string // built web client (SPA); missing dir = API-only mode
 	SessionSecret       string // >= 32 chars; never logged
@@ -44,6 +45,7 @@ func Load() (Config, error) {
 		DBPath:                getEnv("SONARLY_DB_PATH", "./data/sonarly.db"),
 		DataDir:               getEnv("SONARLY_DATA_DIR", "./data"),
 		LibraryPath:           os.Getenv("SONARLY_LIBRARY_PATH"),
+		UserLibrariesPath:     strings.TrimSpace(os.Getenv("SONARLY_USER_LIBRARIES_PATH")),
 		IngestPath:            os.Getenv("SONARLY_INGEST_PATH"),
 		WebDist:               getEnv("SONARLY_WEB_DIST", "./web-dist"),
 		SessionSecret:         os.Getenv("SESSION_SECRET"),

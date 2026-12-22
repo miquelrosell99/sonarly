@@ -31,8 +31,13 @@ services:
       # Drop folder for ingest.
       - ${SONARLY_INGEST_PATH:-./config/sonarly/ingest}:/data/ingest
       # The music library. Read-only is sufficient for scanning/streaming;
-      # tag editing and organize need write access.
-      - ${LIBRARY_MUSIC:-./config/sonarly/library}:/media/music
+      # tag editing and organize need write access. LIBRARY_MUSIC is the
+      # legacy alias, still honored when MUSIC_LIBRARY_PATH is unset.
+      - ${MUSIC_LIBRARY_PATH:-${LIBRARY_MUSIC:-./config/sonarly/library}}:/media/music
+      # Dedicated root for auto-created per-user private libraries: Sonarly
+      # creates one <user-uuid> subfolder + library row per non-admin user.
+      # Leave SONARLY_USER_LIBRARIES_PATH unset (empty) to disable the feature.
+      - ${USER_LIBRARIES_PATH:-./config/sonarly/user-libraries}:/media/users
     environment:
       - SONARLY_ADDR=:3000
       # Keep this value: it seals users.subsonic_password_encrypted and
@@ -43,6 +48,7 @@ services:
       - SONARLY_DB_PATH=/data/db/sonarly.db
       - SONARLY_DATA_DIR=/data/db
       - SONARLY_LIBRARY_PATH=/media/music
+      - SONARLY_USER_LIBRARIES_PATH=${SONARLY_USER_LIBRARIES_PATH:-/media/users}
       - SONARLY_INGEST_PATH=/data/ingest
       # Built web client baked into the image; only override to serve a
       # custom build. A missing directory puts the server in API-only mode.

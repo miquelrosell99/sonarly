@@ -10,11 +10,11 @@ No — not on its own. Scans are strictly read-only: the scanner never writes ta
 
 ## How do multiple users and libraries work?
 
-An admin creates users and assigns each one one or more libraries. The assignment is enforced everywhere — browsing, search, streaming, downloads, and Subsonic clients only ever see assigned libraries. Favorites, ratings, play counts, history, and playlists are per-user. Admins bypass the library restriction and can see statistics per user. See [usage.md](usage.md#users-and-library-assignment).
+An admin creates users and assigns each one one or more libraries — or enables automatic per-user private libraries via `SONARLY_USER_LIBRARIES_PATH`, which gives each non-admin user a private `<root>/<user-uuid>` library (auto-created and auto-healed, shown with a lock icon in the selector). The assignment is enforced everywhere — browsing, search, streaming, downloads, and Subsonic clients only ever see assigned libraries. Favorites, ratings, play counts, history, and playlists are per-user. Admins bypass the library restriction and can see statistics per user, so "private" means private from other regular users. See [usage.md](usage.md#users-and-library-assignment).
 
 ## Can I migrate from Navidrome (or another Subsonic server)?
 
-There is no automatic importer. Your files are the library, so migration is: point Sonarly's `LIBRARY_MUSIC` at the same music folder and scan — the catalog rebuilds itself. Listening history, ratings, and playlists don't transfer; the per-user data lives in Sonarly's own database. Subsonic clients can be repointed at Sonarly's `/rest` endpoint and re-sync their local caches.
+There is no automatic importer. Your files are the library, so migration is: point Sonarly's `MUSIC_LIBRARY_PATH` (or legacy `LIBRARY_MUSIC`) at the same music folder and scan — the catalog rebuilds itself. Listening history, ratings, and playlists don't transfer; the per-user data lives in Sonarly's own database. Subsonic clients can be repointed at Sonarly's `/rest` endpoint and re-sync their local caches.
 
 ## Why SQLite?
 

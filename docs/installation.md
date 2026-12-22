@@ -19,7 +19,7 @@ cd sonarly
 
 # 2. Configure
 cp .env.example .env
-# Edit .env: set SESSION_SECRET (openssl rand -hex 32) and LIBRARY_MUSIC
+# Edit .env: set SESSION_SECRET (openssl rand -hex 32) and MUSIC_LIBRARY_PATH
 cp docker/compose.yaml.example compose.yaml
 
 # 3. Run

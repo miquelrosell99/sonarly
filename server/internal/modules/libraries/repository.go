@@ -10,6 +10,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -26,30 +27,37 @@ const DefaultOrganizePattern = "{albumArtist}/({year}) {album}/{disc:00}{track:0
 
 // Library is one libraries row, the old Library DTO shape.
 type Library struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	Path            string `json:"path"`
-	OrganizePattern string `json:"organizePattern"`
-	IsDefault       bool   `json:"isDefault"`
-	CreatedAt       string `json:"createdAt"`
-	UpdatedAt       string `json:"updatedAt"`
+	ID              string  `json:"id"`
+	Name            string  `json:"name"`
+	Path            string  `json:"path"`
+	OrganizePattern string  `json:"organizePattern"`
+	IsDefault       bool    `json:"isDefault"`
+	OwnerUserID     *string `json:"ownerUserId,omitempty"`
+	CreatedAt       string  `json:"createdAt"`
+	UpdatedAt       string  `json:"updatedAt"`
 }
 
 // LibraryPicker is the trimmed DTO the old GET /api/libraries returns — what
 // library pickers need, never host paths or organize patterns.
 type LibraryPicker struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	IsDefault bool   `json:"isDefault"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	IsDefault     bool   `json:"isDefault"`
+	IsUserLibrary bool   `json:"isUserLibrary"`
 }
 
-const libraryColumns = `id, name, path, organize_pattern, is_default, created_at, updated_at`
+var (
+	ErrUserLibraryPathManaged = errors.New("user library path is managed by Sonarly")
+	ErrUserLibraryDefault     = errors.New("a user library cannot be the default library")
+)
+
+const libraryColumns = `id, name, path, organize_pattern, is_default, owner_user_id, created_at, updated_at`
 
 func scanLibrary(row interface{ Scan(...any) error }) (*Library, error) {
 	var lib Library
 	var isDefault int
 	if err := row.Scan(&lib.ID, &lib.Name, &lib.Path, &lib.OrganizePattern,
-		&isDefault, &lib.CreatedAt, &lib.UpdatedAt); err != nil {
+		&isDefault, &lib.OwnerUserID, &lib.CreatedAt, &lib.UpdatedAt); err != nil {
 		return nil, err
 	}
 	lib.IsDefault = isDefault == 1
@@ -175,6 +183,14 @@ func Update(ctx context.Context, db *sql.DB, id string, in UpdateInput) (*Librar
 	if err != nil {
 		return nil, fmt.Errorf("load library %s: %w", id, err)
 	}
+	if lib.OwnerUserID != nil {
+		if in.Path != nil && filepath.Clean(*in.Path) != filepath.Clean(lib.Path) {
+			return nil, ErrUserLibraryPathManaged
+		}
+		if in.IsDefault != nil && *in.IsDefault {
+			return nil, ErrUserLibraryDefault
+		}
+	}
 	if in.Name != nil {
 		lib.Name = *in.Name
 	}
@@ -233,7 +249,7 @@ func Delete(ctx context.Context, db *sql.DB, id string) (bool, error) {
 	if isDefault == 1 {
 		var next string
 		err := tx.QueryRowContext(ctx,
-			`SELECT id FROM libraries ORDER BY name LIMIT 1`).Scan(&next)
+			`SELECT id FROM libraries WHERE is_default = 0 AND owner_user_id IS NULL ORDER BY name LIMIT 1`).Scan(&next)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return false, fmt.Errorf("pick next default: %w", err)
 		}

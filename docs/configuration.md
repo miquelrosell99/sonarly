@@ -10,6 +10,7 @@ All `SONARLY_*` durations that accept `0` disable that trigger entirely.
 |---|---|---|---|
 | `SESSION_SECRET` | *(required)* | Secret used to seal stored Subsonic passwords (AES-256-GCM) and to sign session cookies. Must be at least 32 characters; the server refuses to start without it. | Set once at install (`openssl rand -hex 32`). **Do not rotate casually**: it logs everyone out and breaks stored Subsonic client passwords — clients must re-authenticate. |
 | `SONARLY_LIBRARY_PATH` | *(required)* | Root folder of the music library. On first boot a default library is seeded from this path. | Set to your music folder. Point it at the bind mount (`/media/music` in the container). |
+| `SONARLY_USER_LIBRARIES_PATH` | *(unset — disabled)* | Container root folder for per-user private libraries. When non-empty, Sonarly auto-creates `<root>/<user-uuid>` for every non-admin user and grants it only to that user, and auto-heals missing folders/rows/grants at startup and every 10 minutes. Must be a separate mount root that already exists and is writable — it never creates the root itself and refuses to start if it overlaps another library root or holds deeper nested library paths. User libraries are never the default library. | Set to the container bind-mount target (e.g. `/media/users`). Keep admin bypass in mind: private means private from other regular users, while admins still see all libraries. |
 | `SONARLY_ADDR` | `:8080` | Listen address and port. The image sets `:3000`. | Only if you run the binary directly and want a different port. |
 | `SONARLY_DB_PATH` | `./data/sonarly.db` | SQLite database file. The image sets `/data/db/sonarly.db`. | Only with a custom layout; keep the DB on the same volume as `SONARLY_DATA_DIR`. |
 | `SONARLY_DATA_DIR` | `./data` | Server-owned state: avatars, artist images, upload staging. The image sets `/data/db`. | With a custom volume layout. |
@@ -24,7 +25,7 @@ All `SONARLY_*` durations that accept `0` disable that trigger entirely.
 | `SONARLY_REVIEW_RETENTION_DAYS` | `30` | Default retention (days) for files parked in the ingest review folder. Overridable from Settings (media) per deployment, clamped 1–365. | Shorten if review piles up; lengthen if you need more time to fix files. |
 | `SONARLY_TRANSCODE_CONCURRENCY` | `2` | Maximum concurrent ffmpeg transcodes server-wide. | Raise on a fast host with many transcode-hungry clients; see [faq.md](faq.md#how-does-transcoding-work). |
 | `SONARLY_FFMPEG_PATH` | `ffmpeg` | ffmpeg binary used for transcoding; resolved via `PATH` unless overridden. | If ffmpeg lives outside `PATH` in a custom runtime. |
-| `SONARLY_SIGNUP_ENABLED` | unset (`false`) | Allows visitors to create their own accounts: the login screen gains a "Create one" link to `/signup`, and `POST /api/signup` creates a regular (non-admin) user with no library assignment — an admin scopes content afterwards. When unset or `false`, the route answers 404 and the link is hidden. | Enable only for servers meant to be open to new users. |
+| `SONARLY_SIGNUP_ENABLED` | unset (`false`) | Allows visitors to create their own accounts: the login screen gains a "Create one" link to `/signup`, and `POST /api/signup` creates a regular (non-admin) user (automatically granted its own personal library if `SONARLY_USER_LIBRARIES_PATH` is set; otherwise no library assignment until an admin scopes one). When unset or `false`, the route answers 404 and the link is hidden. | Enable only for servers meant to be open to new users. |
 
 ## Compose-level variables
 
@@ -33,7 +34,9 @@ Set in `.env` next to `compose.yaml` (see `.env.example` and `docker/compose.yam
 | Variable | Default | What it does | When to change |
 |---|---|---|---|
 | `SONARLY_PORT` | `4533` | Host port mapped to container port `3000`. | If 4533 is taken. |
-| `LIBRARY_MUSIC` | *(see `.env.example`)* | Host path of the music library, mounted at `/media/music`. | Always — point at your collection. |
+| `MUSIC_LIBRARY_PATH` | `./config/sonarly/library` | Host path of the main music library, mounted at `/media/music`. `LIBRARY_MUSIC` is the deprecated alias and is still used when `MUSIC_LIBRARY_PATH` is unset. | Point at your collection. |
+| `USER_LIBRARIES_PATH` | `./config/sonarly/user-libraries` | Host folder for per-user private libraries, mounted at `/media/users` (matching `SONARLY_USER_LIBRARIES_PATH`). | Point at a folder on storage writable by `PUID`. |
+| `LIBRARY_MUSIC` | *(legacy)* | Deprecated alias for `MUSIC_LIBRARY_PATH`. | Keep only in existing `.env` files; prefer `MUSIC_LIBRARY_PATH`. |
 | `SONARLY_INGEST_PATH` | `./config/sonarly/ingest` | Host path of the ingest/review folder, mounted at `/data/ingest`. | If you want the drop folder somewhere else. |
 | `PUID` / `PGID` | `1000` / `1000` | UID/GID the container process runs as (the entrypoint creates a matching user and drops privileges). | Match the owner of your bind mounts (see [deployment.md](deployment.md#permissions-puidpgid)). |
 | `SONARLY_VERSION` | `0.0.0-dev` | Build argument injected into the binary; reported as the OpenSubsonic `serverVersion`. | CI sets it from the git tag; set it when building release images from source. |

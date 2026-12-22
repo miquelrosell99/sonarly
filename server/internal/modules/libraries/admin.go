@@ -9,6 +9,7 @@ package libraries
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -75,7 +76,7 @@ func (h *Handler) pickerList(w http.ResponseWriter, r *http.Request) {
 	out := []LibraryPicker{}
 	if scope.All {
 		for _, lib := range libs {
-			out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault})
+			out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil})
 		}
 	} else {
 		// the retired server order: the scope's assignment order, not the libraries table order.
@@ -85,7 +86,7 @@ func (h *Handler) pickerList(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, assigned := range scope.IDs {
 			if lib, ok := byID[assigned]; ok {
-				out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault})
+				out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil})
 			}
 		}
 	}
@@ -170,6 +171,10 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		Name: body.Name, Path: body.Path, OrganizePattern: body.OrganizePattern, IsDefault: body.IsDefault,
 	})
 	if err != nil {
+		if errors.Is(err, ErrUserLibraryPathManaged) || errors.Is(err, ErrUserLibraryDefault) {
+			httpserver.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		if IsUniqueViolation(err) {
 			httpserver.Error(w, http.StatusConflict, "Library path already exists")
 			return

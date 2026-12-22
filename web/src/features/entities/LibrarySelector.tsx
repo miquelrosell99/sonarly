@@ -123,6 +123,9 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
                   : 'text-on-surface hover:bg-surface-container-high focus-visible:bg-surface-container-high',
               )}
             >
+              {library.isUserLibrary && (
+                <Icon name="mdi-lock" size={14} className="mr-2 shrink-0 text-on-surface-variant" />
+              )}
               <span className="truncate">{library.name}</span>
               {selectedLibraryId === library.id && (
                 <Icon name="mdi-check" size={16} className="ml-auto shrink-0" />

@@ -544,3 +544,60 @@ func TestDeepScanBackfillsCodec(t *testing.T) {
 		t.Fatalf("deep rescan must clear the stale atmos flag, got %d", atmos)
 	}
 }
+
+// Identical checksums in DIFFERENT libraries are independent catalog rows: a
+// file copied (or dropped) into a user's private library must never be treated
+// as a move of another library's row, neither in a targeted scan nor in a
+// full scan where the private root walks first.
+func TestScanIdenticalChecksumAcrossLibrariesDoesNotStealMoveRow(t *testing.T) {
+	database := openDB(t)
+	base := t.TempDir()
+	dirPrivate := filepath.Join(base, "a-private")
+	dirShared := filepath.Join(base, "z-shared")
+	for _, d := range []string{dirPrivate, dirShared} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	addLibrary(t, database, "lib-private", dirPrivate)
+	addLibrary(t, database, "lib-shared", dirShared)
+
+	sharedPath := corpusCopy(t, dirShared, "spike.flac", "shared.flac")
+	scanner := newScanner(t, database)
+	if _, err := scanner.Scan(context.Background(), library.ScanPayload{LibraryID: "lib-shared"}, nil); err != nil {
+		t.Fatalf("initial shared scan: %v", err)
+	}
+	var sharedID string
+	if err := database.QueryRow(`SELECT id FROM songs WHERE library_id = 'lib-shared'`).Scan(&sharedID); err != nil {
+		t.Fatalf("shared song row: %v", err)
+	}
+
+	// Copy the exact same bytes into the private root and scan ONLY the private root.
+	privatePath := corpusCopy(t, dirPrivate, "spike.flac", "private.flac")
+	stats, err := scanner.Scan(context.Background(), library.ScanPayload{LibraryID: "lib-private"}, nil)
+	if err != nil {
+		t.Fatalf("private scan: %v", err)
+	}
+	if stats.Added != 1 || stats.Moved != 0 {
+		t.Fatalf("cross-library copy must be Added, never Moved: %+v", stats)
+	}
+
+	// Full scan too (private root sorts first): both rows keep their own library and path.
+	if _, err := scanner.Scan(context.Background(), library.ScanPayload{}, nil); err != nil {
+		t.Fatalf("full scan: %v", err)
+	}
+	if got := countRows(t, database, `SELECT COUNT(1) FROM songs`); got != 2 {
+		t.Fatalf("want 2 independent song rows, got %d", got)
+	}
+	var gotSharedPath string
+	if err := database.QueryRow(`SELECT file_path FROM songs WHERE id = ?`, sharedID).Scan(&gotSharedPath); err != nil || gotSharedPath != sharedPath {
+		t.Fatalf("shared row was rewritten: path=%q err=%v want %q", gotSharedPath, err, sharedPath)
+	}
+	var gotPrivatePath, gotPrivateLib string
+	if err := database.QueryRow(`SELECT file_path, library_id FROM songs WHERE id != ?`, sharedID).Scan(&gotPrivatePath, &gotPrivateLib); err != nil {
+		t.Fatalf("private row: %v", err)
+	}
+	if gotPrivatePath != privatePath || gotPrivateLib != "lib-private" {
+		t.Fatalf("private row mismatch: path=%q lib=%q", gotPrivatePath, gotPrivateLib)
+	}
+}

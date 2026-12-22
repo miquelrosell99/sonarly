@@ -32,7 +32,8 @@ whenToUse: When working on library scanning, file ingestion, the ingest/review p
 
 ## Invariants to preserve
 
-- `songs.file_path` is UNIQUE; `songs.checksum` (SHA-256) drives move detection — never null it out on rescan.
+- `songs.file_path` is UNIQUE; `songs.checksum` (SHA-256) drives move detection — never null it out on rescan. Move/replaced-row matching must stay scoped to the same `library_id` (and checksum moves require the old path missing on disk); watcher resyncs target only the drifted `library_id`.
+- Per-user libraries (`SONARLY_USER_LIBRARIES_PATH`, `libraries/user_library.go`): root `<root>/<user-id>` per non-admin user, `owner_user_id` lifecycle link, `user_libraries` sole ACL, `is_default = 0` locked. Auto-heal creates missing child folders/rows/owner grants but NEVER creates the top-level root (mount-loss guard) and rejects overlapping roots.
 - New files enter the library only through `library.PersistSong` (scanner or ingest → validation → duplicate strategy → organize → persist). There is one persistence path; keep it that way.
 - `average_rating` is denormalized on `songs` — preserve it explicitly when touching PersistSong (scanner-built rows don't set it).
 - The FTS tables (`songs_fts`, `albums_fts`, `artists_fts`) must mirror the active corpus at transaction commit — syncs happen inside PersistSong and the deactivation pass; a future writer that bypasses them breaks `/api/search` (migration 0004 re-asserts the invariant only at migrate time).

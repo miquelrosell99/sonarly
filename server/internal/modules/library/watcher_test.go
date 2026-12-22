@@ -2,6 +2,7 @@ package library_test
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"os"
 	"testing"
@@ -86,5 +87,63 @@ func TestWatcherToleratesUnreadableRoot(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	if got := countRows(t, database, `SELECT COUNT(1) FROM scan_jobs`); got != 0 {
 		t.Fatalf("unreadable root must not enqueue jobs: %d", got)
+	}
+}
+
+// A change in one library enqueues a resync whose payload targets ONLY that
+// library ID — never a global ScanPayload{} that re-walks every user's root.
+func TestWatcherScopesResyncToDriftedLibrary(t *testing.T) {
+	database := openDB(t)
+	dirA := libraryFixture(t, database, "lib-a")
+	dirB := libraryFixture(t, database, "lib-b")
+
+	queue := library.NewQueue(database)
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
+	watcher := library.NewWatcher(database, queue, log, 20*time.Millisecond, "")
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { watcher.Run(ctx); close(done) }()
+	defer func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Error("watcher did not stop")
+		}
+	}()
+
+	time.Sleep(150 * time.Millisecond)
+	corpusCopy(t, dirB, "spike.flac", "b-drop.flac")
+	waitFor(t, 5*time.Second, "lib-b resync job", func() bool {
+		return countRows(t, database, `SELECT COUNT(1) FROM scan_jobs WHERE type = 'resync'`) == 1
+	})
+	corpusCopy(t, dirA, "spike.ogg", "a-drop.ogg")
+	waitFor(t, 5*time.Second, "lib-a resync job", func() bool {
+		return countRows(t, database, `SELECT COUNT(1) FROM scan_jobs WHERE type = 'resync'`) == 2
+	})
+
+	rows, err := database.Query(`SELECT payload FROM scan_jobs WHERE type = 'resync'`)
+	if err != nil {
+		t.Fatalf("query resync payloads: %v", err)
+	}
+	defer rows.Close()
+	targets := map[string]bool{}
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		var p library.ScanPayload
+		if err := json.Unmarshal([]byte(raw), &p); err != nil {
+			t.Fatalf("decode payload %q: %v", raw, err)
+		}
+		targets[p.LibraryID] = true
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(targets) != 2 || !targets["lib-a"] || !targets["lib-b"] {
+		t.Fatalf("want scoped resync targets lib-a and lib-b, got %v", targets)
 	}
 }

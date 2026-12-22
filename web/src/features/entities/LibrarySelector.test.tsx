@@ -46,4 +46,26 @@ describe('LibrarySelector', () => {
     expect(screen.getByText('Main')).toBeTruthy();
     expect(screen.queryByText('Libraries unavailable')).toBeNull();
   });
+
+  it('shows a lock indicator only on user-managed private libraries', () => {
+    const privateLib = {
+      ...libraries[0],
+      id: 'lib-private',
+      name: "alice's Library",
+      isDefault: false,
+      isUserLibrary: true,
+    };
+    const onSelect = vi.fn();
+    render(
+      <LibrarySelector
+        libraries={[...libraries, privateLib]}
+        selectedLibraryId={null}
+        onSelect={onSelect}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /library:/i }));
+
+    expect(screen.getByText('Main').closest('[role="option"]')?.querySelector('use[href*="mdi-lock"]')).toBeNull();
+    expect(screen.getByText("alice's Library").closest('[role="option"]')?.querySelector('use[href*="mdi-lock"]')).not.toBeNull();
+  });
 });

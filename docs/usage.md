@@ -6,7 +6,7 @@ This guide covers the day-to-day: getting set up, adding music, browsing, playin
 
 1. Start the container (see [installation.md](installation.md)) and open the web UI at `http://<host>:4533`.
 2. The first visit redirects to `/setup`: create the admin account (username + password). This account is the server administrator.
-3. Log in. The library folder you mounted (`LIBRARY_MUSIC`) is already registered as the default library, and the first scan starts automatically.
+3. Log in. The library folder you mounted (`MUSIC_LIBRARY_PATH`, or legacy `LIBRARY_MUSIC`) is already registered as the default library, and the first scan starts automatically.
 4. (Optional) Open Settings (Profile / Appearance / Library / Playback / Sidebar) to adjust the theme, accent color, default views, and player defaults.
 
 Settings changes are staged: pick what you want on each tab, then confirm with **Save changes** in the title bar (or press Ctrl/Cmd+S). Nothing is sent to the server until you save, and a failed save keeps your edits so you can retry. The same save bar applies to the admin panel's media settings.
@@ -98,7 +98,16 @@ Admin pages live under `/admin` (Status, Libraries, Media, Users, System tasks, 
 
 ### Users and library assignment
 
-Admins create and manage accounts. Each user is assigned one or more libraries, and assignment is a real boundary: every browse, search, stream, and download is limited to the assigned libraries. Assign at least one library or the user sees nothing.
+Admins create and manage accounts. Each user is assigned one or more libraries, and assignment is a real boundary: every browse, search, stream, and download is limited to the assigned libraries. When user libraries are not enabled, assign at least one library or the user sees nothing. Admins bypass library assignment and see all libraries.
+
+### Per-user private libraries
+
+Set `SONARLY_USER_LIBRARIES_PATH` to a dedicated bind-mounted folder (default `/media/users`, host path `USER_LIBRARIES_PATH`) to give every non-admin user an automatic personal library:
+
+- Sonarly creates `<root>/<user-uuid>` on disk and registers it under the display name `<username>'s Library` (shown with a lock icon in the library selector; UUID folder names survive username changes). It is granted only to that user — visible to them and to admins in browsing, search, streams, and Subsonic `getMusicFolders`.
+- Folders, library rows, and the owner's access grant are **auto-healed** at startup, on user creation (admin create and public signup), and every 10 minutes. Custom display names and extra admin-granted shares are left alone. Sonarly never creates a missing top-level root (a missing mount must not be masked on the container filesystem) and refuses to start if that root overlaps another library root.
+- User libraries never become the default library (`is_default` is locked off and their paths are locked in the admin UI). Owners can browse, search, favorite, playlist, and stream their private library immediately; uploads, tag edits, and scan triggers remain admin operations. Owners can add private tracks to playlists, including shared playlists — sharing a playlist shares its tracks with recipients.
+- Deleting a user **keeps the folder and audio files on disk**, removes their access, and detaches `owner_user_id` (the library becomes an unassigned regular library an admin can reassign or delete). A newly created user later gets a **new UUID folder**; files are never moved or deleted automatically. To stop auto-provisioning for a library, turn off `SONARLY_USER_LIBRARIES_PATH` — while the feature is enabled, deleting a user's managed library row in the admin UI only resets it (auto-heal recreates it on the next pass).
 
 ### Libraries
 

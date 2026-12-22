@@ -142,7 +142,7 @@ export interface paths {
         put?: never;
         /**
          * Create a regular account (only when SONARLY_SIGNUP_ENABLED is set)
-         * @description Public self-signup, gated by the SONARLY_SIGNUP_ENABLED env var (default off; when off this route answers 404). Creates a non-admin user with no library assignment — an admin scopes content afterwards — and starts a session exactly like login.
+         * @description Public self-signup, gated by the SONARLY_SIGNUP_ENABLED env var (default off; when off this route answers 404). Creates a non-admin user (assigned a personal library automatically when SONARLY_USER_LIBRARIES_PATH is set, otherwise no library assignment until an admin scopes one) and starts a session exactly like login.
          */
         post: operations["signup"];
         delete?: never;
@@ -1206,7 +1206,7 @@ export interface paths {
         };
         /**
          * Libraries visible to the caller (picker DTO)
-         * @description The scope-trimmed list every library picker renders: only `id`/`name`/`isDefault`, in the caller's assignment order — never host paths or organize patterns. Admins see everything.
+         * @description The scope-trimmed list every library picker renders: `id`, `name`, `isDefault` and `isUserLibrary` (true for per-user private libraries), in the caller's assignment order — never container paths or organize patterns. Admins see everything.
          */
         get: operations["listLibrariesForPicker"];
         put?: never;
@@ -1940,10 +1940,12 @@ export interface components {
         Library: {
             id: string;
             name: string;
-            /** @description Host filesystem path — admin surface only, never in the picker DTO. */
+            /** @description Container filesystem path — admin surface only, never in the picker DTO. */
             path: string;
             organizePattern: string;
             isDefault: boolean;
+            /** @description Non-null when this library is an app-managed per-user library for the given user id. */
+            ownerUserId?: string | null;
             createdAt: string;
             updatedAt: string;
         };
@@ -1951,6 +1953,8 @@ export interface components {
             id: string;
             name: string;
             isDefault: boolean;
+            /** @description True for per-user private libraries; selectors may render a lock indicator. */
+            isUserLibrary: boolean;
         };
         /** @description The tag-edit allowlist — any other key is rejected with 400. Absent fields leave the file and database untouched. String fields `artist`/`albumArtist`/`genre` also accept an array of strings. */
         SongTags: {

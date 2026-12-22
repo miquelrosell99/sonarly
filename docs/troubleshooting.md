@@ -5,18 +5,20 @@ Problem → cause → fix, ordered by how often each comes up in self-hosted set
 ## Container unhealthy or keeps restarting
 
 - **Cause:** invalid configuration — the server exits at boot when `SESSION_SECRET` is missing/shorter than 32 characters or `SONARLY_LIBRARY_PATH` is unset.
-- **Fix:** `docker logs sonarly` shows the exact complaint (`invalid configuration: SESSION_SECRET must be set and at least 32 characters`). Generate a secret with `openssl rand -hex 32`, set `LIBRARY_MUSIC`, and recreate the container (`docker compose up -d`).
+- **Fix:** `docker logs sonarly` shows the exact complaint (`invalid configuration: SESSION_SECRET must be set and at least 32 characters`). Generate a secret with `openssl rand -hex 32`, set `MUSIC_LIBRARY_PATH`, and recreate the container (`docker compose up -d`).
+- **Cause:** `user libraries: ...` on startup when `SONARLY_USER_LIBRARIES_PATH` is enabled — the user libraries root is missing/unwritable (mount not configured, host folder owned by someone else) or overlaps another library root.
+- **Fix:** make sure the compose `volumes:` entry for `/media/users` (or your chosen container path) exists and its host folder (`USER_LIBRARIES_PATH`) is writable by `PUID`, and that no other library is registered at or above that path (or nesting non-child folders inside it). Sonarly intentionally never creates a missing root on the container filesystem.
 - **Cause:** the healthcheck fails while migrations run on first boot of a large database.
 - **Fix:** the check has a 15 s start period and retries; give first boot a minute. `curl -f http://localhost:4533/healthz` should return 200 once up (`/ready` also exists).
 
 ## Library stays empty after adding files
 
-- **Cause:** the files landed outside the library folder. Only `SONARLY_LIBRARY_PATH` is scanned; the ingest folder is *not* part of the library.
+- **Cause:** the files landed outside every registered library root (the rows in the `libraries` table, including auto-created user library folders; the ingest drop folder itself is *not* a library).
 - **Fix:** put files in the library folder (or a per-library subfolder of the ingest folder, or use the upload dialog), then wait for the watcher (default poll every 5 s) or trigger a scan: Admin → System tasks → run the scan task, or `curl -X POST -H "Cookie: <session>" http://localhost:4533/api/scans`.
 - **Cause:** the library is a network share (NFS/SMB) where modification times and directory listings are unreliable, so the watcher misses changes.
 - **Fix:** raise `SONARLY_WATCH_POLL_INTERVAL` (e.g. 30–60 s) and rely on the periodic full scan (`SONARLY_SCAN_INTERVAL_MINUTES`); polling is used precisely because it works where inotify does not.
 - **Cause:** the wrong host path is mounted.
-- **Fix:** compare `LIBRARY_MUSIC` on the host with the container's view: `docker exec sonarly ls /media/music | head`.
+- **Fix:** compare `MUSIC_LIBRARY_PATH` on the host with the container's view: `docker exec sonarly ls /media/music | head`.
 
 ## Subsonic client can't connect
 

@@ -62,11 +62,12 @@ func main() {
 // without starting any goroutine, so tests can walk the production router
 // (the OpenAPI coverage test does).
 type app struct {
-	sessionStore  *auth.Store
-	libraryQueue  *library.Queue
-	libraryWorker *library.Worker
-	eventsBroker  *events.Broker
-	uploadRepo    *uploads.Repository
+	sessionStore       *auth.Store
+	libraryQueue       *library.Queue
+	libraryWorker      *library.Worker
+	userLibraryManager *libraries.UserLibraryManager
+	eventsBroker       *events.Broker
+	uploadRepo         *uploads.Repository
 }
 
 // mountRoutes registers every module's routes on srv. It is the route
@@ -77,7 +78,8 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 
 	sessionStore := auth.NewStore(database)
 	authMW := auth.NewMiddleware(sessionStore, database, cfg.SessionSecret, cfg.SessionCookieSecure)
-	users.NewHandler(users.NewService(database, sessionStore, cfg.SessionSecret, cfg.DataDir), sessionStore, authMW, cfg.SessionSecret, cfg.SessionCookieSecure, cfg.SignupEnabled).
+	usersService := users.NewService(database, sessionStore, cfg.SessionSecret, cfg.DataDir)
+	users.NewHandler(usersService, sessionStore, authMW, cfg.SessionSecret, cfg.SessionCookieSecure, cfg.SignupEnabled).
 		Routes(srv.Router())
 	// Playlists (P6): static + smart playlists, per-user shares, link
 	// sharing, and THE single access policy — the streaming endpoint's
@@ -138,6 +140,18 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 		return nil, fmt.Errorf("default library: %w", err)
 	}
 	libraryQueue := library.NewQueue(database)
+	enqueueUserLibraryScan := func(scanCtx context.Context, libraryID string) {
+		if _, err := libraryQueue.Push(scanCtx, library.JobTypeScan, library.ScanPayload{LibraryID: libraryID}); err != nil {
+			log.WarnContext(scanCtx, "user library scan enqueue failed", "libraryId", libraryID, "err", err)
+		}
+	}
+	userLibraryManager := libraries.NewUserLibraryManager(database, cfg.UserLibrariesPath, log, enqueueUserLibraryScan)
+	if userLibraryManager.Enabled() {
+		usersService.SetUserLibraryHook(userLibraryManager.UserCreateHook)
+		if err := userLibraryManager.Reconcile(ctx); err != nil {
+			return nil, fmt.Errorf("user libraries: %w", err)
+		}
+	}
 	libraryWorker := library.NewWorker(libraryQueue, library.NewScanner(database, log, cfg.LibraryPath), log)
 	// Ingest pipeline (P7b): the typed ingest/organize/cleanup_review job
 	// handlers live in the ingest module and register here, so the worker
@@ -198,11 +212,12 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 	uploads.NewHandler(uploadRepo, libraryQueue, authMW, cfg.DataDir, cfg.IngestPath).Routes(srv.Router())
 
 	return &app{
-		sessionStore:  sessionStore,
-		libraryQueue:  libraryQueue,
-		libraryWorker: libraryWorker,
-		eventsBroker:  eventsBroker,
-		uploadRepo:    uploadRepo,
+		sessionStore:       sessionStore,
+		libraryQueue:       libraryQueue,
+		libraryWorker:      libraryWorker,
+		userLibraryManager: userLibraryManager,
+		eventsBroker:       eventsBroker,
+		uploadRepo:         uploadRepo,
 	}, nil
 }
 
@@ -254,6 +269,9 @@ func run() error {
 		ReviewCleanupInterval: cfg.ReviewCleanupInterval,
 		IngestPath:            cfg.IngestPath,
 	}).Run(ctx)
+	if app.userLibraryManager != nil {
+		go app.userLibraryManager.Run(ctx)
+	}
 	// Boot push of the initial scan (wire parity); coalesces with a scan left
 	// pending by a previous run instead of queueing a duplicate.
 	if _, err := app.libraryQueue.Push(ctx, library.JobTypeScan, library.ScanPayload{}); err != nil {

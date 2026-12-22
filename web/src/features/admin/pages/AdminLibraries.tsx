@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '../../../components/ui/select.js';
 import { Modal } from '../../../components/ui/Modal.js';
+import { Icon } from '../../../components/ui/Icon.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { Checkbox } from '../../../components/ui/checkbox.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
@@ -228,7 +229,12 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
     {
       key: 'name',
       header: 'Name',
-      render: (library) => <span className="font-medium text-on-surface">{library.name}</span>,
+      render: (library) => (
+        <span className="inline-flex items-center gap-1.5 font-medium text-on-surface">
+          {library.ownerUserId && <Icon name="mdi-lock" size={14} className="shrink-0 text-on-surface-variant" />}
+          {library.name}
+        </span>
+      ),
     },
     {
       key: 'path',
@@ -349,7 +355,13 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
                 placeholder="Path inside container (e.g. /media/music)"
                 value={editForm.path}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, path: e.target.value }))}
+                disabled={Boolean(editingLibrary?.ownerUserId)}
               />
+              {editingLibrary?.ownerUserId && (
+                <p className="text-xs text-on-surface-variant">
+                  Personal library folder managed by Sonarly; its path and default flag are locked.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -399,6 +411,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
               id="edit-lib-is-default"
               checked={editForm.isDefault}
               onCheckedChange={(checked) => setEditForm((prev) => ({ ...prev, isDefault: checked }))}
+              disabled={Boolean(editingLibrary?.ownerUserId)}
               label="Default library"
               description="Used when no library is selected for ingest or upload."
             />
