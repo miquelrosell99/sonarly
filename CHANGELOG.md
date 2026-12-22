@@ -5,6 +5,11 @@ All notable changes to Sonarly are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.32] - 2026-12-22
+
+### Added
+- **Personal library self-uploads and per-user GB storage quotas.** Users with a personal library (`owner_user_id`) can open **User menu → Upload** and add music files (MP3, FLAC, OGG, M4A) into their own library via the chunked upload → ingest pipeline; the upload dialog only offers uploadable libraries (`canUpload` in `/api/libraries`), never calls admin-only `/settings/media` for non-admins, and filters non-music or hidden-folder files client-side and server-side. Non-admin upload sessions are bound to their creator (`upload_sessions.user_id`) and re-checked against library ownership on every route (404 on mismatch). Admins can set a per-user **Personal library quota (GB)** in Admin → Users (Add and Edit dialogs, plus a table column): `0` or blank disables it (default), with a muted song-count estimate next to the input assuming standard 320 kbps MP3 at ~4 min/track (9.6 MB/track, 1 GB = 10⁹ bytes). Non-admin uploads enforce the quota atomically on chunk and reassembly writes (library folder bytes + active session chunk bytes), returning 413 `storage quota exceeded`.
+
 ## [Unreleased]
 
 ## [3.1.31] - 2026-12-22
@@ -560,7 +565,8 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.31...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.32...HEAD
+[3.1.32]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.32
 [3.1.31]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.31
 [3.1.30]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.30
 [3.1.29]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.29
