@@ -5,7 +5,7 @@ All notable changes to Sonarly are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.30] - 2026-12-22
 
 ### Added
 - **Auto-provisioned per-user private libraries with auto-heal.** Setting `SONARLY_USER_LIBRARIES_PATH` (container path, default `/media/users` in the compose example, with host mount `USER_LIBRARIES_PATH`) creates a dedicated `<root>/<user-uuid>` folder, library row, and owner-only `user_libraries` grant for every non-admin user — on startup, on admin user creation and public signup, and on a 10-minute auto-heal pass. Folder/row/grant healing never creates a missing top-level root (protecting against unmounted bind mounts masking as empty overlay directories), rejects overlapping library roots, locks user libraries out of `is_default` and path edits, and preserves custom names and extra grants. User libraries show a lock indicator in the library selector and Admin → Libraries. Deleting an account revokes access and detaches `owner_user_id` while keeping files on disk. The library selector also clears a persisted selection that is not in the caller's libraries (e.g. after switching accounts on a shared browser).
@@ -547,7 +547,8 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.29...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.30...HEAD
+[3.1.30]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.30
 [3.1.29]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.29
 [3.1.28]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.28
 [3.1.27]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.27
