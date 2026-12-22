@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.31] - 2026-12-22
+
 ### Added
 - **Module boundary gates (Go rings + web feature contexts).** `scripts/gates/check-go-rings.mjs` enforces that platform packages under `server/internal/` never import `modules/` and domain modules never import `modules/opensubsonic`; `scripts/gates/check-web-module-boundaries.mjs` groups `web/src/features/*` into `playback`, `curation`, and `system` contexts with a measured `ALLOWED_CROSS` baseline ratchet (into-`shell` imports free). Both ship with `node --test` self-tests and run in CI via `pnpm test:gates`.
 
@@ -558,7 +560,8 @@ Complete server rewrite in Go and production cutover. The TypeScript server (`pa
 - Duplicate detection and resolution.
 - Settings for retention, artist image sync, and organization pattern.
 
-[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.30...HEAD
+[Unreleased]: https://github.com/miquelrosell99/sonarly/compare/v3.1.31...HEAD
+[3.1.31]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.31
 [3.1.30]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.30
 [3.1.29]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.29
 [3.1.28]: https://github.com/miquelrosell99/sonarly/releases/tag/v3.1.28
