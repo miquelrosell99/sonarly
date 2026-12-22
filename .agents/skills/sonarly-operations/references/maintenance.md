@@ -1,6 +1,6 @@
 # Maintenance
 
-Canonical: `docs/configuration.md` + `docs/deployment.md`.
+Canonical: `docs/configuration.md` + `docs/developers/deployment.md`.
 
 ## Background intervals (defaults; all env-tunable)
 

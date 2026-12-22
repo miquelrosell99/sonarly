@@ -1,6 +1,6 @@
 # Database migrations
 
-Canonical: `docs/db-schema.md` (schema reference — update it when migrations
+Canonical: `docs/developers/db-schema.md` (schema reference — update it when migrations
 change).
 
 ## Mechanism (operator view)

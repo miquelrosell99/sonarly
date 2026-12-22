@@ -1,0 +1,2 @@
+### v3.1.29 — Added
+- **Configurable song-list columns.** The column-settings gear now opens a modal with Favorite, Rating, and a comprehensive set of opt-in song metadata columns: track/disc numbers, combined titles, genres and credits, dates, audio properties, and more. Stage show/hide and reorder changes in a draft, then Save to apply them or Cancel/close to discard. Artwork is embedded in Title (except album-detail tracks), existing layouts stay visible by default, and saved layouts persist across visits.

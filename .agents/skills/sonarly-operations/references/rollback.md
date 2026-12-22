@@ -1,6 +1,6 @@
 # Rollback
 
-Canonical: `docs/deployment.md`. Discipline per the `deployment-runbook`
+Canonical: `docs/developers/deployment.md`. Discipline per the `deployment-runbook`
 skill (rollback triggers, verification, postmortem); these are the
 Sonarly-specific mechanics.
 
@@ -25,7 +25,7 @@ schema) skips step 2 — just pin the previous tag and `up -d`.
 ## Hard rules
 
 - **Never re-tag** — a bad release is fixed by the next patch version (SemVer
-  in `CHANGELOG.md`); tags are immutable.
+  SemVer tags and `docs/changelog/` history); tags are immutable.
 - **Never tag a local build with a registry tag** (`docker build -t
   ghcr.io/miquelrosell99/sonarly:X.Y.Z .`) — it shadows the registry image on
   the host until the next pull, and the rollback pin then means a different

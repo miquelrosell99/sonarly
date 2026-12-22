@@ -64,12 +64,12 @@ by rescan (playlists/ratings are NOT — they live in the DB).
 
 | Topic | Reference | Canonical docs |
 |---|---|---|
-| Deployment | `references/deployment.md` | `docs/deployment.md`, `docs/configuration.md` |
-| Health checks | `references/health-checks.md` | `docs/deployment.md` |
+| Deployment | `references/deployment.md` | `docs/developers/deployment.md`, `docs/configuration.md` |
+| Health checks | `references/health-checks.md` | `docs/developers/deployment.md` |
 | Logs | `references/logs.md` | `docs/troubleshooting.md` |
-| Rollback | `references/rollback.md` | `docs/deployment.md` |
-| Database migrations | `references/database-migrations.md` | `docs/db-schema.md` |
-| Backups | `references/backups.md` | `docs/deployment.md` |
+| Rollback | `references/rollback.md` | `docs/developers/deployment.md` |
+| Database migrations | `references/database-migrations.md` | `docs/developers/db-schema.md` |
+| Backups | `references/backups.md` | `docs/developers/deployment.md` |
 | Monitoring | `references/monitoring.md` | `docs/troubleshooting.md` |
 | Incident response | `references/incident-response.md` | `docs/troubleshooting.md` |
 | Maintenance | `references/maintenance.md` | `docs/configuration.md` |

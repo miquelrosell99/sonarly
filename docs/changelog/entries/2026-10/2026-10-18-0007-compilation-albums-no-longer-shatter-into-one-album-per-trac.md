@@ -1,0 +1,3 @@
+### v3.1.7 — Fixed
+
+- **Compilation albums no longer shatter into one album per track artist**: a file whose tags name several track artists but no album artist now groups under "Various Artists" (the fallback is shared by the scanner, ingest duplicate detection, and the organizer's `{albumArtist}` token). One real-world case: a 44-track "Disney Love Songs" release had become 39 single-artist albums. Single-artist files keep the track-artist fallback; single-artist-per-track compilations still need a real album-artist tag (they are indistinguishable from distinct same-named albums without a MusicBrainz id).

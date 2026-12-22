@@ -1,6 +1,6 @@
 # Health checks
 
-Canonical: `docs/deployment.md`.
+Canonical: `docs/developers/deployment.md`.
 
 ## Endpoints (app port 3000; host `${SONARLY_PORT:-4533}`)
 

@@ -5,7 +5,10 @@
 ├── agents/                 # Agent guidance files (entry point: AGENTS.md)
 ├── config/                 # Runtime data (database, library, ingest); gitignored, live data
 ├── docker/                 # Dockerfile (all-in-one image), entrypoint.sh, compose.yaml.example
-├── docs/                   # Project documentation (index: docs/README.md)
+├── docs/                   # Person-facing documentation: features/ (one page per feature),
+│                           # developers/ runbooks, getting-started.md, feature-status.md,
+│                           # api.md, cli.md, configuration.md, changelog/ (fragment entries/
+│                           # + generated month pages). Plans never sit directly in docs/.
 ├── server/                 # Go server (the only server)
 │   ├── cmd/sonarly/        # entrypoint: config → db → modules → http server
 │   ├── internal/

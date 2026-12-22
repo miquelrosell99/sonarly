@@ -1,0 +1,2 @@
+### v3.1.31 — Changed
+- **`libraries` module folded into `library`.** Library admin CRUD (`AdminHandler`, renamed from `libraries.Handler` to avoid clashing with the scan-queue `Handler`), repository, per-user auto-provisioning (`UserLibraryManager`), and the `user_libraries` scope policy (`Scope`, `GetScope`, `Is*InScope`) now live in `server/internal/modules/library/` alongside the scanner/job-queue runtime — one owner for the library bounded context. The standalone `modules/libraries` package is retired.

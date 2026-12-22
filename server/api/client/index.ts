@@ -130,6 +130,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a regular account (only when SONARLY_SIGNUP_ENABLED is set)
+         * @description Public self-signup, gated by the SONARLY_SIGNUP_ENABLED env var (default off; when off this route answers 404). Creates a non-admin user (assigned a personal library automatically when SONARLY_USER_LIBRARIES_PATH is set, otherwise no library assignment until an admin scopes one) and starts a session exactly like login.
+         */
+        post: operations["signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -574,7 +594,7 @@ export interface paths {
         };
         /**
          * Playlist detail with resolved entries
-         * @description `shares` and `shareToken` are owner-only. The `shareToken` query parameter authorizes non-owner access to link-shared playlists.
+         * @description `shares` and `shareToken` are owner-only. `shareDownload` rides the detail for the owner and token-resolved viewers so both can render the download affordance. The `shareToken` query parameter authorizes non-owner access to link-shared playlists.
          */
         get: operations["getPlaylist"];
         /**
@@ -585,6 +605,26 @@ export interface paths {
         post?: never;
         /** Delete a playlist */
         delete: operations["deletePlaylist"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/playlists/{id}/songs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Append songs to a static playlist
+         * @description Appends `songIds` to the membership: existing order is preserved, new ids land at the end, and ids already in the playlist are skipped. Edit access required; smart playlists reject manual membership edits with 400.
+         */
+        post: operations["addSongsToPlaylist"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -653,13 +693,20 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create (or return) the link-share token (owner) */
+        /**
+         * Create (or return) the link-share token (owner)
+         * @description Always mints a FRESH token (re-posting regenerates, killing the previously shared link). `allowDownload` sets the link's download permission (default false): when on, the token may fetch ZIP packs (POST /api/download) and single-track `?download=1` streams; when off, those endpoints answer 404 for token viewers while plain streaming is unaffected.
+         */
         post: operations["createPlaylistShareLink"];
         /** Revoke the link-share token (owner) */
         delete: operations["deletePlaylistShareLink"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update the link's download permission (owner; no token rotation)
+         * @description Sets `shareDownload` WITHOUT rotating the token — links already shared keep working, and the new permission applies to the next request. The playlist detail DTO carries the flag for the owner and for token-resolved viewers.
+         */
+        patch: operations["updatePlaylistShareLink"];
         trace?: never;
     };
     "/api/stream/{id}": {
@@ -671,7 +718,7 @@ export interface paths {
         };
         /**
          * Stream a song (direct or transcoded)
-         * @description Anonymous callers may stream with a valid `share` token (the linked playlist's songs); anonymous without a token gets 401; a known token whose playlist does not contain the song gets 404. Direct streams honor Range requests; transcodes (when `maxBitRate` forces one, and never with `download`) are plain 200s. The route is exempt from the global API timeout.
+         * @description Anonymous callers may stream with a valid `share` token (the linked playlist's songs); anonymous without a token gets 401; a known token whose playlist does not contain the song gets 404. A token whose playlist has not enabled downloads (shareDownload) additionally gets 404 on `download=1` — binaries require the link's opt-in; plain streaming never checks it. Direct streams honor Range requests; transcodes (when `maxBitRate` forces one, and never with `download`) are plain 200s. The route is exempt from the global API timeout.
          */
         get: operations["streamSong"];
         put?: never;
@@ -680,6 +727,26 @@ export interface paths {
         options?: never;
         /** Stream headers only (wire parity; answered explicitly) */
         head: operations["streamSongHeaders"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download songs as a streaming ZIP archive
+         * @description Packs the active, in-scope, on-disk songs named by `songIds` into a ZIP streamed over the response (`Content-Disposition: attachment; filename="sonarly-YYYYMMDD-HHMMSS.zip"`). Archive entry paths are `{artist} - {album}/{track:02d} - {title}.{ext}` (Unknown-* fallbacks, per-segment organizer sanitization, collision-safe " (n)" suffixes). At most 1000 ids per request; unknown, out-of-scope, inactive, or vanished songs are silently skipped — when nothing remains packable the answer is 400. Anonymous callers must carry `shareToken`: the linked playlist's shareDownload flag must be on (404 otherwise) and only the token's granted songs are packed; zero granted ids answer 404. Signed-in callers authorize by library scope and ignore the flag. The route is exempt from the global API timeout (large packs stream).
+         */
+        post: operations["downloadSongsZip"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -889,7 +956,7 @@ export interface paths {
         };
         /**
          * Landing-page sections in one round trip
-         * @description `genres` ranks by in-scope active song count (not an alphabetical union) and `recentAdditions` is a song list in import order (the rowid is the import order; the old server folded additions into album cards). `random` is seeded per request; `limit` only caps the random section.
+         * @description `genres` ranks by in-scope active song count (not an alphabetical union). `recentAdditions` is an ALBUM list: albums ordered by the newest in-scope song file mtime (name breaks ties — the v1-era fold; legacy REAL mtimes are tolerated). `recentlyPlayed` is the caller's SONG list from user_songs.last_played (title breaks ties); viewers without plays of their own get an empty section, never the owner's history. `random` is seeded per request; `limit` only caps the random section.
          */
         get: operations["getHome"];
         put?: never;
@@ -910,7 +977,10 @@ export interface paths {
         /** Auto-DJ candidates (legacy query-string variant) */
         get: operations["getAutoDjCandidates"];
         put?: never;
-        /** Auto-DJ candidates (body variant) */
+        /**
+         * Auto-DJ candidates (body variant)
+         * @description Stateless and idempotent: the same (currentSongId, mode, count, excludeIds, queueIds, stored preferences) always yields an equivalent batch — there is no server-side session. The similarity seed is the current song when it carries artist/album/genre signal, else the last posted queue id with signal, else the caller's most recently played song. A refresh asks for a fresh batch by re-posting with the previous suggestions added to excludeIds/queueIds. Suggestions never duplicate a posted queueIds entry, no two consecutive picks share an artist, one song per album per batch, and eras spread where year data exists. Every song carries a `reason` string naming the scoring signals that fired.
+         */
         post: operations["generateAutoDjCandidates"];
         delete?: never;
         options?: never;
@@ -967,7 +1037,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an upload session (admin) */
+        /**
+         * Create an upload session (admin, or personal library owner for their own library)
+         * @description Admins can target any library. Non-admins can only target a library they own (`owner_user_id` = caller and assigned in `user_libraries`); other library IDs answer 404. Non-admin sessions record the creator and are only accessible to that creator (or an admin). Non-admin uploads are limited by `users.storage_quota_gb` (0 = unlimited).
+         */
         post: operations["createUploadSession"];
         delete?: never;
         options?: never;
@@ -1135,7 +1208,7 @@ export interface paths {
         };
         /**
          * Libraries visible to the caller (picker DTO)
-         * @description The scope-trimmed list every library picker renders: only `id`/`name`/`isDefault`, in the caller's assignment order — never host paths or organize patterns. Admins see everything.
+         * @description The scope-trimmed list every library picker renders: `id`, `name`, `isDefault` and `isUserLibrary` (true for per-user private libraries), in the caller's assignment order — never container paths or organize patterns. Admins see everything.
          */
         get: operations["listLibrariesForPicker"];
         put?: never;
@@ -1869,10 +1942,12 @@ export interface components {
         Library: {
             id: string;
             name: string;
-            /** @description Host filesystem path — admin surface only, never in the picker DTO. */
+            /** @description Container filesystem path — admin surface only, never in the picker DTO. */
             path: string;
             organizePattern: string;
             isDefault: boolean;
+            /** @description Non-null when this library is an app-managed per-user library for the given user id. */
+            ownerUserId?: string | null;
             createdAt: string;
             updatedAt: string;
         };
@@ -1880,6 +1955,10 @@ export interface components {
             id: string;
             name: string;
             isDefault: boolean;
+            /** @description True for per-user private libraries; selectors may render a lock indicator. */
+            isUserLibrary: boolean;
+            /** @description True when the caller may create upload sessions into this library (admins: any library; non-admins: only their owned user library). */
+            canUpload: boolean;
         };
         /** @description The tag-edit allowlist — any other key is rejected with 400. Absent fields leave the file and database untouched. String fields `artist`/`albumArtist`/`genre` also accept an array of strings. */
         SongTags: {
@@ -2041,6 +2120,11 @@ export interface components {
             avatarUrl?: string;
             maxBitrateKbps?: number;
             transcodeFormat?: components["schemas"]["TranscodeFormat"];
+            /**
+             * @description Personal library upload quota in decimal GB (1 GB = 10^9 bytes). 0 disables the limit. Applies to non-admin uploads into their personal library.
+             * @default 0
+             */
+            storageQuotaGb: number;
             hideExplicit: boolean;
             blurExplicitTitles: boolean;
             blurExplicitCovers: boolean;
@@ -2058,7 +2142,7 @@ export interface components {
             /** @enum {string} */
             themeMode?: "light" | "dark" | "oled" | "auto";
             /** @enum {string} */
-            accentColor?: "auto" | "monochrome" | "brown" | "green" | "orange" | "teal" | "purple" | "yellow" | "cyan" | "blue";
+            accentColor?: "auto" | "copper" | "monochrome" | "green" | "purple" | "blue";
             playlistsCollapsed?: boolean;
             sidebar?: Record<string, never>;
             theme?: Record<string, never>;
@@ -2080,14 +2164,14 @@ export interface components {
             /** @enum {string} */
             themeMode?: "light" | "dark" | "oled" | "auto";
             /** @enum {string} */
-            accentColor?: "auto" | "monochrome" | "brown" | "green" | "orange" | "teal" | "purple" | "yellow" | "cyan" | "blue";
+            accentColor?: "auto" | "copper" | "monochrome" | "green" | "purple" | "blue";
             playlistsCollapsed?: boolean;
             sidebar?: Record<string, never>;
             theme?: Record<string, never>;
             sidebarConfig?: Record<string, never>;
             viewOptions?: Record<string, never>;
         };
-        /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). */
+        /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). `storageQuotaGb` set to `0` or `null` disables the personal library upload quota. */
         AdminUpdateInput: {
             isAdmin?: boolean | null;
             name?: string | null;
@@ -2097,6 +2181,8 @@ export interface components {
             /** Format: password */
             password?: string | null;
             maxBitrateKbps?: number | null;
+            /** @description Personal library upload quota in GB; 0 or null disables it. */
+            storageQuotaGb?: number | null;
             transcodeFormat?: components["schemas"]["TranscodeFormat"] | null;
             hideExplicit?: boolean | null;
             blurExplicitTitles?: boolean | null;
@@ -2110,7 +2196,7 @@ export interface components {
             time: number;
             text: string;
         };
-        /** @description The API-facing song shape (no filePath/checksum anywhere in the API). */
+        /** @description The API-facing song shape (no filePath/checksum anywhere in the API). Lyrics are not part of it — GET /api/songs/{id}/lyrics is the single lyrics source (read) and PUT the write path; embedding kilobyte lyrics fields in every list row costs megabytes per collection response. */
         Song: {
             id: string;
             title: string;
@@ -2135,6 +2221,10 @@ export interface components {
             bitsPerSample?: number;
             sampleRate?: number;
             channels?: number;
+            /** @description Display codec the probe derived from the stream (FLAC/Vorbis/ Opus/MP3, ALAC/AC-3/E-AC-3/PCM for MP4 entries); null when the probe could not identify it. */
+            codec?: string | null;
+            /** @description True Dolby Atmos: E-AC-3 with the JOC configuration (dec3 num_dep_sub > 0). False for ordinary surround and for FLAC-in-MP4 files sold in "Atmos" releases. */
+            atmos?: boolean;
             bpm?: number;
             musicBrainzId?: string;
             musicBrainzTrackId?: string;
@@ -2151,9 +2241,6 @@ export interface components {
             remixOf?: string;
             displayArtist?: string;
             displayAlbumArtist?: string;
-            lyrics?: string;
-            /** @description Parsed LRC payload; usually SyncedLyricLine[], but any JSON stored in the column passes through. */
-            syncedLyrics?: components["schemas"]["SyncedLyricLine"][] | string;
             producers?: string[];
             isrcs?: string[];
             originalYear?: number;
@@ -2333,7 +2420,7 @@ export interface components {
             username: string;
             canEdit: boolean;
         };
-        /** @description `shares` and `shareToken` are owner-only. */
+        /** @description `shares` and `shareToken` are owner-only. `shareDownload` is the link's download permission, exposed to the owner and to token-resolved viewers (false for every other viewer regardless of the stored flag). */
         PlaylistDetail: {
             id: string;
             name: string;
@@ -2342,6 +2429,7 @@ export interface components {
             ownerUsername: string;
             visibility: components["schemas"]["PlaylistVisibility"];
             shareToken?: string;
+            shareDownload: boolean;
             isSmart: boolean;
             resolveMode: components["schemas"]["ResolveMode"];
             rules?: components["schemas"]["SmartPlaylistRules"] | null;
@@ -2353,7 +2441,7 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
-        /** @description Smart playlist rules (single-level groups, no nesting). A song matches when every `all` rule matches AND at least one `any` rule matches; a missing group side is not constrained. Field/operator whitelists are enforced by the rules compiler (see docs/smart-playlists.md), not by this schema. */
+        /** @description Smart playlist rules (single-level groups, no nesting). A song matches when every `all` rule matches AND at least one `any` rule matches; a missing group side is not constrained. Field/operator whitelists are enforced by the rules compiler (see docs/features/smart-playlists.md), not by this schema. */
         SmartPlaylistRules: {
             rules?: {
                 all?: components["schemas"]["SmartPlaylistRule"][];
@@ -2645,11 +2733,12 @@ export interface components {
             genres: components["schemas"]["HomeGenreCard"][];
             mostPlayed: components["schemas"]["HomeAlbumCard"][];
             random: components["schemas"]["HomeAlbumCard"][];
-            /** @description Songs in import order (the songs rowid is the import order). */
-            recentAdditions: components["schemas"]["HomeSongCard"][];
-            recentlyPlayed: components["schemas"]["HomeAlbumCard"][];
+            /** @description Album cards ordered by the newest in-scope song file mtime, newest first (album name breaks ties). */
+            recentAdditions: components["schemas"]["HomeAlbumCard"][];
+            /** @description The caller's most recently played songs (user_songs.last_played DESC, title breaks ties); empty for viewers without plays of their own. */
+            recentlyPlayed: components["schemas"]["HomeSongCard"][];
         };
-        /** @description Display subset of the catalog song DTO plus the caller's interaction state. */
+        /** @description Display subset of the catalog song DTO plus the caller's interaction state. `reason` is the server-computed explanation for the pick ("More like {artist}", "Because you love {genre}", "From your highly rated", "Hidden gem — you haven't played this", "One of your favorites", "From the same album", or the library-wide "Fresh pick" fallback), derived from the scoring signals that fired. */
         AutoDjSong: {
             id: string;
             title: string;
@@ -2669,6 +2758,7 @@ export interface components {
             mtime: number;
             starred: boolean;
             rating?: number;
+            reason?: string;
         };
         /** @description One live player entry (user + device). `userId` is absent for anonymous share-token streams. Entries expire 5 minutes after their last stream heartbeat; a restart clears the registry. */
         PlayerInfo: {
@@ -3022,7 +3112,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Whether the zero-users setup gate is open. */
+            /** @description Whether the zero-users setup gate is open, and whether public signup is enabled. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3030,6 +3120,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         needsSetup: boolean;
+                        signupEnabled: boolean;
                     };
                 };
             };
@@ -3088,6 +3179,64 @@ export interface operations {
             };
             /** @description Setup already completed. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username: string;
+                    /** Format: password */
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Account created; session cookie set. */
+            201: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: components["schemas"]["PublicUser"];
+                    };
+                };
+            };
+            /** @description Validation failure (missing username/password, password shorter than 8 chars). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Signup is disabled (SONARLY_SIGNUP_ENABLED not set). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Username is taken. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3327,6 +3476,11 @@ export interface operations {
                     email?: string;
                     maxBitrateKbps?: number;
                     transcodeFormat?: components["schemas"]["TranscodeFormat"];
+                    /**
+                     * @description Personal library upload quota in GB; 0 or omitted disables it.
+                     * @default 0
+                     */
+                    storageQuotaGb?: number;
                 };
             };
         };
@@ -3438,10 +3592,17 @@ export interface operations {
                 artistId?: string;
                 /** @description Filter by genre. */
                 genreId?: string;
+                /** @description Filter by genre name (junction match */
+                genre?: string;
+                /** @description Filter by label name (songs on albums carrying the label). */
+                label?: string;
+                /** @description Filter by composer name. */
+                composer?: string;
                 /** @description Narrow to one library. */
                 libraryId?: string;
                 /** @description Drop explicit songs. */
                 hideExplicit?: boolean;
+                /** @description Cap the number of returned songs; omit to return the full in-scope collection. */
                 limit?: number;
             };
             header?: never;
@@ -3580,9 +3741,14 @@ export interface operations {
             query?: {
                 artistId?: string;
                 genreId?: string;
+                /** @description Filter by genre name (junction match */
+                genre?: string;
+                /** @description Filter by label name. */
+                label?: string;
                 year?: number;
                 libraryId?: string;
                 hideExplicit?: boolean;
+                /** @description Cap the number of returned albums; omit to return the full in-scope collection. */
                 limit?: number;
             };
             header?: never;
@@ -4160,6 +4326,41 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    addSongsToPlaylist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Playlist id (UUID). */
+                id: components["parameters"]["PlaylistId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    songIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated playlist. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        playlist: components["schemas"]["PlaylistDetail"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listPlaylistCoverAlbums: {
         parameters: {
             query?: {
@@ -4261,9 +4462,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    allowDownload?: boolean;
+                };
+            };
+        };
         responses: {
-            /** @description The share token. */
+            /** @description The share token and the link's download permission. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4271,9 +4479,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         shareToken: string;
+                        shareDownload: boolean;
                     };
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -4300,6 +4510,42 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updatePlaylistShareLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Playlist id (UUID). */
+                id: components["parameters"]["PlaylistId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    allowDownload?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The updated download permission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        shareDownload: boolean;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -4362,6 +4608,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    downloadSongsZip: {
+        parameters: {
+            query?: {
+                /** @description Playlist share token (anonymous access; requires the link's shareDownload flag). */
+                shareToken?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    songIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description ZIP archive stream. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
         };
@@ -4484,7 +4762,14 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Re-read every file through the probe instead of trusting the mtime fast path, backfilling stream properties (codec/Atmos flag, duration, bitrate) on rows imported before the probe learned to read them. Absent/false keeps the mtime-gated incremental scan. */
+                    deep?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description Scan enqueued. */
             200: {
@@ -4778,6 +5063,8 @@ export interface operations {
                     currentSongId?: string;
                     /** @description Over 500 entries is a 400 (the old zod cap). */
                     excludeIds?: string[];
+                    /** @description The caller's current queue song ids. Hard guarantee: no returned song duplicates one of them. The tail doubles as the similarity-seed fallback. Over 1000 entries is a 400. */
+                    queueIds?: string[];
                 };
             };
         };
@@ -4954,7 +5241,7 @@ export interface operations {
             content: {
                 "application/json": {
                     totalChunks: number;
-                    /** @description Safe relative path (no absolute paths, no dot segments, forward slashes). The reassembled file lands under its final relative path. */
+                    /** @description Safe relative path (no absolute paths, no dot or hidden segments, forward slashes) with a music extension (.mp3, .flac, .ogg, .m4a). Non-music paths answer 400. The reassembled file lands under its final relative path. */
                     relativePath: string;
                 };
             };
@@ -5029,7 +5316,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description Chunk exceeds the 10 MiB cap. */
+            /** @description Chunk exceeds the 10 MiB cap, or the non-admin caller's personal library storage quota would be exceeded. */
             413: {
                 headers: {
                     [name: string]: unknown;

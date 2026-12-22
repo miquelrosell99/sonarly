@@ -1,0 +1,18 @@
+# Feature status
+
+Where Sonarly's user-facing capabilities stand today versus what is designed or explicitly unbuilt. Cells are summaries — the linked feature page owns the full contract and limits.
+
+| Feature | Today | Designed |
+|---|---|---|
+| Adding music and scanning | **Today:** read-only watcher, periodic, and manual scans plus ingest drop folders and chunked uploads (admin or personal-library owner), with `review/` quarantine. ([adding-music](features/adding-music.md)) | **Designed:** automatic repair of unparseable tags is not built; files stay quarantined until fixed or deleted. |
+| Browsing and search | **Today:** Home, Albums, Tracks, artists, genres, years, composers, labels; configurable song columns; FTS prefix search. ([browsing-and-search](features/browsing-and-search.md)) | **Designed:** full tag-field or lyrics search is not designed beyond title/album/artist prefix search. |
+| Web interface | **Today:** four-region shell, light/dark/OLED modes with five curated accents, keyboard-operable menus/dialogs, windowed lists. ([web-interface](features/web-interface.md)) | **Designed:** custom accent palette editors are not designed. |
+| Player and Auto DJ | **Today:** gapless playback, queue, shuffle/repeat, sleep timer, Media Session, Auto DJ refills with reasons. ([player](features/player.md)) | **Designed:** web resume from stored bookmarks and Subsonic `getBookmarks` surfacing are not built yet. |
+| Playlists and sharing | **Today:** static playlists, user/public/token share links with guest playback, view/edit roles. ([playlists](features/playlists.md)) | **Designed:** none beyond the shipped sharing modes. |
+| Smart playlists | **Today:** `all`/`any` rule groups over library and per-user fields, sorts, limits, random and percent caps, resolve modes. ([smart-playlists](features/smart-playlists.md)) | **Designed:** nested boolean sub-groups are not designed (single-level groups only). |
+| Favorites and ratings | **Today:** per-user stars and 0–5 half-star ratings on songs, albums, artists, playlists. ([favorites-and-ratings](features/favorites-and-ratings.md)) | **Designed:** writing ratings back into audio file tags is not designed. |
+| Statistics | **Today:** listening time, play counts, top tracks/albums/artists/genres; per-user views for admins. ([statistics](features/statistics.md)) | **Designed:** cross-user community/global charts are not designed. |
+| Libraries and access | **Today:** admin-assigned multi-library access enforced on content/stream paths, auto-healed per-user private libraries via `SONARLY_USER_LIBRARIES_PATH` with owner self-uploads and optional per-user GB upload quotas. ([libraries-and-access](features/libraries-and-access.md)) | **Designed:** self-service library assignment and owner tag edits/manual scan triggers are not designed. |
+| Administration | **Today:** `/admin` media settings, ingest runs, previewed organize, duplicate strategies, missing files, system tasks. ([administration](features/administration.md)) | **Designed:** built-in admin-UI backup export and UI genre backfill are not built (backups are file-level; backfill is CLI). |
+| Subsonic clients | **Today:** OpenSubsonic `/rest` adapter compatible with Feishin, Symphonium, and Music Assistant; per-user library scoping. ([subsonic-clients](features/subsonic-clients.md)) | **Designed:** podcast and internet-radio management return empty stubs; `getBookmarks` is an empty stub. |
+| Operator CLI | **Today:** `sonarly tag-genres` dry-run-by-default genre backfill from a JSON mapping. ([cli](cli.md)) | **Designed:** other administrative tasks run from the web admin UI or REST API rather than CLI subcommands. |

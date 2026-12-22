@@ -1,0 +1,2 @@
+### v3.1.25 — Fixed
+- **Latent-invalid `color-mix` expressions now parse.** The container/soft-wash tokens mixed the raw HSL *triplets* (`color-mix(in srgb, var(--md-sys-color-primary) 22%, …)` — `26 69% 36% 22%` is not a valid color-mix grammar and computed to the invalid-at-computed-value fallback); the seed and error operands are `hsl()`-wrapped now, so `--md-sys-color-primary-container`, `-on-primary-container`, `-error-container`, and the four `-*-soft` washes resolve to their intended colors.

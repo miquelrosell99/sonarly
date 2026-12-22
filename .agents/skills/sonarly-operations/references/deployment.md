@@ -1,6 +1,6 @@
 # Deployment
 
-Canonical: `docs/deployment.md` + `docs/configuration.md` + the tracked
+Canonical: `docs/developers/deployment.md` + `docs/configuration.md` + the tracked
 template `docker/compose.yaml.example`.
 
 ## Upgrade (owner flow, standing authorization)

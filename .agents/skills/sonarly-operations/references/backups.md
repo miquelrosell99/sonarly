@@ -1,6 +1,6 @@
 # Backups
 
-Canonical: `docs/deployment.md`. No built-in export/backup command exists —
+Canonical: `docs/developers/deployment.md`. No built-in export/backup command exists —
 backups are file-level, into the repo's `./backups/` dir (gitignored; the
 live DB is 700 MB+ class, never commit it).
 

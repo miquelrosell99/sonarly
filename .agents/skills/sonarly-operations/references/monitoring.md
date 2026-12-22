@@ -20,4 +20,4 @@ No Prometheus/metrics/alerting integration exists — the built-in surface is:
 
 If a real metrics/alerting stack is added, wire it per the
 `deployment-runbook` skill's monitoring section and record the setup in
-`docs/deployment.md` + this reference in the same pass.
+`docs/developers/deployment.md` + this reference in the same pass.

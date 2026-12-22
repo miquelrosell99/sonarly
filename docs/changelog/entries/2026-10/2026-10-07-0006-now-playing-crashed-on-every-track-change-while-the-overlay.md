@@ -1,0 +1,3 @@
+### v2.3.10 — Fixed
+
+- **Now Playing crashed on every track change while the overlay was open** (React error #185, "Maximum update depth exceeded"): the deep-link effect re-queued the player to the URL's song on *every* `currentSong` change while the URL-sync effect rewrote the URL on every such reposition — two effects with stale closures ping-ponging `playQueue`/`setLocation` until React aborted the tree. Any track end, skip, or stream-error advance with `/now-playing/...` open crashed the whole app (observed in production on a shuffled queue). The play-start effect now adopts a URL target once and lets natural playback progression flow into the URL instead of fighting it, for both lone-track and context URLs.

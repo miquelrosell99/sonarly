@@ -16,7 +16,7 @@ queue. This skill is the working contract for changing anything in this repo.
 Canonical references (kept current in the same pass as any change):
 `agents/architecture.md`, `agents/development-conventions.md`,
 `agents/build-commands.md`, `agents/project-structure.md`, plus the
-user-facing `docs/development.md` / `docs/architecture.md`.
+user-facing `docs/developers/development.md` / `docs/developers/architecture.md`.
 
 ## Non-negotiable laws
 
@@ -28,7 +28,7 @@ user-facing `docs/development.md` / `docs/architecture.md`.
 2. **Migrations are fix-forward:** never edit a shipped
    `server/internal/db/migrations/NNNN_*.sql` — add the next number. They are
    embedded, one transaction each, ledgered in `schema_migrations`, and run
-   automatically at container start. Update `docs/db-schema.md` in the same
+   automatically at container start. Update `docs/developers/db-schema.md` in the same
    pass.
 2a. **The burden of proof rides every new test** (fleet law,
    `app-development` → `references/testing-discipline.md`):

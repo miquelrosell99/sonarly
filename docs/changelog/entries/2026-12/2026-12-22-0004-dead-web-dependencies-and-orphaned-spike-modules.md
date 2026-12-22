@@ -1,0 +1,2 @@
+### v3.1.31 — Removed
+- **Dead web dependencies and orphaned spike modules.** Dropped `lucide-react` (zero importers) and `cmdk` (only imported by the unreferenced shadcn `command.tsx` catalog wrapper, removed with it). Deleted `server/spikes/` (nested, orphaned Go modules with committed media binaries and Python bytecode; still in git history). Retired `web/src/pages/` by moving `DesignBridgeFixture.tsx` to `web/src/test/fixtures/`.

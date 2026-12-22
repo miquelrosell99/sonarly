@@ -4153,7 +4153,7 @@ components:
         A song matches when every `all` rule matches AND at least one `any`
         rule matches; a missing group side is not constrained.
         Field/operator whitelists are enforced by the rules compiler (see
-        docs/smart-playlists.md), not by this schema.
+        docs/features/smart-playlists.md), not by this schema.
       properties:
         rules:
           type: object

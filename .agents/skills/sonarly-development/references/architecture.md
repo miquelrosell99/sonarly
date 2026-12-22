@@ -1,6 +1,6 @@
 # Architecture (development view)
 
-Canonical: `agents/architecture.md` (+ user-facing `docs/architecture.md`).
+Canonical: `agents/architecture.md` (+ user-facing `docs/developers/architecture.md`).
 Stack: Go 1.23 server (`server/`, module
 `github.com/miquelrosell99/sonarly/server`; chi v5 router,
 `modernc.org/sqlite` pure-Go driver, CGO off), React 18 + Vite 6 + Tailwind
@@ -69,7 +69,6 @@ never hand-edited; the generated type wins on drift.
 
 ## Status discipline
 
-`docs/development.md` and `docs/architecture.md` are maintainer-oriented but
-live with the user docs — update them (and this skill) in the same pass as
-behavior changes. Where docs disagree with code, code wins; fix the doc
-forward (e.g. the `packages/web/` vs `web/` staleness).
+`docs/developers/development.md` and `docs/developers/architecture.md` are maintainer-oriented
+runbooks under `docs/developers/` — update them (and this skill) in the same pass as
+behavior changes. Where docs disagree with code, code wins; fix the doc forward.

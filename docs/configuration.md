@@ -14,7 +14,7 @@ All `SONARLY_*` durations that accept `0` disable that trigger entirely.
 | `SONARLY_ADDR` | `:8080` | Listen address and port. The image sets `:3000`. | Only if you run the binary directly and want a different port. |
 | `SONARLY_DB_PATH` | `./data/sonarly.db` | SQLite database file. The image sets `/data/db/sonarly.db`. | Only with a custom layout; keep the DB on the same volume as `SONARLY_DATA_DIR`. |
 | `SONARLY_DATA_DIR` | `./data` | Server-owned state: avatars, artist images, upload staging. The image sets `/data/db`. | With a custom volume layout. |
-| `SONARLY_INGEST_PATH` | *(empty)* | Drop folder for ingest. Empty disables the ingest drop folder (uploads are unaffected). The image sets `/data/ingest`. | If you want the drop-folder import workflow, set it (see [usage.md](usage.md#adding-music)). |
+| `SONARLY_INGEST_PATH` | *(empty)* | Drop folder for ingest. Empty disables the ingest drop folder (uploads are unaffected). The image sets `/data/ingest`. | If you want the drop-folder import workflow, set it (see [usage.md](features/adding-music.md#adding-music)). |
 | `SONARLY_WEB_DIST` | `./web-dist` | Folder with the built web client. If the folder does not exist the server runs API-only. The image sets `/app/web-dist`. | Only to serve a custom web build. |
 | `SESSION_COOKIE_SECURE` | `false` | Marks the session cookie `Secure` (HTTPS-only). | Set `true` only when serving Sonarly behind HTTPS. Default `false` keeps plain-HTTP self-hosted setups working. |
 | `SONARLY_WATCH_POLL_INTERVAL` | `5` | Seconds between filesystem polls for library change detection. `0` disables the watcher (periodic scans still run). | Raise it on slow disks or network shares; see [troubleshooting.md](troubleshooting.md#library-stays-empty-after-adding-files). |
@@ -23,7 +23,7 @@ All `SONARLY_*` durations that accept `0` disable that trigger entirely.
 | `SONARLY_ARTIST_IMAGE_INTERVAL_MINUTES` | `1440` | Minutes between artist image/metadata syncs. `0` disables the sync. | Raise if the sync is noisy; it can also be run on demand from System tasks. |
 | `SONARLY_REVIEW_CLEANUP_INTERVAL_MINUTES` | `1440` | Minutes between review-folder retention sweeps. `0` disables cleanup. | Rarely changed. |
 | `SONARLY_REVIEW_RETENTION_DAYS` | `30` | Default retention (days) for files parked in the ingest review folder. Overridable from Settings (media) per deployment, clamped 1–365. | Shorten if review piles up; lengthen if you need more time to fix files. |
-| `SONARLY_TRANSCODE_CONCURRENCY` | `2` | Maximum concurrent ffmpeg transcodes server-wide. | Raise on a fast host with many transcode-hungry clients; see [faq.md](faq.md#how-does-transcoding-work). |
+| `SONARLY_TRANSCODE_CONCURRENCY` | `2` | Maximum concurrent ffmpeg transcodes server-wide. | Raise on a fast host with many transcode-hungry clients; see [faq.md](troubleshooting.md#how-does-transcoding-work). |
 | `SONARLY_FFMPEG_PATH` | `ffmpeg` | ffmpeg binary used for transcoding; resolved via `PATH` unless overridden. | If ffmpeg lives outside `PATH` in a custom runtime. |
 | `SONARLY_SIGNUP_ENABLED` | unset (`false`) | Allows visitors to create their own accounts: the login screen gains a "Create one" link to `/signup`, and `POST /api/signup` creates a regular (non-admin) user (automatically granted its own personal library if `SONARLY_USER_LIBRARIES_PATH` is set; otherwise no library assignment until an admin scopes one). When unset or `false`, the route answers 404 and the link is hidden. | Enable only for servers meant to be open to new users. |
 
@@ -38,7 +38,7 @@ Set in `.env` next to `compose.yaml` (see `.env.example` and `docker/compose.yam
 | `USER_LIBRARIES_PATH` | `./config/sonarly/user-libraries` | Host folder for per-user private libraries, mounted at `/media/users` (matching `SONARLY_USER_LIBRARIES_PATH`). | Point at a folder on storage writable by `PUID`. |
 | `LIBRARY_MUSIC` | *(legacy)* | Deprecated alias for `MUSIC_LIBRARY_PATH`. | Keep only in existing `.env` files; prefer `MUSIC_LIBRARY_PATH`. |
 | `SONARLY_INGEST_PATH` | `./config/sonarly/ingest` | Host path of the ingest/review folder, mounted at `/data/ingest`. | If you want the drop folder somewhere else. |
-| `PUID` / `PGID` | `1000` / `1000` | UID/GID the container process runs as (the entrypoint creates a matching user and drops privileges). | Match the owner of your bind mounts (see [deployment.md](deployment.md#permissions-puidpgid)). |
+| `PUID` / `PGID` | `1000` / `1000` | UID/GID the container process runs as (the entrypoint creates a matching user and drops privileges). | Match the owner of your bind mounts (see [deployment.md](developers/deployment.md#permissions-puidpgid)). |
 | `SONARLY_VERSION` | `0.0.0-dev` | Build argument injected into the binary; reported as the OpenSubsonic `serverVersion`. | CI sets it from the git tag; set it when building release images from source. |
 
 ## Development-only variable

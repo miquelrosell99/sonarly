@@ -4,13 +4,13 @@ Documented deviations from the [RosellRamos design system](~/.agents/skills/desi
 
 ## Identity (adoption decisions)
 
-Recorded per `design-system/identity/procedure.md` — the palette's hue direction, default theme, brand accent, and type stack are decided once at adoption. They are decisions, not deviations: the audit treats a registered identity as PASS-with-note. Full documentation lives in `docs/design-language.md` (the Signal Archive identity, adopted 2026-10-07; kit at `brand-identity/sonarly/kit/B/`).
+Recorded per `design-system/identity/procedure.md` — the palette's hue direction, default theme, brand accent, and type stack are decided once at adoption. They are decisions, not deviations: the audit treats a registered identity as PASS-with-note. Full documentation lives in `docs/developers/design-language.md` (the Signal Archive identity, adopted 2026-10-07; kit at `brand-identity/sonarly/kit/B/`).
 
 ### Identity — palette: warm
 
 - **Rule**: `design-system/law/constitution.md` default 2 "Monochrome surfaces on a deliberate ground" — surfaces and text derive from ONE hue direction (warm / cold / neutral), chosen per app at adoption and recorded here.
-- **Decision**: **Warm.** Ground `--md-sys-color-background` (legacy `--bg-primary`) `#EEECE6` (light, archival paper) / `#171513` (dark, Archive Ink) / `#000000` (OLED); text `--md-sys-color-on-surface` `#231A11` / `#F4F3F1`; surfaces `--md-sys-color-surface` `#FFFFFF` / `#322920` near-neutral-warm; hover `--md-sys-color-surface-container-high` `#E4E2DC` / `#493F35`; hairline `--md-sys-color-outline(-variant)` `#CFCBC1` / `#5D534A` (exact values in `web/src/index.css` theme blocks and `docs/design-language.md` "Color tokens").
-- **Rationale**: The Signal Archive identity — a warm archival paper stage by day, a warm ink dark room by night, so album artwork (the actual content) stays the hero. Canonical doc: `docs/design-language.md` (aesthetic recipe + color-token table).
+- **Decision**: **Warm.** Ground `--md-sys-color-background` (legacy `--bg-primary`) `#EEECE6` (light, archival paper) / `#171513` (dark, Archive Ink) / `#000000` (OLED); text `--md-sys-color-on-surface` `#231A11` / `#F4F3F1`; surfaces `--md-sys-color-surface` `#FFFFFF` / `#322920` near-neutral-warm; hover `--md-sys-color-surface-container-high` `#E4E2DC` / `#493F35`; hairline `--md-sys-color-outline(-variant)` `#CFCBC1` / `#5D534A` (exact values in `web/src/index.css` theme blocks and `docs/developers/design-language.md` "Color tokens").
+- **Rationale**: The Signal Archive identity — a warm archival paper stage by day, a warm ink dark room by night, so album artwork (the actual content) stays the hero. Canonical doc: `docs/developers/design-language.md` (aesthetic recipe + color-token table).
 - **Scope**: global — all three theme modes.
 - **Ruled**: 2026-10-19 agent session, registering the adoption decision made with the brand identity on 2026-10-07.
 - **Review trigger**: brand refresh; a palette rework; a constitution change to default 2.
@@ -28,7 +28,7 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 
 - **Rule**: `design-system/law/constitution.md` default 4 "One functional accent active at a time, from a small curated picker" — the brand accent is a per-app identity decision made at adoption; there is no fleet default hue.
 - **Decision**: **Echo Copper**, the brand's single signal: seed pair `#9B541C` (light, `--accent-copper: 26 69% 36%` → `[data-accent='copper']`) / `#DB8342` (dark + OLED, `25 68% 56%`). Picker ships the curated five(commit `65b154d`): Copper (default), Monochrome (the seed follows `--md-sys-color-on-surface`), Green, Purple, Blue. Saturated hues lighten on dark/OLED grounds so the ground-colored `--md-sys-color-on-primary` label keeps WCAG AA.
-- **Rationale**: "One stamp of colour" on the archival paper — Echo Copper is the signal nobody on the streaming shelf owns (rejected alternative: blue-family category code; `docs/design-language.md` "Rejected alternatives"). Superseding the launch-day monochrome default.
+- **Rationale**: "One stamp of colour" on the archival paper — Echo Copper is the signal nobody on the streaming shelf owns (rejected alternative: blue-family category code; `docs/developers/design-language.md` "Rejected alternatives"). Superseding the launch-day monochrome default.
 - **Scope**: global — the accent seam (`[data-accent]` blocks + the `--accent-*` picker ramp vars, `web/src/index.css`).
 - **Ruled**: 2026-10-19 agent session.
 - **Review trigger**: brand refresh; accent-picker rework; a constitution change to default 4.
@@ -37,7 +37,7 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 
 - **Rule**: `design-system/law/constitution.md` default 5 "Typography: sans for chrome" — UI chrome in a grotesque sans (Instrument Sans or Bricolage Grotesque); monospace only for code/data.
 - **Decision**: **Bricolage Grotesque** (variable, opsz `10..96`) for display + body/UI — 600 display/headings/wordmark, 400/500 labels/lists/captions; **IBM Plex Mono** (400/500) for data — durations, counters, timestamps, catalogue metadata. Tailwind: `font-display` / `font-sans` / `font-mono` (`web/tailwind.config.js`).
-- **Rationale**: A catalogue's typographic discipline is half the Signal Archive identity; Bricolage's optical-size axis gives headings and the wordmark the same voice. Canonical doc: `docs/design-language.md` "Typography".
+- **Rationale**: A catalogue's typographic discipline is half the Signal Archive identity; Bricolage's optical-size axis gives headings and the wordmark the same voice. Canonical doc: `docs/developers/design-language.md` "Typography".
 - **Scope**: global.
 - **Ruled**: 2026-10-19 agent session, registering the adoption decision made with the brand identity on 2026-10-07.
 - **Review trigger**: brand refresh; formal type-scale work; a constitution change to default 5.
@@ -125,7 +125,7 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 
 - **Rule**: `design-system/references/audit-checklist.md` §5 grid-item anatomy — cover radius 12px, hover raises the item border hairline→outline (no shadow, no scale above 1.02), metadata 12px muted.
 - **Decision**: Sonarly cards (`web/src/components/Card.tsx`) use `rounded-card` (20px) covers with a `scale-105` hover zoom on the cover, a `bg-surface` full-item hover fill instead of a border raise, and 14px (`text-sm`) metadata.
-- **Rationale**: Canonical project doc `docs/design-language.md` documents exactly this anatomy ("Rounded-card (20px) cover art with a hover zoom"); the Signal Archive identity treats the cover as the card's visual anchor. The scale applies to the cover only, never the card frame, and no shadow is involved.
+- **Rationale**: Canonical project doc `docs/developers/design-language.md` documents exactly this anatomy ("Rounded-card (20px) cover art with a hover zoom"); the Signal Archive identity treats the cover as the card's visual anchor. The scale applies to the cover only, never the card frame, and no shadow is involved.
 - **Scope**: component — `Card.tsx` and surfaces rendered through it (all card grids).
 - **Ruled**: 2026-10-15 audit; canonical doc predates the register.
 - **Review trigger**: card redesign; grid-density work.
@@ -134,7 +134,7 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 
 - **Rule**: SKILL.md hard rule "Never put color on chrome" + default 6 "Zero visual noise" (no tinted overlays).
 - **Decision**: The Now Playing page background, the HomePage hero, and the player bar tint from the currently playing / featured album's cover art via `useDominantColor` (`web/src/hooks/useDominantColor.ts`, applied through `--now-playing-color`).
-- **Rationale**: Brand signature element of the Signal Archive identity (canonical: `docs/design-language.md` "Signature element"; `agents/design-language.md`). Deliberate immersive feature, confirmed in the 2026-10-08 DS audit as "record, not fix".
+- **Rationale**: Brand signature element of the Signal Archive identity (canonical: `docs/developers/design-language.md` "Signature element"; `agents/design-language.md`). Deliberate immersive feature, confirmed in the 2026-10-08 DS audit as "record, not fix".
 - **Scope**: surface — now-playing page, home hero, player bar only. No other chrome may pick up the wash.
 - **Ruled**: 2026-10-15, registering the 2026-10-08 audit finding.
 - **Review trigger**: player chrome or home page redesign; brand refresh; a ruling against chrome tinting.
@@ -213,7 +213,7 @@ A batch of rulings landed in the skill on 2026-10-26 (plus the 2026-10-21 action
 ### Chrome surface-step (sidebar, player bar on `--surface`) (RESOLVED 2026-10-26: deviation retired, all chrome on the ground)
 
 - **Rule**: SKILL.md default 3 — solid sidebar on the ground color; checklist §7 "Sidebar — solid ground color, hairline separator, never its own card".
-- **Original decision** (2026-10-18 audit): the desktop sidebar and the player bar sat on `--md-sys-color-surface`, one step up from the `--md-sys-color-background` ground, while the top bar stayed on the ground — the "two warm tonal steps" framing of the Signal Archive identity (canonical doc: `docs/design-language.md` token table).
+- **Original decision** (2026-10-18 audit): the desktop sidebar and the player bar sat on `--md-sys-color-surface`, one step up from the `--md-sys-color-background` ground, while the top bar stayed on the ground — the "two warm tonal steps" framing of the Signal Archive identity (canonical doc: `docs/developers/design-language.md` token table).
 - **Resolution**: the split two-tone chrome read wrong in practice (paper top bar against white sidebar/player bar). All persistent chrome — sidebar, player bar, top bar — now sits on the ground: one continuous paper chrome frame, the fleet default, and the deviation retires. The mobile drawer keeps `bg-surface` as a `role="dialog"` overlay (the app dialog register, not persistent chrome). The v2.0.9 SidebarNav "chrome-on-canvas" exception class never applied (sonarly's shell is solid).
 - **Ruled**: 2026-10-18 audit; resolved.
 

@@ -2442,7 +2442,7 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
-        /** @description Smart playlist rules (single-level groups, no nesting). A song matches when every `all` rule matches AND at least one `any` rule matches; a missing group side is not constrained. Field/operator whitelists are enforced by the rules compiler (see docs/smart-playlists.md), not by this schema. */
+        /** @description Smart playlist rules (single-level groups, no nesting). A song matches when every `all` rule matches AND at least one `any` rule matches; a missing group side is not constrained. Field/operator whitelists are enforced by the rules compiler (see docs/features/smart-playlists.md), not by this schema. */
         SmartPlaylistRules: {
             rules?: {
                 all?: components["schemas"]["SmartPlaylistRule"][];

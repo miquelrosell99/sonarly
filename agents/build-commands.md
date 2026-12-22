@@ -44,7 +44,7 @@ docker build -f docker/Dockerfile \
 docker compose -f compose.yaml up -d
 ```
 
-Local full-stack dev: run the Go server from `server/` (`go run ./cmd/sonarly` with `SESSION_SECRET`, `SONARLY_LIBRARY_PATH`, …) and `pnpm dev` from `web/` — the Vite dev server proxies `/api` and `/rest` to `localhost:3000`. See docs/development.md.
+Local full-stack dev: run the Go server from `server/` (`go run ./cmd/sonarly` with `SESSION_SECRET`, `SONARLY_LIBRARY_PATH`, …) and `pnpm dev` from `web/` — the Vite dev server proxies `/api` and `/rest` to `localhost:3000`. See docs/developers/development.md.
 
 ## Determining the current deployment type
 
@@ -70,7 +70,7 @@ For production Docker, ensure `.env` exists and contains `SESSION_SECRET`. Compo
 1. Add the next numbered file in `server/internal/db/migrations/` (e.g. `0005_something.sql`). Plain SQL, one transaction per file.
 2. Files are embedded into the binary — `go build` picks them up; there is no copy step.
 3. Applied migrations are recorded in `schema_migrations`; never edit a shipped migration — fix forward.
-4. Update `docs/db-schema.md` when the schema reference changes.
+4. Update `docs/developers/db-schema.md` when the schema reference changes.
 
 ## Production redeploys and releases
 
@@ -87,13 +87,13 @@ docker compose -f compose.yaml up -d
 
 **Cut a release (preferred for the fleet):** releases are published by the `Release Docker image` workflow (`.github/workflows/release-docker.yml`), which triggers on `v*` tags:
 
-1. Update `CHANGELOG.md`: rename `## [Unreleased]` to `## [X.Y.Z] - <date>`, point the `[Unreleased]` compare link at the new tag, and add the release link.
-2. Commit (`chore(release): vX.Y.Z`) and push `main`.
+1. Ensure the release's changelog fragments exist in `docs/changelog/entries/YYYY-MM/` and are compiled (`pnpm changelog:build`) and `pnpm docs:check` passes. Changelog is per-change fragments — there is no `[Unreleased]` heading to rename; root `CHANGELOG.md` is a pointer.
+2. Push `main` (a `chore(release): vX.Y.Z` commit is optional on fragment changelogs — no version field is bumped in `package.json`).
 3. `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
 4. Watch the workflow (`gh run list --workflow=release-docker.yml`); it publishes the semver tags to GHCR and `:latest` for stable tags (prereleases don't clobber `:latest`). Pushes to `main` that touch shippable source (`server/**`, `web/**`, `docker/**`, lockfile) run `publish-docker.yml`, which moves `:nightly` behind a thin gate; the scheduled `nightly-docker.yml` publishes the immutable `nightly-YYYYMMDD` snapshot.
 5. Redeploy the live stack (fleet stacks location, owner 2026-11-16): the RUNNING stack is the gitignored `compose.yaml` + `.env` at the fleet stacks folder (`/etc/periphery/stacks/sonarly/`), and the data lives in the same folder via absolute `.env` binds. The compose tracks the `:nightly` channel (per-push build of main's head), so redeploy = Komodo **Redeploy** on the `sonarly` stack (auto-update pulls it too). Only if Komodo is unreachable, run compose from the stacks folder (`cd /etc/periphery/stacks/sonarly && docker compose pull && docker compose up -d`) — never from another folder. Rollback pins an explicit `nightly-YYYYMMDD` or older semver tag.
 
-Database migrations run automatically on container start (ledger-tracked, idempotent DDL). Rollback = restore the pre-update DB backup + the previous image tag (see docs/deployment.md).
+Database migrations run automatically on container start (ledger-tracked, idempotent DDL). Rollback = restore the pre-update DB backup + the previous image tag (see docs/developers/deployment.md).
 
 ## Concurrent sessions
 
@@ -103,7 +103,7 @@ More than one agent (or human) session may be working in this repo — and again
 
 **Landing + cleanup**: slices land one at a time in the main checkout — fetch, rebase the session branch onto the freshest main, fast-forward merge, push. If main moved between your rebase and your merge — or `.git/index.lock` is present — another landing is in flight: wait, re-fetch, redo the rebase. Land promptly after the gate is green; frequent small merges keep divergence small. When the slice has landed, clean up: `git worktree remove .worktrees/<slug>` + `git branch -d <slug>` (the safe delete only succeeds once the slice is fully merged), so `git worktree list` stays truthful.
 
-**Shared record files**: `CHANGELOG.md` (entries prepend under `## [Unreleased]`, Keep a Changelog — never renumber or reorder existing entries), `docs/`, `agents/`, `AGENTS.md`, and the API contract (`server/api/openapi.yaml` + the regenerated `web/src/contract/schema.ts`) are touched by nearly every slice, so they conflict at merge time by construction. Rules: keep the edit minimal and anchored; resolve a conflict there by keeping BOTH blocks — never drop another slice's entry.
+**Shared record files**: changelog fragments (`docs/changelog/entries/YYYY-MM/<new-file>.md` — one new file per slice, never edit another slice's fragment; rebuild month pages/index via `pnpm changelog:build` and resolve any generated-page conflict by keeping all fragments and rebuilding), `docs/`, `agents/`, `AGENTS.md`, and the API contract (`server/api/openapi.yaml` + the regenerated `web/src/contract/schema.ts`) are touched by nearly every slice. Rules: keep edits minimal and anchored; never drop another slice's fragment.
 
 **Detect before writing, and again before any shared-state operation**: `git status --porcelain` (files you did not make are another session's in-flight work) + `git log --oneline -5` (unfamiliar recent commits) at session start; `git worktree list` (parallel work lives in `.worktrees/<slug>/`; a stale entry from a crashed session gets pruned once confirmed dead — `git worktree remove --force` + `git branch -D` — never against a live, unfamiliar sibling); a present `.git/index.lock` (wait for it, never delete it reflexively); already-bound dev ports; `docker compose -f compose.yaml ps` for the live stack.
 
