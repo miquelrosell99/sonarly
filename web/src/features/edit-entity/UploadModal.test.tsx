@@ -226,4 +226,46 @@ describe('UploadModal personal library owner uploads', () => {
       expect(screen.getByRole('alert').textContent).toBe('storage quota exceeded');
     });
   });
+
+  it('falls back to the personal library for non-admins when active library lacks explicit canUpload=true', async () => {
+    const staleShared = { ...ownerLibraries[0], canUpload: undefined, isDefault: true };
+    renderModal({ isAdmin: false, libraries: [staleShared, ownerLibraries[1]], currentLibraryId: 'lib-shared' });
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/duplicate strategy/i).textContent).toContain('Keep file, replace metadata');
+    });
+    addFile();
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() => {
+      const sessionCalls = mockApi.mock.calls.filter((c) => c[0] === '/upload/sessions');
+      expect(sessionCalls).toHaveLength(1);
+      expect(JSON.parse((sessionCalls[0][1] as { body: string }).body).libraryId).toBe('lib-private');
+    });
+  });
+
+  it('defaults to the currently active library when the user can upload there (even over default library)', async () => {
+    mockApi.mockImplementation(async (path: string) => {
+      if (path === '/settings/media') return { duplicateStrategy: 'skip' };
+      if (path === '/upload/sessions') return { sessionId: 'session-admin' };
+      return {};
+    });
+    const libs: Library[] = [
+      { ...libraries[0], id: 'lib-default', name: 'Main', isDefault: true, canUpload: true },
+      { ...libraries[0], id: 'lib-active', name: 'Active', path: '/media/active', isDefault: false, canUpload: true },
+    ];
+    renderModal({ isAdmin: true, libraries: libs, currentLibraryId: 'lib-active' });
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/duplicate strategy/i).textContent).toContain('Skip duplicate');
+    });
+    addFile();
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() => {
+      const sessionCalls = mockApi.mock.calls.filter((c) => c[0] === '/upload/sessions');
+      expect(sessionCalls).toHaveLength(1);
+      expect(JSON.parse((sessionCalls[0][1] as { body: string }).body).libraryId).toBe('lib-active');
+    });
+  });
 });

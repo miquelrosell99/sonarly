@@ -110,18 +110,18 @@ async function collectFiles(items: DataTransferItemList): Promise<UploadFile[]> 
 export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmin, onComplete }: UploadModalProps) {
   const adminUser = isAdmin !== false;
   const uploadableLibraries = useMemo(
-    () => libraries.filter((l) => l.canUpload !== false),
-    [libraries],
+    () => libraries.filter((l) => (adminUser ? l.canUpload !== false : l.canUpload === true)),
+    [libraries, adminUser],
   );
   const defaultLibraryId = useMemo(() => {
     if (currentLibraryId && uploadableLibraries.some((l) => l.id === currentLibraryId)) {
       return currentLibraryId;
     }
-    return uploadableLibraries.find((l) => l.isUserLibrary)?.id
-      ?? uploadableLibraries.find((l) => l.isDefault)?.id
-      ?? uploadableLibraries[0]?.id
-      ?? '';
-  }, [uploadableLibraries, currentLibraryId]);
+    if (!adminUser) {
+      return uploadableLibraries.find((l) => l.isUserLibrary)?.id ?? '';
+    }
+    return uploadableLibraries.find((l) => l.isDefault)?.id ?? uploadableLibraries[0]?.id ?? '';
+  }, [uploadableLibraries, currentLibraryId, adminUser]);
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>(defaultLibraryId);
   const [duplicateStrategy, setDuplicateStrategy] = useState<DuplicateStrategy | ''>('');
   const [settingsError, setSettingsError] = useState(false);
