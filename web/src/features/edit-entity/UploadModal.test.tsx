@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { UploadModal } from './UploadModal.js';
+import { UploadModal, isMusicUploadPath } from './UploadModal.js';
 import type { Library } from '../../types';
 
 const mockApi = vi.hoisted(() => vi.fn());
@@ -153,5 +153,77 @@ describe('UploadModal', () => {
     expect(screen.getByText(/uploading 0 of 1 file/i)).toBeTruthy();
     // Footer Cancel (not the disabled close button) is the escape hatch.
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+  });
+});
+
+describe('UploadModal personal library owner uploads', () => {
+  beforeEach(() => {
+    vi.stubGlobal('XMLHttpRequest', MockXMLHttpRequest);
+    mockApi.mockImplementation(async (path: string) => {
+      if (path === '/upload/sessions') return { sessionId: 'session-owner' };
+      return {};
+    });
+  });
+
+  const ownerLibraries: Library[] = [
+    { ...libraries[0], id: 'lib-shared', name: 'Shared Library', isDefault: true, canUpload: false, isUserLibrary: false },
+    { ...libraries[0], id: 'lib-private', name: "alice's Library", path: '/media/sonarly_users/u1', isDefault: false, canUpload: true, isUserLibrary: true },
+  ];
+
+  it('matches the server music extension and hidden-path rules', () => {
+    expect(isMusicUploadPath('Artist/Track.mp3')).toBe(true);
+    expect(isMusicUploadPath('a.FLAC')).toBe(true);
+    expect(isMusicUploadPath('notes.txt')).toBe(false);
+    expect(isMusicUploadPath('song.wav')).toBe(false);
+    expect(isMusicUploadPath('.hidden/song.mp3')).toBe(false);
+    expect(isMusicUploadPath('../song.mp3')).toBe(false);
+  });
+
+  it('targets only the owner-uploadable library and never fetches admin /settings/media', async () => {
+    renderModal({ isAdmin: false, libraries: ownerLibraries, currentLibraryId: 'lib-shared' });
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/duplicate strategy/i).textContent).toContain('Keep file, replace metadata');
+    });
+    addFile();
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() => {
+      const sessionCalls = mockApi.mock.calls.filter((c) => c[0] === '/upload/sessions');
+      expect(sessionCalls).toHaveLength(1);
+      expect(JSON.parse((sessionCalls[0][1] as { body: string }).body).libraryId).toBe('lib-private');
+    });
+    expect(mockApi.mock.calls.some((c) => c[0] === '/settings/media')).toBe(false);
+  });
+
+  it('rejects non-music selections client-side with an inline message and disabled Upload button', async () => {
+    renderModal({ isAdmin: false, libraries: ownerLibraries });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/duplicate strategy/i).textContent).toContain('Keep file, replace metadata');
+    });
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.getAttribute('accept')).toContain('.mp3');
+    fireEvent.change(input, { target: { files: [new File(['hi'], 'notes.txt')] } });
+
+    expect(screen.getByRole('alert').textContent).toContain('Only MP3, FLAC, OGG, and M4A music files are allowed');
+    expect(screen.getByRole('button', { name: 'Upload' })).toHaveProperty('disabled', true);
+  });
+
+  it('surfaces a server quota error message to the user', async () => {
+    mockApi.mockImplementation(async (path: string) => {
+      if (path === '/upload/sessions') throw new Error('storage quota exceeded');
+      return {};
+    });
+    renderModal({ isAdmin: false, libraries: ownerLibraries });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/duplicate strategy/i).textContent).toContain('Keep file, replace metadata');
+    });
+    addFile();
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe('storage quota exceeded');
+    });
   });
 });

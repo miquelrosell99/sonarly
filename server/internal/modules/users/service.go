@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -24,19 +25,24 @@ const (
 )
 
 var (
-	ErrInvalidCredentials = errors.New("invalid credentials")
-	ErrSetupCompleted     = errors.New("setup already completed")
-	ErrUsernameRequired   = errors.New("username is required")
-	ErrPasswordRequired   = errors.New("password is required")
-	ErrPasswordTooShort   = fmt.Errorf("password must be at least %d characters", MinPasswordLength)
-	ErrInvalidTranscode   = errors.New("invalid transcode format")
-	ErrInvalidBitrate     = errors.New("invalid max bitrate")
-	ErrNotFound           = errors.New("user not found")
-	ErrUsernameTaken      = errors.New("username already exists")
-	ErrLastAdminDemote    = errors.New("cannot demote the last admin")
-	ErrLastAdminDelete    = errors.New("cannot delete the last admin")
-	ErrSelfDelete         = errors.New("cannot delete your own account")
+	ErrInvalidCredentials  = errors.New("invalid credentials")
+	ErrSetupCompleted      = errors.New("setup already completed")
+	ErrUsernameRequired    = errors.New("username is required")
+	ErrPasswordRequired    = errors.New("password is required")
+	ErrPasswordTooShort    = fmt.Errorf("password must be at least %d characters", MinPasswordLength)
+	ErrInvalidTranscode    = errors.New("invalid transcode format")
+	ErrInvalidBitrate      = errors.New("invalid max bitrate")
+	ErrNotFound            = errors.New("user not found")
+	ErrUsernameTaken       = errors.New("username already exists")
+	ErrLastAdminDemote     = errors.New("cannot demote the last admin")
+	ErrLastAdminDelete     = errors.New("cannot delete the last admin")
+	ErrSelfDelete          = errors.New("cannot delete your own account")
+	ErrInvalidStorageQuota = errors.New("storage quota must be a non-negative number (GB); 0 disables it")
 )
+
+func validStorageQuota(gb float64) bool {
+	return gb >= 0 && !math.IsNaN(gb) && !math.IsInf(gb, 0)
+}
 
 // PublicUser is the API-facing user shape; password material never reaches it.
 type PublicUser struct {
@@ -53,6 +59,7 @@ type PublicUser struct {
 	HideExplicit       bool    `json:"hideExplicit"`
 	BlurExplicitTitles bool    `json:"blurExplicitTitles"`
 	BlurExplicitCovers bool    `json:"blurExplicitCovers"`
+	StorageQuotaGB     float64 `json:"storageQuotaGb"`
 }
 
 func toPublic(u *dbUser) PublicUser {
@@ -69,6 +76,7 @@ func toPublic(u *dbUser) PublicUser {
 		HideExplicit:       u.HideExplicit,
 		BlurExplicitTitles: u.BlurExplicitTitles,
 		BlurExplicitCovers: u.BlurExplicitCovers,
+		StorageQuotaGB:     u.StorageQuotaGB,
 	}
 	if u.AvatarPath != nil && *u.AvatarPath != "" {
 		pub.AvatarURL = "/api/avatars/" + u.ID
@@ -295,6 +303,7 @@ type CreateInput struct {
 	Email           string
 	MaxBitrateKbps  *int
 	TranscodeFormat *string
+	StorageQuotaGB  *float64
 }
 
 // CreateUser creates a user from the admin panel.
@@ -315,6 +324,13 @@ func (s *Service) CreateUser(ctx context.Context, in CreateInput) error {
 	if in.MaxBitrateKbps != nil && (*in.MaxBitrateKbps < minBitrateKbps || *in.MaxBitrateKbps > maxBitrateKbps) {
 		return ErrInvalidBitrate
 	}
+	quota := 0.0
+	if in.StorageQuotaGB != nil {
+		if !validStorageQuota(*in.StorageQuotaGB) {
+			return ErrInvalidStorageQuota
+		}
+		quota = *in.StorageQuotaGB
+	}
 	passwordHash, subsonicEnc, err := hashCredentials(in.Password, s.secret)
 	if err != nil {
 		return err
@@ -332,6 +348,7 @@ func (s *Service) CreateUser(ctx context.Context, in CreateInput) error {
 		IsAdmin: in.IsAdmin, CreatedAt: nowISO(),
 		Name: optTrimmed(in.Name), Surname: optTrimmed(in.Surname), Email: optTrimmed(in.Email),
 		MaxBitrateKbps: in.MaxBitrateKbps, TranscodeFormat: in.TranscodeFormat,
+		StorageQuotaGB: quota,
 	})
 	if err != nil {
 		if IsUniqueViolation(err) {
@@ -359,16 +376,17 @@ func (s *Service) CreateUser(ctx context.Context, in CreateInput) error {
 // (untouched) vs present; Optional* fields additionally distinguish explicit
 // null (clear the column), mirroring the old undefined|null semantics.
 type AdminUpdateInput struct {
-	IsAdmin         *bool          `json:"isAdmin"`
-	Name            OptionalString `json:"name"`
-	Surname         OptionalString `json:"surname"`
-	Email           OptionalString `json:"email"`
-	Password        *string        `json:"password"`
-	MaxBitrateKbps  OptionalInt    `json:"maxBitrateKbps"`
-	TranscodeFormat OptionalString `json:"transcodeFormat"`
-	HideExplicit    OptionalBool   `json:"hideExplicit"`
-	BlurExplicit    OptionalBool   `json:"blurExplicitTitles"`
-	BlurCovers      OptionalBool   `json:"blurExplicitCovers"`
+	IsAdmin         *bool           `json:"isAdmin"`
+	Name            OptionalString  `json:"name"`
+	Surname         OptionalString  `json:"surname"`
+	Email           OptionalString  `json:"email"`
+	Password        *string         `json:"password"`
+	MaxBitrateKbps  OptionalInt     `json:"maxBitrateKbps"`
+	TranscodeFormat OptionalString  `json:"transcodeFormat"`
+	HideExplicit    OptionalBool    `json:"hideExplicit"`
+	BlurExplicit    OptionalBool    `json:"blurExplicitTitles"`
+	BlurCovers      OptionalBool    `json:"blurExplicitCovers"`
+	StorageQuotaGB  OptionalFloat64 `json:"storageQuotaGb"`
 }
 
 // UpdateUser applies an admin edit to the target user. A role or password
@@ -398,6 +416,9 @@ func (s *Service) UpdateUser(ctx context.Context, targetID string, in AdminUpdat
 		(in.MaxBitrateKbps.Value < minBitrateKbps || in.MaxBitrateKbps.Value > maxBitrateKbps) {
 		return ErrInvalidBitrate
 	}
+	if in.StorageQuotaGB.Set && !in.StorageQuotaGB.Null && !validStorageQuota(in.StorageQuotaGB.Value) {
+		return ErrInvalidStorageQuota
+	}
 
 	var passwordHash, subsonicEnc *string
 	if in.Password != nil {
@@ -424,6 +445,9 @@ func (s *Service) UpdateUser(ctx context.Context, targetID string, in AdminUpdat
 	}
 	if err := UpdateTranscoding(ctx, tx, targetID, in.MaxBitrateKbps, in.TranscodeFormat); err != nil {
 		return fmt.Errorf("update transcoding: %w", err)
+	}
+	if err := UpdateStorageQuota(ctx, tx, targetID, in.StorageQuotaGB); err != nil {
+		return fmt.Errorf("update storage quota: %w", err)
 	}
 	if err := UpdateContentFilters(ctx, tx, targetID, in.HideExplicit, in.BlurExplicit, in.BlurCovers); err != nil {
 		return fmt.Errorf("update content filters: %w", err)

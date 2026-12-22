@@ -552,6 +552,7 @@ paths:
                   minimum: 64
                   maximum: 320
                 transcodeFormat: { $ref: '#/components/schemas/TranscodeFormat' }
+                storageQuotaGb: { type: number, minimum: 0, default: 0, description: 'Personal library upload quota in GB; 0 or omitted disables it.' }
       responses:
         '201':
           description: User created.
@@ -1923,7 +1924,13 @@ paths:
     post:
       operationId: createUploadSession
       tags: [uploads]
-      summary: Create an upload session (admin)
+      summary: Create an upload session (admin, or personal library owner for their own library)
+      description: >
+        Admins can target any library. Non-admins can only target a library
+        they own (`owner_user_id` = caller and assigned in `user_libraries`);
+        other library IDs answer 404. Non-admin sessions record the creator
+        and are only accessible to that creator (or an admin). Non-admin
+        uploads are limited by `users.storage_quota_gb` (0 = unlimited).
       requestBody:
         required: true
         content:
@@ -2003,7 +2010,7 @@ paths:
               required: [totalChunks, relativePath]
               properties:
                 totalChunks: { type: integer, minimum: 1, maximum: 10000 }
-                relativePath: { type: string, description: 'Safe relative path (no absolute paths, no dot segments, forward slashes). The reassembled file lands under its final relative path.' }
+                relativePath: { type: string, description: 'Safe relative path (no absolute paths, no dot or hidden segments, forward slashes) with a music extension (.mp3, .flac, .ogg, .m4a). Non-music paths answer 400. The reassembled file lands under its final relative path.' }
       responses:
         '200':
           description: File reassembled.
@@ -2058,7 +2065,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '413':
-          description: Chunk exceeds the 10 MiB cap.
+          description: Chunk exceeds the 10 MiB cap, or the non-admin caller's personal library storage quota would be exceeded.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -3484,12 +3491,13 @@ components:
         updatedAt: { type: string }
     LibraryPicker:
       type: object
-      required: [id, name, isDefault, isUserLibrary]
+      required: [id, name, isDefault, isUserLibrary, canUpload]
       properties:
         id: { type: string }
         name: { type: string }
         isDefault: { type: boolean }
         isUserLibrary: { type: boolean, description: 'True for per-user private libraries; selectors may render a lock indicator.' }
+        canUpload: { type: boolean, description: 'True when the caller may create upload sessions into this library (admins: any library; non-admins: only their owned user library).' }
     # --- tag editing -------------------------------------------------------------
     SongTags:
       type: object
@@ -3689,7 +3697,7 @@ components:
     # --- users ---------------------------------------------------------------
     PublicUser:
       type: object
-      required: [id, username, isAdmin, createdAt, hideExplicit, blurExplicitTitles, blurExplicitCovers]
+      required: [id, username, isAdmin, createdAt, hideExplicit, blurExplicitTitles, blurExplicitCovers, storageQuotaGb]
       properties:
         id: { type: string }
         username: { type: string }
@@ -3701,6 +3709,7 @@ components:
         avatarUrl: { type: string, description: '`/api/avatars/{id}` when the user has an avatar.' }
         maxBitrateKbps: { type: integer, minimum: 64, maximum: 320 }
         transcodeFormat: { $ref: '#/components/schemas/TranscodeFormat' }
+        storageQuotaGb: { type: number, minimum: 0, default: 0, description: 'Personal library upload quota in decimal GB (1 GB = 10^9 bytes). 0 disables the limit. Applies to non-admin uploads into their personal library.' }
         hideExplicit: { type: boolean }
         blurExplicitTitles: { type: boolean }
         blurExplicitCovers: { type: boolean }
@@ -3762,7 +3771,8 @@ components:
         `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`,
         `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null`
         to clear the stored value; `isAdmin` and `password` treat null like
-        absent (untouched).
+        absent (untouched). `storageQuotaGb` set to `0` or `null` disables
+        the personal library upload quota.
       properties:
         isAdmin: { type: [boolean, 'null'] }
         name: { type: [string, 'null'] }
@@ -3770,6 +3780,7 @@ components:
         email: { type: [string, 'null'], format: email }
         password: { type: [string, 'null'], format: password, minLength: 8 }
         maxBitrateKbps: { type: [integer, 'null'], minimum: 64, maximum: 320 }
+        storageQuotaGb: { type: [number, 'null'], minimum: 0, description: 'Personal library upload quota in GB; 0 or null disables it.' }
         transcodeFormat:
           anyOf:
             - { $ref: '#/components/schemas/TranscodeFormat' }

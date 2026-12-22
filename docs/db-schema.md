@@ -2,7 +2,7 @@
 
 Sonarly uses **SQLite** via `modernc.org/sqlite` (pure Go). The database file defaults to `${SONARLY_DATA_DIR}/sonarly.db` (`/data/db/sonarly.db` in the image). Migrations run automatically on startup from the embedded files in `server/internal/db/migrations/`.
 
-This document reflects the schema produced by migrations **0001–0007**:
+This document reflects the schema produced by migrations **0001–0009**:
 
 | Migration | What it does |
 |---|---|
@@ -13,6 +13,8 @@ This document reflects the schema produced by migrations **0001–0007**:
 | `0005_normalize_legacy_numerics.sql` | Truncates fractional REAL numerics written by the retired server (mtimes, durations, bitrates, listening-history completion) to the integer semantics the Go server writes; typeof() guards make it a no-op on fresh databases |
 | `0006_share_download.sql` | `playlists.share_download` (link-share download permission, NOT NULL DEFAULT 0 — existing links stay stream-only) |
 | `0007_song_codec.sql` | `songs.codec` (TEXT, NULL = not yet probed) + `songs.atmos` (INTEGER NOT NULL DEFAULT 0 — true Dolby Atmos, E-AC-3 JOC) |
+| `0008_user_library_owner.sql` | `libraries.owner_user_id` → `users(id)` `ON DELETE SET NULL` + partial UNIQUE index `idx_libraries_owner_user` (one managed library per user) |
+| `0009_user_storage_quota.sql` | `users.storage_quota_gb` (REAL NOT NULL DEFAULT 0 — personal library upload quota in decimal GB, 0 = disabled) + `upload_sessions.user_id` → `users(id)` `ON DELETE CASCADE` with index |
 
 ## Conventions
 
@@ -36,6 +38,7 @@ Authenticated accounts.
 | `username` | `TEXT` | Unique |
 | `password_hash` | `TEXT` | Bcrypt hash for web UI sessions |
 | `is_admin` | `INTEGER` | Default `0` |
+| `storage_quota_gb` | `REAL` | Default `0` (disabled) — personal library upload quota in decimal GB for non-admin uploads (added in `0009`) |
 | `created_at` | `TEXT` | Default `datetime('now')` |
 | `subsonic_password_encrypted` | `TEXT` | AES-GCM-sealed password used for Subsonic token derivation (key derived from `SESSION_SECRET`) |
 | `name` / `surname` / `email` | `TEXT` | Optional profile fields |
@@ -131,7 +134,7 @@ Members (`position` ordered) and per-user shares with `can_edit`. Both cascade o
 
 - `scan_jobs`: `id`, `type`, `status` (`pending`/`running`/`done`/`error`), `started_at`, `finished_at`, `stats`, `error`, plus from 0002: `payload` (typed JSON) and `created_at` (status orders by `COALESCE(started_at, created_at)` so queued work is visible).
 - `ingest_jobs`: `id`, `run_id` (batch), `source_path` (NOT NULL, deliberately not UNIQUE), `status`, `target_path`, `error`, duplicate flags, timestamps.
-- `upload_sessions`: `id`, `library_id` → `libraries` (cascade), `created_at`, `duplicate_strategy`. Chunks are staged on disk, not in the DB.
+- `upload_sessions`: `id`, `library_id` → `libraries` (cascade), `created_at`, `duplicate_strategy`, `user_id` → `users` (cascade, NULL on legacy rows; session creator for owner-scoped non-admin access, added in `0009`). Chunks are staged on disk, not in the DB.
 
 ## Full-text search (0003 + 0004)
 

@@ -9,6 +9,7 @@ export interface User {
   avatarUrl?: string;
   maxBitrateKbps?: number;
   transcodeFormat?: 'mp3' | 'aac' | 'opus';
+  storageQuotaGb?: number;
   hideExplicit?: boolean;
   blurExplicitTitles?: boolean;
   blurExplicitCovers?: boolean;
@@ -23,6 +24,7 @@ export interface CreateUserInput {
   email?: string | null;
   maxBitrateKbps?: number;
   transcodeFormat?: 'mp3' | 'aac' | 'opus';
+  storageQuotaGb?: number;
 }
 
 export interface UpdateProfileInput {

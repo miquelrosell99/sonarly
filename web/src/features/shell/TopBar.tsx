@@ -152,7 +152,7 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
           <Icon name="mdi-chart-bar" size={18} className="text-on-surface-variant" />
           Statistics
         </DropdownMenuItem>
-        {user.isAdmin && onUpload && (
+        {onUpload && (
           <DropdownMenuItem onSelect={onUpload}>
             <Icon name="mdi-upload" size={18} className="text-on-surface-variant" />
             Upload
@@ -326,13 +326,18 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
         </Link>
         <SponsorButton />
         <PlayersDropdown user={user} />
-        <UserMenu user={user} onLogout={onLogout} onUpload={() => setUploadOpen(true)} />
+        <UserMenu
+          user={user}
+          onLogout={onLogout}
+          onUpload={(user.isAdmin || libraries.some((l) => l.canUpload)) ? () => setUploadOpen(true) : undefined}
+        />
       </div>
 
       <UploadModal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
         libraries={libraries}
+        isAdmin={user.isAdmin}
         currentLibraryId={selectedLibraryId}
         onComplete={(summary) => {
           setUploadSummary(summary);

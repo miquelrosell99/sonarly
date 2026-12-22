@@ -34,18 +34,19 @@ type dbUser struct {
 	HideExplicit              bool
 	BlurExplicitTitles        bool
 	BlurExplicitCovers        bool
+	StorageQuotaGB            float64
 }
 
 const userColumns = `id, username, password_hash, subsonic_password_encrypted, is_admin,
 	created_at, name, surname, email, avatar_path, max_bitrate_kbps, transcode_format,
-	hide_explicit, blur_explicit_titles, blur_explicit_covers`
+	hide_explicit, blur_explicit_titles, blur_explicit_covers, storage_quota_gb`
 
 func scanUser(row interface{ Scan(...any) error }) (*dbUser, error) {
 	var u dbUser
 	err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.SubsonicPasswordEncrypted,
 		&u.IsAdmin, &u.CreatedAt, &u.Name, &u.Surname, &u.Email, &u.AvatarPath,
 		&u.MaxBitrateKbps, &u.TranscodeFormat, &u.HideExplicit, &u.BlurExplicitTitles,
-		&u.BlurExplicitCovers)
+		&u.BlurExplicitCovers, &u.StorageQuotaGB)
 	if err != nil {
 		return nil, err
 	}
@@ -114,16 +115,17 @@ type InsertParams struct {
 	Email                     *string
 	MaxBitrateKbps            *int
 	TranscodeFormat           *string
+	StorageQuotaGB            float64
 }
 
 // Insert creates a user row.
 func Insert(ctx context.Context, q auth.Queries, p InsertParams) error {
 	_, err := q.ExecContext(ctx,
 		`INSERT INTO users (id, username, password_hash, subsonic_password_encrypted,
-			is_admin, created_at, name, surname, email, max_bitrate_kbps, transcode_format)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			is_admin, created_at, name, surname, email, max_bitrate_kbps, transcode_format, storage_quota_gb)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.ID, p.Username, p.PasswordHash, p.SubsonicPasswordEncrypted, p.IsAdmin, p.CreatedAt,
-		p.Name, p.Surname, p.Email, p.MaxBitrateKbps, p.TranscodeFormat)
+		p.Name, p.Surname, p.Email, p.MaxBitrateKbps, p.TranscodeFormat, p.StorageQuotaGB)
 	if err != nil {
 		return err
 	}
@@ -183,6 +185,35 @@ func (o *OptionalBool) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	return json.Unmarshal(data, &o.Value)
+}
+
+// OptionalFloat64 is the float64 variant of OptionalString.
+type OptionalFloat64 struct {
+	Set   bool
+	Null  bool
+	Value float64
+}
+
+func (o *OptionalFloat64) UnmarshalJSON(data []byte) error {
+	o.Set = true
+	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
+		o.Null = true
+		return nil
+	}
+	return json.Unmarshal(data, &o.Value)
+}
+
+// UpdateStorageQuota sets storage_quota_gb (explicit null disables -> 0).
+func UpdateStorageQuota(ctx context.Context, q auth.Queries, id string, quota OptionalFloat64) error {
+	if !quota.Set {
+		return nil
+	}
+	val := 0.0
+	if !quota.Null {
+		val = quota.Value
+	}
+	_, err := q.ExecContext(ctx, `UPDATE users SET storage_quota_gb = ? WHERE id = ?`, val, id)
+	return err
 }
 
 // UpdateTranscoding applies max-bitrate/transcode-format changes; unset

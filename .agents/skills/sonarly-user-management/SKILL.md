@@ -24,6 +24,7 @@ whenToUse: When working on authentication, sessions, login, user CRUD, admin rou
 
 - Per-user interaction state is real and always keyed by user id: `user_songs`/`user_albums`/`user_artists`/`user_playlists` (starred, rating REAL, play_count, last_played), `user_preferences`, `listening_history`, `bookmarks`.
 - Per-user *content* scoping (`user_libraries`) is **enforced in every read/stream path** — every catalog query filters by assigned libraries; songs with `library_id IS NULL` are admin-only. Treat any bypass as a security bug (an accepted boundary decision — the Go server enforces it from the start and the scoping tests keep it closed).
+- `users.storage_quota_gb` (`REAL NOT NULL DEFAULT 0`, JSON `storageQuotaGb`) caps non-admin personal-library uploads in decimal GB (`0` = disabled); managed by admins via user create/update (`OptionalFloat64`, negative rejected with 400). Upload sessions carry `upload_sessions.user_id` so non-admin upload routes can enforce creator + ownership scoping.
 - Statistics `/me` variants are self-scoped; `/users/:id` variants are admin-gated.
 
 ## Invariants to preserve

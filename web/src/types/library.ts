@@ -6,6 +6,7 @@ export interface Library {
   isDefault: boolean;
   ownerUserId?: string | null;
   isUserLibrary?: boolean;
+  canUpload?: boolean;
   createdAt: string;
   updatedAt: string;
 }

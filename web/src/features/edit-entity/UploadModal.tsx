@@ -28,7 +28,19 @@ interface UploadModalProps {
   onClose: () => void;
   libraries: Library[];
   currentLibraryId: string | null;
+  isAdmin?: boolean;
   onComplete?: (summary: UploadSummary) => void;
+}
+
+const MUSIC_UPLOAD_EXTENSIONS = ['.mp3', '.flac', '.ogg', '.m4a'] as const;
+const MUSIC_UPLOAD_ACCEPT = MUSIC_UPLOAD_EXTENSIONS.join(',');
+
+export function isMusicUploadPath(relativePath: string): boolean {
+  if (!relativePath || relativePath.includes('\\')) return false;
+  const segments = relativePath.split('/');
+  if (segments.some((s) => !s || s === '.' || s === '..' || s.startsWith('.'))) return false;
+  const lower = relativePath.toLowerCase();
+  return MUSIC_UPLOAD_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
 function formatBytes(bytes: number): string {
@@ -95,27 +107,45 @@ async function collectFiles(items: DataTransferItemList): Promise<UploadFile[]> 
   return files;
 }
 
-export function UploadModal({ open, onClose, libraries, currentLibraryId, onComplete }: UploadModalProps) {
-  const defaultLibraryId = useMemo(
-    () => libraries.find((l) => l.isDefault)?.id ?? libraries[0]?.id ?? '',
+export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmin, onComplete }: UploadModalProps) {
+  const adminUser = isAdmin !== false;
+  const uploadableLibraries = useMemo(
+    () => libraries.filter((l) => l.canUpload !== false),
     [libraries],
   );
-  const [selectedLibraryId, setSelectedLibraryId] = useState<string>(currentLibraryId ?? defaultLibraryId);
+  const defaultLibraryId = useMemo(() => {
+    if (currentLibraryId && uploadableLibraries.some((l) => l.id === currentLibraryId)) {
+      return currentLibraryId;
+    }
+    return uploadableLibraries.find((l) => l.isUserLibrary)?.id
+      ?? uploadableLibraries.find((l) => l.isDefault)?.id
+      ?? uploadableLibraries[0]?.id
+      ?? '';
+  }, [uploadableLibraries, currentLibraryId]);
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>(defaultLibraryId);
   const [duplicateStrategy, setDuplicateStrategy] = useState<DuplicateStrategy | ''>('');
   const [settingsError, setSettingsError] = useState(false);
+  const [fileTypeWarning, setFileTypeWarning] = useState<string | null>(null);
   const [files, setFiles] = useState<UploadFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const { progress, isUploading, error, uploadFiles, abort } = useUpload();
   const { notify } = useNotification();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isUsingDefaultLibrary = !currentLibraryId && Boolean(defaultLibraryId);
+  const isUsingDefaultLibrary = adminUser && !currentLibraryId && Boolean(defaultLibraryId);
 
   useEffect(() => {
     if (open) {
-      setSelectedLibraryId(currentLibraryId ?? defaultLibraryId);
+      setSelectedLibraryId(defaultLibraryId);
       setFiles([]);
       setSettingsError(false);
+      setFileTypeWarning(null);
+      if (!adminUser) {
+        // /settings/media is admin-only; non-admin owners upload into their
+        // own personal library with the default duplicate strategy preset.
+        setDuplicateStrategy('keep_file_replace_metadata');
+        return;
+      }
       api<{ duplicateStrategy: DuplicateStrategy }>('/settings/media')
         .then((data) => setDuplicateStrategy(data.duplicateStrategy))
         .catch(() => {
@@ -126,12 +156,24 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
           notify('Could not load upload settings', 'error');
         });
     }
-  }, [open, currentLibraryId, defaultLibraryId, notify]);
+  }, [open, defaultLibraryId, adminUser, notify]);
 
   const totalSize = useMemo(
     () => files.reduce((sum, { file }) => sum + file.size, 0),
     [files],
   );
+
+  const addMusicFiles = useCallback((incoming: UploadFile[]) => {
+    const valid = incoming.filter((f) => isMusicUploadPath(f.relativePath));
+    const skipped = incoming.length - valid.length;
+    setFileTypeWarning(skipped > 0
+      ? `Only MP3, FLAC, OGG, and M4A music files are allowed — skipped ${skipped} file${skipped === 1 ? '' : 's'}.`
+      : null);
+    setFiles((prev) => {
+      const existing = new Set(prev.map((f) => f.relativePath));
+      return [...prev, ...valid.filter((f) => !existing.has(f.relativePath))];
+    });
+  }, []);
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
     e.preventDefault();
@@ -140,13 +182,8 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
 
     const items = e.dataTransfer.items;
     if (!items || items.length === 0) return;
-
-    const dropped = await collectFiles(items);
-    setFiles((prev) => {
-      const existing = new Set(prev.map((f) => f.relativePath));
-      return [...prev, ...dropped.filter((f) => !existing.has(f.relativePath))];
-    });
-  }, []);
+    addMusicFiles(await collectFiles(items));
+  }, [addMusicFiles]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -161,18 +198,9 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
   }, []);
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? []);
-    setFiles((prev) => {
-      const existing = new Set(prev.map((f) => f.relativePath));
-      return [
-        ...prev,
-        ...selected
-          .map((file) => ({ file, relativePath: getRelativePath(file) }))
-          .filter((f) => !existing.has(f.relativePath)),
-      ];
-    });
+    addMusicFiles(Array.from(e.target.files ?? []).map((file) => ({ file, relativePath: getRelativePath(file) })));
     if (inputRef.current) inputRef.current.value = '';
-  }, []);
+  }, [addMusicFiles]);
 
   const removeFile = useCallback((relativePath: string) => {
     setFiles((prev) => prev.filter((f) => f.relativePath !== relativePath));
@@ -192,7 +220,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
     }
   }, [files, selectedLibraryId, duplicateStrategy, uploadFiles, libraries, totalSize, onComplete, onClose]);
 
-  const canUpload = selectedLibraryId.length > 0 && duplicateStrategy.length > 0 && files.length > 0 && !isUploading;
+  const canUpload = selectedLibraryId.length > 0 && uploadableLibraries.some((l) => l.id === selectedLibraryId) && duplicateStrategy.length > 0 && files.length > 0 && !isUploading;
 
   // One bar for the whole batch: completed files plus the in-flight file's
   // share. The per-file percentage lived here once and read as noise next to
@@ -312,13 +340,18 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
               <SelectValue placeholder="Select a library" />
             </SelectTrigger>
             <SelectContent>
-              {libraries.map((library) => (
+              {uploadableLibraries.map((library) => (
                 <SelectItem key={library.id} value={library.id}>
                   {library.name} {library.isDefault ? '(default)' : ''}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {uploadableLibraries.length === 0 && (
+            <p className="text-xs text-on-surface-variant">
+              No library folders are available for you to upload into. Personal libraries must be enabled by an admin.
+            </p>
+          )}
           {isUsingDefaultLibrary && (
             <p className="text-xs text-on-surface-variant">
               No library selected in the UI; files will be uploaded to the default library.
@@ -373,11 +406,12 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
           </div>
           <div>
             <p className="text-sm font-medium text-on-surface">Drop files or folders here</p>
-            <p className="text-xs text-on-surface-variant">or click to browse</p>
+            <p className="text-xs text-on-surface-variant">MP3, FLAC, OGG, or M4A · or click to browse</p>
           </div>
           <input
             ref={inputRef}
             type="file"
+            accept={MUSIC_UPLOAD_ACCEPT}
             multiple
             // @ts-expect-error webkitdirectory is non-standard but widely supported
             webkitdirectory=""
@@ -387,6 +421,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, onComp
           />
         </div>
 
+        {fileTypeWarning && <p className="text-xs text-error" role="alert">{fileTypeWarning}</p>}
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
 
         {files.length > 0 && (

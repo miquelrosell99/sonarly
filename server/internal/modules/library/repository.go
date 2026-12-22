@@ -38,6 +38,7 @@ type LibraryPicker struct {
 	Name          string `json:"name"`
 	IsDefault     bool   `json:"isDefault"`
 	IsUserLibrary bool   `json:"isUserLibrary"`
+	CanUpload     bool   `json:"canUpload"`
 }
 
 var (

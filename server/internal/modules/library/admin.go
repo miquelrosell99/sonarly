@@ -76,7 +76,7 @@ func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 	out := []LibraryPicker{}
 	if scope.All {
 		for _, lib := range libs {
-			out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil})
+			out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil, CanUpload: true})
 		}
 	} else {
 		// the retired server order: the scope's assignment order, not the libraries table order.
@@ -86,7 +86,7 @@ func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, assigned := range scope.IDs {
 			if lib, ok := byID[assigned]; ok {
-				out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil})
+				out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil, CanUpload: lib.OwnerUserID != nil && *lib.OwnerUserID == id.UserID})
 			}
 		}
 	}

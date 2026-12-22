@@ -334,3 +334,33 @@ func TestLibraryUserAssignmentCRUD(t *testing.T) {
 		t.Fatalf("user assign: want 403, got %d", rec.Code)
 	}
 }
+
+func TestPickerCanUploadOnlyForOwnedUserLibraries(t *testing.T) {
+	s := newServer(t)
+	user := s.session(t, "u-alice", "alice", false)
+	s.createLibrary(t, "lib-shared", "Shared", "/music/shared", true)
+	s.createLibrary(t, "lib-owned", "Alice's Library", "/music/owned", false)
+	if _, err := s.db.Exec(`UPDATE libraries SET owner_user_id = 'u-alice' WHERE id = 'lib-owned'`); err != nil {
+		t.Fatal(err)
+	}
+	for _, libID := range []string{"lib-shared", "lib-owned"} {
+		if _, err := s.db.Exec(`INSERT INTO user_libraries (user_id, library_id) VALUES ('u-alice', ?)`, libID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := s.do(t, http.MethodGet, "/api/libraries", nil, user)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("picker: %d", rec.Code)
+	}
+	byID := map[string]map[string]any{}
+	for _, item := range decode(t, rec)["libraries"].([]any) {
+		entry := item.(map[string]any)
+		byID[entry["id"].(string)] = entry
+	}
+	if byID["lib-shared"]["canUpload"] != false {
+		t.Fatalf("shared library must not have canUpload=true for non-owner: %v", byID["lib-shared"])
+	}
+	if byID["lib-owned"]["canUpload"] != true {
+		t.Fatalf("owned user library must have canUpload=true: %v", byID["lib-owned"])
+	}
+}

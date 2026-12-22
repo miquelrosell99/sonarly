@@ -1038,7 +1038,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an upload session (admin) */
+        /**
+         * Create an upload session (admin, or personal library owner for their own library)
+         * @description Admins can target any library. Non-admins can only target a library they own (`owner_user_id` = caller and assigned in `user_libraries`); other library IDs answer 404. Non-admin sessions record the creator and are only accessible to that creator (or an admin). Non-admin uploads are limited by `users.storage_quota_gb` (0 = unlimited).
+         */
         post: operations["createUploadSession"];
         delete?: never;
         options?: never;
@@ -1955,6 +1958,8 @@ export interface components {
             isDefault: boolean;
             /** @description True for per-user private libraries; selectors may render a lock indicator. */
             isUserLibrary: boolean;
+            /** @description True when the caller may create upload sessions into this library (admins: any library; non-admins: only their owned user library). */
+            canUpload: boolean;
         };
         /** @description The tag-edit allowlist — any other key is rejected with 400. Absent fields leave the file and database untouched. String fields `artist`/`albumArtist`/`genre` also accept an array of strings. */
         SongTags: {
@@ -2116,6 +2121,11 @@ export interface components {
             avatarUrl?: string;
             maxBitrateKbps?: number;
             transcodeFormat?: components["schemas"]["TranscodeFormat"];
+            /**
+             * @description Personal library upload quota in decimal GB (1 GB = 10^9 bytes). 0 disables the limit. Applies to non-admin uploads into their personal library.
+             * @default 0
+             */
+            storageQuotaGb: number;
             hideExplicit: boolean;
             blurExplicitTitles: boolean;
             blurExplicitCovers: boolean;
@@ -2162,7 +2172,7 @@ export interface components {
             sidebarConfig?: Record<string, never>;
             viewOptions?: Record<string, never>;
         };
-        /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). */
+        /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). `storageQuotaGb` set to `0` or `null` disables the personal library upload quota. */
         AdminUpdateInput: {
             isAdmin?: boolean | null;
             name?: string | null;
@@ -2172,6 +2182,8 @@ export interface components {
             /** Format: password */
             password?: string | null;
             maxBitrateKbps?: number | null;
+            /** @description Personal library upload quota in GB; 0 or null disables it. */
+            storageQuotaGb?: number | null;
             transcodeFormat?: components["schemas"]["TranscodeFormat"] | null;
             hideExplicit?: boolean | null;
             blurExplicitTitles?: boolean | null;
@@ -3465,6 +3477,11 @@ export interface operations {
                     email?: string;
                     maxBitrateKbps?: number;
                     transcodeFormat?: components["schemas"]["TranscodeFormat"];
+                    /**
+                     * @description Personal library upload quota in GB; 0 or omitted disables it.
+                     * @default 0
+                     */
+                    storageQuotaGb?: number;
                 };
             };
         };
@@ -5225,7 +5242,7 @@ export interface operations {
             content: {
                 "application/json": {
                     totalChunks: number;
-                    /** @description Safe relative path (no absolute paths, no dot segments, forward slashes). The reassembled file lands under its final relative path. */
+                    /** @description Safe relative path (no absolute paths, no dot or hidden segments, forward slashes) with a music extension (.mp3, .flac, .ogg, .m4a). Non-music paths answer 400. The reassembled file lands under its final relative path. */
                     relativePath: string;
                 };
             };
@@ -5300,7 +5317,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description Chunk exceeds the 10 MiB cap. */
+            /** @description Chunk exceeds the 10 MiB cap, or the non-admin caller's personal library storage quota would be exceeded. */
             413: {
                 headers: {
                     [name: string]: unknown;

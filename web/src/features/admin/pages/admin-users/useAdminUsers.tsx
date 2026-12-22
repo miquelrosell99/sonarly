@@ -11,6 +11,7 @@ import {
   formatLabel,
   formatRole,
   parseBitrate,
+  parseStorageQuota,
   roleFromUser,
   type CreateForm,
   type EditForm,
@@ -110,6 +111,11 @@ export function useAdminUsers(user: User): AdminUsersState {
 
   const submitCreate = async () => {
     if (!form.username.trim() || !form.password) return;
+    const quota = parseStorageQuota(form.storageQuotaGb);
+    if (quota === undefined) {
+      setError('Personal library quota must be a non-negative number in GB (0 = disabled)');
+      return;
+    }
     setCreating(true);
     setError(null);
     try {
@@ -120,6 +126,7 @@ export function useAdminUsers(user: User): AdminUsersState {
         name: form.name.trim() || null,
         surname: form.surname.trim() || null,
         email: form.email.trim() || null,
+        storageQuotaGb: quota,
       };
       if (form.transcodeFormat) body.transcodeFormat = form.transcodeFormat;
       const bitrate = parseBitrate(form.maxBitrateKbps);
@@ -152,6 +159,7 @@ export function useAdminUsers(user: User): AdminUsersState {
       hideExplicit: u.hideExplicit ?? false,
       blurExplicitTitles: u.blurExplicitTitles ?? false,
       blurExplicitCovers: u.blurExplicitCovers ?? false,
+      storageQuotaGb: String(u.storageQuotaGb ?? 0),
     });
     setError(null);
   };
@@ -169,6 +177,11 @@ export function useAdminUsers(user: User): AdminUsersState {
       setError('Max bitrate must be a number');
       return;
     }
+    const quota = parseStorageQuota(editForm.storageQuotaGb);
+    if (quota === undefined) {
+      setError('Personal library quota must be a non-negative number in GB (0 = disabled)');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -182,6 +195,7 @@ export function useAdminUsers(user: User): AdminUsersState {
         hideExplicit: editForm.hideExplicit,
         blurExplicitTitles: editForm.blurExplicitTitles,
         blurExplicitCovers: editForm.blurExplicitCovers,
+        storageQuotaGb: quota,
       };
       const password = editForm.password.trim();
       if (password) body.password = password;
@@ -243,6 +257,11 @@ export function useAdminUsers(user: User): AdminUsersState {
       key: 'bitrate',
       header: 'Max bitrate',
       render: (u) => (u.maxBitrateKbps ? `${u.maxBitrateKbps} kbps` : 'Unlimited'),
+    },
+    {
+      key: 'storageQuota',
+      header: 'Library quota',
+      render: (u) => (u.storageQuotaGb ? `${u.storageQuotaGb} GB` : 'Disabled'),
     },
     {
       key: 'actions',

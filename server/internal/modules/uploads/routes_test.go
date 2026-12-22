@@ -369,7 +369,7 @@ func TestValidationMatrix(t *testing.T) {
 		t.Fatalf("chunk 1: %d", rec.Code)
 	}
 	rec = s.doJSON(t, http.MethodPost, base+"/files/f1/complete",
-		map[string]any{"totalChunks": 4, "relativePath": "f.bin"}, admin)
+		map[string]any{"totalChunks": 4, "relativePath": "f.mp3"}, admin)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("wrong totalChunks: want 400, got %d", rec.Code)
 	}
@@ -392,11 +392,11 @@ func TestValidationMatrix(t *testing.T) {
 	uploads.MaxFileBytes = 3
 	t.Cleanup(func() { uploads.MaxFileBytes = oldCap })
 	rec = s.doJSON(t, http.MethodPost, base+"/files/f1/complete",
-		map[string]any{"totalChunks": 2, "relativePath": "f.bin"}, admin)
+		map[string]any{"totalChunks": 2, "relativePath": "f.mp3"}, admin)
 	if rec.Code != http.StatusRequestEntityTooLarge {
 		t.Fatalf("over cap: want 413, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if _, err := os.Stat(filepath.Join(s.dataDir, "uploads", sessionID, "files", "f.bin")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(s.dataDir, "uploads", sessionID, "files", "f.mp3")); !os.IsNotExist(err) {
 		t.Fatalf("rejected reassembly must not leave a partial file: %v", err)
 	}
 }
@@ -431,7 +431,7 @@ func TestReassemblyMemoryBounded(t *testing.T) {
 	runtime.ReadMemStats(&before)
 	rec := s.doJSON(t, http.MethodPost,
 		fmt.Sprintf("/api/upload/sessions/%s/files/big/complete", sessionID),
-		map[string]any{"totalChunks": chunks, "relativePath": "big.bin"}, admin)
+		map[string]any{"totalChunks": chunks, "relativePath": "big.mp3"}, admin)
 	runtime.GC()
 	runtime.ReadMemStats(&after)
 	if rec.Code != http.StatusOK {
@@ -466,11 +466,11 @@ func TestRePutOverwrite(t *testing.T) {
 	put(0, "CC")
 
 	rec := s.doJSON(t, http.MethodPost, base+"/complete",
-		map[string]any{"totalChunks": 2, "relativePath": "x.bin"}, admin)
+		map[string]any{"totalChunks": 2, "relativePath": "x.mp3"}, admin)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("complete: %d", rec.Code)
 	}
-	got, err := os.ReadFile(filepath.Join(s.dataDir, "uploads", sessionID, "files", "x.bin"))
+	got, err := os.ReadFile(filepath.Join(s.dataDir, "uploads", sessionID, "files", "x.mp3"))
 	if err != nil {
 		t.Fatalf("read reassembled: %v", err)
 	}
@@ -572,8 +572,9 @@ func TestGetSessionStatus(t *testing.T) {
 	}
 }
 
-// TestAuthz: every route 401s anonymous callers and 403s authenticated
-// non-admins (matching the old requireAdmin), with no side effects.
+// TestAuthz: every route 401s anonymous callers; non-admins cannot create
+// sessions into a non-owned library or touch admin-owned sessions (404, never
+// 403, so foreign ids cannot be probed), with no side effects.
 func TestAuthz(t *testing.T) {
 	s := newUploadServer(t)
 	admin := s.session(t, "user-admin", "root", true)
@@ -614,8 +615,8 @@ func TestAuthz(t *testing.T) {
 		if rec := issue(rt, nil); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("anonymous %s %s: want 401, got %d", rt.method, rt.path, rec.Code)
 		}
-		if rec := issue(rt, alice); rec.Code != http.StatusForbidden {
-			t.Fatalf("non-admin %s %s: want 403, got %d", rt.method, rt.path, rec.Code)
+		if rec := issue(rt, alice); rec.Code != http.StatusNotFound {
+			t.Fatalf("non-admin on non-owned target %s %s: want 404, got %d", rt.method, rt.path, rec.Code)
 		}
 	}
 	if got := countRows(t, s.db, `SELECT COUNT(1) FROM scan_jobs WHERE type = 'ingest'`); got != 0 {

@@ -44,6 +44,7 @@ type Session struct {
 	ID                string
 	LibraryID         string
 	DuplicateStrategy string
+	UserID            *string
 	CreatedAt         time.Time
 }
 
@@ -57,17 +58,24 @@ type Repository struct {
 func NewRepository(db *sql.DB) *Repository { return &Repository{db: db} }
 
 // Create mints a UUID session row for libraryID and returns it. strategy may
-// be empty (unset).
-func (r *Repository) Create(ctx context.Context, libraryID, strategy string) (*Session, error) {
+// be empty (unset); optional userID records the creator for owner-scoped
+// non-admin session access.
+func (r *Repository) Create(ctx context.Context, libraryID, strategy string, userID ...string) (*Session, error) {
+	var creator *string
+	if len(userID) > 0 && userID[0] != "" {
+		uid := userID[0]
+		creator = &uid
+	}
 	s := &Session{
 		ID:                uuid.NewString(),
 		LibraryID:         libraryID,
 		DuplicateStrategy: strategy,
+		UserID:            creator,
 		CreatedAt:         time.Now().UTC(),
 	}
 	_, err := r.db.ExecContext(ctx,
-		`INSERT INTO upload_sessions (id, library_id, duplicate_strategy, created_at) VALUES (?, ?, ?, ?)`,
-		s.ID, s.LibraryID, nullIfEmpty(s.DuplicateStrategy), s.CreatedAt.Format(time.RFC3339))
+		`INSERT INTO upload_sessions (id, library_id, duplicate_strategy, created_at, user_id) VALUES (?, ?, ?, ?, ?)`,
+		s.ID, s.LibraryID, nullIfEmpty(s.DuplicateStrategy), s.CreatedAt.Format(time.RFC3339), creator)
 	if err != nil {
 		return nil, fmt.Errorf("create upload session: %w", err)
 	}
@@ -78,11 +86,11 @@ func (r *Repository) Create(ctx context.Context, libraryID, strategy string) (*S
 // route answers 404 from that, before touching disk.
 func (r *Repository) Get(ctx context.Context, id string) (*Session, error) {
 	var s Session
-	var strategy sql.NullString
+	var strategy, userID sql.NullString
 	var createdAt string
 	err := r.db.QueryRowContext(ctx,
-		`SELECT id, library_id, COALESCE(duplicate_strategy, ''), created_at FROM upload_sessions WHERE id = ?`, id).
-		Scan(&s.ID, &s.LibraryID, &strategy, &createdAt)
+		`SELECT id, library_id, COALESCE(duplicate_strategy, ''), created_at, user_id FROM upload_sessions WHERE id = ?`, id).
+		Scan(&s.ID, &s.LibraryID, &strategy, &createdAt, &userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -91,6 +99,10 @@ func (r *Repository) Get(ctx context.Context, id string) (*Session, error) {
 	}
 	if strategy.Valid {
 		s.DuplicateStrategy = strategy.String
+	}
+	if userID.Valid {
+		uid := userID.String
+		s.UserID = &uid
 	}
 	s.CreatedAt, err = parseCreatedAt(createdAt)
 	if err != nil {
@@ -115,7 +127,7 @@ func (r *Repository) Delete(ctx context.Context, id string) error {
 // lexicographic string ordering.
 func (r *Repository) List(ctx context.Context) ([]Session, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT id, library_id, COALESCE(duplicate_strategy, ''), created_at FROM upload_sessions ORDER BY created_at ASC`)
+		`SELECT id, library_id, COALESCE(duplicate_strategy, ''), created_at, user_id FROM upload_sessions ORDER BY created_at ASC`)
 	if err != nil {
 		return nil, fmt.Errorf("list upload sessions: %w", err)
 	}
@@ -123,13 +135,17 @@ func (r *Repository) List(ctx context.Context) ([]Session, error) {
 	var sessions []Session
 	for rows.Next() {
 		var s Session
-		var strategy sql.NullString
+		var strategy, userID sql.NullString
 		var createdAt string
-		if err := rows.Scan(&s.ID, &s.LibraryID, &strategy, &createdAt); err != nil {
+		if err := rows.Scan(&s.ID, &s.LibraryID, &strategy, &createdAt, &userID); err != nil {
 			return nil, fmt.Errorf("list upload sessions: %w", err)
 		}
 		if strategy.Valid {
 			s.DuplicateStrategy = strategy.String
+		}
+		if userID.Valid {
+			uid := userID.String
+			s.UserID = &uid
 		}
 		s.CreatedAt, err = parseCreatedAt(createdAt)
 		if err != nil {

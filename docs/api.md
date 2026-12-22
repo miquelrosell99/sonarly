@@ -31,7 +31,7 @@ npx @redocly/cli preview-docs server/api/openapi.yaml  # local preview server
 
 Membership writes come in two shapes: `PUT /api/playlists/{id}` with `songIds` **replaces** the whole membership (smart playlists reject it), while `POST /api/playlists/{id}/songs` **appends** to it. Both require edit access (owner or `canEdit` share) and validate that every id is an active song inside the caller's library scope — one bad id fails the whole write with 400.
 | User data | `/api/favorites`, `/api/ratings` (0–5, half steps), listening statistics |
-| Library ops | `POST /api/scans`, `GET /api/scans/status`, `/api/ingest` (+ trigger), `/api/conflicts`, `/api/upload/sessions`, `/api/libraries` |
+| Library ops | `POST /api/scans`, `GET /api/scans/status`, `/api/ingest` (+ trigger), `/api/conflicts`, `/api/upload/sessions` (admin, or owner of the target personal library — creator-bound sessions, MP3/FLAC/OGG/M4A only, per-user `storage_quota_gb`), `/api/libraries` |
 | Admin | users CRUD, user↔library assignment, libraries CRUD, genres, media settings, system tasks (+ history, run), status, missing-files management, ingest runs |
 | Metadata | song/album tag editing, cover-art upload, MusicBrainz/LRCLIB proxies, artist images, artist refetch |
 | Realtime | `GET /api/events` (SSE job-event feed, session cookie only) |

@@ -359,14 +359,15 @@ func (h *Handler) adminList(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) adminCreate(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Username        string  `json:"username"`
-		Password        string  `json:"password"`
-		IsAdmin         bool    `json:"isAdmin"`
-		Name            string  `json:"name"`
-		Surname         string  `json:"surname"`
-		Email           string  `json:"email"`
-		MaxBitrateKbps  *int    `json:"maxBitrateKbps"`
-		TranscodeFormat *string `json:"transcodeFormat"`
+		Username        string   `json:"username"`
+		Password        string   `json:"password"`
+		IsAdmin         bool     `json:"isAdmin"`
+		Name            string   `json:"name"`
+		Surname         string   `json:"surname"`
+		Email           string   `json:"email"`
+		MaxBitrateKbps  *int     `json:"maxBitrateKbps"`
+		TranscodeFormat *string  `json:"transcodeFormat"`
+		StorageQuotaGB  *float64 `json:"storageQuotaGb"`
 	}
 	if !decodeJSON(w, r, &body) {
 		return
@@ -375,6 +376,7 @@ func (h *Handler) adminCreate(w http.ResponseWriter, r *http.Request) {
 		Username: body.Username, Password: body.Password, IsAdmin: body.IsAdmin,
 		Name: body.Name, Surname: body.Surname, Email: body.Email,
 		MaxBitrateKbps: body.MaxBitrateKbps, TranscodeFormat: body.TranscodeFormat,
+		StorageQuotaGB: body.StorageQuotaGB,
 	})
 	if err != nil {
 		writeServiceError(w, r, err)

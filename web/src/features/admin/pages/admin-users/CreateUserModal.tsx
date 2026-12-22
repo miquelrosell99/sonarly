@@ -1,15 +1,9 @@
 import { Button } from '../../../../components/ui/button.js';
 import { Input } from '../../../../components/ui/input.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
 import { Modal } from '../../../../components/ui/Modal.js';
-import { TRANSCODE_FORMATS, type CreateForm, type UserRole } from './userForms.js';
-import type { User } from '../../../../types';
+import { type CreateForm } from './userForms.js';
+import { StorageQuotaField } from './StorageQuotaField.js';
+import { RoleSelectField, UserIdentityFields, UserTranscodingFields } from './UserProfileFields.js';
 
 interface CreateUserModalProps {
   open: boolean;
@@ -56,87 +50,32 @@ export function CreateUserModal({ open, form, creating, error, onClose, onChange
             onChange={(e) => onChange({ password: e.target.value })}
           />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor="user-name" className="block text-sm font-medium text-on-surface-variant">Name</label>
-            <Input
-              id="user-name"
-              placeholder="Name"
-              value={form.name}
-              onChange={(e) => onChange({ name: e.target.value })}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="user-surname" className="block text-sm font-medium text-on-surface-variant">Surname</label>
-            <Input
-              id="user-surname"
-              placeholder="Surname"
-              value={form.surname}
-              onChange={(e) => onChange({ surname: e.target.value })}
-            />
-          </div>
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="user-email" className="block text-sm font-medium text-on-surface-variant">Email</label>
-          <Input
-            id="user-email"
-            type="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={(e) => onChange({ email: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="user-role" className="block text-sm font-medium text-on-surface-variant">Role</label>
-          <Select
-            value={form.role}
-            onValueChange={(value) => onChange({ role: value as UserRole })}
-          >
-            <SelectTrigger id="user-role" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="user">User</SelectItem>
-              <SelectItem value="administrator">Administrator</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor="user-format" className="block text-sm font-medium text-on-surface-variant">Transcode format</label>
-            {/* Radix Select items can't carry an empty value, so "Original
-               format" rides the '__original' sentinel and maps to ''. */}
-            <Select
-              value={form.transcodeFormat || '__original'}
-              onValueChange={(value) => onChange({ transcodeFormat: (value === '__original' ? '' : value) as User['transcodeFormat'] | '' })}
-            >
-              <SelectTrigger id="user-format" aria-label="Transcode format" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__original">Original format</SelectItem>
-                {TRANSCODE_FORMATS.map((f) => (
-                  <SelectItem key={f} value={f}>
-                    {f.toUpperCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="user-bitrate" className="block text-sm font-medium text-on-surface-variant">Max bitrate</label>
-            <Input
-              id="user-bitrate"
-              type="number"
-              min={64}
-              max={320}
-              step={1}
-              placeholder="Max bitrate (kbps) — optional"
-              value={form.maxBitrateKbps}
-              onChange={(e) => onChange({ maxBitrateKbps: e.target.value })}
-            />
-          </div>
-        </div>
+        <UserIdentityFields
+          idPrefix="user"
+          name={form.name}
+          surname={form.surname}
+          email={form.email}
+          disabled={creating}
+          onChange={onChange}
+        />
+        <RoleSelectField
+          id="user-role"
+          value={form.role}
+          onChange={(role) => onChange({ role })}
+        />
+        <UserTranscodingFields
+          idPrefix="user"
+          transcodeFormat={form.transcodeFormat}
+          maxBitrateKbps={form.maxBitrateKbps}
+          disabled={creating}
+          onChange={onChange}
+        />
+        <StorageQuotaField
+          id="user-storage-quota"
+          value={form.storageQuotaGb}
+          onChange={(v) => onChange({ storageQuotaGb: v })}
+          disabled={creating}
+        />
       </div>
     </Modal>
   );

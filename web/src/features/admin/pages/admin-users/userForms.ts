@@ -12,6 +12,7 @@ export interface CreateForm {
   role: UserRole;
   maxBitrateKbps: string;
   transcodeFormat: User['transcodeFormat'] | '';
+  storageQuotaGb: string;
 }
 
 export interface EditForm {
@@ -25,6 +26,7 @@ export interface EditForm {
   hideExplicit: boolean;
   blurExplicitTitles: boolean;
   blurExplicitCovers: boolean;
+  storageQuotaGb: string;
 }
 
 export function parseBitrate(value: string): number | null | undefined {
@@ -33,6 +35,24 @@ export function parseBitrate(value: string): number | null | undefined {
   const n = parseInt(trimmed, 10);
   if (Number.isNaN(n)) return undefined;
   return n;
+}
+
+/** Empty string maps to 0 (disabled); non-negative finite numbers pass, else undefined. */
+export function parseStorageQuota(value: string): number | undefined {
+  const trimmed = value.trim();
+  if (trimmed === '') return 0;
+  const n = Number(trimmed);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return n;
+}
+
+/**
+ * Estimated track count at 320 kbps MP3, assuming a 4-minute average track:
+ * 320,000 bps / 8 = 40,000 B/s × 240 s = 9.6 MB per track; 1 GB = 10^9 bytes.
+ */
+export function estimateQuotaSongs(quotaGb: number): number {
+  if (!(quotaGb > 0)) return 0;
+  return Math.floor((quotaGb * 1_000_000_000) / 9_600_000);
 }
 
 export function roleFromUser(isAdmin: boolean): UserRole {
@@ -48,6 +68,7 @@ export const emptyCreateForm: CreateForm = {
   role: 'user',
   maxBitrateKbps: '',
   transcodeFormat: '',
+  storageQuotaGb: '0',
 };
 
 export const emptyEditForm: EditForm = {
@@ -61,6 +82,7 @@ export const emptyEditForm: EditForm = {
   hideExplicit: false,
   blurExplicitTitles: false,
   blurExplicitCovers: false,
+  storageQuotaGb: '0',
 };
 
 export function formatLabel(f?: User['transcodeFormat']) {

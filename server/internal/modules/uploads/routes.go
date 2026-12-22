@@ -1,14 +1,12 @@
-// HTTP routes for chunked uploads — the retired server features/uploads surface with
-// the same URL shapes, all admin-gated like the retired server. One deliberate protocol
-// deviation: chunk bodies are raw application/octet-stream with
-// Content-Length where the retired server accepted a multipart form per chunk. Multipart
-// bought nothing here (the client is ours and sends exactly one unnamed
-// blob per request) and parsing it forces a multipart reader into the hot
-// path; the raw body is the same bytes minus framing, the route path is
-// unchanged, and the web client's uploadChunk switches by sending the blob
-// directly with the method POST→PUT (see useUpload.ts). The per-request
-// limits the retired server took from its global multipart config are enforced explicitly
-// per request instead.
+// HTTP routes for chunked uploads: admins can upload to any library, and a
+// non-admin owner of an app-managed personal library (owner_user_id) can
+// upload music files to their own library. Non-admins only reach sessions
+// they created for a library they still own (404 on mismatch, so foreign
+// session ids are not probeable). One deliberate protocol deviation: chunk
+// bodies are raw application/octet-stream with Content-Length where the
+// retired server accepted a multipart form per chunk (the client sends one
+// unnamed blob per request; see useUpload.ts). Per-request size caps and
+// per-user storage quotas are enforced explicitly on each write.
 
 package uploads
 
@@ -20,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -36,19 +35,21 @@ type Handler struct {
 	mw         *auth.Middleware
 	dataDir    string
 	ingestPath string
+	// quotaMu serializes quota checks with the chunk/reassembly disk write
+	// they guard so parallel chunk uploads cannot exceed a user's limit.
+	quotaMu sync.Mutex
 }
 
 func NewHandler(repo *Repository, queue *library.Queue, mw *auth.Middleware, dataDir, ingestPath string) *Handler {
 	return &Handler{repo: repo, queue: queue, mw: mw, dataDir: dataDir, ingestPath: ingestPath}
 }
 
-// Routes registers the upload endpoints. Every route is admin-gated (wire
-// parity: uploads reshape the library). AuthMiddleware runs first, then
-// RequireAuth — so anonymous callers get 401 before RequireAdmin's 403 —
-// then RequireAdmin re-reads is_admin from the database.
+// Routes registers the upload endpoints. AuthMiddleware runs first, then
+// RequireAuth (anonymous callers get 401); per-route loadSession and library
+// ownership checks scope non-admins to their own sessions and libraries.
 func (h *Handler) Routes(r chi.Router) {
 	r.Group(func(r chi.Router) {
-		r.Use(h.mw.AuthMiddleware, auth.RequireAuth, h.mw.RequireAdmin)
+		r.Use(h.mw.AuthMiddleware, auth.RequireAuth)
 		r.Route("/api/upload/sessions", func(r chi.Router) {
 			r.Post("/", h.createSession)
 			r.Route("/{id}", func(r chi.Router) {
@@ -71,8 +72,9 @@ func (h *Handler) sessionDir(id string) string {
 }
 
 // loadSession resolves the URL session id to a row, answering 404 when it
-// does not exist. Every route calls this before any disk write, so an
-// unknown id cannot create directories under dataDir/uploads.
+// does not exist OR when the caller is a non-admin who does not own both the
+// session and its target library. Every route calls this before any disk
+// read or write, so an unknown or foreign id has no side effects.
 func (h *Handler) loadSession(w http.ResponseWriter, r *http.Request) *Session {
 	id := chi.URLParam(r, "id")
 	session, err := h.repo.Get(r.Context(), id)
@@ -84,7 +86,46 @@ func (h *Handler) loadSession(w http.ResponseWriter, r *http.Request) *Session {
 		httpserver.Error(w, http.StatusNotFound, "Session not found")
 		return nil
 	}
+	ident, ok := auth.IdentityFrom(r.Context())
+	if !ok {
+		httpserver.Error(w, http.StatusUnauthorized, "Unauthorized")
+		return nil
+	}
+	if !ident.IsAdmin {
+		if session.UserID == nil || *session.UserID != ident.UserID ||
+			!h.libraryOwnedByUser(r, session.LibraryID, ident.UserID) {
+			httpserver.Error(w, http.StatusNotFound, "Session not found")
+			return nil
+		}
+	}
 	return session
+}
+
+// libraryOwnedByUser reports whether libraryID is a user library owned by
+// userID and assigned to them in user_libraries.
+func (h *Handler) libraryOwnedByUser(r *http.Request, libraryID, userID string) bool {
+	var ownerID string
+	err := h.repo.db.QueryRowContext(r.Context(),
+		`SELECT owner_user_id FROM libraries WHERE id = ? AND owner_user_id IS NOT NULL`, libraryID).Scan(&ownerID)
+	if err != nil || ownerID != userID {
+		return false
+	}
+	var one int
+	err = h.repo.db.QueryRowContext(r.Context(),
+		`SELECT 1 FROM user_libraries WHERE user_id = ? AND library_id = ?`, userID, libraryID).Scan(&one)
+	return err == nil
+}
+
+func writeQuotaOrServerError(w http.ResponseWriter, err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, ErrQuotaExceeded) {
+		httpserver.Error(w, http.StatusRequestEntityTooLarge, err.Error())
+	} else {
+		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
+	}
+	return true
 }
 
 func (h *Handler) createSession(w http.ResponseWriter, r *http.Request) {
@@ -104,9 +145,14 @@ func (h *Handler) createSession(w http.ResponseWriter, r *http.Request) {
 		httpserver.Error(w, http.StatusBadRequest, "Invalid duplicate strategy")
 		return
 	}
-	var exists int
+	ident, ok := auth.IdentityFrom(r.Context())
+	if !ok {
+		httpserver.Error(w, http.StatusUnauthorized, "Unauthorized")
+		return
+	}
+	var owner sql.NullString
 	if err := h.repo.db.QueryRowContext(r.Context(),
-		`SELECT 1 FROM libraries WHERE id = ? LIMIT 1`, body.LibraryID).Scan(&exists); err != nil {
+		`SELECT owner_user_id FROM libraries WHERE id = ? LIMIT 1`, body.LibraryID).Scan(&owner); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			httpserver.Error(w, http.StatusNotFound, "Library not found")
 			return
@@ -114,8 +160,19 @@ func (h *Handler) createSession(w http.ResponseWriter, r *http.Request) {
 		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
 		return
 	}
+	if !ident.IsAdmin {
+		if !h.libraryOwnedByUser(r, body.LibraryID, ident.UserID) {
+			httpserver.Error(w, http.StatusNotFound, "Library not found")
+			return
+		}
+		// Early quota check (also runs per chunk below): reject at session
+		// creation when the library is already at or over its limit.
+		if writeQuotaOrServerError(w, h.checkUserLibraryQuota(r.Context(), ident.UserID, body.LibraryID, "", 1)) {
+			return
+		}
+	}
 
-	session, err := h.repo.Create(r.Context(), body.LibraryID, body.DuplicateStrategy)
+	session, err := h.repo.Create(r.Context(), body.LibraryID, body.DuplicateStrategy, ident.UserID)
 	if err != nil {
 		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
 		return
@@ -131,7 +188,8 @@ func (h *Handler) createSession(w http.ResponseWriter, r *http.Request) {
 // no multipart framing (see the package note). Content-Length, when the
 // client sends it, gets a cheap early 413; the streaming copy is capped at
 // MaxChunkBytes+1 regardless, so a lying or chunked-encoding client cannot
-// exceed the cap either.
+// exceed the cap either. Non-admin uploads are additionally capped by the
+// user's storage_quota_gb before the chunk lands.
 func (h *Handler) putChunk(w http.ResponseWriter, r *http.Request) {
 	fileID := chi.URLParam(r, "fileId")
 	if !IsValidFileID(fileID) {
@@ -151,6 +209,21 @@ func (h *Handler) putChunk(w http.ResponseWriter, r *http.Request) {
 		httpserver.Error(w, http.StatusRequestEntityTooLarge, "Chunk too large")
 		return
 	}
+
+	h.quotaMu.Lock()
+	defer h.quotaMu.Unlock()
+	ident, _ := auth.IdentityFrom(r.Context())
+	if !ident.IsAdmin {
+		incoming := r.ContentLength
+		if incoming <= 0 {
+			incoming = MaxChunkBytes
+		}
+		existing := chunkPath(h.sessionDir(session.ID), fileID, index)
+		if writeQuotaOrServerError(w, h.checkUserLibraryQuota(r.Context(), ident.UserID, session.LibraryID, existing, incoming)) {
+			return
+		}
+	}
+
 	if _, err := WriteChunk(h.sessionDir(session.ID), fileID, index, r.Body); err != nil {
 		writeChunkError(w, err)
 		return
@@ -172,7 +245,8 @@ func writeChunkError(w http.ResponseWriter, err error) {
 }
 
 // completeFile reassembles one uploaded file into the session's files dir
-// under its final relative path and reports name and size.
+// under its final relative path and reports name and size. Only music audio
+// files (.mp3, .flac, .ogg, .m4a) are accepted for every caller.
 func (h *Handler) completeFile(w http.ResponseWriter, r *http.Request) {
 	fileID := chi.URLParam(r, "fileId")
 	if !IsValidFileID(fileID) {
@@ -195,9 +269,18 @@ func (h *Handler) completeFile(w http.ResponseWriter, r *http.Request) {
 		httpserver.Error(w, http.StatusBadRequest, "Invalid chunk count")
 		return
 	}
-	if !IsSafeRelativePath(body.RelativePath) {
-		httpserver.Error(w, http.StatusBadRequest, "Invalid relative path")
+	if !IsMusicUploadPath(body.RelativePath) {
+		httpserver.Error(w, http.StatusBadRequest, ErrNonMusicUpload.Error())
 		return
+	}
+
+	h.quotaMu.Lock()
+	defer h.quotaMu.Unlock()
+	ident, _ := auth.IdentityFrom(r.Context())
+	if !ident.IsAdmin {
+		if writeQuotaOrServerError(w, h.checkUserLibraryQuota(r.Context(), ident.UserID, session.LibraryID, "", 0)) {
+			return
+		}
 	}
 
 	fileName, size, err := ReassembleFile(h.sessionDir(session.ID), fileID, body.TotalChunks, body.RelativePath)
@@ -230,11 +313,8 @@ func writeReassembleError(w http.ResponseWriter, err error) {
 // completeSession delivers the session: every reassembled file moves into
 // <ingestPath>/<libraryId> (the ingest pipeline's per-library drop target),
 // one typed ingest job is enqueued for that target, and the session row and
-// directory are deleted. The move is non-atomic by nature — see
-// MoveSessionFilesToIngest for the crash window and the reconciliation
-// safety net. Repeating a completed session answers 404 (the row is gone),
-// which is what makes a double-tap idempotent: no second move, no second
-// job.
+// directory are deleted. Repeating a completed session answers 404 (the row
+// is gone), so a double-tap cannot move files or enqueue a second job.
 func (h *Handler) completeSession(w http.ResponseWriter, r *http.Request) {
 	session := h.loadSession(w, r)
 	if session == nil {
@@ -252,6 +332,13 @@ func (h *Handler) completeSession(w http.ResponseWriter, r *http.Request) {
 	}
 	if h.ingestPath == "" {
 		httpserver.Error(w, http.StatusInternalServerError, "Ingest path not configured")
+		return
+	}
+	if ok, err := sessionHasOnlyMusic(h.sessionDir(session.ID)); err != nil {
+		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
+		return
+	} else if !ok {
+		httpserver.Error(w, http.StatusBadRequest, ErrNonMusicUpload.Error())
 		return
 	}
 
