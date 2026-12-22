@@ -8,7 +8,7 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // songColumns is the explicit column list every song SELECT shares; the
@@ -199,8 +199,8 @@ func attachSongGenres(ctx context.Context, q auth.Queries, songs []Song) error {
 // web client renders windowed lists and derives its shuffle queues from this,
 // so a silent default cap would bias "play random" to the first alphabetical
 // rows).
-func listSongs(ctx context.Context, q auth.Queries, userID string, scope libraries.Scope, f SongFilter) ([]Song, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func listSongs(ctx context.Context, q auth.Queries, userID string, scope library.Scope, f SongFilter) ([]Song, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	where := `WHERE s.active = 1 ` + scopeCond.SQL
 	args := []any{userID}
 	args = append(args, scopeCond.Params...)
@@ -292,8 +292,8 @@ func getSongByID(ctx context.Context, q auth.Queries, userID, id string) (*Song,
 
 // listSongsByAlbum loads an album's active in-scope songs in playing order
 // (the old listSongsByAlbum: disc, track, title).
-func listSongsByAlbum(ctx context.Context, q auth.Queries, userID, albumID string, scope libraries.Scope) ([]Song, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func listSongsByAlbum(ctx context.Context, q auth.Queries, userID, albumID string, scope library.Scope) ([]Song, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	rows, err := q.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			ar.name AS artist_name, al.name AS album_name,
@@ -319,8 +319,8 @@ func listSongsByAlbum(ctx context.Context, q auth.Queries, userID, albumID strin
 
 // listSongsByArtist loads an artist's active in-scope songs (the old
 // listSongsByArtist: year, album, disc, track, title).
-func listSongsByArtist(ctx context.Context, q auth.Queries, userID, artistID string, scope libraries.Scope) ([]Song, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func listSongsByArtist(ctx context.Context, q auth.Queries, userID, artistID string, scope library.Scope) ([]Song, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	rows, err := q.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			ar.name AS artist_name, al.name AS album_name,

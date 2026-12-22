@@ -1,4 +1,4 @@
-package libraries_test
+package library_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/miquelrosell99/sonarly/server/internal/db"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // Fixture: two libraries, four songs across two artists/albums, one song
@@ -69,9 +69,9 @@ func newFixture(t *testing.T) *fixture {
 	return &fixture{db: database}
 }
 
-func (f *fixture) scope(t *testing.T, userID string, isAdmin bool) libraries.Scope {
+func (f *fixture) scope(t *testing.T, userID string, isAdmin bool) library.Scope {
 	t.Helper()
-	scope, err := libraries.GetScope(context.Background(), f.db, userID, isAdmin)
+	scope, err := library.GetScope(context.Background(), f.db, userID, isAdmin)
 	if err != nil {
 		t.Fatalf("get scope: %v", err)
 	}
@@ -103,22 +103,22 @@ func TestGetScope(t *testing.T) {
 }
 
 func TestScopeConditionFragments(t *testing.T) {
-	admin := libraries.ScopeCondition(libraries.Scope{All: true}, "s.library_id")
+	admin := library.ScopeCondition(library.Scope{All: true}, "s.library_id")
 	if admin.SQL != "" || len(admin.Params) != 0 {
 		t.Errorf("admin scope must add no condition: %+v", admin)
 	}
 
-	empty := libraries.ScopeCondition(libraries.Scope{IDs: []string{}}, "s.library_id")
+	empty := library.ScopeCondition(library.Scope{IDs: []string{}}, "s.library_id")
 	if empty.SQL != "AND 0" || len(empty.Params) != 0 {
 		t.Errorf("empty scope must match nothing: %+v", empty)
 	}
 
-	one := libraries.ScopeCondition(libraries.Scope{IDs: []string{"lib-a"}}, "s.library_id")
+	one := library.ScopeCondition(library.Scope{IDs: []string{"lib-a"}}, "s.library_id")
 	if one.SQL != "AND s.library_id IN (?)" || len(one.Params) != 1 || one.Params[0] != "lib-a" {
 		t.Errorf("single id: %+v", one)
 	}
 
-	two := libraries.ScopeCondition(libraries.Scope{IDs: []string{"lib-a", "lib-b"}}, "al.library_id")
+	two := library.ScopeCondition(library.Scope{IDs: []string{"lib-a", "lib-b"}}, "al.library_id")
 	if two.SQL != "AND al.library_id IN (?, ?)" || len(two.Params) != 2 {
 		t.Errorf("two ids: %+v", two)
 	}
@@ -131,7 +131,7 @@ func TestEmptyScopeNeverMatchesEverything(t *testing.T) {
 	ctx := context.Background()
 
 	for _, column := range []string{"s.library_id"} {
-		cond := libraries.ScopeCondition(libraries.Scope{IDs: []string{}}, column)
+		cond := library.ScopeCondition(library.Scope{IDs: []string{}}, column)
 		var n int
 		if err := f.db.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM songs s WHERE 1 = 1 `+cond.SQL).Scan(&n); err != nil {
@@ -144,7 +144,7 @@ func TestEmptyScopeNeverMatchesEverything(t *testing.T) {
 
 	// Sanity: the same query shape with a real scope does match.
 	assigned := f.scope(t, "user-a", false)
-	cond := libraries.ScopeCondition(assigned, "s.library_id")
+	cond := library.ScopeCondition(assigned, "s.library_id")
 	var n int
 	if err := f.db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM songs s WHERE 1 = 1 `+cond.SQL, cond.Params...).Scan(&n); err != nil {
@@ -179,7 +179,7 @@ func TestIsSongInScope(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := f.scope(t, tc.userID, tc.isAdmin)
-			got, err := libraries.IsSongInScope(ctx, f.db, scope, tc.song)
+			got, err := library.IsSongInScope(ctx, f.db, scope, tc.song)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -211,7 +211,7 @@ func TestIsAlbumInScope(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := f.scope(t, tc.userID, tc.isAdmin)
-			got, err := libraries.IsAlbumInScope(ctx, f.db, scope, tc.album)
+			got, err := library.IsAlbumInScope(ctx, f.db, scope, tc.album)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -241,7 +241,7 @@ func TestIsArtistInScope(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := f.scope(t, tc.userID, tc.isAdmin)
-			got, err := libraries.IsArtistInScope(ctx, f.db, scope, tc.artist)
+			got, err := library.IsArtistInScope(ctx, f.db, scope, tc.artist)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -273,7 +273,7 @@ func TestIsCoverArtInScope(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := f.scope(t, tc.userID, tc.isAdmin)
-			got, err := libraries.IsCoverArtInScope(ctx, f.db, scope, tc.coverArt)
+			got, err := library.IsCoverArtInScope(ctx, f.db, scope, tc.coverArt)
 			if err != nil {
 				t.Fatal(err)
 			}

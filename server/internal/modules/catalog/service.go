@@ -8,7 +8,7 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/audio"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
 )
 
@@ -44,8 +44,8 @@ func NewService(db *sql.DB, policy *playlists.Policy) *Service {
 }
 
 // scope resolves the identity's library scope.
-func (s *Service) scope(ctx context.Context, id auth.Identity) (libraries.Scope, error) {
-	return libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+func (s *Service) scope(ctx context.Context, id auth.Identity) (library.Scope, error) {
+	return library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 }
 
 // ListSongs answers /api/songs.
@@ -64,7 +64,7 @@ func (s *Service) GetSong(ctx context.Context, id auth.Identity, songID string) 
 	if err != nil {
 		return nil, err
 	}
-	ok, err := libraries.IsSongInScope(ctx, s.db, scope, songID)
+	ok, err := library.IsSongInScope(ctx, s.db, scope, songID)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func (s *Service) GetAlbum(ctx context.Context, id auth.Identity, albumID string
 	if err != nil {
 		return nil, nil, err
 	}
-	ok, err := libraries.IsAlbumInScope(ctx, s.db, scope, albumID)
+	ok, err := library.IsAlbumInScope(ctx, s.db, scope, albumID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -163,7 +163,7 @@ func (s *Service) GetArtist(ctx context.Context, id auth.Identity, artistID, lib
 	if err != nil {
 		return nil, nil, err
 	}
-	ok, err := libraries.IsArtistInScope(ctx, s.db, scope, artistID)
+	ok, err := library.IsArtistInScope(ctx, s.db, scope, artistID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -202,7 +202,7 @@ func (s *Service) ListArtistSongs(ctx context.Context, id auth.Identity, artistI
 	if err != nil {
 		return nil, err
 	}
-	ok, err := libraries.IsArtistInScope(ctx, s.db, scope, artistID)
+	ok, err := library.IsArtistInScope(ctx, s.db, scope, artistID)
 	if err != nil {
 		return nil, err
 	}
@@ -303,7 +303,7 @@ func (s *Service) GetSongLyrics(ctx context.Context, id auth.Identity, songID st
 	if err != nil {
 		return nil, err
 	}
-	ok, err := libraries.IsSongInScope(ctx, s.db, scope, songID)
+	ok, err := library.IsSongInScope(ctx, s.db, scope, songID)
 	if err != nil {
 		return nil, err
 	}
@@ -393,7 +393,7 @@ func (s *Service) GetCoverArt(ctx context.Context, id auth.Identity, coverArtID,
 	if err != nil {
 		return nil, err
 	}
-	ok, err := libraries.IsCoverArtInScope(ctx, s.db, scope, coverArtID)
+	ok, err := library.IsCoverArtInScope(ctx, s.db, scope, coverArtID)
 	if err != nil {
 		return nil, err
 	}
@@ -413,7 +413,7 @@ func (s *Service) GetCoverArt(ctx context.Context, id auth.Identity, coverArtID,
 // allowedGenreIDs mirrors the old resolveAllowedGenreIds: scope-restricted
 // callers keep only genres touched by in-scope songs; the libraryId filter
 // intersects with the genres of that one library. nil means unrestricted.
-func (s *Service) allowedGenreIDs(ctx context.Context, scope libraries.Scope, libraryID string) (map[string]bool, error) {
+func (s *Service) allowedGenreIDs(ctx context.Context, scope library.Scope, libraryID string) (map[string]bool, error) {
 	var allowed map[string]bool
 	if !scope.All {
 		var err error

@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // ErrGeneration is the typed failure routes map to 502 Bad Gateway. The old
@@ -43,7 +43,7 @@ func NewService(db *sql.DB) *Service {
 // yields an equivalent batch, and a refresh just re-posts with the previous
 // suggestions added to the exclusion lists.
 func (s *Service) Candidates(ctx context.Context, id auth.Identity, currentSongID string, mode Mode, count int, excludeIDs, queueIDs []string) ([]Song, error) {
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func (s *Service) Candidates(ctx context.Context, id auth.Identity, currentSongI
 	return songs, nil
 }
 
-func (s *Service) candidates(ctx context.Context, userID, currentSongID string, mode Mode, count int, excludeIDs, queueIDs []string, opts Options, scope libraries.Scope) ([]Song, error) {
+func (s *Service) candidates(ctx context.Context, userID, currentSongID string, mode Mode, count int, excludeIDs, queueIDs []string, opts Options, scope library.Scope) ([]Song, error) {
 	seed, err := s.resolveSeed(ctx, userID, currentSongID, queueIDs)
 	if err != nil {
 		return nil, err
@@ -199,7 +199,7 @@ func (s *Service) resolveOptions(ctx context.Context, userID string) (Options, e
 // pool against the seed, then pick through the diversity caps with a
 // deterministic tiebreak, backfilling from random mode when the pool comes up
 // short.
-func (s *Service) smartCandidates(ctx context.Context, userID string, seed *SongContext, count int, excludeIDs []string, opts Options, scope libraries.Scope) ([]Song, error) {
+func (s *Service) smartCandidates(ctx context.Context, userID string, seed *SongContext, count int, excludeIDs []string, opts Options, scope library.Scope) ([]Song, error) {
 	candidates, err := s.smartCandidateRows(ctx, userID, seed, excludeIDs, opts, scope)
 	if err != nil {
 		return nil, err

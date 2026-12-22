@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // This file is the browsing/retrieval repository layer: the SQL the old
@@ -22,12 +22,12 @@ import (
 
 // albumScopeFilter scopes albums to those with at least one active in-scope
 // song (the old EXISTS pattern; albums have no library_id of their own).
-func albumScopeFilter(scope libraries.Scope) libraries.Condition {
+func albumScopeFilter(scope library.Scope) library.Condition {
 	if scope.All {
-		return libraries.Condition{}
+		return library.Condition{}
 	}
-	c := libraries.ScopeCondition(scope, "s.library_id")
-	return libraries.Condition{
+	c := library.ScopeCondition(scope, "s.library_id")
+	return library.Condition{
 		SQL:    "AND EXISTS (SELECT 1 FROM songs s WHERE s.album_id = a.id AND s.active = 1 " + c.SQL + ")",
 		Params: c.Params,
 	}
@@ -35,12 +35,12 @@ func albumScopeFilter(scope libraries.Scope) libraries.Condition {
 
 // artistScopeFilter scopes artists to those with at least one active
 // in-scope song via the primary artist column.
-func artistScopeFilter(scope libraries.Scope) libraries.Condition {
+func artistScopeFilter(scope library.Scope) library.Condition {
 	if scope.All {
-		return libraries.Condition{}
+		return library.Condition{}
 	}
-	c := libraries.ScopeCondition(scope, "s.library_id")
-	return libraries.Condition{
+	c := library.ScopeCondition(scope, "s.library_id")
+	return library.Condition{
 		SQL:    "AND EXISTS (SELECT 1 FROM songs s WHERE s.artist_id = ar.id AND s.active = 1 " + c.SQL + ")",
 		Params: c.Params,
 	}
@@ -568,13 +568,13 @@ func albumCreatedAt(mtime int64, ok bool) *string {
 // A nil scope means NO library filter (the old getNowPlaying call passed none);
 // getStarred/getBookmarks pass the caller's scope. Ids that are missing,
 // inactive, or out of scope simply drop out of the result (wire parity).
-func (h *Handler) songsByIDs(ctx context.Context, userID string, ids []string, scope *libraries.Scope) ([]Song, error) {
+func (h *Handler) songsByIDs(ctx context.Context, userID string, ids []string, scope *library.Scope) ([]Song, error) {
 	if len(ids) == 0 {
 		return []Song{}, nil
 	}
-	scopeCond := libraries.Condition{}
+	scopeCond := library.Condition{}
 	if scope != nil {
-		scopeCond = libraries.ScopeCondition(*scope, "s.library_id")
+		scopeCond = library.ScopeCondition(*scope, "s.library_id")
 	}
 	rows := []SongSource{}
 	for _, chunk := range chunkIDs(ids) {

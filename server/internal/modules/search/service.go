@@ -7,7 +7,7 @@ import (
 	"log/slog"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // Category is one searchable type; empty means all of them.
@@ -33,7 +33,7 @@ func NewService(db *sql.DB) *Service { return &Service{db: db} }
 // typ limits the search to one category ("" = all, already validated by the
 // route); categoryLimit is the per-category row cap (already clamped).
 func (s *Service) Search(ctx context.Context, id auth.Identity, q string, typ Category, categoryLimit int, hideExplicit bool) (*Results, error) {
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
@@ -90,8 +90,8 @@ func trimQuery(q string) string {
 // searchSongs ranks by bm25 over the title index. If the FTS MATCH fails —
 // a query string whose specials survive escaping — it degrades to a
 // LIKE prefix query (documented in the package doc) instead of erroring.
-func (s *Service) searchSongs(ctx context.Context, userID string, scope libraries.Scope, q string, limit int, hideExplicit bool) ([]Song, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func (s *Service) searchSongs(ctx context.Context, userID string, scope library.Scope, q string, limit int, hideExplicit bool) ([]Song, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	explicit := ""
 	if hideExplicit {
 		explicit = ` AND s.explicit = 0`
@@ -151,8 +151,8 @@ func (s *Service) searchSongs(ctx context.Context, userID string, scope librarie
 // searchAlbums searches name + the denormalized artist text; bm25 weights
 // the name column 5x the artist column so an album-name hit outranks an
 // artist-name hit (the LIKE fallback orders by name, wire parity).
-func (s *Service) searchAlbums(ctx context.Context, userID string, scope libraries.Scope, q string, limit int) ([]Album, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func (s *Service) searchAlbums(ctx context.Context, userID string, scope library.Scope, q string, limit int) ([]Album, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	scopeFilter := ""
 	scopeArgs := []any{}
 	if !scope.All {
@@ -207,8 +207,8 @@ func (s *Service) searchAlbums(ctx context.Context, userID string, scope librari
 	return albums, nil
 }
 
-func (s *Service) searchArtists(ctx context.Context, userID string, scope libraries.Scope, q string, limit int) ([]Artist, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func (s *Service) searchArtists(ctx context.Context, userID string, scope library.Scope, q string, limit int) ([]Artist, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	scopeFilter := ""
 	scopeArgs := []any{}
 	if !scope.All {

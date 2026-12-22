@@ -10,7 +10,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
 )
 
@@ -145,11 +145,11 @@ func (s *Service) loadPlayableSong(ctx context.Context, id auth.Identity, songID
 		return s.loadActiveSong(ctx, songID)
 	}
 
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	ok, err := libraries.IsSongInScope(ctx, s.db, scope, songID)
+	ok, err := library.IsSongInScope(ctx, s.db, scope, songID)
 	if err != nil {
 		return nil, err
 	}

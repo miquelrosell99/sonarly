@@ -7,7 +7,7 @@
 // enforce it on every read, repositories run raw parameterized SQL and map
 // rows to DTOs.
 //
-// Scope rules (features/libraries/policy.go in the retired server, internal/modules/libraries
+// Scope rules (features/libraries/policy.go in the retired server, internal/modules/library
 // here): admins are unrestricted; other users only reach songs in libraries
 // assigned via user_libraries; songs with a NULL library_id are admin-only.
 // List queries carry the scope as a WHERE condition; detail endpoints probe

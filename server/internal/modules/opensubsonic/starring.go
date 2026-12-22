@@ -10,7 +10,7 @@ import (
 	"strconv"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 )
 
@@ -274,7 +274,7 @@ func (h *Handler) getStarred2(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) starred(w http.ResponseWriter, r *http.Request, starred2 bool) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return

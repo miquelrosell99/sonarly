@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // Service is the playlists domain API: CRUD, shares, link lifecycle,
@@ -150,7 +150,7 @@ func (s *Service) Get(ctx context.Context, id auth.Identity, playlistID, shareTo
 	// playlist's own content — library scope applies to signed-in users
 	// only (old /api/stream parity).
 	if id.UserID != "" && access == AccessView {
-		scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+		scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 		if err != nil {
 			return nil, err
 		}
@@ -599,7 +599,7 @@ func (s *Service) CoverAlbums(ctx context.Context, id auth.Identity, playlistID,
 		return nil, err
 	}
 	if id.UserID != "" && access == AccessView {
-		scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+		scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 		if err != nil {
 			return nil, err
 		}
@@ -770,11 +770,11 @@ func (s *Service) validateSongIDs(ctx context.Context, id auth.Identity, songIDs
 	if len(unique) == 0 {
 		return unique, nil
 	}
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	found := make(map[string]bool, len(unique))
 	const chunk = 500
 	for i := 0; i < len(unique); i += chunk {
@@ -819,11 +819,11 @@ func (s *Service) validateSongIDs(ctx context.Context, id auth.Identity, songIDs
 
 // filterIDsByScope keeps only ids reachable under the scope, preserving the
 // input order (the playlist's playing order).
-func filterIDsByScope(ctx context.Context, q auth.Queries, scope libraries.Scope, ids []string) ([]string, error) {
+func filterIDsByScope(ctx context.Context, q auth.Queries, scope library.Scope, ids []string) ([]string, error) {
 	if scope.All || len(ids) == 0 {
 		return ids, nil
 	}
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	found := make(map[string]bool, len(ids))
 	const chunk = 500
 	for i := 0; i < len(ids); i += chunk {

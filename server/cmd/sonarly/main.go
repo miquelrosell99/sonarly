@@ -26,7 +26,6 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/home"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/ingest"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/interactions"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/opensubsonic"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
@@ -65,7 +64,7 @@ type app struct {
 	sessionStore       *auth.Store
 	libraryQueue       *library.Queue
 	libraryWorker      *library.Worker
-	userLibraryManager *libraries.UserLibraryManager
+	userLibraryManager *library.UserLibraryManager
 	eventsBroker       *events.Broker
 	uploadRepo         *uploads.Repository
 }
@@ -145,7 +144,7 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 			log.WarnContext(scanCtx, "user library scan enqueue failed", "libraryId", libraryID, "err", err)
 		}
 	}
-	userLibraryManager := libraries.NewUserLibraryManager(database, cfg.UserLibrariesPath, log, enqueueUserLibraryScan)
+	userLibraryManager := library.NewUserLibraryManager(database, cfg.UserLibrariesPath, log, enqueueUserLibraryScan)
 	if userLibraryManager.Enabled() {
 		usersService.SetUserLibraryHook(userLibraryManager.UserCreateHook)
 		if err := userLibraryManager.Reconcile(ctx); err != nil {
@@ -175,7 +174,7 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 	// cover-art uploads, the admin suggestion whitelist, the MusicBrainz /
 	// LRCLIB proxies (rate-limited, timeout-bounded, generically bounded
 	// 502s), and the artist image sync as a real P4b job handler.
-	libraries.NewHandler(database, authMW).Routes(srv.Router())
+	library.NewAdminHandler(database, authMW).Routes(srv.Router())
 	tags.NewHandler(tags.NewService(database, audio.NewMutagenWriter(), ingestService, libraryQueue), authMW).Routes(srv.Router())
 	suggestions.NewHandler(suggestions.NewService(database), authMW).Routes(srv.Router())
 	providers.NewHandler(providers.NewMusicBrainzClient(), providers.NewLrcLibClient(), authMW).Routes(srv.Router())

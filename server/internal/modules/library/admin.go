@@ -4,7 +4,7 @@
 // unnecessary here: the filesystem watcher re-reads the libraries table
 // every poll cycle, so a created or renamed library is picked up without a
 // nudge.
-package libraries
+package library
 
 import (
 	"database/sql"
@@ -17,22 +17,22 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 )
 
-// Handler wires the library admin endpoints to HTTP.
-type Handler struct {
+// AdminHandler wires the library admin endpoints to HTTP.
+type AdminHandler struct {
 	db *sql.DB
 	mw *auth.Middleware
 }
 
-// NewHandler constructs the admin route handler.
-func NewHandler(db *sql.DB, mw *auth.Middleware) *Handler {
-	return &Handler{db: db, mw: mw}
+// NewAdminHandler constructs the admin route handler.
+func NewAdminHandler(db *sql.DB, mw *auth.Middleware) *AdminHandler {
+	return &AdminHandler{db: db, mw: mw}
 }
 
 // Routes registers the library endpoints. The picker list needs any
 // session (old mounted it behind the shared session middleware; a missing
 // session yields an empty scope, i.e. an empty list, never host paths).
 // Everything under /api/admin is admin-gated.
-func (h *Handler) Routes(r chi.Router) {
+func (h *AdminHandler) Routes(r chi.Router) {
 	r.Group(func(r chi.Router) {
 		r.Use(h.mw.AuthMiddleware, auth.RequireAuth)
 		r.Get("/api/libraries", h.pickerList)
@@ -60,7 +60,7 @@ func (h *Handler) Routes(r chi.Router) {
 // pickerList is GET /api/libraries: the scope-trimmed picker DTO (wire parity,
 // including the B8 fix — the route is auth+scoped, never exposing paths or
 // patterns).
-func (h *Handler) pickerList(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
 	scope, err := GetScope(ctx, h.db, id.UserID, id.IsAdmin)
@@ -93,7 +93,7 @@ func (h *Handler) pickerList(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"libraries": out})
 }
 
-func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) list(w http.ResponseWriter, r *http.Request) {
 	libs, err := List(r.Context(), h.db)
 	if err != nil {
 		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
@@ -105,7 +105,7 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"libraries": libs})
 }
 
-func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) create(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Name            string `json:"name"`
 		Path            string `json:"path"`
@@ -139,7 +139,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusCreated, map[string]any{"ok": true})
 }
 
-func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) update(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if existing, _ := GetByID(r.Context(), h.db, id); existing == nil {
 		httpserver.Error(w, http.StatusNotFound, "Library not found")
@@ -185,7 +185,7 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-func (h *Handler) delete(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) delete(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	deleted, err := Delete(r.Context(), h.db, id)
 	if err != nil {
@@ -201,7 +201,7 @@ func (h *Handler) delete(w http.ResponseWriter, r *http.Request) {
 
 // libraryUsers is GET /api/admin/libraries/{id}/users (old shape: a bare
 // string array).
-func (h *Handler) libraryUsers(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) libraryUsers(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if existing, _ := GetByID(r.Context(), h.db, id); existing == nil {
 		httpserver.Error(w, http.StatusNotFound, "Library not found")
@@ -215,7 +215,7 @@ func (h *Handler) libraryUsers(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"users": users})
 }
 
-func (h *Handler) assignUsers(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) assignUsers(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if existing, _ := GetByID(r.Context(), h.db, id); existing == nil {
 		httpserver.Error(w, http.StatusNotFound, "Library not found")
@@ -235,7 +235,7 @@ func (h *Handler) assignUsers(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-func (h *Handler) removeUser(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) removeUser(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if existing, _ := GetByID(r.Context(), h.db, id); existing == nil {
 		httpserver.Error(w, http.StatusNotFound, "Library not found")
@@ -250,7 +250,7 @@ func (h *Handler) removeUser(w http.ResponseWriter, r *http.Request) {
 
 // userLibraries is GET /api/admin/users/{id}/libraries (old shape: a bare
 // string array).
-func (h *Handler) userLibraries(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) userLibraries(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if !h.userExists(r, id) {
 		httpserver.Error(w, http.StatusNotFound, "User not found")
@@ -264,7 +264,7 @@ func (h *Handler) userLibraries(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"libraries": libraryIDs})
 }
 
-func (h *Handler) assignLibraries(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) assignLibraries(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if !h.userExists(r, id) {
 		httpserver.Error(w, http.StatusNotFound, "User not found")
@@ -284,7 +284,7 @@ func (h *Handler) assignLibraries(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-func (h *Handler) removeLibrary(w http.ResponseWriter, r *http.Request) {
+func (h *AdminHandler) removeLibrary(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if !h.userExists(r, id) {
 		httpserver.Error(w, http.StatusNotFound, "User not found")
@@ -297,7 +297,7 @@ func (h *Handler) removeLibrary(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-func (h *Handler) userExists(r *http.Request, id string) bool {
+func (h *AdminHandler) userExists(r *http.Request, id string) bool {
 	var one int
 	err := h.db.QueryRowContext(r.Context(), `SELECT 1 FROM users WHERE id = ?`, id).Scan(&one)
 	return err == nil
@@ -306,7 +306,7 @@ func (h *Handler) userExists(r *http.Request, id string) bool {
 // defaultOrganizePattern resolves the fallback for a create without a
 // pattern: the global settings key, else the retired server constant (old
 // getDefaultOrganizePattern).
-func (h *Handler) defaultOrganizePattern(r *http.Request) string {
+func (h *AdminHandler) defaultOrganizePattern(r *http.Request) string {
 	var value string
 	_ = h.db.QueryRowContext(r.Context(),
 		`SELECT value FROM settings WHERE key = 'organize_pattern'`).Scan(&value)

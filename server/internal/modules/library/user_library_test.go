@@ -1,4 +1,4 @@
-package libraries_test
+package library_test
 
 import (
 	"context"
@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/users"
 )
 
-func newUserLibraryTestManager(s *server, root string, enqueued *[]string) (*libraries.UserLibraryManager, *users.Service) {
-	manager := libraries.NewUserLibraryManager(s.db, root, nil, func(_ context.Context, libraryID string) {
+func newUserLibraryTestManager(s *server, root string, enqueued *[]string) (*library.UserLibraryManager, *users.Service) {
+	manager := library.NewUserLibraryManager(s.db, root, nil, func(_ context.Context, libraryID string) {
 		*enqueued = append(*enqueued, libraryID)
 	})
 	usersSvc := users.NewService(s.db, s.store, testSecret, root)
@@ -69,7 +69,7 @@ func TestUserLibraryProvisionHookAndAutoHeal(t *testing.T) {
 		t.Fatalf("user creation must enqueue a targeted scan post-commit: %v", enqueued)
 	}
 
-	scope, err := libraries.GetScope(ctx, s.db, aliceID, false)
+	scope, err := library.GetScope(ctx, s.db, aliceID, false)
 	if err != nil || len(scope.IDs) != 1 || scope.IDs[0] != libID {
 		t.Fatalf("alice scope should be only her private library: %+v err=%v", scope, err)
 	}
@@ -77,13 +77,13 @@ func TestUserLibraryProvisionHookAndAutoHeal(t *testing.T) {
 	// Custom name and extra shared grants survive reconcile; missing owner grant
 	// and a deleted folder are auto-healed, with a scan enqueued for the folder.
 	customName := "Alice Private"
-	if _, err := libraries.Update(ctx, s.db, libID, libraries.UpdateInput{Name: &customName}); err != nil {
+	if _, err := library.Update(ctx, s.db, libID, library.UpdateInput{Name: &customName}); err != nil {
 		t.Fatalf("rename library: %v", err)
 	}
-	if err := libraries.AssignToUser(ctx, s.db, aliceID, []string{"lib-shared"}); err != nil {
+	if err := library.AssignToUser(ctx, s.db, aliceID, []string{"lib-shared"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := libraries.RemoveFromUser(ctx, s.db, aliceID, libID); err != nil {
+	if err := library.RemoveFromUser(ctx, s.db, aliceID, libID); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.RemoveAll(aliceDir); err != nil {
@@ -100,7 +100,7 @@ func TestUserLibraryProvisionHookAndAutoHeal(t *testing.T) {
 	if err := s.db.QueryRow(`SELECT name FROM libraries WHERE id = ?`, libID).Scan(&gotName); err != nil || gotName != customName {
 		t.Fatalf("auto-heal overwrote custom name: %q err=%v", gotName, err)
 	}
-	scope, err = libraries.GetScope(ctx, s.db, aliceID, false)
+	scope, err = library.GetScope(ctx, s.db, aliceID, false)
 	if err != nil || len(scope.IDs) != 2 {
 		t.Fatalf("owner grant missing or extra grant dropped: %+v err=%v", scope, err)
 	}
@@ -200,7 +200,7 @@ func TestUserLibraryOverlapRejected(t *testing.T) {
 	if err := os.MkdirAll(nestedRoot, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	manager := libraries.NewUserLibraryManager(s.db, nestedRoot, nil, nil)
+	manager := library.NewUserLibraryManager(s.db, nestedRoot, nil, nil)
 	if err := manager.Reconcile(ctx); err == nil {
 		t.Fatal("root nested inside another library must be rejected")
 	}
@@ -215,7 +215,7 @@ func TestUserLibraryOverlapRejected(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.createLibrary(t, "lib-inside", "Inside", filepath.Join(cleanRoot, "manual", "deeper"), false)
-	manager2 := libraries.NewUserLibraryManager(s.db, cleanRoot, nil, nil)
+	manager2 := library.NewUserLibraryManager(s.db, cleanRoot, nil, nil)
 	if err := manager2.Reconcile(ctx); err == nil {
 		t.Fatal("nested non-child library path inside user libraries root must be rejected")
 	}
@@ -256,7 +256,7 @@ func TestUserLibraryAdminGuardsAndLifecycle(t *testing.T) {
 	}
 
 	// Deleting the default promotes the other NON-managed library, never carol's.
-	if deleted, err := libraries.Delete(ctx, s.db, "lib-other"); err != nil || !deleted {
+	if deleted, err := library.Delete(ctx, s.db, "lib-other"); err != nil || !deleted {
 		t.Fatalf("delete default: %v", err)
 	}
 	var defaultCount int

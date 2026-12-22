@@ -7,7 +7,7 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // maxBookmarkCommentLen bounds the free-form bookmark comment (the old
@@ -40,11 +40,11 @@ type Bookmark struct {
 // active and inside the caller's library scope (the old getBookmarks semantics:
 // out-of-scope or vanished songs simply drop out of the list).
 func (s *Service) ListBookmarks(ctx context.Context, id auth.Identity) ([]Bookmark, error) {
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT b.song_id, b.position, b.comment, b.created_at, b.updated_at,
 			s.id, s.title, s.duration, ar.name, al.name

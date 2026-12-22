@@ -32,7 +32,7 @@ import (
 	"fmt"
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // maxExcludeIDs caps the exclusion id list (the old MAX_EXCLUDE_IDS).
@@ -407,10 +407,10 @@ func (s *Service) loadGenreIDs(ctx context.Context, candidates []candidateRow) e
 // overlap with the seed first, trimmed by the diversity caps, then random
 // backfill so the request still returns count songs when the overlap pool
 // runs dry.
-func (s *Service) similarCandidates(ctx context.Context, userID string, seed *SongContext, count int, excludeIDs []string, opts Options, scope libraries.Scope) ([]Song, error) {
+func (s *Service) similarCandidates(ctx context.Context, userID string, seed *SongContext, count int, excludeIDs []string, opts Options, scope library.Scope) ([]Song, error) {
 	exclude, excludeArgs := buildExcludeClause(excludeIDs)
 	recent, recentArgs := recentHistoryClause(userID, opts.ExcludeWindow)
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	candidates := []candidateRow{}
 	if seed != nil && (seed.ArtistID != nil || seed.AlbumID != nil || len(seed.GenreIDs) > 0) {
 		genrePlaceholders := ""
@@ -518,10 +518,10 @@ func nilOr(p *string) any {
 // listening_history instead), with a no-window fallback pass when the window
 // drains the pool. The pool fetches overscanned so the diversity caps can
 // spread the batch before it falls back.
-func (s *Service) randomCandidates(ctx context.Context, userID string, count int, excludeIDs []string, opts Options, scope libraries.Scope) ([]Song, error) {
+func (s *Service) randomCandidates(ctx context.Context, userID string, count int, excludeIDs []string, opts Options, scope library.Scope) ([]Song, error) {
 	windowLimit := poolWindowLimit(count)
 	exclude, excludeArgs := buildExcludeClause(excludeIDs)
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	query := func(limit int, whereFragment string, windowArg any, args []any) ([]candidateRow, error) {
 		windowClause := ""
 		if windowArg != nil {
@@ -591,10 +591,10 @@ func asOrdered(candidates []candidateRow) []scoredCandidate {
 
 // smartCandidateRows draws the bounded random pool with per-candidate genre
 // overlap against the seed (the old getSmartCandidateRows).
-func (s *Service) smartCandidateRows(ctx context.Context, userID string, seed *SongContext, excludeIDs []string, opts Options, scope libraries.Scope) ([]candidateRow, error) {
+func (s *Service) smartCandidateRows(ctx context.Context, userID string, seed *SongContext, excludeIDs []string, opts Options, scope library.Scope) ([]candidateRow, error) {
 	exclude, excludeArgs := buildExcludeClause(excludeIDs)
 	recent, recentArgs := recentHistoryClause(userID, opts.ExcludeWindow)
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	genrePlaceholders := ""
 	genreArgs := []any{}
 	if seed != nil && len(seed.GenreIDs) > 0 {

@@ -14,7 +14,7 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/ingest"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // maxDownloadBatch caps one ZIP pack request; larger batches are a 400.
@@ -112,7 +112,7 @@ func dedupSongIDs(ids []string) []string {
 // loadScopedSongs resolves the session caller's packable set: active,
 // in-library-scope songs with display metadata, in request order.
 func (s *Service) loadScopedSongs(ctx context.Context, id auth.Identity, ids []string) ([]*downloadSong, error) {
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +156,7 @@ func (s *Service) loadTokenGrantedSongs(ctx context.Context, token string, ids [
 // variable limit, restoring request order. scope nil means "already
 // authorized" (the token path). Missing metadata falls back to the
 // organizer's Unknown-* names so every entry has a complete path.
-func (s *Service) loadDownloadSongs(ctx context.Context, ids []string, scope *libraries.Scope) ([]*downloadSong, error) {
+func (s *Service) loadDownloadSongs(ctx context.Context, ids []string, scope *library.Scope) ([]*downloadSong, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
@@ -172,7 +172,7 @@ func (s *Service) loadDownloadSongs(ctx context.Context, ids []string, scope *li
 		}
 		cond := `s.active = 1 AND s.id IN (` + strings.Join(placeholders, ", ") + `)`
 		if scope != nil {
-			scopeCond := libraries.ScopeCondition(*scope, "s.library_id")
+			scopeCond := library.ScopeCondition(*scope, "s.library_id")
 			cond += " " + scopeCond.SQL
 			args = append(args, scopeCond.Params...)
 		}

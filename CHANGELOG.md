@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Module boundary gates (Go rings + web feature contexts).** `scripts/gates/check-go-rings.mjs` enforces that platform packages under `server/internal/` never import `modules/` and domain modules never import `modules/opensubsonic`; `scripts/gates/check-web-module-boundaries.mjs` groups `web/src/features/*` into `playback`, `curation`, and `system` contexts with a measured `ALLOWED_CROSS` baseline ratchet (into-`shell` imports free). Both ship with `node --test` self-tests and run in CI via `pnpm test:gates`.
 
+### Changed
+- **`libraries` module folded into `library`.** Library admin CRUD (`AdminHandler`, renamed from `libraries.Handler` to avoid clashing with the scan-queue `Handler`), repository, per-user auto-provisioning (`UserLibraryManager`), and the `user_libraries` scope policy (`Scope`, `GetScope`, `Is*InScope`) now live in `server/internal/modules/library/` alongside the scanner/job-queue runtime — one owner for the library bounded context. The standalone `modules/libraries` package is retired.
+
 ### Removed
 - **Dead web dependencies and orphaned spike modules.** Dropped `lucide-react` (zero importers) and `cmdk` (only imported by the unreferenced shadcn `command.tsx` catalog wrapper, removed with it). Deleted `server/spikes/` (nested, orphaned Go modules with committed media binaries and Python bytecode; still in git history). Retired `web/src/pages/` by moving `DesignBridgeFixture.tsx` to `web/src/test/fixtures/`.
 

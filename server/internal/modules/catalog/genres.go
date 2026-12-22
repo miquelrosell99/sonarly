@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // GenreRecord is an active genre row plus its resolved path.
@@ -78,7 +78,7 @@ func genreIDsForLibraries(ctx context.Context, q auth.Queries, libraryIDs []stri
 	if len(libraryIDs) == 0 {
 		return out, nil
 	}
-	scopeCond := libraries.ScopeCondition(libraries.Scope{IDs: libraryIDs}, "s.library_id")
+	scopeCond := library.ScopeCondition(library.Scope{IDs: libraryIDs}, "s.library_id")
 	args := append(append([]any{}, scopeCond.Params...), scopeCond.Params...)
 	rows, err := q.QueryContext(ctx,
 		`SELECT DISTINCT sg.genre_id AS id
@@ -216,8 +216,8 @@ func buildGenreTree(genres []GenreRecord, allowed map[string]bool) []*GenreNode 
 // restricted to in-scope (and optionally one-library) active songs (the old
 // getRandomAlbumsByGenre). Albums that would show no songs once explicit
 // ones are hidden are dropped.
-func genreAlbums(ctx context.Context, q auth.Queries, genreID string, limit int, hideExplicit bool, libraryID string, scope libraries.Scope) ([]Album, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func genreAlbums(ctx context.Context, q auth.Queries, genreID string, limit int, hideExplicit bool, libraryID string, scope library.Scope) ([]Album, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	joinArgs := []any(nil)
 	join := `LEFT JOIN songs s ON s.album_id = a.id AND s.active = 1`
 	if libraryID != "" || !scope.All {

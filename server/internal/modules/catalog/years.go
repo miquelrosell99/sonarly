@@ -5,14 +5,14 @@ import (
 	"fmt"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // listYears returns the distinct years of active in-scope songs with their
 // song counts, newest first. (old unioned in album years and returned bare
 // values; the Go server spec scopes years to songs and asks for counts.)
-func listYears(ctx context.Context, q auth.Queries, scope libraries.Scope) ([]YearCount, error) {
-	scopeCond := libraries.ScopeCondition(scope, "library_id")
+func listYears(ctx context.Context, q auth.Queries, scope library.Scope) ([]YearCount, error) {
+	scopeCond := library.ScopeCondition(scope, "library_id")
 	rows, err := q.QueryContext(ctx,
 		`SELECT year, COUNT(*) AS song_count
 		FROM songs

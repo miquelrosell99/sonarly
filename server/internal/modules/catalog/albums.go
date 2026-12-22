@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // albumColumns is the explicit column list album SELECTs share (no
@@ -139,8 +139,8 @@ func (r *albumRow) toArtistAlbum() ArtistAlbum {
 // library filter live on the join, wire parity); unrestricted queries LEFT
 // JOIN so empty albums keep appearing with zero counts. joinArgs carries the
 // join's bind values in placeholder order (library id, then scope ids).
-func albumSongJoin(scope libraries.Scope, libraryID string) (joinSQL string, joinArgs []any) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func albumSongJoin(scope library.Scope, libraryID string) (joinSQL string, joinArgs []any) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	if libraryID == "" && scope.All {
 		return `LEFT JOIN songs s ON s.album_id = a.id AND s.active = 1`, nil
 	}
@@ -163,7 +163,7 @@ const shownSongCountExpr = `SUM(CASE
 
 // listAlbums is the /api/albums query (the old list with the artist/year
 // filters folded in).
-func listAlbums(ctx context.Context, q auth.Queries, userID string, scope libraries.Scope, f AlbumFilter) ([]Album, error) {
+func listAlbums(ctx context.Context, q auth.Queries, userID string, scope library.Scope, f AlbumFilter) ([]Album, error) {
 	joinSQL, joinArgs := albumSongJoin(scope, f.LibraryID)
 	hide := 0
 	if f.HideExplicit {
@@ -262,7 +262,7 @@ func getAlbumByID(ctx context.Context, q auth.Queries, userID, id string) (*Albu
 
 // listAlbumsByArtist loads the album cards embedded in the artist detail
 // response (the old /api/artists/:id albums query: year, name order, no limit).
-func listAlbumsByArtist(ctx context.Context, q auth.Queries, userID, artistID, libraryID string, scope libraries.Scope, hideExplicit bool) ([]ArtistAlbum, error) {
+func listAlbumsByArtist(ctx context.Context, q auth.Queries, userID, artistID, libraryID string, scope library.Scope, hideExplicit bool) ([]ArtistAlbum, error) {
 	joinSQL, joinArgs := albumSongJoin(scope, libraryID)
 	hide := 0
 	if hideExplicit {

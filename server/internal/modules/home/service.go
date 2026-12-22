@@ -32,7 +32,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // homeLimit is the old HOME_LIMIT: every section's default size.
@@ -106,7 +106,7 @@ func NewService(db *sql.DB) *Service { return &Service{db: db} }
 // Home assembles the five sections. seed drives the random section's
 // shuffle (the route draws a fresh seed per request; tests pin one).
 func (s *Service) Home(ctx context.Context, id auth.Identity, libraryID string, hideExplicit bool, randomLimit int, seed int64) (*Response, error) {
-	scope, err := libraries.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, s.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
@@ -150,8 +150,8 @@ func (s *Service) Home(ctx context.Context, id auth.Identity, libraryID string, 
 
 // topGenres ranks genres by in-scope active song count. Songs without a
 // genre text stay unlisted (old excluded empty genres too).
-func (s *Service) topGenres(ctx context.Context, scope libraries.Scope, libraryID string) ([]GenreCard, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func (s *Service) topGenres(ctx context.Context, scope library.Scope, libraryID string) ([]GenreCard, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	where := `WHERE s.active = 1 AND s.genre IS NOT NULL AND s.genre != '' ` + scopeCond.SQL
 	args := append([]any{}, scopeCond.Params...)
 	if libraryID != "" {
@@ -186,8 +186,8 @@ func (s *Service) topGenres(ctx context.Context, scope libraries.Scope, libraryI
 // library-filtered) callers get an INNER join so albums without in-scope
 // songs drop out; unrestricted admins keep the old LEFT join for mostPlayed
 // and random.
-func albumJoin(kind string, scope libraries.Scope, libraryID string) (join string, args []any) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func albumJoin(kind string, scope library.Scope, libraryID string) (join string, args []any) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	switch kind {
 	case "inner":
 		join = `JOIN songs s ON s.album_id = a.id AND s.active = 1 ` + scopeCond.SQL
@@ -289,7 +289,7 @@ func (r *albumCardRow) card() AlbumCard {
 
 // mostPlayed is the old most-played albums: total plays from user_songs across
 // the album's in-scope songs.
-func (s *Service) mostPlayed(ctx context.Context, userID string, scope libraries.Scope, libraryID string, hideExplicit bool) ([]AlbumCard, error) {
+func (s *Service) mostPlayed(ctx context.Context, userID string, scope library.Scope, libraryID string, hideExplicit bool) ([]AlbumCard, error) {
 	join, joinArgs := albumJoin("auto", scope, libraryID)
 	libWhere, libArgs := albumLibraryWhere(libraryID)
 	args := append(append([]any{}, joinArgs...), userID, userID)
@@ -319,7 +319,7 @@ func (s *Service) mostPlayed(ctx context.Context, userID string, scope libraries
 // candidates come from one id-only query; the shuffle happens in Go so the
 // seed fully determines the selection; full rows load for the chosen ids
 // and are reordered to match the draw.
-func (s *Service) randomAlbums(ctx context.Context, userID string, scope libraries.Scope, libraryID string, hideExplicit bool, limit int, seed int64) ([]AlbumCard, error) {
+func (s *Service) randomAlbums(ctx context.Context, userID string, scope library.Scope, libraryID string, hideExplicit bool, limit int, seed int64) ([]AlbumCard, error) {
 	join, joinArgs := albumJoin("auto", scope, libraryID)
 	libWhere, libArgs := albumLibraryWhere(libraryID)
 	args := append(append([]any{}, joinArgs...), libArgs...)
@@ -393,7 +393,7 @@ func (s *Service) randomAlbums(ctx context.Context, userID string, scope librari
 // in-scope song's file mtime (MAX(s.mtime) DESC, name tiebreak). The
 // aggregate scans through db.Millis: legacy databases stored mtimes as
 // fractional REALs, which a plain sql.NullInt64 scan would reject.
-func (s *Service) recentAdditions(ctx context.Context, userID string, scope libraries.Scope, libraryID string, hideExplicit bool) ([]AlbumCard, error) {
+func (s *Service) recentAdditions(ctx context.Context, userID string, scope library.Scope, libraryID string, hideExplicit bool) ([]AlbumCard, error) {
 	join, joinArgs := albumJoin("inner", scope, libraryID)
 	libWhere, libArgs := albumLibraryWhere(libraryID)
 	args := append(append([]any{}, joinArgs...), userID)
@@ -422,8 +422,8 @@ func (s *Service) recentAdditions(ctx context.Context, userID string, scope libr
 // (user_songs.last_played DESC, title tiebreak). The section keys strictly
 // on the caller: viewers without user_songs rows — guests on a share link,
 // fresh accounts — get an empty list, never the owner's history.
-func (s *Service) recentlyPlayed(ctx context.Context, userID string, scope libraries.Scope, libraryID string, hideExplicit bool) ([]SongCard, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func (s *Service) recentlyPlayed(ctx context.Context, userID string, scope library.Scope, libraryID string, hideExplicit bool) ([]SongCard, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	where := `WHERE us.user_id = ? AND s.active = 1 ` + scopeCond.SQL
 	args := []any{userID}
 	args = append(args, scopeCond.Params...)

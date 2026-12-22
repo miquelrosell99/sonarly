@@ -69,7 +69,7 @@ serving, closed in P11. Deployment artifacts live in `docker/`
   handler, avatars (POST /api/me/avatar + file-backed GET), the admin
   dashboard (system-tasks + paginated history, status, missing management,
   ingest runs), media settings, and the organize HTTP routes — see
-  `internal/modules/{libraries,tags,suggestions,providers,artistimages,admin}/`
+  `internal/modules/{library,tags,suggestions,providers,artistimages,admin}/`
 
 ## Runtime dependencies
 

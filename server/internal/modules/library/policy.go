@@ -1,4 +1,4 @@
-// Package libraries hosts the libraries domain: the per-user library
+// The libraries domain covers: the per-user library
 // isolation policy — the security boundary ported from the old
 // features/libraries/policy.ts: non-admin users only reach content in
 // libraries assigned via user_libraries, admins see everything, and songs
@@ -6,7 +6,7 @@
 // and the user_libraries assignment endpoints (P9c, old
 // features/libraries/admin-routes.ts). Content endpoints translate a false
 // Is*InScope into 404, not 403, so out-of-scope ids cannot be probed.
-package libraries
+package library
 
 import (
 	"context"

@@ -47,9 +47,8 @@ The server is a modular monolith: each domain owns its package, its repository f
 | `system` | health probes (`/health`, `/healthz`, `/ready`) |
 | `auth` | sessions (SQLite store, signed cookie), login throttle, API keys, secret box for Subsonic passwords |
 | `users` | user CRUD, admin gates, profiles, preferences (allowlisted keys), avatars |
-| `libraries` | admin-managed library folders, user↔library assignment |
 | `catalog` | songs/albums/artists/genres/years read APIs, scoped by `user_libraries` |
-| `library` | scanner (filesystem↔DB reconciliation), job queue with typed payloads, single-goroutine worker, polling watcher, schedulers |
+| `library` | scanner (filesystem↔DB reconciliation), job queue with typed payloads, single-goroutine worker, polling watcher, schedulers; library CRUD/admin + `user_libraries` assignment and scope policy |
 | `ingest` | drop-folder import, validation, organize, duplicates, review quarantine |
 | `uploads` | chunked upload sessions with streaming reassembly + stale-session GC |
 | `tags` | metadata read/write (pure-Go reader; python3+mutagen writer) |

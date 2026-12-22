@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 )
 
@@ -64,7 +64,7 @@ func (h *Handler) getBookmarks(w http.ResponseWriter, r *http.Request) {
 	}
 	// the retired server fetched the children WITH the caller's scope — bookmarks whose song
 	// fell out of scope keep their row and render without entry.
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return

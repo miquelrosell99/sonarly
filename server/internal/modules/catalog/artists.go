@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // artistColumns is the retired server artist API surface: image fields pass through to
@@ -69,8 +69,8 @@ func (r *artistRow) toArtist() Artist {
 // listArtists returns active artists reachable under the scope (wire parity:
 // an artist appears when at least one of its songs is an in-scope active
 // song; admins with no library filter see every active artist).
-func listArtists(ctx context.Context, q auth.Queries, userID, libraryID string, scope libraries.Scope) ([]Artist, error) {
-	scopeCond := libraries.ScopeCondition(scope, "s.library_id")
+func listArtists(ctx context.Context, q auth.Queries, userID, libraryID string, scope library.Scope) ([]Artist, error) {
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
 	where := `WHERE ar.active = 1`
 	args := []any{userID}
 	if libraryID != "" || !scope.All {

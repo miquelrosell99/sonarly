@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // System group payloads (retired routes/system.ts).
@@ -120,9 +120,9 @@ func (h *Handler) getUser(w http.ResponseWriter, r *http.Request) {
 
 // musicFolderIDs resolves the folder list for getUser: admins see every
 // library, other users their user_libraries assignments (the P2 scope
-// policy, libraries.GetScope). Always non-nil so JSON renders [].
+// policy, library.GetScope). Always non-nil so JSON renders [].
 func (h *Handler) musicFolderIDs(r *http.Request, id auth.Identity) ([]string, error) {
-	scope, err := libraries.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}

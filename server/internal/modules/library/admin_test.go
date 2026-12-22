@@ -1,4 +1,4 @@
-package libraries_test
+package library_test
 
 import (
 	"bytes"
@@ -13,10 +13,8 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
-
-const testSecret = "0123456789abcdef0123456789abcdef"
 
 type server struct {
 	db     *sql.DB
@@ -34,7 +32,7 @@ func newServer(t *testing.T) *server {
 	store := auth.NewStore(database)
 	mw := auth.NewMiddleware(store, database, testSecret, false)
 	r := chi.NewRouter()
-	libraries.NewHandler(database, mw).Routes(r)
+	library.NewAdminHandler(database, mw).Routes(r)
 	return &server{db: database, store: store, router: r}
 }
 
@@ -77,13 +75,6 @@ func (s *server) session(t *testing.T, userID, username string, isAdmin bool) *h
 	rec := httptest.NewRecorder()
 	auth.WriteSessionCookie(rec, testSecret, false, sid)
 	return rec.Result().Cookies()[0]
-}
-
-func boolToInt(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 func decode(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {

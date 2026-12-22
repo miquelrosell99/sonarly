@@ -17,9 +17,8 @@ Import rings (enforced by `scripts/gates/check-go-rings.mjs`, `pnpm test:gates`)
 | `system` | health probes (`/health`, `/healthz`, `/ready`) |
 | `auth` | sessions (SQLite store), login throttle, API keys, Subsonic secret box |
 | `users` | user CRUD, admin gates, profiles, preferences, avatars |
-| `libraries` | admin-managed library folders, user↔library assignment |
 | `catalog` | songs/albums/artists/genres/years read APIs, scoped by `user_libraries` |
-| `library` | scanner, job queue, worker, polling watcher, schedulers |
+| `library` | scanner, job queue, worker, polling watcher, schedulers; library CRUD/admin handlers (`AdminHandler`), `user_libraries` assignment, per-user library auto-provisioning (`UserLibraryManager`), and the `user_libraries` scope policy (`Scope`, `GetScope`, `Is*InScope`) |
 | `ingest` | drop-folder import, validation, organize, duplicates, review quarantine |
 | `uploads` | chunked upload sessions, streaming reassembly, stale-session GC |
 | `tags` | metadata read (pure Go) / write (python3+mutagen) |
@@ -35,7 +34,7 @@ Import rings (enforced by `scripts/gates/check-go-rings.mjs`, `pnpm test:gates`)
 
 ### Libraries
 
-Libraries are admin-managed folders stored in the `libraries` table (`internal/modules/libraries`). On first start, a default library is seeded from `SONARLY_LIBRARY_PATH` so single-folder deployments keep working. Admins manage libraries at `/admin/libraries`; the scanner, watcher, schedulers, and OpenSubsonic `getMusicFolders` all read from this table.
+Libraries are admin-managed folders stored in the `libraries` table (`internal/modules/library`). On first start, a default library is seeded from `SONARLY_LIBRARY_PATH` so single-folder deployments keep working. Admins manage libraries at `/admin/libraries`; the scanner, watcher, schedulers, and OpenSubsonic `getMusicFolders` all read from this table.
 
 Optional per-user private libraries (`SONARLY_USER_LIBRARIES_PATH`, `libraries/user_library.go`): when set, every non-admin user gets an app-managed library rooted at `<SONARLY_USER_LIBRARIES_PATH>/<user id>` (UUID folder name, `<username>'s Library` display name, `is_default = 0` locked, path locked, `owner_user_id` column with partial unique index from migration `0008`). `users.Service` invokes `UserLibraryManager.UserCreateHook` inside the user-creation transaction for admin create and public signup (scan enqueue runs post-commit). Auto-heal (`Reconcile` at boot — fail-fast on error — and every 10 minutes) recreates missing child folders, rows, and owner grants, never touching custom names or extra grants and never creating a missing top-level root (mount-loss guard against overlay dirs and mass deactivation); root overlap with other library roots is rejected. Account deletion sets `owner_user_id` NULL (`ON DELETE SET NULL`) and keeps the folder on disk; user libraries are excluded from default promotion on library delete.
 

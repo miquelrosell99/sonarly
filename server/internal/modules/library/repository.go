@@ -3,7 +3,7 @@
 // the retired server ran clearDefaultExcept as a separate autocommit statement (a crash
 // between the UPDATE and the clear could flip two defaults); here every
 // write that can change the default flag is one transaction.
-package libraries
+package library
 
 import (
 	"context"
@@ -18,12 +18,6 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"modernc.org/sqlite"
 )
-
-// DefaultOrganizePattern is the old DEFAULT_ORGANIZE_PATTERN, used when a
-// create omits the pattern (the global settings key is the ingest module's
-// domain; the old createLibrary read the settings table — the Go server keeps that read
-// in the handler, which owns both dependencies).
-const DefaultOrganizePattern = "{albumArtist}/({year}) {album}/{disc:00}{track:00} - {title}"
 
 // Library is one libraries row, the old Library DTO shape.
 type Library struct {

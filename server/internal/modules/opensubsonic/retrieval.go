@@ -13,7 +13,7 @@ import (
 
 	"github.com/miquelrosell99/sonarly/server/internal/audio"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
 )
@@ -98,12 +98,12 @@ func (h *Handler) streamOrDownload(w http.ResponseWriter, r *http.Request, downl
 		notFoundPlain(w)
 		return
 	}
-	scope, err := libraries.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	inScope, err := libraries.IsSongInScope(r.Context(), h.db, scope, songID)
+	inScope, err := library.IsSongInScope(r.Context(), h.db, scope, songID)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -197,7 +197,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
 	artID := r.URL.Query().Get("id")
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -205,7 +205,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 
 	// Tier 1: cached blob.
 	if format, data, found := h.coverArtBlob(ctx, artID); found {
-		if ok, err := libraries.IsCoverArtInScope(ctx, h.db, scope, artID); err != nil {
+		if ok, err := library.IsCoverArtInScope(ctx, h.db, scope, artID); err != nil {
 			Error(w, r, CodeGeneric, "internal error")
 			return
 		} else if !ok {
@@ -232,7 +232,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 		songFound = true
 	}
 	if songFound {
-		if ok, err := libraries.IsSongInScope(ctx, h.db, scope, artID); err != nil {
+		if ok, err := library.IsSongInScope(ctx, h.db, scope, artID); err != nil {
 			Error(w, r, CodeGeneric, "internal error")
 			return
 		} else if !ok {
@@ -289,7 +289,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 		var fallback []playlists.CoverAlbum
 		for _, a := range list {
 			if a.CoverArt != nil {
-				if ok, err := libraries.IsCoverArtInScope(ctx, h.db, scope, *a.CoverArt); err != nil {
+				if ok, err := library.IsCoverArtInScope(ctx, h.db, scope, *a.CoverArt); err != nil {
 					Error(w, r, CodeGeneric, "internal error")
 					return
 				} else if ok {
@@ -317,7 +317,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 			// out-of-scope cover blobs above (tier-1 parity applies to
 			// direct art ids, not to playlist membership) — an
 			// out-of-scope album must not 70 the whole playlist.
-			ok, err := libraries.IsAlbumInScope(ctx, h.db, scope, a.ID)
+			ok, err := library.IsAlbumInScope(ctx, h.db, scope, a.ID)
 			if err != nil {
 				Error(w, r, CodeGeneric, "internal error")
 				return
@@ -381,7 +381,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 // fall through to the artist tiers (B4 wire parity). A nonexistent album
 // (or one with no resolvable art) returns handled=false so the caller can
 // continue its own fall-through.
-func (h *Handler) serveAlbumArt(w http.ResponseWriter, r *http.Request, ctx context.Context, scope libraries.Scope, albumID string) (handled bool, err error) {
+func (h *Handler) serveAlbumArt(w http.ResponseWriter, r *http.Request, ctx context.Context, scope library.Scope, albumID string) (handled bool, err error) {
 	var albumCover sql.NullString
 	err = h.db.QueryRowContext(ctx,
 		`SELECT cover_art_id FROM albums WHERE id = ?`, albumID).Scan(&albumCover)
@@ -391,7 +391,7 @@ func (h *Handler) serveAlbumArt(w http.ResponseWriter, r *http.Request, ctx cont
 	if err != nil {
 		return false, err
 	}
-	if ok, err := libraries.IsAlbumInScope(ctx, h.db, scope, albumID); err != nil {
+	if ok, err := library.IsAlbumInScope(ctx, h.db, scope, albumID); err != nil {
 		return false, err
 	} else if !ok {
 		Error(w, r, CodeForbidden, "Cover art not found")
@@ -453,7 +453,7 @@ func (h *Handler) getLyrics(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	q := r.URL.Query()
 	lyrics := ""
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -469,7 +469,7 @@ func (h *Handler) getLyrics(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if found {
-			inScope, err := libraries.IsSongInScope(ctx, h.db, scope, songID)
+			inScope, err := library.IsSongInScope(ctx, h.db, scope, songID)
 			if err != nil {
 				Error(w, r, CodeGeneric, "internal error")
 				return
@@ -479,7 +479,7 @@ func (h *Handler) getLyrics(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else if artist, title := q.Get("artist"), q.Get("title"); artist != "" && title != "" {
-		songScope := libraries.ScopeCondition(scope, "s.library_id")
+		songScope := library.ScopeCondition(scope, "s.library_id")
 		var text sql.NullString
 		err = h.db.QueryRowContext(ctx,
 			`SELECT s.lyrics FROM songs s

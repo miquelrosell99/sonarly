@@ -15,7 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
-	"github.com/miquelrosell99/sonarly/server/internal/modules/libraries"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 )
 
 // Browsing group payloads (old routes/browsing.ts). The wire shapes mirror
@@ -205,7 +205,7 @@ type albumInfoPayload struct {
 // basename(LIBRARY_PATH) behavior.
 func (h *Handler) getMusicFolders(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
-	scope, err := libraries.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -275,7 +275,7 @@ func (h *Handler) getMusicFolders(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) getIndexes(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -323,8 +323,8 @@ func (h *Handler) getIndexes(w http.ResponseWriter, r *http.Request) {
 
 // lastModified is the B2 fix: the max active in-scope song mtime, 0 when
 // empty — stable until the library actually changes.
-func (h *Handler) lastModified(ctx context.Context, scope libraries.Scope) int64 {
-	c := libraries.ScopeCondition(scope, "s.library_id")
+func (h *Handler) lastModified(ctx context.Context, scope library.Scope) int64 {
+	c := library.ScopeCondition(scope, "s.library_id")
 	var mtime db.NullMillis
 	err := h.db.QueryRowContext(ctx,
 		`SELECT MAX(s.mtime) FROM songs s WHERE s.active = 1 `+c.SQL, c.Params...).Scan(&mtime)
@@ -365,7 +365,7 @@ func groupArtistsByInitial(artists []Artist) []Index {
 func (h *Handler) getArtists(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -417,7 +417,7 @@ func (h *Handler) getArtist(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
 	albumID := r.URL.Query().Get("id")
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -498,7 +498,7 @@ func (h *Handler) getAlbum(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
 	albumID := r.URL.Query().Get("id")
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -519,7 +519,7 @@ func (h *Handler) getAlbum(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
@@ -590,12 +590,12 @@ func (h *Handler) getSong(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
 	ctx := r.Context()
 	songID := r.URL.Query().Get("id")
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 
 	row := h.db.QueryRowContext(ctx,
 		`SELECT `+songColumns+`,
@@ -654,7 +654,7 @@ func (h *Handler) albumList(w http.ResponseWriter, r *http.Request, id3 bool) {
 // mtime, recent/frequent = per-user aggregates, random = RANDOM().
 func (h *Handler) fetchAlbumList(r *http.Request, id auth.Identity, listType string, size, offset int, genre, fromYear, toYear string) ([]Album, error) {
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
@@ -806,14 +806,14 @@ func (h *Handler) search3(w http.ResponseWriter, r *http.Request) {
 	songCount := min(queryInt(q.Get("songCount"), 20), 500)
 	songOffset := queryInt(q.Get("songOffset"), 0)
 
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
 	artistScope := artistScopeFilter(scope)
 	albumScope := albumScopeFilter(scope)
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 
 	like := ""
 	if term != "" {
@@ -975,11 +975,11 @@ func (h *Handler) getSongsByGenre(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) fetchSongsByGenre(r *http.Request, id auth.Identity, genre string, size, offset int) ([]Song, error) {
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
@@ -1029,11 +1029,11 @@ func (h *Handler) getRandomSongs(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) fetchRandomSongs(r *http.Request, id auth.Identity, size int, genre, fromYear, toYear string) ([]Song, error) {
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 	params := []any{id.UserID}
 	params = append(params, songScope.Params...)
 	sql := `SELECT ` + songColumns + `,
@@ -1108,11 +1108,11 @@ func (h *Handler) getTopSongs(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) fetchTopSongs(r *http.Request, id auth.Identity, artistName string, count int) ([]Song, error) {
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
@@ -1191,11 +1191,11 @@ func (h *Handler) getSimilarSongs2(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) fetchSimilarSongs(r *http.Request, id auth.Identity, excludeID string, artistID, albumID sql.NullString, count int) ([]Song, error) {
 	ctx := r.Context()
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		return nil, err
 	}
-	songScope := libraries.ScopeCondition(scope, "s.library_id")
+	songScope := library.ScopeCondition(scope, "s.library_id")
 	params := []any{id.UserID}
 	where := `WHERE s.active = 1 AND s.id != ?`
 	params = append(params, excludeID)
@@ -1263,12 +1263,12 @@ func (h *Handler) getArtistInfo2(w http.ResponseWriter, r *http.Request) {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	inScope, err := libraries.IsArtistInScope(ctx, h.db, scope, artistID)
+	inScope, err := library.IsArtistInScope(ctx, h.db, scope, artistID)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -1354,12 +1354,12 @@ func (h *Handler) albumInfo(w http.ResponseWriter, r *http.Request) {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	scope, err := libraries.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	inScope, err := libraries.IsAlbumInScope(ctx, h.db, scope, albumID)
+	inScope, err := library.IsAlbumInScope(ctx, h.db, scope, albumID)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
