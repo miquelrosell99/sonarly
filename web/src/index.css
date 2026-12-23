@@ -693,3 +693,13 @@
     animation: none;
   }
 }
+
+@layer utilities {
+  /* 48x48px real touch-floor box on coarse pointers (keeps compact desktop box). */
+  .touch-48 {
+    @media (pointer: coarse) {
+      height: 3rem;
+      width: 3rem;
+    }
+  }
+}

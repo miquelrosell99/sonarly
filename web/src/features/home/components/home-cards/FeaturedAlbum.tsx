@@ -183,7 +183,7 @@ export function FeaturedAlbum({ albums }: { albums: Album[] }) {
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Go to featured album ${i + 1}`}
-              className="group flex h-12 w-11 items-center justify-center rounded-full"
+              className="group flex h-12 w-12 items-center justify-center rounded-full"
             >
               <span
                 className={`h-2 rounded-full transition-all ${

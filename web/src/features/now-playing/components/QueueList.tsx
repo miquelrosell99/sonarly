@@ -339,7 +339,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           disabled={isFetching}
           aria-label="Refresh Auto-DJ suggestions"
           title="Fresh suggestions"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 touch-48"
         >
           <Icon name="mdi-refresh" size={14} className={cn(isFetching && 'animate-spin')} />
         </button>
@@ -349,7 +349,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           onClick={() => setTuneOpen((v) => !v)}
           aria-label="Auto DJ settings"
           title="Tune Auto DJ"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48"
         >
           <Icon name="mdi-cog" size={14} />
         </button>

@@ -94,7 +94,7 @@ function AppearanceSettings() {
               onClick={() => update({ themeMode: mode.value })}
               aria-pressed={themeMode === mode.value}
               className={cn(
-                'rounded-item border px-4 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                'rounded-item border px-4 py-3 min-h-12 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 themeMode === mode.value
                   ? // Selected chrome is the container register (rulings
                     // v2.0.7: primary-container

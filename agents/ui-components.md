@@ -8,7 +8,7 @@ All component and grid choices obey the RosellRamos `design-system` skill law un
 |-----------|------|---------|
 | `Layout` | `features/shell/Layout.tsx` | App shell with sidebar and main content area. |
 | `ErrorBoundary` | `features/shell/ErrorBoundary.tsx` | Class-component error boundary wrapping every route outlet (setup, guest, app trees) in `App.tsx`. A render crash shows a "Something went wrong / Reload" fallback instead of unmounting the whole root; the player chrome survives. |
-| `Card` | `features/entities/Card.tsx` | Content card with link, optional cover art, favorite, rating, and play actions. Cover navigation and the positioned action overlay are siblings (never nested interactive controls); string titles label the cover link. Use for grid views. |
+| `Card` | `features/entities/Card.tsx` | Content card with link, optional cover art, favorite, rating, and play actions. Cover navigation and the positioned action overlay are siblings (never nested interactive controls); string titles label the cover link. Use for grid views. Carries `shadow-card` (level 1 at rest); on coarse pointers the overlay hides inline 5-star rating (`StarRating` stays on detail headers/menus) so touch targets never squeeze below 48px. |
 | `CoverArt` | `features/entities/CoverArt.tsx` | Cover art image with placeholder fallback. |
 | `TrackCover` | `features/entities/TrackCover.tsx` | Decorative 40px album thumbnail for track-list title cells, preferring `albumCoverArt` over track-level art. Shared by song tables, library/search/artist lists, queue rows, and `TrackList`; album detail passes `showCover={false}` to `SongTable` to avoid duplication. |
 | `ArtistImage` | `features/entities/ArtistImage.tsx` | Artist image from local disk with placeholder fallback. |

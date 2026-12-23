@@ -145,6 +145,7 @@ describe('token-drift on a fixture tree', () => {
       ...Object.entries(ELEVATION_VALUES).map(([name, val]) => `  ${name}: ${val};`),
       '}',
       '.hit-area::after { width: 3rem; height: 3rem; }',
+      '.touch-48 { height: 3rem; width: 3rem; }',
       ':root { --primary: 25 68% 56%; }',
       '',
     ].join('\n');
@@ -304,6 +305,15 @@ ${shadowEntries}
       tsx: { 'Good.tsx': 'export const G = () => <button className="hit-area h-8 w-8 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12" />;\n' },
     });
     expect(collectDrift(good, opts()).ok).toBe(true);
+
+    const mismatched = fixture({
+      tsx: { 'Mixed.tsx': 'export const M = () => <button className="h-12 w-11">x</button>;\n' },
+    });
+    expect(collectDrift(mismatched, opts()).violations.map((v) => v.rule)).toContain('tsx/button-44px-box');
+    const hitAreaBtn = fixture({
+      tsx: { 'Hit.tsx': 'export const H = () => <button className="hit-area h-11 w-11">x</button>;\n' },
+    });
+    expect(collectDrift(hitAreaBtn, opts()).ok).toBe(true);
   });
 
   it('flags bare dialogs, banned UI library imports, banned npm deps, and second appearance writers', () => {

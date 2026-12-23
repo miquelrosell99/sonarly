@@ -93,7 +93,7 @@ function PlayersDropdown({ user }: { user: User }) {
         aria-label={`Connected devices (${otherPlayers.length})`}
         title={`Connected devices (${otherPlayers.length})`}
         className={cn(
-          'relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
+          'relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48',
           open ? 'bg-surface-container-high text-on-surface' : 'hover:bg-surface-container-high hover:text-on-surface',
         )}
       >
@@ -133,7 +133,7 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
         <button
           type="button"
           aria-label="Account menu"
-          className="flex items-center gap-2 rounded-full p-1 pr-3 text-left transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="hit-area flex items-center gap-2 rounded-full p-1 pr-3 text-left transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Avatar user={user} className="h-8 w-8" />
           <span className="hidden max-w-[8rem] truncate text-sm font-medium md:block">
@@ -286,7 +286,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           onClick={onMenuClick}
           aria-label="Toggle navigation"
           title="Toggle navigation"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48"
         >
           <Icon name="mdi-menu" size={20} />
         </button>
@@ -320,7 +320,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           href="/search"
           aria-label="Search"
           title="Search"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[640px]:hidden [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[640px]:hidden touch-48"
         >
           <Icon name="mdi-magnify" size={20} />
         </Link>

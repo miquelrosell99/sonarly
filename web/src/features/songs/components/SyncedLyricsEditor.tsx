@@ -53,7 +53,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
               disabled={fetching}
               aria-label="Fetch lyrics from LRCLIB"
               title="Fetch lyrics from LRCLIB"
-              className="flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <Icon
                 name={fetching ? 'mdi-loading' : 'mdi-cloud-download-outline'}
@@ -65,7 +65,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Icon name="mdi-close" size={20} />
             </button>
@@ -168,7 +168,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="flex h-12 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <Icon name={isPlaying ? 'mdi-pause' : 'mdi-play'} size={22} />
               </button>

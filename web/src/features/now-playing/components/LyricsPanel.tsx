@@ -225,7 +225,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
               aria-label="Auto-scroll lyrics"
               aria-pressed={autoScroll}
               className={cn(
-                'inline-flex h-12 w-11 items-center justify-center rounded-full transition',
+                'inline-flex h-12 w-12 items-center justify-center rounded-full transition',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                 autoScroll
                   ? 'bg-primary-container text-on-primary-container'

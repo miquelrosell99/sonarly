@@ -222,6 +222,37 @@ export const APPEARANCE_WRITER_FILE = 'src/stores/themeStore.ts';
 const COLOR_FN_RE = /^(?:color-mix|hsl|rgb|oklch|oklab|lab|lch)\(/i;
 const HSL_TRIPLET_RE = /^[\d.]+\s+[\d.]+%\s+[\d.]+%$/;
 
+
+// Extract raw <button ...> opening tags (quote- and brace-aware so className
+// expressions spanning quotes or nested JSX braces are captured whole).
+export function buttonOpeningTags(source) {
+  const out = [];
+  const re = /<button(?=[\s>])/g;
+  for (const m of source.matchAll(re)) {
+    let i = m.index + m[0].length, depth = 0, quote = null;
+    for (; i < source.length; i++) {
+      const c = source[i];
+      if (quote) { if (c === quote) quote = null; continue; }
+      if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (c === '>' && depth === 0) { i++; break; }
+    }
+    out.push({ text: source.slice(m.index, i), index: m.index });
+  }
+  return out;
+}
+
+function lastVariantBase(token) {
+  let depth = 0, lastColon = -1;
+  for (let i = 0; i < token.length; i++) {
+    if (token[i] === '[') depth++;
+    else if (token[i] === ']') depth--;
+    else if (token[i] === ':' && depth === 0) lastColon = i;
+  }
+  return token.slice(lastColon + 1);
+}
+
 function normalizeCssValue(value) {
   return value.trim().replace(/\s+/g, ' ');
 }
@@ -466,6 +497,15 @@ export function collectDrift(webRoot, options = {}) {
       snippet: '.hit-area::after must keep width: 3rem and height: 3rem (48px floor)',
     });
   }
+  const touch48Block = /\.touch-48\s*\{([^}]*)\}/.exec(combinedCss.replace(/@media\s*\(pointer:\s*coarse\)\s*\{/g, ''))?.[1] ?? '';
+  if (!/height\s*:\s*3rem\b/.test(touch48Block) || !/width\s*:\s*3rem\b/.test(touch48Block)) {
+    violations.push({
+      rule: 'css/touch-48-floor',
+      file: 'src/index.css',
+      line: 0,
+      snippet: '.touch-48 must keep height: 3rem and width: 3rem on coarse pointers',
+    });
+  }
 
   const tailwindConfigPath = join(root, 'tailwind.config.js');
   if (existsSync(tailwindConfigPath)) {
@@ -579,6 +619,13 @@ export function collectDrift(webRoot, options = {}) {
     }
     for (const match of source.matchAll(new RegExp(COARSE_44_RE.source, 'g'))) {
       violations.push({ rule: 'tsx/coarse-sub-48-size', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+    }
+    for (const tag of buttonOpeningTags(source)) {
+      if (/\bhit-area\b/.test(tag.text)) continue;
+      const badTokens = (tag.text.match(/[^\s"'`]+/g) ?? []).filter((t) => /^(min-)?[hw]-11$/.test(lastVariantBase(t)));
+      for (const tok of new Set(badTokens)) {
+        violations.push({ rule: 'tsx/button-44px-box', file: fileRel, line: lineNumberAt(source, tag.index), snippet: tok });
+      }
     }
     if (!isTest) {
       for (const match of source.matchAll(new RegExp(BARE_DIALOG_RE.source, 'g'))) {

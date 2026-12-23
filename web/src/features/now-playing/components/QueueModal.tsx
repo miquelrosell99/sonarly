@@ -113,7 +113,7 @@ export function QueueModal({ user }: QueueModalProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close queue"
-                className="-m-2 inline-flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="-m-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Icon name="mdi-close" size={18} />
               </button>

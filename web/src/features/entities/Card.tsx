@@ -89,7 +89,7 @@ export function Card({
                   <span />
                 )}
                 {rating && (
-                  <StarRating rating={rating.value} onRate={rating.onRate} variant="overlay" />
+                  <StarRating rating={rating.value} onRate={rating.onRate} variant="overlay" className="shrink-0 [@media(pointer:coarse)]:hidden" />
                 )}
               </div>
             )}
@@ -141,7 +141,7 @@ export function Card({
       )}
       {!cover && rating && (
         <div className="hover-reveal pointer-events-auto absolute right-2 top-2 z-10 opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100">
-          <StarRating rating={rating.value} onRate={rating.onRate} className="p-1" />
+          <StarRating rating={rating.value} onRate={rating.onRate} className="p-1 shrink-0 [@media(pointer:coarse)]:hidden" />
         </div>
       )}
       {!cover && play && (

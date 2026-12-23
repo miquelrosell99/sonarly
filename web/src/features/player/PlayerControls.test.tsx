@@ -10,7 +10,7 @@ describe('ControlButton', () => {
     const button = screen.getByRole('button', { name: 'Inactive' });
     expect(button.className).toContain('text-on-surface-variant');
     expect(button.className).not.toContain('text-primary');
-    expect(button.className).not.toContain('bg-primary/15');
+    expect(button.className).not.toContain('bg-primary-container');
   });
 
   it('renders in an active visual state when active is true', () => {
@@ -20,8 +20,8 @@ describe('ControlButton', () => {
       </ControlButton>,
     );
     const button = screen.getByRole('button', { name: 'Active' });
-    expect(button.className).toContain('text-primary');
-    expect(button.className).toContain('bg-primary/15');
+    expect(button.className).toContain('text-on-primary-container');
+    expect(button.className).toContain('bg-primary-container');
     expect(button.className).not.toContain('text-on-surface-variant');
   });
 });

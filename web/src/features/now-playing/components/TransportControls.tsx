@@ -35,10 +35,10 @@ export function TransportControls() {
   return (
     <div className={cn('flex w-full max-w-md flex-col items-center gap-3')}>
       <div className={cn('flex flex-wrap items-center justify-center gap-1 sm:gap-2')}>
-        <ControlButton onClick={toggleShuffle} label="Shuffle" active={shuffle} className="h-11 w-11">
+        <ControlButton onClick={toggleShuffle} label="Shuffle" active={shuffle} className="h-12 w-12">
           <Icon name="mdi-shuffle" size={20} />
         </ControlButton>
-        <ControlButton onClick={previous} label="Previous" disabled={!hasTrack} className="h-11 w-11">
+        <ControlButton onClick={previous} label="Previous" disabled={!hasTrack} className="h-12 w-12">
           <Icon name="mdi-skip-previous" size={30} />
         </ControlButton>
         <PlayPauseButton
@@ -48,10 +48,10 @@ export function TransportControls() {
           className="icon-btn mx-2 h-14 w-14"
           iconSize={32}
         />
-        <ControlButton onClick={next} label="Next" disabled={!hasTrack} className="h-11 w-11">
+        <ControlButton onClick={next} label="Next" disabled={!hasTrack} className="h-12 w-12">
           <Icon name="mdi-skip-next" size={30} />
         </ControlButton>
-        <ControlButton onClick={cycleRepeat} label={`Repeat: ${repeat}`} active={repeat !== 'off'} className="h-11 w-11">
+        <ControlButton onClick={cycleRepeat} label={`Repeat: ${repeat}`} active={repeat !== 'off'} className="h-12 w-12">
           <Icon name={repeat === 'one' ? 'mdi-repeat-once' : 'mdi-repeat'} size={20} />
         </ControlButton>
       </div>
@@ -72,7 +72,7 @@ export function TransportControls() {
         <ControlButton
           onClick={() => setVolume(volume > 0 ? 0 : 1)}
           label={volume > 0 ? 'Mute' : 'Unmute'}
-          className="h-11 w-11"
+          className="h-12 w-12"
         >
           <Icon name={volume > 0 ? 'mdi-volume-high' : 'mdi-volume-mute'} size={20} />
         </ControlButton>

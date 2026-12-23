@@ -228,7 +228,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
         type="button"
         onClick={close}
         aria-label="Close Now Playing"
-        className="absolute left-6 top-6 z-10 inline-flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="absolute left-6 top-6 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Icon name="mdi-chevron-down" size={24} />
       </button>

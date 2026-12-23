@@ -63,7 +63,7 @@ export function SponsorButton() {
           'flex h-9 w-9 items-center justify-center rounded-full text-primary transition',
           'hover:bg-surface-container-high',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-          '[@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
+          'touch-48',
         )}
       >
         <Icon name="mdi-heart" size={20} />

@@ -30,7 +30,7 @@ export const ControlButton = forwardRef<HTMLButtonElement, {
       aria-label={label}
       {...rest}
       className={cn(
-        'icon-btn -m-1 inline-flex h-12 w-11 items-center justify-center rounded-full transition',
+        'icon-btn -m-1 inline-flex h-12 w-12 items-center justify-center rounded-full transition',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
         'disabled:cursor-not-allowed disabled:opacity-40',
         active
@@ -66,7 +66,7 @@ export function PlayPauseButton({
       disabled={disabled}
       aria-label={isPlaying ? 'Pause' : 'Play'}
       className={cn(
-        'icon-btn mx-1 flex h-12 w-11 items-center justify-center rounded-full bg-primary text-on-primary transition',
+        'icon-btn mx-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary transition',
         'hover:brightness-110',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
         'disabled:cursor-not-allowed disabled:opacity-40',
