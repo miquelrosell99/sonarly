@@ -279,7 +279,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
   const setSelectedLibraryId = useLibraryStore((state) => state.setSelectedLibraryId);
 
   return (
-    <header className="relative z-50 flex min-h-[64px] shrink-0 flex-wrap items-center gap-4 border-b border-outline bg-background px-4 py-2 sm:grid sm:grid-cols-[1fr_2fr_1fr] min-[640px]:px-6">
+    <header className="relative z-50 flex min-h-[64px] shrink-0 flex-wrap items-center gap-4 border-b border-outline bg-background px-4 py-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto] min-[640px]:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
         <button
           type="button"
@@ -292,12 +292,12 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
         </button>
         <Link
           href="/home"
-          className="flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight text-on-surface hover:text-on-surface"
+          className="flex shrink-0 items-center gap-2 text-xl font-semibold tracking-tight text-on-surface hover:text-on-surface"
         >
           <BrandMark className="h-[28px] w-[28px] shrink-0" />
           <span className="shrink-0 font-display">Sonarly</span>
         </Link>
-        <div className="ml-2 hidden w-44 shrink-0 pl-2 md:block">
+        <div className="ml-2 hidden w-36 shrink-0 md:block lg:w-44">
           <LibrarySelector
             libraries={librariesData?.libraries ?? []}
             selectedLibraryId={selectedLibraryId}
@@ -307,7 +307,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
         </div>
       </div>
 
-      <div className="relative hidden w-full max-w-xl justify-self-center min-[640px]:block">
+      <div className="relative hidden w-full min-w-0 max-w-lg justify-self-center min-[640px]:block">
         <SearchBox
           filters={filters}
           filtersOpen={filtersOpen}
