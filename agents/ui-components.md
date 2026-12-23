@@ -2,6 +2,8 @@
 
 Business components live in `web/src/features/<name>/` with a barrel `index.ts` carrying the public surface (Full-alignment realignment: `components/` keeps the `ui/` catalog + fleet chrome only — entities kit in `features/entities/`, player in `features/player/`, app shell in `features/shell/`, editors in `features/edit-entity/`, list/grid in `features/library-view/`). Use them for consistent layout, interactions, and styling across features. Grid views of library content should use the `Card` component so hover actions (favorite, rating, play) and link behavior are uniform.
 
+All component and grid choices obey the RosellRamos `design-system` skill law under Sonarly's IDENTITY and registered overrides — invoke `design-system` for UI work and follow the canonical governing, grid, and sourcing rules in `docs/developers/design-language.md` ("Governing design system (RosellRamos)"). Never clone an existing primitive; deviations require a same-pass entry in `.agents/design-overrides.md`.
+
 | Component | Path | Purpose |
 |-----------|------|---------|
 | `Layout` | `features/shell/Layout.tsx` | App shell with sidebar and main content area. |

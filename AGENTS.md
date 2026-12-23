@@ -29,6 +29,7 @@ AGENTS.md
 ```
 
 - **Any server/web code, contract, migration, job-queue, or UI change → invoke the `sonarly-development` skill first** (with the domain skills for the area being touched: `sonarly-server-conventions`, `sonarly-library-operations`, `sonarly-playlists`, `sonarly-user-management`).
+- **Any web UI, component, layout, grid, style, or token change (or UI/UX audit) → also invoke the `design-system` skill (RosellRamos).** Its LAW governs component sourcing, grids/layout, and interaction states under Sonarly's Signal Archive IDENTITY; deviations require a same-pass entry in [.agents/design-overrides.md](.agents/design-overrides.md) (undocumented deviations are audit Criticals). `ui-ux-audit` runs live-probe audits and pairs with `design-system` — it does not adjudicate design law itself. Canonical ruling: [docs/developers/design-language.md](docs/developers/design-language.md#governing-design-system-rosellramos).
 - **Any operations task — deploy, upgrade, health check, logs, rollback, database migration, backup, monitoring, incident response, maintenance → invoke the `sonarly-operations` skill first.** Deployment and rollback discipline additionally follows the **`deployment-runbook`** skill — if it is not installed in the current environment, fetch and follow it from GitHub: <https://github.com/majiayu000/claude-skill-registry/blob/main/skills/data/deployment-runbook/SKILL.md>
 - The skills summarize and enforce; the canonical homes are the `agents/*.md` references and the `docs/` pages they point at — update skill + canonical doc in the same pass; on disagreement the canonical doc wins until the skill is corrected.
 
@@ -79,7 +80,7 @@ More than one agent (or human) session may be working in this repo — and again
 - [Architecture](agents/architecture.md)
 - [Development Conventions](agents/development-conventions.md)
 - [Reusable UI Components](agents/ui-components.md)
-- [Design Language](agents/design-language.md)
+- [Design Language](agents/design-language.md) (governing RosellRamos `design-system` law + Signal Archive identity: [docs/developers/design-language.md](docs/developers/design-language.md#governing-design-system-rosellramos))
 - [Design Overrides Register](.agents/design-overrides.md) — documented deviations from the RosellRamos design system; deviations without an entry here are audit Criticals
 - [Build and Development Commands](agents/build-commands.md)
 - [User Settings & Preferences Storage](agents/user-settings.md)

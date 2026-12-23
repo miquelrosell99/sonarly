@@ -35,9 +35,15 @@ Canonical: `agents/development-conventions.md` (web) and the
 - Page tests compose from `web/src/lib/testing.tsx`.
 - TypeScript strict with `noUnusedLocals`/`noUnusedParameters`; Vitest
   colocated.
-- UI work composes from the reusable inventory in `agents/ui-components.md`
-  under the design language in `agents/design-language.md` — keep that file
-  updated when the component inventory changes (AGENTS.md house rule).
+- UI work invokes the `design-system` skill alongside `sonarly-development`
+  and composes from the reusable inventory in `agents/ui-components.md`
+  (never raw shadcn defaults or ad-hoc clones) under the governing rules in
+  `docs/developers/design-language.md` ("Governing design system (RosellRamos)")
+  and `agents/design-language.md` — keep `agents/ui-components.md` updated
+  when the component inventory changes (AGENTS.md house rule). Register any
+  deviation from `design-system` law in `.agents/design-overrides.md` in the
+  same pass; verify with `pnpm --filter @sonarly/web token-drift` and
+  1440/768/390 captures. `ui-ux-audit` always pairs with `design-system`.
 
 ## Commits
 

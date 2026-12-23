@@ -1,6 +1,6 @@
 ## Design Language
 
-The Sonarly web UI implements the Signal Archive brand identity (guidelines and assets in `brand-identity/sonarly/kit/B/`, canonical reference `docs/developers/design-language.md`). Key conventions:
+The Sonarly web UI implements the Signal Archive brand identity (guidelines and assets in `brand-identity/sonarly/kit/B/`, canonical reference `docs/developers/design-language.md`). Signal Archive is the IDENTITY layer of the RosellRamos `design-system` skill: its LAW governs components, grids, layout, and interaction states on every UI task (invoke `design-system` alongside `sonarly-development`; deviations require an entry in `.agents/design-overrides.md`), and `ui-ux-audit` pairs with `design-system` rather than adjudicating design law. Governing-layer, grid, sourcing, and visual-verification rules live in the "Governing design system (RosellRamos)" section of `docs/developers/design-language.md`. Key conventions:
 
 - Warm archival paper light theme and Archive Ink dark/OLED modes so album art is the hero.
 - Default accent: Echo Copper (light `#9B541C`, dark/OLED `#DB8342`) — the brand's single signal; Settings → Appearance ships the RosellRamos-curated five: Copper, Green, Purple, Blue, Monochrome.
