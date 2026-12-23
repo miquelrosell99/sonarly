@@ -6,6 +6,7 @@ import { useNotification } from '../../contexts/NotificationContext.js';
 import { usePlayer, getNextSong } from '../../stores/playerStore.js';
 import { useAutoDj } from '../../hooks/useAutoDj.js';
 import { useSleepTimer, SLEEP_TIMER_ENDED_MESSAGE } from '../../hooks/useSleepTimer.js';
+import { usePlaybackContinuity } from './usePlaybackContinuity.js';
 
 // Subsonic-style scrobble rule: 50% of the track or 4 minutes, whichever
 // comes first.
@@ -20,7 +21,7 @@ const PRELOAD_REMAINING_SECONDS = 30;
 // keeps an all-dead queue or an unreachable server from skipping forever.
 const MAX_CONSECUTIVE_PLAY_ERRORS = 5;
 
-export function AudioController() {
+export function AudioController({ userId }: { userId?: string } = {}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const preloadRef = useRef<HTMLAudioElement>(null);
   const preloadedUrlRef = useRef<string | null>(null);
@@ -49,6 +50,7 @@ export function AudioController() {
 
   useAutoDj();
   useSleepTimer();
+  const continuity = usePlaybackContinuity(userId, audioRef);
 
   const clearStalledTimer = () => {
     if (stalledTimerRef.current !== null) {
@@ -78,10 +80,14 @@ export function AudioController() {
     if (!audio) return;
 
     if (currentSong) {
-      setStatus('loading');
       audio.src = streamUrl(currentSong.id);
       audio.load();
-      audio.play().catch(handlePlayError);
+      // A queue restored in paused state (cross-device sync) stays paused;
+      // its pending position seek is still applied on loadedmetadata.
+      if (usePlayer.getState().status !== 'paused') {
+        setStatus('loading');
+        audio.play().catch(handlePlayError);
+      }
     } else {
       audio.removeAttribute('src');
       audio.load();
@@ -149,6 +155,10 @@ export function AudioController() {
     const audio = audioRef.current;
     if (!audio || !currentSong) return;
     if (Math.abs(audio.currentTime - currentTime) > 0.1) {
+      // External store seek (slider/Media Session/lyrics): user seek wins over
+      // any not-yet-applied restore seek. Programmatic restore sets audio and
+      // store together on loadedmetadata, so it never enters this branch.
+      continuity.cancelPendingSeek();
       audio.currentTime = currentTime;
       if (status === 'playing' && audio.paused) {
         audio.play().catch(handlePlayError);
@@ -287,6 +297,7 @@ export function AudioController() {
     if (audio) {
       setDuration(audio.duration || 0);
     }
+    continuity.onLoadedMetadataRestore();
   };
 
   const handleTimeUpdate = () => {
@@ -295,6 +306,7 @@ export function AudioController() {
     // Progress means playback is healthy; cancel any pending stall error.
     clearStalledTimer();
     setCurrentTime(audio.currentTime);
+    continuity.onTimeUpdatePosition(audio.currentTime);
 
     if (!currentSong || lastScrobbledRef.current === currentSong.id) return;
     const duration = audio.duration || currentSong.duration || 0;

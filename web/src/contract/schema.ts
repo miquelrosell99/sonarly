@@ -280,6 +280,30 @@ export interface paths {
         patch: operations["patchMyPlayback"];
         trace?: never;
     };
+    "/api/me/play-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's cross-device play queue
+         * @description Returns the authenticated caller's single play-queue row, scope-filtered against active songs and `user_libraries` (admins global over active songs; `library_id IS NULL` admin-only). Songs deleted, deactivated, or outside the caller's scope are omitted on read, preserving order and duplicate ids. `positionMs` and Subsonic `position` are integer milliseconds. `currentSongId` and `positionMs` survive a read only while the stored current song remains in the filtered list; otherwise the queue falls back to the first remaining song at position 0 (or null current when empty). `updatedAt` is UTC ISO-8601 with milliseconds, or null when the user has never saved a queue. `songs` contains full Song DTOs aligned 1:1 with `queue.songIds` (`songs[i].id === queue.songIds[i]`). Identity always comes from the authenticated session/API key, never a userId parameter.
+         */
+        get: operations["getMyPlayQueue"];
+        /**
+         * Save the caller's cross-device play queue
+         * @description Scope-filters `songIds` (dropping missing, inactive, or out-of-scope ids while preserving order and duplicates) and writes the caller's single queue row. `positionMs` is integer milliseconds >= 0 (default 0); it resets to 0 if the queue becomes empty or a requested `currentSongId` is absent from the filtered list (current falls back to the first remaining song). `currentSongId` defaults to the first song when omitted. `baseUpdatedAt` omitted or null is last-writer-wins overwrite. When `baseUpdatedAt` is non-null and the server row's `updated_at` is strictly newer, the server writes nothing and answers 409 with the current server `{error, queue, songs}` snapshot. `userId` in the body is ignored; the owner is always the caller identity.
+         */
+        put: operations["putMyPlayQueue"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/favorites": {
         parameters: {
             query?: never;
@@ -1999,6 +2023,20 @@ export interface components {
         Error: {
             error: string;
         };
+        PlayQueue: {
+            /** @description Ordered scoped active song ids (duplicates preserved). */
+            songIds: string[];
+            currentSongId: string | null;
+            /** @description Position in integer milliseconds. */
+            positionMs: number;
+            /** @description UTC ISO-8601 with milliseconds (YYYY-MM-DDTHH:MM:SS.mmmZ) */
+            updatedAt: string | null;
+        };
+        PlayQueueState: {
+            queue: components["schemas"]["PlayQueue"];
+            /** @description Full Song DTOs aligned 1:1 with queue.songIds. */
+            songs: components["schemas"]["Song"][];
+        };
         Ok: {
             /** @enum {boolean} */
             ok: true;
@@ -3646,6 +3684,73 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    getMyPlayQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped play queue (empty queue + updatedAt null when never saved). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayQueueState"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    putMyPlayQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    songIds: string[];
+                    currentSongId?: string | null;
+                    /** @default 0 */
+                    positionMs?: number;
+                    /** @description Last seen server updatedAt; null/omitted disables compare-and-set (LWW). */
+                    baseUpdatedAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved scoped play queue with fresh server updatedAt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayQueueState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description Server queue has a strictly newer updated_at than baseUpdatedAt; stored row unchanged. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        queue: components["schemas"]["PlayQueue"];
+                        songs: components["schemas"]["Song"][];
+                    };
+                };
+            };
+        };
+    };
     setFavorite: {
         parameters: {
             query?: never;
@@ -5028,6 +5133,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Bookmark position in milliseconds (same unit as Subsonic position). */
                     position: number;
                     comment?: string;
                 };

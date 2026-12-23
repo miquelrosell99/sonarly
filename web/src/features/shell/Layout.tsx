@@ -166,7 +166,7 @@ export function Layout({ user, onUserChange, children }: LayoutProps) {
       </div>
 
       <PlayerBar user={user} />
-      <AudioController />
+      <AudioController userId={user.id} />
       <NowPlaying user={user} />
 
       {isOpen && (

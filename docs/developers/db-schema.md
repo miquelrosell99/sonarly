@@ -27,6 +27,7 @@ This document reflects the schema produced by migrations **0001–0012** (0010 i
 - [Per-user interaction state](#per-user-interaction-state)
 - [Playlists](#playlists)
 - [Listening history and bookmarks](#listening-history-and-bookmarks)
+- [Play queues](#play-queues)
 - [Background jobs and uploads](#background-jobs-and-uploads)
 - [Full-text search](#full-text-search-0003--0004)
 
@@ -153,7 +154,27 @@ Members (`position` ordered) and per-user shares with `can_edit`. Both cascade o
 ## Listening history and bookmarks
 
 - `listening_history`: `id`, `user_id`, `song_id`, `played_at`, `duration_listened` (seconds), `completion` (REAL), `client`, `source`; indexed on `(user_id, played_at)` and `song_id`.
-- `bookmarks`: PK `(user_id, song_id)`, `position`, `comment`, timestamps.
+- `bookmarks`: PK `(user_id, song_id)`, `position` (milliseconds — same unit as Subsonic bookmark `position`), `comment`, timestamps.
+
+## Play queues
+
+### `user_play_queues` (0010)
+
+One row per user holding the cross-device play queue shared by native
+`/api/me/play-queue` and OpenSubsonic `savePlayQueue`/`getPlayQueue`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `user_id` | `TEXT` | PK, FK → `users(id)` `ON DELETE CASCADE` (owner is always taken from auth identity) |
+| `song_ids` | `TEXT` | Ordered JSON array of song id strings (`'[]'` default); preserves exact order and duplicate entries; filtered against `songs.active = 1` and `user_libraries` on write and read |
+| `current_song_id` | `TEXT` | Nullable current song id; kept with `position_ms` only while still present in the filtered list, else first remaining song at position 0 (or NULL at 0 when empty) |
+| `position_ms` | `INTEGER` | Position in integer milliseconds (`NOT NULL DEFAULT 0`), matching Subsonic `position` unit |
+| `updated_at` | `TEXT` | Server-generated UTC ISO-8601 with milliseconds (`YYYY-MM-DDTHH:MM:SS.mmmZ`); bumped +1 ms on tie/clock skew so successive writes are strictly ordered |
+| `changed_by` | `TEXT` | Username of the last writer (`NOT NULL DEFAULT ''`), rendered as Subsonic `changedBy` |
+
+Migration ledger semantics: migrations are recorded by filename in
+`schema_migrations`, so a database that already applied `0011` still applies
+`0010_user_play_queues.sql` once (filenames are ordered only for pending runs).
 
 ## Background jobs and uploads
 

@@ -46,6 +46,35 @@ type endpointRef struct {
 // from the web client's actual consumption (web/src), not from every spec
 // field. Keep it lean: fields the client dereferences, with grep evidence.
 var inventory = []endpointRef{
+	// --- GET/PUT /api/me/play-queue -----------------------------------------
+	// Consumer: web/src/features/player/usePlaybackContinuity.ts (hydrates
+	// queue.songIds / queue.currentSongId / queue.positionMs / queue.updatedAt
+	// and aligns songs[i] with queue.songIds[i]).
+	{
+		method: "get",
+		path:   "/api/me/play-queue",
+		status: "200",
+		fields: []fieldRef{
+			{"queue.songIds", "usePlaybackContinuity.ts (hydrate queue membership/order)"},
+			{"queue.currentSongId", "usePlaybackContinuity.ts (queueIndex selection)"},
+			{"queue.positionMs", "usePlaybackContinuity.ts (resume position ms)"},
+			{"queue.updatedAt", "usePlaybackContinuity.ts (lastSynced marker + baseUpdatedAt)"},
+			{"songs.id", "usePlaybackContinuity.ts (aligned queue Song objects)"},
+			{"songs.title", "usePlaybackContinuity.ts (PlayerSong display title)"},
+		},
+	},
+	{
+		method: "put",
+		path:   "/api/me/play-queue",
+		status: "200",
+		fields: []fieldRef{
+			{"queue.songIds", "usePlaybackContinuity.ts (chain server normalized queue)"},
+			{"queue.currentSongId", "usePlaybackContinuity.ts (track server current)"},
+			{"queue.positionMs", "usePlaybackContinuity.ts (checkpoint position)"},
+			{"queue.updatedAt", "usePlaybackContinuity.ts (next baseUpdatedAt chain)"},
+			{"songs.id", "usePlaybackContinuity.ts (aligned queue Song objects)"},
+		},
+	},
 	// --- GET /api/playlists/{id} ------------------------------------------
 	// Consumers: web/src/hooks/usePlaylist.ts:30-34 (selects data.playlist);
 	// web/src/features/playlists/components/CreatePlaylistModal.tsx:43-47

@@ -46,6 +46,8 @@ func (h *Handler) Routes(r chi.Router) {
 		r.Get("/api/bookmarks", h.listBookmarks)
 		r.Put("/api/songs/{id}/bookmark", h.putBookmark)
 		r.Delete("/api/songs/{id}/bookmark", h.deleteBookmark)
+		r.Get("/api/me/play-queue", h.getPlayQueue)
+		r.Put("/api/me/play-queue", h.putPlayQueue)
 	})
 }
 
@@ -191,4 +193,64 @@ func (h *Handler) deleteBookmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// getPlayQueue is GET /api/me/play-queue: the caller's scoped queue plus
+// full native Song objects aligned 1:1 with queue.songIds. 200 with empty
+// queue and updatedAt:null when no row exists yet.
+func (h *Handler) getPlayQueue(w http.ResponseWriter, r *http.Request) {
+	snap, err := h.svc.GetPlayQueue(r.Context(), identity(r))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	httpserver.JSON(w, http.StatusOK, playQueueResponse(snap))
+}
+
+type putPlayQueueBody struct {
+	SongIDs       []string `json:"songIds"`
+	CurrentSongID *string  `json:"currentSongId"`
+	PositionMs    *int     `json:"positionMs"`
+	BaseUpdatedAt *string  `json:"baseUpdatedAt"`
+}
+
+// putPlayQueue is PUT /api/me/play-queue. userId (if sent) is ignored: the
+// owner is ALWAYS identity(r).userID. positionMs is milliseconds. With
+// baseUpdatedAt non-null, a server row strictly newer answers 409 with
+// {error, queue, songs} and leaves the stored row untouched.
+func (h *Handler) putPlayQueue(w http.ResponseWriter, r *http.Request) {
+	var body putPlayQueueBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeServiceError(w, r, invalidBody("request body must be a JSON object with a songIds array"))
+		return
+	}
+	if body.SongIDs == nil {
+		writeServiceError(w, r, invalidBody("songIds is required"))
+		return
+	}
+	positionMs := 0
+	if body.PositionMs != nil {
+		positionMs = *body.PositionMs
+	}
+	snap, err := h.svc.SavePlayQueue(r.Context(), identity(r), body.SongIDs, body.CurrentSongID, positionMs, body.BaseUpdatedAt)
+	if errors.Is(err, ErrPlayQueueConflict) {
+		current, getErr := h.svc.GetPlayQueue(r.Context(), identity(r))
+		if getErr != nil {
+			writeServiceError(w, r, getErr)
+			return
+		}
+		resp := playQueueResponse(current)
+		resp["error"] = "Play queue modified on another device"
+		httpserver.JSON(w, http.StatusConflict, resp)
+		return
+	}
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	httpserver.JSON(w, http.StatusOK, playQueueResponse(snap))
+}
+
+func playQueueResponse(snap *PlayQueueSnapshot) map[string]any {
+	return map[string]any{"queue": snap.Queue, "songs": snap.Songs}
 }

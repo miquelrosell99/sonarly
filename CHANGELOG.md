@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+### Added
+
+- **feat(playback): cross-device play-queue sync and web position save/resume.** Added `user_play_queues` migration (`0010_user_play_queues.sql`, ledger-safe after `0011`), one scope-filtered play-queue service exposed on native `GET`/`PUT /api/me/play-queue` (millisecond `positionMs`, optional `baseUpdatedAt` compare-and-set returning 409 with current server queue) and OpenSubsonic `savePlayQueue`/`getPlayQueue` (millisecond `position`, LWW overwrite, full-Child `entry` in JSON and XML). The signed-in web player now saves bookmarks in milliseconds on a ~12s/>=5s throttle plus keepalive flushes (pause, track change, hidden tab, `pagehide`) without scrobbling, restores once on metadata load with user-seek/skip precedence and a 3s near-end guard, and syncs the play queue automatically with a per-user last-synced marker and conflict backoff (no retry loops, isolated on user switch; guests/share links excluded).
+  - Verification: Go 1.23.12 `go test ./... -count=1`, `go vet ./...`, `TestSpec*`/`TestRouteInventory`/`TestClientResponseFields` (incl. `0011`-already-applied ledger migration test); Vitest `continuity.test.ts`, `usePlaybackContinuity.test.tsx`, `AudioController.test.tsx` inside full `pnpm test` (904 passed, token-drift green); `pnpm -r build` (entry 369.2/380 KiB, total 956.1/960 KiB), `pnpm test:gates`, `pnpm docs:check`, idempotent `contract:gen`. Live HTTP round-trip probe on `:3211` (cookie + Subsonic token auth, `/rest` repeated `id` and XML `entry` shapes, ms exactness, 409 stale base, user/scope isolation, SQLite ledger `0010`+`0011` and zero play-count/history side effects) passed; Playwright headless Chromium probe on Vite `:5311` (`--autoplay-policy=no-user-gesture-required`) verified reload position/queue restore (~25.003s local-bookmark reload, 40s paused fresh-device server-queue adopt) and zero `getNowPlaying` pollution from `preload=1` preloader buffering.
+
 ## [3.1.38] - 2026-12-23
 
 ### Added

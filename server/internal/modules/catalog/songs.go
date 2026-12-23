@@ -343,3 +343,57 @@ func listSongsByArtist(ctx context.Context, q auth.Queries, userID, artistID str
 	}
 	return songs, nil
 }
+
+// SongsByIDs returns active songs inside scope for ids in caller-requested
+// order (duplicates in ids repeat in the result); missing, inactive, or
+// out-of-scope ids drop out. Scope admins pass library.Scope{All: true};
+// non-admin scope uses ScopeCondition, so library_id IS NULL stays admin-only.
+func SongsByIDs(ctx context.Context, q auth.Queries, userID string, scope library.Scope, ids []string) ([]Song, error) {
+	if len(ids) == 0 {
+		return []Song{}, nil
+	}
+	scopeCond := library.ScopeCondition(scope, "s.library_id")
+	seen := make(map[string]bool, len(ids))
+	var unique []string
+	for _, id := range ids {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			unique = append(unique, id)
+		}
+	}
+	byID := make(map[string]Song, len(unique))
+	for _, chunk := range chunkIDs(unique) {
+		args := append([]any{userID}, stringArgs(chunk)...)
+		args = append(args, scopeCond.Params...)
+		rows, err := q.QueryContext(ctx,
+			`SELECT `+songColumns+`,
+				ar.name AS artist_name, al.name AS album_name,
+				al.artist_name AS album_artist_name, al.cover_art_id AS album_cover_art_id,
+				us.starred, us.rating
+			`+songJoins+` WHERE s.active = 1 AND s.id IN (`+placeholders(len(chunk))+`) `+scopeCond.SQL, args...)
+		if err != nil {
+			return nil, fmt.Errorf("songs by ids: %w", err)
+		}
+		chunkSongs, err := scanSongs(rows)
+		rows.Close()
+		if err != nil {
+			return nil, fmt.Errorf("songs by ids: %w", err)
+		}
+		if err := attachSongCredits(ctx, q, chunkSongs); err != nil {
+			return nil, err
+		}
+		if err := attachSongGenres(ctx, q, chunkSongs); err != nil {
+			return nil, err
+		}
+		for _, s := range chunkSongs {
+			byID[s.ID] = s
+		}
+	}
+	out := make([]Song, 0, len(ids))
+	for _, id := range ids {
+		if s, ok := byID[id]; ok {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}

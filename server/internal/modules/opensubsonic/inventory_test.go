@@ -69,7 +69,7 @@ var p9aRoutes = []struct {
 }
 
 // s4Routes lists the Slice 4 additions to endpointRoutes (outside p9aRoutes'
-// frozen phase list). Slice 2 concurrently adds 2 play-queue routes on main.
+// frozen phase list).
 var s4Routes = []struct {
 	name   string
 	method string
@@ -78,6 +78,16 @@ var s4Routes = []struct {
 	{"getMusicDirectory", http.MethodGet, "/rest/getMusicDirectory.view"},
 	{"search2", http.MethodGet, "/rest/search2.view"},
 	{"getLyricsBySongId", http.MethodGet, "/rest/getLyricsBySongId.view"},
+}
+
+// s2PlayQueueRoutes lists the Q1 play-queue additions to endpointRoutes.
+var s2PlayQueueRoutes = []struct {
+	name   string
+	method string
+	path   string
+}{
+	{"savePlayQueue", http.MethodGet, "/rest/savePlayQueue.view"},
+	{"getPlayQueue", http.MethodGet, "/rest/getPlayQueue.view"},
 }
 
 // TestEndpointInventory asserts every P9a route is registered on the chi
@@ -96,7 +106,7 @@ func TestEndpointInventory(t *testing.T) {
 		t.Fatalf("walk routes: %v", err)
 	}
 
-	for _, e := range append(slices.Clone(p9aRoutes), s4Routes...) {
+	for _, e := range append(append(slices.Clone(p9aRoutes), s4Routes...), s2PlayQueueRoutes...) {
 		t.Run(e.name, func(t *testing.T) {
 			if !registered[e.method+" "+e.path] {
 				t.Fatalf("route %s %s not registered", e.method, e.path)
@@ -182,7 +192,7 @@ func TestRouteTableMatchesInventory(t *testing.T) {
 	for _, e := range endpointRoutes {
 		table[e.method+" /rest"+e.path]++
 	}
-	for _, e := range p9aRoutes {
+	for _, e := range append(append(slices.Clone(p9aRoutes), s4Routes...), s2PlayQueueRoutes...) {
 		if table[e.method+" "+e.path] != 1 {
 			t.Fatalf("endpointRoutes must register %s %s exactly once, got %d",
 				e.method, e.path, table[e.method+" "+e.path])
@@ -190,11 +200,9 @@ func TestRouteTableMatchesInventory(t *testing.T) {
 	}
 	// The only multi-row paths are the HEAD companions of the two binary
 	// endpoints (stream/download); getAvatar is one additional registered route.
-	// Slice 4 adds s4Routes (getMusicDirectory, search2, getLyricsBySongId = +3
-	// rows, so 49 total here; Slice 2's 2 play-queue routes are unioned on main).
-	if len(endpointRoutes) != len(p9aRoutes)+4+2+1+len(s4Routes) {
-		t.Fatalf("endpointRoutes drifted: %d rows (want %d phase-inventory endpoints + 4 system + 2 HEAD + 1 getAvatar + %d Slice 4 endpoints)",
-			len(endpointRoutes), len(p9aRoutes), len(s4Routes))
+	if len(endpointRoutes) != len(p9aRoutes)+4+2+1+len(s4Routes)+len(s2PlayQueueRoutes) {
+		t.Fatalf("endpointRoutes drifted: %d rows (want %d phase-inventory endpoints + 4 system + 2 HEAD + 1 getAvatar + %d Slice 4 + %d play-queue endpoints)",
+			len(endpointRoutes), len(p9aRoutes), len(s4Routes), len(s2PlayQueueRoutes))
 	}
 	fmt.Printf("adapter route table: %d endpoints registered\n", len(endpointRoutes))
 }

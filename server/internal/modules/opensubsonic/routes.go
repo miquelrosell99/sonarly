@@ -149,6 +149,10 @@ var endpointRoutes = []endpointRoute{
 	{"updatePlaylist", http.MethodGet, "/updatePlaylist.view", (*Handler).updatePlaylist},
 	{"deletePlaylist", http.MethodGet, "/deletePlaylist.view", (*Handler).deletePlaylist},
 
+	// Play queue group (Q1).
+	{"savePlayQueue", http.MethodGet, "/savePlayQueue.view", (*Handler).savePlayQueue},
+	{"getPlayQueue", http.MethodGet, "/getPlayQueue.view", (*Handler).getPlayQueue},
+
 	// Bookmark group (P9b, the retired server bookmarks/routes.ts).
 	{"getBookmarks", http.MethodGet, "/getBookmarks.view", (*Handler).getBookmarks},
 	{"createBookmark", http.MethodGet, "/createBookmark.view", (*Handler).createBookmark},
