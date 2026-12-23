@@ -18,7 +18,7 @@ All notable changes to this project are documented in this file. Add new entries
 - Module boundary gates (Go rings + web feature contexts).
 - Auto-provisioned per-user private libraries with auto-heal.
 - Configurable song-list columns.
-- Track-list cover thumbnails:.
+- Track-list cover thumbnails.
 
 ### Changed
 
@@ -27,7 +27,7 @@ All notable changes to this project are documented in this file. Add new entries
 - docs(changelog): align repository and product docs with the docs-generator schema.
 - `libraries` module folded into `library`.
 - Host music path variable renamed `MUSIC_LIBRARY_PATH` (compose `.env`).
-- Fleet skills consolidated:.
+- Fleet skills consolidated.
 - CI/CD: `:nightly` now publishes on every shippable push to `main`.
 - Manual-dispatch workflows gained `git-ref` inputs with fail-loud guards.
 - CI restructured to the fleet RosellRamos GitHub Actions pattern.
@@ -41,7 +41,7 @@ All notable changes to this project are documented in this file. Add new entries
 - fix(web): upload dialog defaults to the active uploadable library, then the personal library.
 - Cross-library move detection and watcher scans stay library-scoped.
 - Long track titles no longer push other columns off-screen or overlap adjacent metadata.
-- Full UI/UX audit remediation:.
+- Full UI/UX audit remediation.
 - Ops(deployment): the live stack moves from `:latest` (stable semver) to the `:nightly` channel — the scheduled CI build of main's head.
 - Ops(deployment): the live deployment moves from the repo checkout to the fleet stacks folder (`/etc/periphery/stacks/sonarly/`) — fleet-wide shape (owner 2026-11-16): every live stack lives in its periphery stacks folder, checkouts stay off the prod host, development happens on the desktop (`baymax`). Komodo run directory follows; `auto_update` stays on.
 - Docs(agents): gate economics + host memory discipline in `agents/development-conventions.md`.

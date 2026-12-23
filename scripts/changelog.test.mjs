@@ -115,3 +115,5 @@ test('missing-dash legacy fragments summarize their paragraph instead of failing
   assert.equal(res.bulletCount, 1);
   assert.ok(res.content.includes('- Complete server rewrite in Go and cutover.'), res.content.slice(-500));
 });
+assert.equal(summarizeBody('**Track-list cover thumbnails:** body.'), 'Track-list cover thumbnails.')
+

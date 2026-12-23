@@ -241,7 +241,8 @@ export function summarizeBody(body) {
     const dot = text.indexOf('. ');
     if (dot >= 40 && dot < 240) text = text.slice(0, dot + 1);
   }
-  if (!text.endsWith('.') && !text.endsWith('!') && !text.endsWith('?')) text += '.';
+  if (text.endsWith(':')) text = text.slice(0, -1) + '.';
+  else if (!text.endsWith('.') && !text.endsWith('!') && !text.endsWith('?')) text += '.';
   return text;
 }
 
