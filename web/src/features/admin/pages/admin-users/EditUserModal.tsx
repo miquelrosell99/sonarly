@@ -1,7 +1,7 @@
 import { Button } from '../../../../components/ui/kit/Button.js';
 import { Input } from '../../../../components/ui/kit/Input.js';
 import { Checkbox } from '../../../../components/ui/kit/Checkbox.js';
-import { Modal } from '../../../../components/ui/Modal.js';
+import { Dialog } from '../../../../components/ui/kit/Dialog.js';
 import type { User } from '../../../../types';
 import { type EditForm } from './userForms.js';
 import { UserLibrariesSection } from './UserLibrariesSection.js';
@@ -43,12 +43,11 @@ export function EditUserModal({
   );
 
   return (
-    <Modal
-      open={!!editingUser}
-      onClose={onClose}
+    <Dialog
+      
+      
       title={editingUser ? `Edit ${editingUser.username}` : 'Edit User'}
-      footer={footer}
-    >
+      footer={footer} isOpen={!!editingUser} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <div className="space-y-4">
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
         <UserIdentityFields
@@ -109,6 +108,6 @@ export function EditUserModal({
 
         {editingUser && <UserLibrariesSection userId={editingUser.id} />}
       </div>
-    </Modal>
+    </Dialog>
   );
 }

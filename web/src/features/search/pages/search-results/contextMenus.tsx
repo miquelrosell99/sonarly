@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Artist, Playlist, Song } from '../../../../types';
-import { ItemContextMenu } from '../../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../../components/ui/kit/ContextMenu.js';
 import { useAlbumContextMenu, type AlbumMenuTarget } from '../../../../hooks/useAlbumContextMenu.js';
 import { useArtistContextMenu } from '../../../../hooks/useArtistContextMenu.js';
 import { usePlaylistContextMenu } from '../../../../hooks/usePlaylistContextMenu.js';
@@ -8,17 +8,17 @@ import { useSongsContextMenu } from '../../../../hooks/useSongsContextMenu.js';
 
 export function AlbumContextMenu({ album, children }: { album: AlbumMenuTarget; children: ReactNode }) {
   const sections = useAlbumContextMenu(album);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function ArtistContextMenu({ artist, children }: { artist: Artist; children: ReactNode }) {
   const sections = useArtistContextMenu(artist, () => {});
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function PlaylistContextMenu({ playlist, children }: { playlist: Playlist; children: ReactNode }) {
   const sections = usePlaylistContextMenu(playlist, () => {}, () => {});
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function SongContextMenu({
@@ -35,7 +35,7 @@ export function SongContextMenu({
   const { sections, deleteConfirm } = useSongsContextMenu(songs, onEdit, isAdmin);
   return (
     <>
-      <ItemContextMenu sections={sections}>{children}</ItemContextMenu>
+      <ContextMenu sections={sections}>{children}</ContextMenu>
       {deleteConfirm}
     </>
   );

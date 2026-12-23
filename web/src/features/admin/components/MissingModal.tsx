@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import type { components } from '../../../contract/schema.js';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
-import { TabNav } from '../../settings/index.js';
+import { Tabs, TabList, Tab, TabPanel } from '../../../components/ui/kit/Tabs.js';
 
 // Wire shapes come straight from the generated schema (plan 10d): the
 // missing endpoints return their own trimmed DTOs, not full Songs.
@@ -162,7 +162,7 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Missing items" className="max-w-5xl">
+      <Dialog   title="Missing items" className="max-w-5xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
         <div className="space-y-4">
           <p className="text-sm text-on-surface-variant">
             These songs, albums, or artists no longer have a matching file on disk. They are hidden from the rest of the app. You can purge them permanently here.
@@ -173,12 +173,16 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
 
           {!loading && (
             <>
-              <nav className="flex items-center justify-between gap-2 border-b border-outline">
-                <TabNav
-                  items={tabs.map(({ key, label, count }) => ({ key, label: `${label} (${count})` }))}
-                  activeKey={tab}
-                  onSelect={(key) => setTab(key as Tab)}
-                />
+              <Tabs
+                selectedKey={tab}
+                onSelectionChange={(key) => setTab(key as Tab)}
+              >
+              <div className="flex items-center justify-between gap-2 border-b border-outline">
+                <TabList aria-label="Missing item types">
+                  {tabs.map(({ key, label, count }) => (
+                    <Tab key={key} id={key}>{`${label} (${count})`}</Tab>
+                  ))}
+                </TabList>
                 <Button
                   variant="danger"
                   onPress={() => setConfirmPurgeAll(tab)}
@@ -186,7 +190,8 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
                 >
                   {purging[`${tab}-all`] ? '...' : purgeAllLabel[tab]}
                 </Button>
-              </nav>
+              </div>
+              <TabPanel id={tab}>
 
               {tab === 'songs' && (
                 <Table<MissingSong>
@@ -212,20 +217,21 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
                   empty="No missing artists."
                 />
               )}
-            </>
+                </TabPanel>
+              </Tabs>
+          </>
           )}
         </div>
-      </Modal>
+      </Dialog>
 
-      <ConfirmModal
-        open={confirmPurgeAll !== null}
-        onClose={() => setConfirmPurgeAll(null)}
+      <ConfirmationModal
+        
+        
         title={confirmPurgeAll ? purgeAllLabel[confirmPurgeAll] : 'Purge all'}
         message={`This will permanently delete all missing ${confirmPurgeAll}. This action cannot be undone.`}
         confirmLabel="Purge all"
         danger
-        onConfirm={() => confirmPurgeAll && purgeAll(confirmPurgeAll)}
-      />
+        onConfirm={() => confirmPurgeAll && purgeAll(confirmPurgeAll)} isOpen={confirmPurgeAll !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConfirmPurgeAll(null))(); } }} />
     </>
   );
 }

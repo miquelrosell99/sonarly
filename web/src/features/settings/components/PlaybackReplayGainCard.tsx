@@ -5,7 +5,7 @@ import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferen
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Label } from '../../../components/ui/kit/Label.js';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select.js';
+import { Select } from '../../../components/ui/kit/Select.js';
 import { SettingsCard } from './SettingsCard.js';
 
 export function PlaybackReplayGainCard() {
@@ -62,24 +62,19 @@ export function PlaybackReplayGainCard() {
         )}
         <div className="grid grid-cols-1 gap-6 @md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="replay-gain-mode-select" className="text-on-surface">ReplayGain mode</Label>
             <Select
-              value={mode}
-              onValueChange={(value) => {
+              label="ReplayGain mode"
+              options={[{ value: 'off', label: 'Off' }, { value: 'track', label: 'Track' }, { value: 'album', label: 'Album' }]}
+              selectedKey={mode}
+              onSelectionChange={(value) => {
                 setMode(value as ReplayGainMode);
                 setSaved(false);
               }}
-              disabled={isLoading || updatePreferences.isPending}
-            >
-              <SelectTrigger id="replay-gain-mode-select" className="h-12">
-                <SelectValue placeholder="Off" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="off" className="min-h-12">Off</SelectItem>
-                <SelectItem value="track" className="min-h-12">Track</SelectItem>
-                <SelectItem value="album" className="min-h-12">Album</SelectItem>
-              </SelectContent>
-            </Select>
+              isDisabled={isLoading || updatePreferences.isPending}
+              id="replay-gain-mode-select"
+              className="h-12"
+              placeholder="Off"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="replay-gain-preamp" className="text-on-surface">Preamp (dB)</Label>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 
 interface OrganizeStatus {
   id: string;
@@ -99,7 +99,7 @@ export function RenameProgressModal({ jobId, onClose, onComplete }: RenameProgre
   const isFailed = status?.status === 'failed';
 
   return (
-    <Modal open onClose={onClose} title="Renaming library…" className="max-w-md">
+    <Dialog   title="Renaming library…" className="max-w-md" isOpen={true} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       {error ? (
         <div className="space-y-4">
           <p className="text-sm text-error" role="alert">{error}</p>
@@ -151,6 +151,6 @@ export function RenameProgressModal({ jobId, onClose, onComplete }: RenameProgre
           )}
         </div>
       )}
-    </Modal>
+    </Dialog>
   );
 }

@@ -20,7 +20,7 @@ import { useDelayedVisible } from './hooks/useDelayedVisible.js';
 import { AddToPlaylistModal } from './features/playlists/index.js';
 import { api } from './lib/api.js';
 import { getShareToken } from './lib/shareToken.js';
-// Lazy so the Radix dialog chain the fixture mounts stays out of the entry
+// Lazy so the design bridge fixture stays out of the entry
 // chunk (bundle budget) — the route is a CI/visual-QA surface, not user chrome.
 const DesignBridgeFixture = lazy(() =>
   import('./test/fixtures/DesignBridgeFixture.js').then((m) => ({ default: m.default })),

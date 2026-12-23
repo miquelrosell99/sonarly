@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup , waitFor } from '@testing-library/react';
 import { ColumnConfigModal } from './ColumnConfigModal.js';
 import type { ColumnConfigEntry } from '../../hooks/useColumnConfig.js';
 
@@ -94,29 +94,32 @@ describe('ColumnConfigModal', () => {
     expect(screen.getByRole('button', { name: 'Move Duration down' })).toHaveProperty('disabled', true);
   });
 
-  it('discards edits on Escape and restores focus to the configure action', () => {
+  it('discards edits on Escape and restores focus to the configure action', async () => {
     const onSave = vi.fn();
     renderModal({ onSave });
     openModal();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Duration column' }));
 
-    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Configure columns' }), { key: 'Escape', bubbles: true });
 
-    expect(screen.queryByRole('dialog', { name: 'Configure columns' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Configure columns' })).toBeNull());
     expect(onSave).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Configure columns' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Configure columns' })));
   });
 
-  it('closes on backdrop click but not on clicks inside the dialog', () => {
+  it('closes on backdrop click but not on clicks inside the dialog', async () => {
     renderModal();
     openModal();
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Artist column' }));
     expect(screen.getByRole('dialog', { name: 'Configure columns' })).toBeTruthy();
 
-    const backdrop = screen.getByRole('dialog', { name: 'Configure columns' });
-    fireEvent.click(backdrop);
-    expect(screen.queryByRole('dialog', { name: 'Configure columns' })).toBeNull();
+    const backdrop = document.querySelector('.kit-dialog-backdrop') as HTMLElement;
+    expect(backdrop).toBeTruthy();
+    fireEvent.pointerDown(backdrop, { bubbles: true, button: 0 });
+    fireEvent.mouseDown(backdrop, { bubbles: true, button: 0 });
+    fireEvent.click(backdrop, { bubbles: true, button: 0 });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Configure columns' })).toBeNull());
   });
 
   it('discards edits from the modal close action', () => {

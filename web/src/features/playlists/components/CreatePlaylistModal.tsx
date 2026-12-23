@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { PlaylistResolveMode, SmartPlaylistRules } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Modal } from '../../../components/ui/Modal.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Textarea } from '../../../components/ui/kit/Textarea.js';
@@ -134,9 +134,9 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
+    <Dialog
+      
+      
       title={isEditing ? 'Edit playlist' : 'Create playlist'}
       className="max-w-4xl"
       footer={
@@ -148,8 +148,7 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
             {save.isPending ? 'Saving…' : isEditing ? 'Save' : 'Create'}
           </Button>
         </div>
-      }
-    >
+      } isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (handleClose)(); } }} >
       {isEditing && loadingPlaylist && (
         <p className="text-sm text-on-surface-variant">Loading playlist…</p>
       )}
@@ -245,9 +244,9 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
           {isSmart && <SmartPlaylistBlockEditor initialRules={rules} onChange={setRules} />}
         </form>
       )}
-      <ConfirmModal
-        open={pendingMode !== null}
-        onClose={() => setPendingMode(null)}
+      <ConfirmationModal
+        
+        
         title={pendingMode === 'smart' ? 'Convert to smart playlist?' : 'Convert to standard playlist?'}
         message={
           pendingMode === 'smart'
@@ -256,8 +255,7 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
         }
         confirmLabel={pendingMode === 'smart' ? 'Convert to smart' : 'Convert to standard'}
         danger={pendingMode === 'smart'}
-        onConfirm={confirmModeSwitch}
-      />
-    </Modal>
+        onConfirm={confirmModeSwitch} isOpen={pendingMode !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setPendingMode(null))(); } }} />
+    </Dialog>
   );
 }

@@ -173,8 +173,8 @@ describe('Artist detail (react-query, embedded songs, P5)', () => {
     expect(screen.getByRole('menuitem', { name: 'Play' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeTruthy();
 
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape', bubbles: true });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     // The cover image is a second right-click target for the same menu.
     fireEvent.contextMenu(screen.getByAltText('Image for The Artist'));

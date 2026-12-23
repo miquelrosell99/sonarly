@@ -5,8 +5,8 @@ import type { Playlist } from '../../types';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
-import { ItemContextMenu } from '../../features/entities/ItemContextMenu.js';
-import { ConfirmModal } from '../../components/ui/ConfirmModal.js';
+import { ContextMenu } from '../../components/ui/kit/ContextMenu.js';
+import { ConfirmationModal } from '../../components/ui/kit/ConfirmationModal.js';
 import { SharePlaylistModal } from '../../features/playlists/index.js';
 import { usePlaylistContextMenu } from '../../hooks/usePlaylistContextMenu.js';
 import { useCreatePlaylistModal } from '../../hooks/useCreatePlaylistModal.js';
@@ -91,7 +91,7 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
 
   return (
     <>
-      <ItemContextMenu sections={sections} openOnLongPress>
+      <ContextMenu sections={sections} openOnLongPress>
         <Link
           href={href}
           onDragOver={handleDragOver}
@@ -125,16 +125,15 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
           />
           <span className="truncate">{playlist.name}</span>
         </Link>
-      </ItemContextMenu>
-      <ConfirmModal
-        open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
+      </ContextMenu>
+      <ConfirmationModal
+        
+        
         title="Delete playlist"
         message={`Delete "${playlist.name}"? This cannot be undone.`}
         confirmLabel={deleting ? 'Deleting…' : 'Delete'}
         danger
-        onConfirm={handleDelete}
-      />
+        onConfirm={handleDelete} isOpen={deleteOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setDeleteOpen(false))(); } }} />
       {shareOpen && (
         <SidebarShareModal playlistId={playlist.id} onClose={() => setShareOpen(false)} />
       )}

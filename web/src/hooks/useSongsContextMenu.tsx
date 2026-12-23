@@ -1,8 +1,9 @@
+import type { IconName } from '../components/ui/kit/Icon.js';
 import { useState, type ReactNode } from 'react';
 import type { Song } from '../types';
 import { useLocation } from 'wouter';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
-import { ConfirmModal } from '../components/ui/ConfirmModal.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
+import { ConfirmationModal } from '../components/ui/kit/ConfirmationModal.js';
 import { api } from '../lib/api.js';
 import { downloadSongs } from '../lib/download.js';
 import { getShareToken } from '../lib/shareToken.js';
@@ -33,7 +34,7 @@ export interface SongsContextMenuOptions {
 }
 
 export interface SongsContextMenu {
-  sections: ContextMenuSection[];
+  sections: MenuActionSection[];
   /**
    * The pending-delete ConfirmModal (null when nothing is pending). Hosts
    * render it next to the menu trigger; the hook owns the delete flow.
@@ -58,7 +59,7 @@ export function useSongsContextMenu(
   const count = songs.length;
   const trackLabel = count === 1 ? 'track' : 'tracks';
 
-  const sections: ContextMenuSection[] = [];
+  const sections: MenuActionSection[] = [];
 
   if (count > 0) {
     if (count === 1) {
@@ -66,17 +67,17 @@ export function useSongsContextMenu(
       sections.push({
         title: 'Playback',
         items: [
-          { id: 'play', label: 'Play', icon: 'play', onClick: () => playSong(song) },
-          { id: 'play-next', label: 'Play next', icon: 'playlist-plus', onClick: () => playNext(song) },
-          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', onClick: () => addToQueue([song]) },
+          { id: 'play', label: 'Play', icon: 'play' as IconName, onAction: () => playSong(song) },
+          { id: 'play-next', label: 'Play next', icon: 'playlist-plus' as IconName, onAction: () => playNext(song) },
+          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play' as IconName, onAction: () => addToQueue([song]) },
         ],
       });
       const navigateItems = [
         ...(song.albumId
-          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'album', onClick: () => navigate(`/albums/${song.albumId}`) }]
+          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'album' as IconName, onAction: () => navigate(`/albums/${song.albumId}`) }]
           : []),
         ...(song.artistId
-          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onClick: () => navigate(`/artists/${song.artistId}`) }]
+          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'account-music' as IconName, onAction: () => navigate(`/artists/${song.artistId}`) }]
           : []),
       ];
       if (navigateItems.length > 0) {
@@ -86,9 +87,9 @@ export function useSongsContextMenu(
       sections.push({
         title: 'Playback',
         items: [
-          { id: 'play', label: 'Play', icon: 'play', onClick: () => playSongs(songs) },
-          { id: 'play-next', label: 'Play next', icon: 'playlist-plus', onClick: () => playNext(songs) },
-          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', onClick: () => addToQueue(songs) },
+          { id: 'play', label: 'Play', icon: 'play' as IconName, onAction: () => playSongs(songs) },
+          { id: 'play-next', label: 'Play next', icon: 'playlist-plus' as IconName, onAction: () => playNext(songs) },
+          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play' as IconName, onAction: () => addToQueue(songs) },
         ],
       });
     }
@@ -99,15 +100,15 @@ export function useSongsContextMenu(
           {
             id: 'add-to-playlist',
             label: count === 1 ? 'Add to playlist' : `Add ${count} tracks to playlist`,
-            icon: 'playlist-music',
-            onClick: () => openAddToPlaylist(songs),
+            icon: 'playlist-music' as IconName,
+            onAction: () => openAddToPlaylist(songs),
           },
           ...(options?.onRemoveFromPlaylist
             ? [{
                 id: 'remove-from-playlist',
                 label: count === 1 ? 'Remove from playlist' : `Remove ${count} tracks from playlist`,
-                icon: 'playlist-remove',
-                onClick: options.onRemoveFromPlaylist,
+                icon: 'playlist-remove' as IconName,
+                onAction: options.onRemoveFromPlaylist,
               }]
             : []),
         ],
@@ -121,7 +122,7 @@ export function useSongsContextMenu(
             id: 'download',
             label: count === 1 ? 'Download' : `Download ${count} tracks`,
             icon: 'download',
-            onClick: () => void downloadSongs(songs.map((song) => song.id)),
+            onAction: () => void downloadSongs(songs.map((song) => song.id)),
           },
         ],
       });
@@ -130,7 +131,7 @@ export function useSongsContextMenu(
     if ((isAdmin ?? true) && (options?.allowDelete ?? true)) {
       const label = count === 1 ? 'Edit' : `Edit ${count} songs`;
       sections.push({
-        items: [{ id: 'edit', label, icon: 'pencil', onClick: onEdit }],
+        items: [{ id: 'edit', label, icon: 'pencil', onAction: onEdit }],
       });
 
       // The album-view gap: row selections had no delete. The hook owns the
@@ -143,7 +144,7 @@ export function useSongsContextMenu(
             label: `Delete ${count} ${trackLabel}`,
             icon: 'delete',
             variant: 'danger',
-            onClick: () => setPendingDelete({ count, trackLabel }),
+            onAction: () => setPendingDelete({ count, trackLabel }),
           },
         ],
       });
@@ -163,15 +164,14 @@ export function useSongsContextMenu(
   };
 
   const deleteConfirm = pendingDelete ? (
-    <ConfirmModal
-      open
-      onClose={() => setPendingDelete(null)}
+    <ConfirmationModal
+      
+      
       title={`Delete ${pendingDelete.count} ${pendingDelete.trackLabel}?`}
       message="This cannot be undone."
       confirmLabel="Delete"
       danger
-      onConfirm={() => void confirmDelete()}
-    />
+      onConfirm={() => void confirmDelete()} isOpen={true} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setPendingDelete(null))(); } }} />
   ) : null;
 
   return { sections, deleteConfirm };

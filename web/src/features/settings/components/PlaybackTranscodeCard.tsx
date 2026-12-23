@@ -6,7 +6,7 @@ import type { User } from '../../../types';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Label } from '../../../components/ui/kit/Label.js';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select.js';
+import { Select } from '../../../components/ui/kit/Select.js';
 import { SettingsCard } from './SettingsCard.js';
 
 type FormatChoice = 'default' | 'mp3' | 'aac' | 'opus';
@@ -86,25 +86,19 @@ export function PlaybackTranscodeCard() {
         )}
         <div className="grid grid-cols-1 gap-6 @md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="transcode-format-select" className="text-on-surface">Transcode format</Label>
             <Select
-              value={format}
-              onValueChange={(value) => {
+              label="Transcode format"
+              options={[{ value: 'default', label: 'Server default' }, { value: 'mp3', label: 'MP3' }, { value: 'aac', label: 'AAC' }, { value: 'opus', label: 'Opus' }]}
+              selectedKey={format}
+              onSelectionChange={(value) => {
                 setFormat(value as FormatChoice);
                 setSaved(false);
               }}
-              disabled={isLoading || patchMutation.isPending}
-            >
-              <SelectTrigger id="transcode-format-select" className="h-12">
-                <SelectValue placeholder="Server default" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="default" className="min-h-12">Server default</SelectItem>
-                <SelectItem value="mp3" className="min-h-12">MP3</SelectItem>
-                <SelectItem value="aac" className="min-h-12">AAC</SelectItem>
-                <SelectItem value="opus" className="min-h-12">Opus</SelectItem>
-              </SelectContent>
-            </Select>
+              isDisabled={isLoading || patchMutation.isPending}
+              id="transcode-format-select"
+              className="h-12"
+              placeholder="Server default"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="max-bitrate-kbps" className="text-on-surface">Max bitrate (kbps)</Label>

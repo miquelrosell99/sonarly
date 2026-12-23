@@ -2,13 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Library } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../components/ui/select.js';
+import { Select } from '../../../components/ui/kit/Select.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
 import { PageState } from '../../shell/PageState.js';
 import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
@@ -130,21 +124,15 @@ export function Ingest() {
         <h2 className="text-lg font-semibold">Ingest Queue</h2>
         <div className="flex items-center gap-3">
           <Select
-            value={selectedLibraryId}
-            onValueChange={setSelectedLibraryId}
-            disabled={triggering || libraries.length === 0}
-          >
-            <SelectTrigger aria-label="Library" className="w-auto min-w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {libraries.map((library) => (
-                <SelectItem key={library.id} value={library.id}>
-                  {library.name} {library.isDefault ? '(default)' : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              options={[...(libraries.map((library) => (
+                ({ value: library.id, label: <> {library.name} {library.isDefault ? '(default)' : ''} </> })
+              )))]}
+              selectedKey={selectedLibraryId}
+              onSelectionChange={setSelectedLibraryId}
+              isDisabled={triggering || libraries.length === 0}
+              aria-label="Library"
+              className="w-auto min-w-40"
+            />
           <Button onPress={trigger} isDisabled={triggering || libraries.length === 0}>
             Trigger Ingest
           </Button>

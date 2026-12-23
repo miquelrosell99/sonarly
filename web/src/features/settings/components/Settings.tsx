@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'wouter';
 import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/kit/SaveBar.js';
-import { TabNav } from './TabNav.js';
 import { cn } from '../../../lib/cn.js';
 
 // Order mirrors the page chrome: account → look → library → playback →
@@ -73,10 +72,21 @@ function SettingsChrome({ children }: SettingsProps) {
             );
           })}
         </nav>
-        <TabNav
-          items={sections}
-          className="border-b border-outline md:hidden"
-        />
+<nav className={'flex flex-wrap gap-2 border-b border-outline md:hidden'} aria-label="Sections">
+        {sections.map((item) => {
+          const active = item.key === location || location.startsWith(`${item.key}/`);
+          return (
+            <Link
+              key={item.key}
+              href={item.key}
+              aria-current={active ? 'page' : undefined}
+              className={"relative px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary " + (active ? "font-medium text-on-surface after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']" : "text-on-surface-variant hover:text-on-surface")}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>

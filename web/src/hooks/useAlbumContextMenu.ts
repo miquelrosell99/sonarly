@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { Album, Song } from '../types';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
 import { api } from '../lib/api.js';
 import { downloadSongs } from '../lib/download.js';
 import { getShareToken } from '../lib/shareToken.js';
@@ -36,7 +36,7 @@ export interface AlbumContextMenuOptions {
 
 type LoadingId = 'play' | 'shuffle-play' | 'play-next' | 'add-to-queue' | 'add-to-playlist' | 'download' | null;
 
-export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumContextMenuOptions): ContextMenuSection[] {
+export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumContextMenuOptions): MenuActionSection[] {
   const { playSongs, shufflePlay, playNext, addToQueue } = usePlayActions();
   const { notify } = useNotification();
   const [, navigate] = useLocation();
@@ -96,14 +96,14 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
     });
   }, [withAlbumSongs, openAddToPlaylist]);
 
-  const sections: ContextMenuSection[] = [
+  const sections: MenuActionSection[] = [
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'play', disabled, loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', disabled, loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
-        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', isDisabled: disabled, isPending: loadingId === 'play', onAction: handlePlay },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', isDisabled: disabled, isPending: loadingId === 'shuffle-play', onAction: handleShufflePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', isDisabled: disabled, isPending: loadingId === 'play-next', onAction: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', isDisabled: disabled, isPending: loadingId === 'add-to-queue', onAction: handleAddToQueue },
       ],
     },
   ];
@@ -115,9 +115,9 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
           id: 'add-to-playlist',
           label: 'Add to playlist',
           icon: 'playlist-music',
-          disabled,
-          loading: loadingId === 'add-to-playlist',
-          onClick: handleAddToPlaylist,
+          isDisabled: disabled,
+          isPending: loadingId === 'add-to-playlist',
+          onAction: handleAddToPlaylist,
         },
       ],
     });
@@ -130,9 +130,9 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
           id: 'download',
           label: 'Download',
           icon: 'download',
-          disabled,
-          loading: loadingId === 'download',
-          onClick: handleDownload,
+          isDisabled: disabled,
+          isPending: loadingId === 'download',
+          onAction: handleDownload,
         },
       ],
     });
@@ -141,7 +141,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
   if (album.artistId) {
     sections.push({
       items: [
-        { id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onClick: () => navigate(`/artists/${album.artistId}`) },
+        { id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onAction: () => navigate(`/artists/${album.artistId}`) },
       ],
     });
   }
@@ -149,7 +149,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
   if (options?.onDelete && (options.isAdmin ?? true)) {
     sections.push({
       items: [
-        { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onClick: options.onDelete },
+        { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onAction: options.onDelete },
       ],
     });
   }

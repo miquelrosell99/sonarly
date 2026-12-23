@@ -1,15 +1,16 @@
+import type { MenuActionSection } from '../../../components/ui/kit/Menu.js';
 import { useState, type ReactNode } from 'react';
 import { useParams, useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { CoverArt } from '../../entities/CoverArt.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { EntityActionsMenu } from '../../entities/EntityActionsMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { formatDuration } from '../../../lib/format.js';
 import { api } from '../../../lib/api.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
@@ -40,7 +41,7 @@ function TrackHeaderContextMenu({
   children: ReactNode;
 }) {
   const sections = useSongContextMenu(track, onEdit, isAdmin, { onDelete });
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function Track({ user }: { user: User }) {
@@ -61,8 +62,8 @@ export function Track({ user }: { user: User }) {
   // button wasn't either), followed by the hook's playback/navigation/download
   // sections. The hook's own trailing Edit section is dropped: it would
   // duplicate ours for admins and its Delete lands before Edit.
-  const trackMenuSections = [
-    { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setEditing(true) }] },
+  const trackMenuSections : MenuActionSection[] = [
+    { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onAction: () => setEditing(true) }] },
     ...useSongContextMenu(
       track ?? ({ id: '' } as Song),
       () => setEditing(true),
@@ -197,15 +198,14 @@ export function Track({ user }: { user: User }) {
         />
       )}
       {track && (
-        <ConfirmModal
-          open={deleteOpen}
-          onClose={() => setDeleteOpen(false)}
+        <ConfirmationModal
+          
+          
           title="Delete track"
           message={`Delete "${track.title}"? This cannot be undone.`}
           confirmLabel={songMutation.isPending ? 'Deleting…' : 'Delete'}
           danger
-          onConfirm={() => void handleDelete()}
-        />
+          onConfirm={() => void handleDelete()} isOpen={deleteOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setDeleteOpen(false))(); } }} />
       )}
       {track && syncEditing && (
         <SyncedLyricsEditor

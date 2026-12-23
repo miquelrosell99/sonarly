@@ -4,16 +4,10 @@ import type { Library, User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../components/ui/select.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Select } from '../../../components/ui/kit/Select.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -305,7 +299,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
           <Button onPress={openCreate}>Add Library</Button>
         </div>
 
-        <Modal open={createOpen} onClose={closeCreate} title="Add Library" footer={createFooter}>
+        <Dialog   title="Add Library" footer={createFooter} isOpen={createOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (closeCreate)(); } }} >
           <div className="space-y-4">
             {error && <p className="text-sm text-error" role="alert">{error}</p>}
             <div className="space-y-1">
@@ -334,9 +328,9 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
               description="Used when no library is selected for ingest or upload."
             />
           </div>
-        </Modal>
+        </Dialog>
 
-        <Modal open={!!editingLibrary} onClose={closeEdit} title="Library Settings" footer={editFooter}>
+        <Dialog   title="Library Settings" footer={editFooter} isOpen={!!editingLibrary} onOpenChange={(nextOpen) => { if (!nextOpen) { (closeEdit)(); } }} >
           <div className="space-y-4">
             {error && <p className="text-sm text-error" role="alert">{error}</p>}
             <div className="space-y-1">
@@ -368,24 +362,17 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
               <label htmlFor="edit-lib-template" className="block text-sm font-medium text-on-surface-variant">
                 Organization template
               </label>
-              /* Radix Select items can't carry an empty value, so "Custom"
+              /* "__custom" sentinel maps to custom pattern, so "Custom"
                  rides the '__custom' sentinel and maps to ''. */
               <Select
-                value={selectedTemplate || '__custom'}
-                onValueChange={(value) => setEditForm((prev) => ({ ...prev, organizePattern: value === '__custom' ? '' : value }))}
-              >
-                <SelectTrigger id="edit-lib-template" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__custom">Custom</SelectItem>
-                  {templates.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              options={[{ value: '__custom', label: 'Custom' }, ...(templates.map((t) => (
+                    ({ value: t.value, label: (t.label) })
+                  )))]}
+              selectedKey={selectedTemplate || '__custom'}
+              onSelectionChange={(value) => setEditForm((prev) => ({ ...prev, organizePattern: value === '__custom' ? '' : value }))}
+              id="edit-lib-template"
+              className="w-full"
+            />
             </div>
 
             <div className="space-y-1">
@@ -418,7 +405,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
 
             {editingLibrary && <LibraryUsersSection libraryId={editingLibrary.id} />}
           </div>
-        </Modal>
+        </Dialog>
 
         <div className="rounded-item border border-outline">
           <Table
@@ -430,15 +417,14 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
         </div>
       </div>
 
-      <ConfirmModal
-        open={libraryToDelete !== null}
-        onClose={() => setLibraryToDelete(null)}
+      <ConfirmationModal
+        
+        
         title="Delete library"
         message="Delete this library? Songs in this library will no longer be scanned. This action cannot be undone."
         confirmLabel="Delete"
         danger
-        onConfirm={() => libraryToDelete && remove(libraryToDelete)}
-      />
+        onConfirm={() => libraryToDelete && remove(libraryToDelete)} isOpen={libraryToDelete !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setLibraryToDelete(null))(); } }} />
     </AdminShell>
   );
 }

@@ -209,12 +209,12 @@ describe('PlaylistDetail', () => {
       expect(screen.getByText('Track One')).toBeTruthy();
     });
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     // ConfirmModal asks first; no DELETE request until confirmed
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete playlist')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/playlists/playlist-1', { method: 'DELETE' });
 
@@ -238,12 +238,12 @@ describe('PlaylistDetail', () => {
       expect(screen.getByText('Track One')).toBeTruthy();
     });
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(mockApi).not.toHaveBeenCalledWith('/playlists/playlist-1', { method: 'DELETE' });
   });
 

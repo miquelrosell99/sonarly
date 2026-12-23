@@ -10,7 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../../../entities/Card.js';
 import { CoverArt } from '../../../entities/CoverArt.js';
 import { ExplicitTitle } from '../../../entities/ExplicitTitle.js';
-import { ItemContextMenu } from '../../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../../components/ui/kit/ContextMenu.js';
 import { EditEntityModal } from '../../../edit-entity/EditEntityModal.js';
 import { useSongContextMenu } from '../../../../hooks/useSongContextMenu.js';
 import { SyncedLyricsEditor } from '../../../songs/index.js';
@@ -92,7 +92,7 @@ export function RecentSongCard({
 
   return (
     <div>
-      <ItemContextMenu sections={sections}>
+      <ContextMenu sections={sections}>
         <Card
           href={`/tracks/${song.id}`}
           title={
@@ -143,7 +143,7 @@ export function RecentSongCard({
           }}
           isPlaying={currentSongId === song.id}
         />
-      </ItemContextMenu>
+      </ContextMenu>
       {error && <p className="mt-1 text-xs text-error">{error}</p>}
       {editing && (
         <EditEntityModal

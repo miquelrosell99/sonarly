@@ -1,7 +1,8 @@
+import type { IconName } from '../components/ui/kit/Icon.js';
 import { useCallback, useState } from 'react';
 import type { Playlist, Song } from '../types';
 import type { components } from '../contract/schema.js';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
 import { api } from '../lib/api.js';
 import { downloadSongs } from '../lib/download.js';
 import { songFromPlaylistEntry } from '../lib/entityMappers.js';
@@ -29,7 +30,7 @@ export function usePlaylistContextMenu(
   onEdit: () => void,
   onConvert: () => void,
   options?: PlaylistContextMenuOptions,
-): ContextMenuSection[] {
+): MenuActionSection[] {
   const { playSongs, shufflePlay, playNext, addToQueue } = usePlayActions();
   const { notify } = useNotification();
   const [loadingId, setLoadingId] = useState<LoadingId>(null);
@@ -95,21 +96,21 @@ export function usePlaylistContextMenu(
     }
   }, [playlist.id, onConvert, notify]);
 
-  const sections: ContextMenuSection[] = [
+  const sections: MenuActionSection[] = [
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'play', loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
-        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', isPending: loadingId === 'play', onAction: handlePlay },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', isPending: loadingId === 'shuffle-play', onAction: handleShufflePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', isPending: loadingId === 'play-next', onAction: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', isPending: loadingId === 'add-to-queue', onAction: handleAddToQueue },
       ],
     },
     {
       items: [
-        { id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit },
+        { id: 'edit', label: 'Edit', icon: 'pencil' as IconName, onAction: onEdit },
         ...(options?.onShare
-          ? [{ id: 'share', label: 'Share…', icon: 'share-variant', onClick: options.onShare }]
+          ? [{ id: 'share', label: 'Share…', icon: 'share-variant' as IconName, onAction: options.onShare }]
           : []),
       ],
     },
@@ -122,8 +123,8 @@ export function usePlaylistContextMenu(
           id: 'download',
           label: 'Download',
           icon: 'download',
-          loading: loadingId === 'download',
-          onClick: handleDownload,
+          isPending: loadingId === 'download',
+          onAction: handleDownload,
         },
       ],
     });
@@ -136,8 +137,8 @@ export function usePlaylistContextMenu(
           id: 'convert',
           label: 'Convert to normal playlist',
           icon: 'playlist-music',
-          loading: loadingId === 'convert',
-          onClick: handleConvert,
+          isPending: loadingId === 'convert',
+          onAction: handleConvert,
         },
       ],
     });
@@ -151,7 +152,7 @@ export function usePlaylistContextMenu(
           label: 'Delete',
           icon: 'delete',
           variant: 'danger',
-          onClick: options.onDelete,
+          onAction: options.onDelete,
         },
       ],
     });

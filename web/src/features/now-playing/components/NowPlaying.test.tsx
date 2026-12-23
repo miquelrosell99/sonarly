@@ -86,15 +86,16 @@ describe('NowPlaying', () => {
     expect(useNowPlaying.getState().isOpen).toBe(false);
   });
 
-  it('closes on escape', () => {
+  it('closes on escape', async () => {
     useNowPlaying.getState().open();
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song', artistName: 'Artist' } as any], 0);
     render(<NowPlaying user={mockUser} />, { wrapper: Wrapper });
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(useNowPlaying.getState().isOpen).toBe(false);
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape', bubbles: true });
+    await waitFor(() => expect(useNowPlaying.getState().isOpen).toBe(false));
   });
 
-  it('keeps Tab focus cycling inside the overlay (audit F27c)', () => {
+  it('keeps Tab focus cycling inside the overlay (audit F27c)', async () => {
     useNowPlaying.getState().open();
     usePlayer.getState().playQueue(
       [{ id: 's1', title: 'Song', artistId: 'a1', artistName: 'Artist', albumId: 'alb1', albumName: 'Album' } as any],
@@ -115,13 +116,13 @@ describe('NowPlaying', () => {
     // Shift+Tab from the first control wraps to the last instead of falling
     // through to the PlayerBar/Sidebar underneath the aria-modal overlay.
     first.focus();
-    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(document.activeElement ?? first, { key: 'Tab', shiftKey: true, bubbles: true });
+    await waitFor(() => expect(document.activeElement).toBe(last));
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     // Tab from the last control wraps back to the first.
-    fireEvent.keyDown(document, { key: 'Tab' });
-    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(document.activeElement ?? last, { key: 'Tab', bubbles: true });
+    await waitFor(() => expect(document.activeElement).toBe(first));
   });
 
   it('does not close when a queue context menu is open and Escape is pressed', async () => {
@@ -137,9 +138,9 @@ describe('NowPlaying', () => {
     // QueuePanel is lazy (audit F19): the queue tab chunk resolves after open.
     fireEvent.contextMenu(await screen.findByText('Next'));
     expect(screen.queryByRole('menu')).toBeTruthy();
-    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape', bubbles: true });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeFalsy());
     expect(useNowPlaying.getState().isOpen).toBe(true);
-    expect(screen.queryByRole('menu')).toBeFalsy();
   });
 
   it('renders clickable metadata links with correct hrefs', () => {
@@ -172,7 +173,7 @@ describe('NowPlaying', () => {
     expect(albumLink.parentElement?.textContent).toContain('·');
   });
 
-  it('closes the dialog when a metadata link is clicked', () => {
+  it('closes the dialog when a metadata link is clicked', async () => {
     useNowPlaying.getState().open();
     usePlayer.getState().playQueue(
       [
@@ -190,19 +191,19 @@ describe('NowPlaying', () => {
     );
     render(<NowPlaying user={mockUser} />, { wrapper: Wrapper });
 
-    fireEvent.click(screen.getByRole('link', { name: 'Song' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Song' }));
     expect(useNowPlaying.getState().isOpen).toBe(false);
 
     useNowPlaying.getState().open();
-    fireEvent.click(screen.getByRole('link', { name: 'Artist' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Artist' }));
     expect(useNowPlaying.getState().isOpen).toBe(false);
 
     useNowPlaying.getState().open();
-    fireEvent.click(screen.getByRole('link', { name: 'Album' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Album' }));
     expect(useNowPlaying.getState().isOpen).toBe(false);
 
     useNowPlaying.getState().open();
-    fireEvent.click(screen.getByRole('link', { name: '2020' }));
+    fireEvent.click(await screen.findByRole('link', { name: '2020' }));
     expect(useNowPlaying.getState().isOpen).toBe(false);
   });
 

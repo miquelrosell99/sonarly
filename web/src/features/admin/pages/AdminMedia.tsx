@@ -3,13 +3,7 @@ import type { User, DuplicateStrategy } from '../../../types';
 import { DUPLICATE_STRATEGY_LABELS } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../components/ui/select.js';
+import { Select } from '../../../components/ui/kit/Select.js';
 import { PageState } from '../../shell/PageState.js';
 import { AdminShell } from '../components/AdminShell.js';
 import { SettingsCard } from '../../settings/index.js';
@@ -235,52 +229,36 @@ function AdminMediaBody({
       >
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
-            <label htmlFor="duplicate-strategy" className="mb-1 block text-sm font-medium">
-              Default duplicate strategy
-            </label>
             <p className="mb-2 text-xs text-on-surface-variant">
               When an uploaded song matches an existing song by title, album, and artists.
             </p>
             <Select
-              value={form.duplicateStrategy}
-              onValueChange={(value) => setForm((prev) => ({ ...prev, duplicateStrategy: value as DuplicateStrategy }))}
-              disabled={saving}
-            >
-              <SelectTrigger id="duplicate-strategy" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(DUPLICATE_STRATEGY_LABELS).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              label="Default duplicate strategy"
+              options={[...(Object.entries(DUPLICATE_STRATEGY_LABELS).map(([value, label]) => (
+                  ({ value: value, label: (label) })
+                )))]}
+              selectedKey={form.duplicateStrategy}
+              onSelectionChange={(value) => setForm((prev) => ({ ...prev, duplicateStrategy: value as DuplicateStrategy }))}
+              isDisabled={saving}
+              id="duplicate-strategy"
+              className="w-full"
+            />
           </div>
           <div>
-            <label htmlFor="review-retention" className="mb-1 block text-sm font-medium">
-              Review folder cleanup
-            </label>
             <p className="mb-2 text-xs text-on-surface-variant">
               Files moved to the ingest review folder are deleted after this many days.
             </p>
             <Select
-              value={String(form.reviewRetentionDays)}
-              onValueChange={(value) => setForm((prev) => ({ ...prev, reviewRetentionDays: Number(value) }))}
-              disabled={saving}
-            >
-              <SelectTrigger id="review-retention" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {RETENTION_OPTIONS.map((days) => (
-                  <SelectItem key={days} value={String(days)}>
-                    {days} days
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              label="Review folder cleanup"
+              options={[...(RETENTION_OPTIONS.map((days) => (
+                  ({ value: String(days), label: <> {days} days </> })
+                )))]}
+              selectedKey={String(form.reviewRetentionDays)}
+              onSelectionChange={(value) => setForm((prev) => ({ ...prev, reviewRetentionDays: Number(value) }))}
+              isDisabled={saving}
+              id="review-retention"
+              className="w-full"
+            />
           </div>
         </div>
       </SettingsCard>

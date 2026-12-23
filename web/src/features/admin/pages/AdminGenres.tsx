@@ -1,6 +1,6 @@
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { AdminShell } from '../components/AdminShell.js';
 import type { User } from '../../../types';
 import { useGenreTree } from './admin-genres/useGenreTree.js';
@@ -77,15 +77,14 @@ export function AdminGenres({ user }: { user: User }) {
         )}
       </div>
 
-      <ConfirmModal
-        open={genres.genreToDelete !== null}
-        onClose={() => genres.setGenreToDelete(null)}
+      <ConfirmationModal
+        
+        
         title="Delete genre"
         message="Are you sure you want to delete this genre? This action cannot be undone."
         confirmLabel="Delete"
         danger
-        onConfirm={() => genres.genreToDelete && void genres.confirmDelete(genres.genreToDelete)}
-      />
+        onConfirm={() => genres.genreToDelete && void genres.confirmDelete(genres.genreToDelete)} isOpen={genres.genreToDelete !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => genres.setGenreToDelete(null))(); } }} />
     </AdminShell>
   );
 }

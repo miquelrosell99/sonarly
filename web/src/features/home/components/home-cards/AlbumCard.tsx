@@ -1,3 +1,4 @@
+import type { MenuActionSection } from '../../../../components/ui/kit/Menu.js';
 import { useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { Album, User } from '../../../../types';
@@ -9,7 +10,7 @@ import { useLibraryStore, buildLibraryQuery } from '../../../../stores/librarySt
 import { usePlayer } from '../../../../stores/playerStore.js';
 import { Card } from '../../../entities/Card.js';
 import { CoverArt } from '../../../entities/CoverArt.js';
-import { ItemContextMenu } from '../../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../../components/ui/kit/ContextMenu.js';
 import { EditEntityModal } from '../../../edit-entity/EditEntityModal.js';
 import { useAlbumContextMenu } from '../../../../hooks/useAlbumContextMenu.js';
 import type { AlbumDetail } from './types.js';
@@ -26,8 +27,8 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
   const coverInputRef = useRef<HTMLInputElement>(null);
   const selectedLibraryId = useLibraryStore((state) => state.selectedLibraryId);
   const baseSections = useAlbumContextMenu(album);
-  const contextMenuSections = user.isAdmin
-    ? [...baseSections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setEditing(true) }] }]
+  const contextMenuSections : MenuActionSection[] = user.isAdmin
+    ? [...baseSections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onAction: () => setEditing(true) }] }]
     : baseSections;
 
   const handlePlay = async () => {
@@ -135,7 +136,7 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
 
   return (
     <div>
-      <ItemContextMenu sections={contextMenuSections}>
+      <ContextMenu sections={contextMenuSections}>
         <Card
           href={`/albums/${album.id}`}
           title={album.name}
@@ -185,7 +186,7 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
         }}
         isPlaying={currentAlbumId === album.id}
       />
-      </ItemContextMenu>
+      </ContextMenu>
       {error && <p className="mt-1 text-xs text-error">{error}</p>}
       {editEntity && (
         <EditEntityModal

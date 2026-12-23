@@ -30,8 +30,8 @@ export function renderWithQueryClient(ui: ReactElement, queryClient = createTest
 // fireEvent's PointerEvent carries no pointer type, so the sequence below
 // (pointerDown + click on the trigger, click on the option) is the
 // touch-path through the primitive and commits the selection.
-export function selectRadixOption(trigger: HTMLElement, optionName: string | RegExp) {
-  fireEvent.pointerDown(trigger);
+export function selectKitOption(trigger: HTMLElement, optionName: string | RegExp) {
+  trigger.focus();
   fireEvent.click(trigger);
   fireEvent.click(screen.getByRole('option', { name: optionName }));
 }

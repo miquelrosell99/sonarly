@@ -4,15 +4,9 @@ import { DUPLICATE_STRATEGY_LABELS } from '../../types';
 import { cn } from '../../lib/cn.js';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/kit/Button.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../components/ui/select.js';
+import { Select } from '../../components/ui/kit/Select.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
-import { Modal } from '../../components/ui/Modal.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 import { Table, type TableColumn } from '../../components/ui/Table.js';
 import { useUpload, type UploadFile } from '../../hooks/useUpload.js';
 import { useNotification } from '../../contexts/NotificationContext.js';
@@ -297,7 +291,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
   const modalOnClose = isUploading ? () => {} : onClose;
 
   return (
-    <Modal open={open} onClose={modalOnClose} title="Upload" footer={footer} className="max-w-2xl" closeDisabled={isUploading}>
+    <Dialog   title="Upload" footer={footer} className="max-w-2xl" closeDisabled={isUploading} isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (modalOnClose)(); } }} >
       <div className="space-y-4">
         {isUploading ? (
           <div className="flex flex-col items-center justify-center gap-5 py-8 text-center">
@@ -328,25 +322,18 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
         ) : (
           <>
         <div className="space-y-1">
-          <label htmlFor="upload-library" className="block text-sm font-medium text-on-surface-variant">
-            Library <span className="text-error">*</span>
-          </label>
           <Select
-            value={selectedLibraryId}
-            onValueChange={setSelectedLibraryId}
-            disabled={isUploading}
-          >
-            <SelectTrigger id="upload-library" className="w-full">
-              <SelectValue placeholder="Select a library" />
-            </SelectTrigger>
-            <SelectContent>
-              {uploadableLibraries.map((library) => (
-                <SelectItem key={library.id} value={library.id}>
-                  {library.name} {library.isDefault ? '(default)' : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              label="Library"
+              options={[...(uploadableLibraries.map((library) => (
+                ({ value: library.id, label: <> {library.name} {library.isDefault ? '(default)' : ''} </> })
+              )))]}
+              selectedKey={selectedLibraryId}
+              onSelectionChange={setSelectedLibraryId}
+              isDisabled={isUploading}
+              id="upload-library"
+              className="w-full"
+              placeholder="Select a library"
+            />
           {uploadableLibraries.length === 0 && (
             <p className="text-xs text-on-surface-variant">
               No library folders are available for you to upload into. Personal libraries must be enabled by an admin.
@@ -360,25 +347,18 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="upload-duplicate-strategy" className="block text-sm font-medium text-on-surface-variant">
-            Duplicate strategy <span className="text-error">*</span>
-          </label>
           <Select
-            value={duplicateStrategy}
-            onValueChange={(value) => setDuplicateStrategy(value as DuplicateStrategy)}
-            disabled={isUploading}
-          >
-            <SelectTrigger id="upload-duplicate-strategy" className="w-full">
-              <SelectValue placeholder="Select a strategy" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(DUPLICATE_STRATEGY_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              label="Duplicate strategy"
+              options={[...(Object.entries(DUPLICATE_STRATEGY_LABELS).map(([value, label]) => (
+                ({ value: value, label: (label) })
+              )))]}
+              selectedKey={duplicateStrategy}
+              onSelectionChange={(value) => setDuplicateStrategy(value as DuplicateStrategy)}
+              isDisabled={isUploading}
+              id="upload-duplicate-strategy"
+              className="w-full"
+              placeholder="Select a strategy"
+            />
           <p className="text-xs text-on-surface-variant">
             Used when an uploaded song matches an existing song by title, album, and artists.
           </p>
@@ -446,7 +426,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
         </>
         )}
       </div>
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -464,7 +444,7 @@ export function UploadResultsModal({ open, onClose, summary }: UploadResultsModa
   );
 
   return (
-    <Modal open={open} onClose={onClose} title="Upload complete" footer={footer} className="max-w-md">
+    <Dialog   title="Upload complete" footer={footer} className="max-w-md" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-success">
           <Icon name="check-circle-outline" size={20} />
@@ -486,6 +466,6 @@ export function UploadResultsModal({ open, onClose, summary }: UploadResultsModa
           Files will be processed and appear in the library shortly. Duplicates will be handled according to the selected strategy.
         </p>
       </div>
-    </Modal>
+    </Dialog>
   );
 }

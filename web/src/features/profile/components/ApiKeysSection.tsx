@@ -4,7 +4,7 @@ import { formatDateShortMonth } from '../../../lib/formatDate.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Label } from '../../../components/ui/kit/Label.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import {
   useApiKeys,
   useCreateApiKey,
@@ -158,9 +158,9 @@ export function ApiKeysSection() {
         )}
       </div>
 
-      <ConfirmModal
-        open={revokeTarget !== null}
-        onClose={() => setRevokeTarget(null)}
+      <ConfirmationModal
+        
+        
         title="Revoke API key?"
         message={
           revokeTarget
@@ -169,8 +169,7 @@ export function ApiKeysSection() {
         }
         confirmLabel="Revoke"
         danger
-        onConfirm={() => void handleConfirmRevoke()}
-      />
+        onConfirm={() => void handleConfirmRevoke()} isOpen={revokeTarget !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setRevokeTarget(null))(); } }} />
     </div>
   );
 }

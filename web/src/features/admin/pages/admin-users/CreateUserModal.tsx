@@ -1,6 +1,6 @@
 import { Button } from '../../../../components/ui/kit/Button.js';
 import { Input } from '../../../../components/ui/kit/Input.js';
-import { Modal } from '../../../../components/ui/Modal.js';
+import { Dialog } from '../../../../components/ui/kit/Dialog.js';
 import { type CreateForm } from './userForms.js';
 import { StorageQuotaField } from './StorageQuotaField.js';
 import { RoleSelectField, UserIdentityFields, UserTranscodingFields } from './UserProfileFields.js';
@@ -28,7 +28,7 @@ export function CreateUserModal({ open, form, creating, error, onClose, onChange
   );
 
   return (
-    <Modal open={open} onClose={onClose} title="Add User" footer={footer}>
+    <Dialog   title="Add User" footer={footer} isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <div className="space-y-4">
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
         <div className="space-y-1">
@@ -77,6 +77,6 @@ export function CreateUserModal({ open, form, creating, error, onClose, onChange
           disabled={creating}
         />
       </div>
-    </Modal>
+    </Dialog>
   );
 }

@@ -1,6 +1,6 @@
 import { cn } from '../../../lib/cn.js';
 import { Input } from '../../../components/ui/kit/Input.js';
-import { AutocompleteInput, type AutocompleteField } from '../../../components/ui/AutocompleteInput.js';
+import { SuggestionField, type AutocompleteField } from './SuggestionField.js';
 
 export function TagInput({
   id,
@@ -27,14 +27,14 @@ export function TagInput({
 }) {
   const lockedClass = locked ? 'border-transparent bg-transparent text-on-surface cursor-default' : '';
   const input = autocomplete ? (
-    <AutocompleteInput
+    <SuggestionField
       id={id}
       field={autocomplete}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChangeValue={onChange}
       placeholder={placeholder}
-      disabled={disabled}
-      className={cn(lockedClass, className)}
+      isDisabled={disabled}
+      inputClassName={cn('w-full', lockedClass)}
     />
   ) : (
     <Input

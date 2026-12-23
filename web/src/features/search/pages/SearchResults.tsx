@@ -1,6 +1,6 @@
 import { PageState } from '../../shell/PageState.js';
 import { SearchBox } from '../../shell/SearchBox.js';
-import { TabNav } from '../../settings/components/TabNav.js';
+import { Link } from 'wouter';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { SyncedLyricsEditor } from '../../songs/index.js';
 import { invalidateLibraryEntity } from '../../../hooks/useLibraryMutation.js';
@@ -50,12 +50,22 @@ export function SearchResults({ user }: { user: User }) {
     };
   });
   const typeNav = (
-    <TabNav
-      items={typeTabs}
-      activeKey={type}
-      onSelect={(nextType) => page.setLocation(`/search?q=${encodeURIComponent(query)}&type=${nextType}`)}
-      className="justify-center"
-    />
+    <nav className="flex flex-wrap justify-center gap-2 border-b border-outline" aria-label="Search result types">
+      {typeTabs.map((item) => {
+        const active = item.key === type;
+        const href = `/search?q=${encodeURIComponent(query)}&type=${item.key}`;
+        return (
+          <Link
+            key={item.key}
+            href={href}
+            aria-current={active ? 'page' : undefined}
+            className={"relative px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary " + (active ? "font-medium text-on-surface after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']" : "text-on-surface-variant hover:text-on-surface")}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 
   if (error) {

@@ -56,8 +56,8 @@ function createHarness(
             React.createElement('button', {
               key: item.id,
               'data-testid': item.id,
-              disabled: item.disabled,
-              onClick: item.onClick,
+              disabled: item.isDisabled,
+              onClick: item.onAction,
             }, item.label),
           ),
         ),

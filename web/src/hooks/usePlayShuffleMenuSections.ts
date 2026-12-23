@@ -1,5 +1,5 @@
 import type { Song } from '../types';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
 import { downloadSongs } from '../lib/download.js';
 import { getShareToken } from '../lib/shareToken.js';
 import { usePlayActions } from './usePlayActions.js';
@@ -10,17 +10,17 @@ import { usePlayActions } from './usePlayActions.js';
  * no edit/delete endpoints — the header/cover right-click menu is the
  * honest set.
  */
-export function usePlayShuffleMenuSections(songs: Song[]): ContextMenuSection[] {
+export function usePlayShuffleMenuSections(songs: Song[]): MenuActionSection[] {
   const { playSongs, shufflePlay } = usePlayActions();
   const disabled = songs.length === 0;
   const allowDownload = getShareToken() === undefined;
 
-  const sections: ContextMenuSection[] = [
+  const sections: MenuActionSection[] = [
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play all', icon: 'play', disabled, onClick: () => playSongs(songs) },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', disabled, onClick: () => shufflePlay(songs) },
+        { id: 'play', label: 'Play all', icon: 'play', isDisabled: disabled, onAction: () => playSongs(songs) },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', isDisabled: disabled, onAction: () => shufflePlay(songs) },
       ],
     },
   ];
@@ -32,8 +32,8 @@ export function usePlayShuffleMenuSections(songs: Song[]): ContextMenuSection[] 
           id: 'download',
           label: 'Download',
           icon: 'download',
-          disabled,
-          onClick: () => void downloadSongs(songs.map((song) => song.id)),
+          isDisabled: disabled,
+          onAction: () => void downloadSongs(songs.map((song) => song.id)),
         },
       ],
     });

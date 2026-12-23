@@ -105,7 +105,7 @@ describe('SyncedLyricsEditor', () => {
     renderEditor();
     await screen.findByRole('button', { name: /edit line: hello/i });
     fireEvent.click(screen.getByRole('button', { name: /fetch lyrics from lrclib/i }));
-    await screen.findByRole('dialog', { name: /replace current lyrics/i });
+    await screen.findByRole('alertdialog', { name: /replace current lyrics/i });
     // Not applied before confirming.
     expect(screen.getByRole('button', { name: /edit line: hello/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^apply$/i }));

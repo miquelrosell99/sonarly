@@ -1,10 +1,10 @@
 import { useEffect, useState, cloneElement, type ReactElement } from 'react';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Table } from '../../../components/ui/Table.js';
 import { StatusPill } from './StatusPill.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
@@ -102,7 +102,7 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Ingest history" className="max-w-6xl">
+      <Dialog   title="Ingest history" className="max-w-6xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
         <div className="space-y-8">
           <section className="space-y-4">
             <div className="flex items-center justify-between">
@@ -187,27 +187,25 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
           </section>
 
         </div>
-      </Modal>
+      </Dialog>
 
-      <ConfirmModal
-        open={confirmClearOpen}
-        onClose={() => setConfirmClearOpen(false)}
+      <ConfirmationModal
+        
+        
         title="Clear ingest history"
         message="This will permanently delete all ingest history entries and their associated job details. This action cannot be undone."
         confirmLabel="Clear history"
         danger
-        onConfirm={clearHistory}
-      />
+        onConfirm={clearHistory} isOpen={confirmClearOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConfirmClearOpen(false))(); } }} />
 
-      <ConfirmModal
-        open={runToDelete !== null}
-        onClose={() => setRunToDelete(null)}
+      <ConfirmationModal
+        
+        
         title="Delete ingest run"
         message="Are you sure you want to delete this ingest run and its associated job details?"
         confirmLabel="Delete"
         danger
-        onConfirm={() => runToDelete && deleteRun(runToDelete)}
-      />
+        onConfirm={() => runToDelete && deleteRun(runToDelete)} isOpen={runToDelete !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setRunToDelete(null))(); } }} />
     </>
   );
 }

@@ -6,14 +6,7 @@ import { Switch } from '../../components/ui/kit/Switch.js';
 import { ScrollArea } from '../../components/ui/kit/ScrollArea.js';
 import { Separator } from '../../components/ui/kit/Separator.js';
 import { Tooltip, TooltipTrigger } from '../../components/ui/kit/Tooltip.js';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../../components/ui/dialog.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 
 export default function DesignBridgeFixture() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -72,21 +65,20 @@ export default function DesignBridgeFixture() {
         </ScrollArea>
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent data-fix="dialog">
-          <DialogHeader>
-            <DialogTitle>Fixture dialog</DialogTitle>
-            <DialogDescription>
-              Elevation and scrim register probe for the bridge spec.
-            </DialogDescription>
-          </DialogHeader>
-          <p className="text-sm text-on-surface-variant">Dialog body.</p>
-          <DialogFooter>
-            <Button variant="ghost" onPress={() => setDialogOpen(false)}>
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+      <Dialog
+        isOpen={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Fixture dialog"
+        className="max-w-md"
+        footer={(
+          <Button variant="ghost" onPress={() => setDialogOpen(false)}>
+            Close
+          </Button>
+        )}
+      >
+        <p className="text-sm text-on-surface-variant">
+          Elevation and scrim register probe for the bridge spec. Dialog body.
+        </p>
       </Dialog>
     </main>
   );

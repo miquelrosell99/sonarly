@@ -1,6 +1,6 @@
 import type { User } from '../../../types';
 import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/kit/SaveBar.js';
-import { TabNav } from '../../settings/index.js';
+import { Link, useLocation } from 'wouter';
 
 // Overview → people → content sources → content pipeline → metadata →
 // maintenance.
@@ -43,8 +43,29 @@ function AdminChrome({ children }: { children: React.ReactNode }) {
         <h1 className="font-display text-lg font-semibold">Admin panel</h1>
         {controller && <SaveBar controller={controller} />}
       </div>
-      <TabNav items={tabs} className="mb-6 border-b border-outline" />
+      <AdminTabLinks items={tabs} />
       {children}
     </div>
+  );
+}
+
+function AdminTabLinks({ items }: { items: { key: string; label: string }[] }) {
+  const [location] = useLocation();
+  return (
+    <nav className="mb-6 flex flex-wrap gap-2 border-b border-outline" aria-label="Admin sections">
+      {items.map((item) => {
+        const active = location === item.key || location.startsWith(`${item.key}/`);
+        return (
+          <Link
+            key={item.key}
+            href={item.key}
+            aria-current={active ? 'page' : undefined}
+            className={"relative px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary " + (active ? "font-medium text-on-surface after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']" : "text-on-surface-variant hover:text-on-surface")}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

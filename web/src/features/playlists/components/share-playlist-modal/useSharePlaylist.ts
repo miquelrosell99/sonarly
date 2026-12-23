@@ -4,7 +4,7 @@ import type { PlaylistShareEntry, PlaylistVisibility } from '../../../../types';
 import { api } from '../../../../lib/api.js';
 import { useNotification } from '../../../../contexts/NotificationContext.js';
 import type { PlaylistDetail } from '../../../../hooks/usePlaylist.js';
-import { SHARE_TABS, type LookupUser, type ShareTab } from './types.js';
+import {  type LookupUser, type ShareTab } from './types.js';
 
 export function useSharePlaylist(open: boolean, playlist: PlaylistDetail) {
   const queryClient = useQueryClient();
@@ -45,18 +45,6 @@ export function useSharePlaylist(open: boolean, playlist: PlaylistDetail) {
     queryClient.invalidateQueries({ queryKey: ['playlists'] });
   };
 
-  const handleTabListKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const currentIndex = SHARE_TABS.findIndex((tab) => tab.key === activeTab);
-    const nextIndex =
-      e.key === 'ArrowRight'
-        ? (currentIndex + 1) % SHARE_TABS.length
-        : (currentIndex - 1 + SHARE_TABS.length) % SHARE_TABS.length;
-    const nextTab = SHARE_TABS[nextIndex].key;
-    setActiveTab(nextTab);
-    document.getElementById(`share-playlist-tab-${nextTab}`)?.focus();
-  };
 
   const handleTogglePublic = async (next: boolean) => {
     if (busy) return;
@@ -215,7 +203,6 @@ export function useSharePlaylist(open: boolean, playlist: PlaylistDetail) {
     setConfirmRemoveShare,
     confirmRevokeLink,
     setConfirmRevokeLink,
-    handleTabListKeyDown,
     handleTogglePublic,
     handleAddShare,
     handleRoleChange,

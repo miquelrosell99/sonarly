@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { EditableCoverArt } from './EditableCoverArt.js';
 import { CoverArtLightbox } from './CoverArtLightbox.js';
 import { getCommonValue } from './tagValues.js';
@@ -57,9 +57,9 @@ export function CoverArtSection({
           onClose={() => setLightboxOpen(false)}
         />
       )}
-      <ConfirmModal
-        open={confirmDeleteCoverArt}
-        onClose={() => setConfirmDeleteCoverArt(false)}
+      <ConfirmationModal
+        
+        
         title="Remove cover art"
         message="Are you sure you want to remove the cover art? This action cannot be undone."
         confirmLabel="Remove"
@@ -67,8 +67,7 @@ export function CoverArtSection({
         onConfirm={() => {
           setConfirmDeleteCoverArt(false);
           onDeleteCoverArt?.();
-        }}
-      />
+        }} isOpen={confirmDeleteCoverArt} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConfirmDeleteCoverArt(false))(); } }} />
     </div>
   );
 }

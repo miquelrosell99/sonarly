@@ -1,11 +1,5 @@
 import type { PlaylistShareEntry, User } from '../../../../types';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
+import { Select } from '../../../../components/ui/kit/Select.js';
 import { Button } from '../../../../components/ui/kit/Button.js';
 import { Checkbox } from '../../../../components/ui/kit/Checkbox.js';
 import { Icon } from '../../../../components/ui/kit/Icon.js';
@@ -83,21 +77,13 @@ export function MembersPanel({
                 <Avatar user={avatarUser} variant="surface" className="h-8 w-8" />
                 <span className="min-w-0 flex-1 truncate text-sm">{share.username}</span>
                 <Select
-                  value={share.canEdit ? 'edit' : 'view'}
-                  onValueChange={(value) => void onRoleChange(share, value === 'edit')}
-                  disabled={busy}
-                >
-                  <SelectTrigger
-                    aria-label={`Role for ${share.username}`}
-                    className="h-11 w-auto text-sm"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="view">Can view</SelectItem>
-                    <SelectItem value="edit">Can edit</SelectItem>
-                  </SelectContent>
-                </Select>
+              options={[{ value: 'view', label: 'Can view' }, { value: 'edit', label: 'Can edit' }]}
+              selectedKey={share.canEdit ? 'edit' : 'view'}
+              onSelectionChange={(value) => void onRoleChange(share, value === 'edit')}
+              isDisabled={busy}
+              aria-label={`Role for ${share.username}`}
+              className="h-11 w-auto text-sm"
+            />
                 <button
                   type="button"
                   onClick={() => onRemove(share)}
@@ -122,17 +108,12 @@ export function MembersPanel({
               onSelect={onSelectUser}
             />
             <Select
-              value={newRole}
-              onValueChange={(value) => onNewRoleChange(value as 'view' | 'edit')}
-            >
-              <SelectTrigger aria-label="Role for new member" className="h-11 w-auto text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="view">Can view</SelectItem>
-                <SelectItem value="edit">Can edit</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[{ value: 'view', label: 'Can view' }, { value: 'edit', label: 'Can edit' }]}
+              selectedKey={newRole}
+              onSelectionChange={(value) => onNewRoleChange(value as 'view' | 'edit')}
+              aria-label="Role for new member"
+              className="h-11 w-auto text-sm"
+            />
           </div>
           <div className="flex justify-end gap-2">
             <Button

@@ -190,7 +190,7 @@ describe('Album detail header delete (admin)', () => {
 
     await waitFor(() => expect(screen.getAllByText('The Album').length).toBeGreaterThan(0));
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull();
   });
@@ -205,12 +205,12 @@ describe('Album detail header delete (admin)', () => {
 
     await waitFor(() => expect(screen.getAllByText('The Album').length).toBeGreaterThan(0));
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     // ConfirmModal asks first; no DELETE request until confirmed
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete album')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/albums/al-1', { method: 'DELETE' });
 
@@ -230,12 +230,12 @@ describe('Album detail header delete (admin)', () => {
 
     await waitFor(() => expect(screen.getAllByText('The Album').length).toBeGreaterThan(0));
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(mockApi).not.toHaveBeenCalledWith('/albums/al-1', { method: 'DELETE' });
   });
 
@@ -249,7 +249,7 @@ describe('Album detail header delete (admin)', () => {
     expect(screen.getByRole('menu')).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete album')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/albums/al-1', { method: 'DELETE' });
 
@@ -282,7 +282,7 @@ describe('Album detail header delete (admin)', () => {
     ).toBeTruthy();
 
     // Edit and Delete now live in the header "More actions" menu, Edit first.
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     const edit = screen.getByRole('menuitem', { name: 'Edit' });
     const deleteItem = screen.getByRole('menuitem', { name: 'Delete' });

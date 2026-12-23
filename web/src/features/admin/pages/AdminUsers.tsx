@@ -1,6 +1,6 @@
 import { Button } from '../../../components/ui/kit/Button.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Table } from '../../../components/ui/Table.js';
 import { AdminShell } from '../components/AdminShell.js';
 import { StatisticsView } from '../../statistics/index.js';
@@ -55,12 +55,11 @@ export function AdminUsers({ user }: { user: User }) {
           onSave={edit.saveEdit}
         />
 
-        <Modal
-          open={!!stats.statsUser}
-          onClose={() => stats.setStatsUser(null)}
+        <Dialog
+          
+          
           title={stats.statsUser ? `Statistics for ${stats.statsUser.username}` : 'User Statistics'}
-          className="max-w-7xl"
-        >
+          className="max-w-7xl" isOpen={!!stats.statsUser} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => stats.setStatsUser(null))(); } }} >
           <StatisticsView
             data={stats.statsData}
             range={stats.statsRange}
@@ -68,22 +67,21 @@ export function AdminUsers({ user }: { user: User }) {
             isLoading={stats.statsLoading}
             error={stats.statsError}
           />
-        </Modal>
+        </Dialog>
 
         <div className="rounded-item border border-outline">
           <Table columns={columns} rows={users} rowKey={(u) => u.id} empty="No users found." />
         </div>
       </div>
 
-      <ConfirmModal
-        open={remove.userToDelete !== null}
-        onClose={() => remove.setUserToDelete(null)}
+      <ConfirmationModal
+        
+        
         title="Delete user"
         message={`Delete user "${users.find((u) => u.id === remove.userToDelete)?.username ?? ''}"? This cannot be undone.`}
         confirmLabel="Delete"
         danger
-        onConfirm={() => remove.userToDelete && remove.submitRemove(remove.userToDelete)}
-      />
+        onConfirm={() => remove.userToDelete && remove.submitRemove(remove.userToDelete)} isOpen={remove.userToDelete !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => remove.setUserToDelete(null))(); } }} />
     </AdminShell>
   );
 }

@@ -166,10 +166,10 @@ async function runAssertions(page, label: string) {
   //    The backdrop is the overlay element that precedes the content inside
   //    the Radix portal.
   await page.locator('[data-fix="dialog-open"]').click();
-  await page.locator('[data-fix="dialog"]').waitFor();
+  await page.locator('[role="dialog"]').waitFor();
   const dialogShadow = await page
-    .locator('[data-fix="dialog"]')
-    .evaluate((el) => getComputedStyle(el).boxShadow);
+    .locator('[role="dialog"]')
+    .evaluate((el) => getComputedStyle(el.parentElement ?? el).boxShadow);
   expect(dialogShadow, `${label}: dialog shadow present (elevation)`).not.toBe('none');
   const canonicalShadow = await page.evaluate(() => {
     const probe = document.createElement('div');
@@ -181,7 +181,7 @@ async function runAssertions(page, label: string) {
   });
   expect(dialogShadow, `${label}: dialog rides shadow-modal (M3 elevation level 3 token)`).toBe(canonicalShadow);
   expect(dialogShadow).toContain('0px 4px 8px 3px');
-  const backdropEl = await page.$('[data-fix="dialog"] >> xpath=preceding-sibling::*[1]');
+  const backdropEl = await page.$('.kit-dialog-backdrop');
   expect(backdropEl, `${label}: dialog backdrop renders`).toBeTruthy();
   const backdrop = await backdropEl!.evaluate((el) => getComputedStyle(el).backgroundColor);
   const backdropChannels = await toRgb(page, backdrop);

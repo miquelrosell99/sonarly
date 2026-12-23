@@ -3,7 +3,7 @@ import { useParams, useLocation } from 'wouter';
 import type { Album as AlbumSummary, Song as SharedSong, User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { cn } from '../../../lib/cn.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { CoverArt } from '../../entities/CoverArt.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
@@ -11,7 +11,7 @@ import { PlayButton } from '../../player/PlayButton.js';
 import { EntityActionsMenu } from '../../entities/EntityActionsMenu.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { useSongsContextMenu } from '../../../hooks/useSongsContextMenu.js';
 import { useAlbumContextMenu } from '../../../hooks/useAlbumContextMenu.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
@@ -40,7 +40,7 @@ function SongContextMenu({
   const { sections, deleteConfirm } = useSongsContextMenu(songs as SharedSong[], onEdit, isAdmin);
   return (
     <>
-      <ItemContextMenu sections={sections}>{children}</ItemContextMenu>
+      <ContextMenu sections={sections}>{children}</ContextMenu>
       {deleteConfirm}
     </>
   );
@@ -58,7 +58,7 @@ function AlbumHeaderContextMenu({
   children: ReactNode;
 }) {
   const sections = useAlbumContextMenu(album, { isAdmin, onDelete });
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 function formatReleaseType(value: string): string {
@@ -331,7 +331,7 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
             </PlayButton>
             <EntityActionsMenu
               sections={[
-                { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setAlbumEditing(detail.album) }] },
+                { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onAction: () => setAlbumEditing(detail.album) }] },
                 ...albumMenuSections,
               ]}
             />
@@ -425,15 +425,14 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
       />
 
       {detail && (
-        <ConfirmModal
-          open={deleteOpen}
-          onClose={() => setDeleteOpen(false)}
+        <ConfirmationModal
+          
+          
           title="Delete album"
           message={`Delete "${detail.album.name}"? This cannot be undone.`}
           confirmLabel={albumMutation.isPending ? 'Deleting…' : 'Delete'}
           danger
-          onConfirm={() => void handleHeaderDelete()}
-        />
+          onConfirm={() => void handleHeaderDelete()} isOpen={deleteOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setDeleteOpen(false))(); } }} />
       )}
 
       {syncEditing && (

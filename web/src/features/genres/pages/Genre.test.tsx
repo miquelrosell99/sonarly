@@ -170,7 +170,7 @@ describe('Genre', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     // ConfirmModal asks first; no DELETE request until confirmed
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete genre')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/genres/g1', { method: 'DELETE' });
 
@@ -195,9 +195,9 @@ describe('Genre', () => {
 
     fireEvent.contextMenu(screen.getByRole('heading', { name: 'Rock' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(mockApi).not.toHaveBeenCalledWith('/genres/g1', { method: 'DELETE' });
   });
 });

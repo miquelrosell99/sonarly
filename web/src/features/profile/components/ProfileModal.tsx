@@ -1,5 +1,5 @@
 import type { User } from '../../../types';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { ProfileForm } from './ProfileForm.js';
 
 interface ProfileModalProps {
@@ -10,8 +10,8 @@ interface ProfileModalProps {
 
 export function ProfileModal({ user, onUserChange, onClose }: ProfileModalProps) {
   return (
-    <Modal open onClose={onClose} title="Profile" className="max-w-md">
+    <Dialog   title="Profile" className="max-w-md" isOpen={true} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <ProfileForm user={user} onUserChange={onUserChange} />
-    </Modal>
+    </Dialog>
   );
 }

@@ -6,7 +6,7 @@ import { ArtistImage } from '../../entities/ArtistImage.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
 import { useArtistContextMenu } from '../../../hooks/useArtistContextMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
@@ -22,7 +22,7 @@ function ArtistContextMenu({
   children: ReactNode;
 }) {
   const sections = useArtistContextMenu(artist, onEdit);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function Artists() {

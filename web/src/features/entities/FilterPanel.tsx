@@ -2,13 +2,7 @@ import { useFilterParams } from '../../hooks/useFilterParams.js';
 import { cn } from '../../lib/cn.js';
 import { Checkbox } from '../../components/ui/kit/Checkbox.js';
 import { Input } from '../../components/ui/kit/Input.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../components/ui/select.js';
+import { Select } from '../../components/ui/kit/Select.js';
 
 export type FilterType = 'text' | 'number' | 'select' | 'boolean';
 
@@ -63,24 +57,14 @@ export function FilterPanel({ filters, className }: FilterPanelProps) {
                 />
               )}
               {filter.type === 'select' && (
-                /* Radix Select items can't carry an empty value, so "All"
-                   rides the '__all' sentinel and maps back to null. */
                 <Select
-                  value={value || '__all'}
-                  onValueChange={(next) => set(filter.key, next === '__all' ? null : next)}
-                >
-                  <SelectTrigger id={`filter-${filter.key}`} aria-label={filter.label}>
-                    <SelectValue placeholder="All" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__all">All</SelectItem>
-                    {filter.options?.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              options={[{ value: '__all', label: 'All' }, ...(filter.options ?? []).map((option) => ({ value: option.value, label: option.label }))]}
+              selectedKey={value || '__all'}
+              onSelectionChange={(next) => set(filter.key, next === '__all' ? null : next)}
+              id={`filter-${filter.key}`}
+              aria-label={filter.label}
+              placeholder="All"
+            />
               )}
               {filter.type === 'boolean' && (
                 <Checkbox

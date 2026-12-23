@@ -5,10 +5,11 @@ import type { Album, User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
-import { Modal } from '../../../components/ui/Modal.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
-import { ItemContextMenu, type ContextMenuSection } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
+import type { MenuActionSection } from '../../../components/ui/kit/Menu.js';
 import { PlayButton } from '../../player/PlayButton.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { usePlayShuffleMenuSections } from '../../../hooks/usePlayShuffleMenuSections.js';
@@ -37,18 +38,18 @@ function GenreHeaderContextMenu({
   children: ReactNode;
 }) {
   const playSections = usePlayShuffleMenuSections(tracks);
-  const sections: ContextMenuSection[] = isAdmin
+  const sections: MenuActionSection[] = isAdmin
     ? [
         ...playSections,
         {
           items: [
-            { id: 'rename', label: 'Rename', icon: 'pencil', onClick: onRename },
-            { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onClick: onDelete },
+            { id: 'rename', label: 'Rename', icon: 'pencil', onAction: onRename },
+            { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onAction: onDelete },
           ],
         },
       ]
     : playSections;
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 function RenameGenreModal({
@@ -81,9 +82,9 @@ function RenameGenreModal({
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
+    <Dialog
+      
+      
       title="Rename genre"
       className="max-w-md"
       footer={
@@ -95,8 +96,7 @@ function RenameGenreModal({
             {saving ? 'Saving…' : 'Save'}
           </Button>
         </div>
-      }
-    >
+      } isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <Input
         aria-label="Genre name"
         variant="boxed"
@@ -106,7 +106,7 @@ function RenameGenreModal({
           if (e.key === 'Enter') void submit();
         }}
       />
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -232,15 +232,14 @@ export function Genre({ user, underlay }: { user: User | null; underlay?: Underl
         />
       )}
       {genreEntry && (
-        <ConfirmModal
-          open={deleteOpen}
-          onClose={() => setDeleteOpen(false)}
+        <ConfirmationModal
+          
+          
           title="Delete genre"
           message={`Delete genre "${genre}"? This cannot be undone.`}
           confirmLabel={deleting ? 'Deleting…' : 'Delete'}
           danger
-          onConfirm={() => void handleDelete()}
-        />
+          onConfirm={() => void handleDelete()} isOpen={deleteOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setDeleteOpen(false))(); } }} />
       )}
     </EntityDetail>
   );

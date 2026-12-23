@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../../lib/cn.js';
 import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { Input } from '../../../components/ui/kit/Input.js';
+import { Popover } from '../../../components/ui/kit/Popover.js';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
 import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types/index.js';
 import type { AutoDjExcludeWindow, AutoDjMode } from '../../../types/index.js';
@@ -30,27 +30,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-function computePosition(trigger: HTMLElement, panel: HTMLElement) {
-  const triggerRect = trigger.getBoundingClientRect();
-  const panelRect = panel.getBoundingClientRect();
-  const margin = 8;
-  const maxLeft = window.innerWidth - panelRect.width - margin;
-  const left = clamp(triggerRect.right - panelRect.width, margin, maxLeft);
-  const top = clamp(
-    triggerRect.top - panelRect.height - margin,
-    margin,
-    window.innerHeight - panelRect.height - margin,
-  );
-  return { top, left };
-}
-
-// Compact Auto-DJ tuning panel (the Spotify-DJ bar): mode, discovery dial,
-// exclude window, prefer-favorites, and batch size. Every control writes
-// through useUpdatePreferences immediately; the discovery slider debounces
-// like the Settings page so a drag commits once.
 export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopoverProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState<React.CSSProperties>({});
   const { data: preferences } = usePreferences();
   const updatePreferences = useUpdatePreferences();
 
@@ -71,41 +51,6 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
       if (discoveryTimerRef.current) clearTimeout(discoveryTimerRef.current);
     };
   }, []);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const anchor = anchorRef.current;
-    const panel = panelRef.current;
-    if (!anchor || !panel) return;
-    setStyle(computePosition(anchor, panel));
-  }, [open, anchorRef]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const handleMouse = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (anchorRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      onClose();
-    };
-    const handleResize = () => {
-      const anchor = anchorRef.current;
-      const panel = panelRef.current;
-      if (anchor && panel) setStyle(computePosition(anchor, panel));
-    };
-    document.addEventListener('keydown', handleKey);
-    document.addEventListener('mousedown', handleMouse);
-    window.addEventListener('resize', handleResize);
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.removeEventListener('mousedown', handleMouse);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [open, onClose, anchorRef]);
-
-  if (!open) return null;
 
   const discoveryLabel =
     discoveryInput <= 33 ? 'Familiar' : discoveryInput >= 67 ? 'Adventurous' : 'Balanced';
@@ -129,13 +74,17 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
     if (clamped !== batchSize) updatePreferences.mutate({ autoDjBatchSize: clamped });
   };
 
-  return createPortal(
-    <div
-      ref={panelRef}
-      role="dialog"
+  return (
+    <Popover
+      isOpen={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      triggerRef={anchorRef}
+      placement="top end"
+      offset={8}
       aria-label="Auto DJ settings"
-      style={style}
-      className="fixed z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-popover bg-surface shadow-popover"
+      className="flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-popover bg-popover text-popover-foreground shadow-popover"
     >
       <div className="flex items-center justify-between border-b border-outline px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface">
@@ -214,7 +163,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
                   onClick={() => updatePreferences.mutate({ autoDjExcludeWindow: window })}
                   aria-pressed={selected}
                   className={cn(
-                    'min-h-12 flex-1 px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-12',
+                    'inline-flex min-h-12 flex-1 items-center justify-center px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     selected
                       ? 'bg-surface-container-high font-medium text-primary'
                       : 'bg-surface text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
@@ -251,7 +200,6 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
           <p className="mt-1 text-3xs text-on-surface-variant">How many tracks each refill adds.</p>
         </div>
       </div>
-    </div>,
-    document.body,
+    </Popover>
   );
 }

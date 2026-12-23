@@ -4,7 +4,7 @@ import { Router } from 'wouter';
 import { AdminMedia } from './AdminMedia.js';
 import { AdminRefreshProvider } from '../contexts/AdminRefreshContext.js';
 import { NotificationProvider } from '../../../contexts/NotificationContext.js';
-import { renderWithQueryClient, selectRadixOption } from '../../../lib/testing.js';
+import { renderWithQueryClient, selectKitOption } from '../../../lib/testing.js';
 import { api } from '../../../lib/api.js';
 
 vi.mock('../../../lib/api.js', () => ({
@@ -74,7 +74,7 @@ describe('AdminMedia', () => {
       expect(screen.getByLabelText('Default duplicate strategy')).toBeTruthy();
     });
 
-    selectRadixOption(screen.getByLabelText('Review folder cleanup'), '90 days');
+    selectKitOption(screen.getByLabelText('Review folder cleanup'), '90 days');
 
     // Staged, not saved yet.
     expect(apiMock).not.toHaveBeenCalledWith(
@@ -102,7 +102,7 @@ describe('AdminMedia', () => {
       expect(screen.getByLabelText('Default duplicate strategy')).toBeTruthy();
     });
 
-    selectRadixOption(screen.getByLabelText('Review folder cleanup'), '60 days');
+    selectKitOption(screen.getByLabelText('Review folder cleanup'), '60 days');
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));

@@ -3,7 +3,7 @@ import { useParams } from 'wouter';
 import type { Album } from '../../../types';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { PlayButton } from '../../player/PlayButton.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { usePlayShuffleMenuSections } from '../../../hooks/usePlayShuffleMenuSections.js';
@@ -25,7 +25,7 @@ function YearHeaderContextMenu({
   children: ReactNode;
 }) {
   const sections = usePlayShuffleMenuSections(tracks);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function Year() {

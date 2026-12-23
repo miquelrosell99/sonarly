@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Library } from '../../types';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
+import { Popover } from '../../components/ui/kit/Popover.js';
 
 interface LibrarySelectorProps {
   libraries: Library[];
@@ -13,59 +14,13 @@ interface LibrarySelectorProps {
 
 export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error }: LibrarySelectorProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handle = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('mousedown', handle);
-    document.addEventListener('keydown', handleKey);
-    // Keyboard support: land focus on the selected option (or the first)
-    // when the listbox opens — Escape returns it to the trigger above.
-    const options = Array.from(
-      ref.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [],
-    );
-    const selectedOption =
-      options.find((el) => el.getAttribute('aria-selected') === 'true') ?? options[0];
-    selectedOption?.focus();
-    return () => {
-      document.removeEventListener('mousedown', handle);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [open]);
-
-  // Arrow navigation between the option buttons while the listbox has focus.
-  const handleListboxKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const options = Array.from(
-      ref.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [],
-    );
-    if (options.length === 0) return;
-    const current = options.indexOf(document.activeElement as HTMLElement);
-    const next =
-      e.key === 'ArrowDown'
-        ? (current + 1) % options.length
-        : (current - 1 + options.length) % options.length;
-    options[next].focus();
-  };
 
   const selected = libraries.find((l) => l.id === selectedLibraryId);
   const label = selected?.name ?? 'All libraries';
 
   return (
-    <div ref={ref} className="relative">
+    <div className="relative">
       <button
         ref={triggerRef}
         type="button"
@@ -73,7 +28,6 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Library: ${label}`}
-        title={label}
         className="flex min-h-12 w-full items-center gap-2 rounded-input border border-outline bg-surface px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:border-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Icon name="music-box-multiple" size={18} className="shrink-0 text-on-surface-variant" />
@@ -85,12 +39,16 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
         />
       </button>
 
-      {open && (
-        <div
-          role="listbox"
-          onKeyDown={handleListboxKeyDown}
-          className="absolute left-0 top-full z-40 mt-2 w-full rounded-popover bg-surface p-1 shadow-popover"
-        >
+      <Popover
+        isOpen={open}
+        onOpenChange={setOpen}
+        triggerRef={triggerRef}
+        placement="bottom start"
+        offset={4}
+        aria-label="Library selector"
+        className="w-[var(--trigger-width)] rounded-popover bg-popover text-popover-foreground shadow-popover"
+      >
+        <div role="listbox" aria-label="Libraries" className="p-1">
           <button
             type="button"
             role="option"
@@ -142,7 +100,7 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
             )
           )}
         </div>
-      )}
+      </Popover>
     </div>
   );
 }

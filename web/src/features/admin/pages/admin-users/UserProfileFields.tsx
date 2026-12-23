@@ -1,11 +1,5 @@
 import { Input } from '../../../../components/ui/kit/Input.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
+import { Select } from '../../../../components/ui/kit/Select.js';
 import type { User } from '../../../../types';
 import { TRANSCODE_FORMATS, type UserRole } from './userForms.js';
 
@@ -62,15 +56,14 @@ export function RoleSelectField({ id, value, disabled, onChange }: { id: string;
   return (
     <div className={fieldClass}>
       <label htmlFor={id} className={labelClass}>Role</label>
-      <Select value={value} onValueChange={(v) => onChange(v as UserRole)} disabled={disabled}>
-        <SelectTrigger id={id} className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="user">User</SelectItem>
-          <SelectItem value="administrator">Administrator</SelectItem>
-        </SelectContent>
-      </Select>
+      <Select
+              options={[{ value: 'user', label: 'User' }, { value: 'administrator', label: 'Administrator' }]}
+              selectedKey={value}
+              onSelectionChange={(v) => onChange(v as UserRole)}
+              isDisabled={disabled}
+              id={id}
+              className="w-full"
+            />
     </div>
   );
 }
@@ -80,25 +73,19 @@ export function UserTranscodingFields({ idPrefix, disabled, transcodeFormat, max
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className={fieldClass}>
         <label htmlFor={`${idPrefix}-format`} className={labelClass}>Transcode format</label>
-        {/* Radix Select items can't carry an empty value, so "Original
+        {/* "__original" sentinel maps to empty format, so "Original
            format" rides the '__original' sentinel and maps to ''. */}
         <Select
-          value={transcodeFormat || '__original'}
-          disabled={disabled}
-          onValueChange={(value) => onChange({ transcodeFormat: (value === '__original' ? '' : value) as User['transcodeFormat'] | '' })}
-        >
-          <SelectTrigger id={`${idPrefix}-format`} aria-label="Transcode format" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__original">Original format</SelectItem>
-            {TRANSCODE_FORMATS.map((f) => (
-              <SelectItem key={f} value={f}>
-                {f.toUpperCase()}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              options={[{ value: '__original', label: 'Original format' }, ...(TRANSCODE_FORMATS.map((f) => (
+              ({ value: f, label: (f.toUpperCase()) })
+            )))]}
+              selectedKey={transcodeFormat || '__original'}
+              onSelectionChange={(value) => onChange({ transcodeFormat: (value === '__original' ? '' : value) as User['transcodeFormat'] | '' })}
+              isDisabled={disabled}
+              id={`${idPrefix}-format`}
+              aria-label="Transcode format"
+              className="w-full"
+            />
       </div>
       <div className={fieldClass}>
         <label htmlFor={`${idPrefix}-bitrate`} className={labelClass}>Max bitrate</label>

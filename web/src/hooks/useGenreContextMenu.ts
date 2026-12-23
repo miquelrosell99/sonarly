@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { Song } from '../types';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
 import { api } from '../lib/api.js';
 import { downloadSongs } from '../lib/download.js';
 import { getShareToken } from '../lib/shareToken.js';
@@ -9,7 +9,7 @@ import { usePlayActions } from './usePlayActions.js';
 
 type LoadingId = 'play' | 'play-next' | 'add-to-queue' | 'download' | null;
 
-export function useGenreContextMenu(genre: string, tracks?: Song[]): ContextMenuSection[] {
+export function useGenreContextMenu(genre: string, tracks?: Song[]): MenuActionSection[] {
   const { playSongs, playNext, addToQueue } = usePlayActions();
   const { notify } = useNotification();
   const [loadingId, setLoadingId] = useState<LoadingId>(null);
@@ -53,13 +53,13 @@ export function useGenreContextMenu(genre: string, tracks?: Song[]): ContextMenu
     await withTracks('download', (songs) => downloadSongs(songs.map((song) => song.id)));
   }, [withTracks]);
 
-  const sections: ContextMenuSection[] = [
+  const sections: MenuActionSection[] = [
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'play', disabled, loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', isDisabled: disabled, isPending: loadingId === 'play', onAction: handlePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', isDisabled: disabled, isPending: loadingId === 'play-next', onAction: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', isDisabled: disabled, isPending: loadingId === 'add-to-queue', onAction: handleAddToQueue },
       ],
     },
   ];
@@ -71,9 +71,9 @@ export function useGenreContextMenu(genre: string, tracks?: Song[]): ContextMenu
           id: 'download',
           label: 'Download',
           icon: 'download',
-          disabled,
-          loading: loadingId === 'download',
-          onClick: handleDownload,
+          isDisabled: disabled,
+          isPending: loadingId === 'download',
+          onAction: handleDownload,
         },
       ],
     });

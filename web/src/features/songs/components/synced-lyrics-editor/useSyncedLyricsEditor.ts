@@ -3,7 +3,6 @@ import type { LrcLibMatch, LrcLibSearchResult, SyncedLyricLine } from '../../../
 import { api } from '../../../../lib/api.js';
 import { normalizeSyncedLyrics, serializeLrcLines } from '../../../../lib/syncedLyrics.js';
 import {
-  FOCUSABLE_SELECTOR,
   PX_PER_SECOND,
   WHEEL_STEP_SECONDS,
   prefersReducedMotion,
@@ -41,20 +40,16 @@ export function useSyncedLyricsEditor({ songId, title, artistName, duration, onC
   const [pendingMatch, setPendingMatch] = useState<LrcLibMatch | null>(null);
 
   const audioRef = useRef<HTMLAudioElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const nextIdRef = useRef(1);
   const suppressClickRef = useRef(false);
 
   // Mirrors for handlers registered once (wheel, keyboard, pointer drags).
   const linesRef = useRef(lines);
   const currentTimeRef = useRef(currentTime);
-  const modalOpenRef = useRef(false);
   linesRef.current = lines;
   currentTimeRef.current = currentTime;
-  modalOpenRef.current = editId !== null || pendingMatch !== null;
 
   const effectiveDuration = duration || audioDuration || 0;
   const effectiveDurationRef = useRef(effectiveDuration);
@@ -128,50 +123,6 @@ export function useSyncedLyricsEditor({ songId, title, artistName, duration, onC
   };
   const seekRef = useRef(seek);
   seekRef.current = seek;
-
-  // Focus trap + Escape, cribbed from components/ui/Modal. Suspended while a
-  // nested modal (line editor, LRCLIB confirm) is open.
-  useEffect(() => {
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    const dialog = dialogRef.current;
-    if (dialog) {
-      const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-      (firstFocusable ?? dialog).focus();
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (modalOpenRef.current) return;
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const currentDialog = dialogRef.current;
-      if (!currentDialog) return;
-      const focusable = Array.from(currentDialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusable.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !currentDialog.contains(active)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (active === last || !currentDialog.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      restoreFocusRef.current?.focus?.();
-      restoreFocusRef.current = null;
-    };
-  }, [onClose]);
 
   // Wheel-to-seek on the waveform (non-passive so we can preventDefault).
   useEffect(() => {
@@ -442,7 +393,7 @@ export function useSyncedLyricsEditor({ songId, title, artistName, duration, onC
     // derived render values
     centerY, editLine, visibleLines,
     // refs
-    audioRef, dialogRef, areaRef, canvasRef,
+    audioRef, areaRef, canvasRef,
     // actions
     setEditText, fetchFromLrcLib, togglePlay, addLineAtCenter, handleSave,
     handleAreaPointerDown, handleAreaKeyDown, handlePillPointerDown,

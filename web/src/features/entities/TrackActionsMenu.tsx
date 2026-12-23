@@ -1,42 +1,28 @@
 import { useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Menu, MenuItem, MenuTrigger, MenuPopover, MenuSeparator, SubmenuTrigger } from '../../components/ui/kit/Menu.js';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
 import { usePlayer, type PlayerSong } from '../../stores/playerStore.js';
 import { useNotification } from '../../contexts/NotificationContext.js';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.js';
 import { formatDateShortMonth } from '../../lib/formatDate.js';
 
 interface TrackActionsMenuProps {
   song: PlayerSong | null;
 }
 
-interface MenuItem {
+interface ActionEntry {
   id: string;
   label: string;
-  icon: string;
-  active?: boolean;
-  onSelect: () => void;
+  icon: IconName;
+  isActive?: boolean;
+  onAction: () => void;
 }
 
 const SLEEP_MINUTE_OPTIONS = [5, 10, 15, 30, 45, 60];
 
-// "More actions" popover for the currently playing track in the player bar:
-// track navigation and save-queue live here, and the sleep timer is a
-// catalog submenu (the bar is too scarce on icon slots for a dedicated
-// timer button). While a timer runs, the trigger swaps to a timer icon so
-// the state stays visible without spending an extra slot. Composed on the
-// normalized catalog dropdown-menu (migration 2026-10-19, retiring
-// usePopoverMenu).
 export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
@@ -63,89 +49,92 @@ export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
     }
   };
 
-  const navigationItems: MenuItem[] = !song
+  const navigationItems: ActionEntry[] = !song
     ? []
     : [
         ...(song.albumId
-          ? [{ id: 'album', label: 'Go to album', icon: 'album', onSelect: () => setLocation(`/albums/${song.albumId}`) }]
+          ? [{ id: 'album', label: 'Go to album', icon: 'album' as IconName, onAction: () => setLocation(`/albums/${song.albumId}`) }]
           : []),
         ...(song.artistEntries && song.artistEntries.length > 0
           ? song.artistEntries.map((artist) => ({
               id: `artist-${artist.id}`,
               label: `Go to ${artist.name}`,
-              icon: 'account-music',
-              onSelect: () => setLocation(`/artists/${artist.id}`),
+              icon: 'account-music' as IconName,
+              onAction: () => setLocation(`/artists/${artist.id}`),
             }))
           : song.artistId
-            ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music', onSelect: () => setLocation(`/artists/${song.artistId}`) }]
+            ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music' as IconName, onAction: () => setLocation(`/artists/${song.artistId}`) }]
             : []),
       ];
 
-  const mainItems: MenuItem[] = [
+  const mainItems: ActionEntry[] = [
     ...navigationItems,
-    { id: 'save-queue', label: 'Save queue as playlist', icon: 'playlist-plus', onSelect: () => { void saveQueueAsPlaylist(); } },
+    { id: 'save-queue', label: 'Save queue as playlist', icon: 'playlist-plus', onAction: () => { void saveQueueAsPlaylist(); } },
   ];
 
-  const timerItems: MenuItem[] = [
-    { id: 'off', label: 'Off', icon: 'close', active: sleepTimer.mode === 'off', onSelect: clearSleepTimer },
-    ...SLEEP_MINUTE_OPTIONS.map((minutes): MenuItem => ({
+  const timerItems: ActionEntry[] = [
+    { id: 'off', label: 'Off', icon: 'close', isActive: sleepTimer.mode === 'off', onAction: clearSleepTimer },
+    ...SLEEP_MINUTE_OPTIONS.map((minutes): ActionEntry => ({
       id: `${minutes}`,
       label: `${minutes} minutes`,
       icon: 'timer-outline',
-      onSelect: () => setSleepTimer(minutes),
+      onAction: () => setSleepTimer(minutes),
     })),
     {
       id: 'endOfTrack',
       label: 'End of track',
       icon: 'timer-sand',
-      active: sleepTimer.mode === 'endOfTrack',
-      onSelect: () => setSleepTimer('endOfTrack'),
+      isActive: sleepTimer.mode === 'endOfTrack',
+      onAction: () => setSleepTimer('endOfTrack'),
     },
   ];
 
+  const label = timerActive ? 'More actions (sleep timer active)' : 'More actions';
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={timerActive ? 'More actions (sleep timer active)' : 'More actions'}
-          title={timerActive ? 'More actions (sleep timer active)' : 'More actions'}
-          disabled={!song}
-          className={cn(
-            '-m-1 inline-flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40',
-            timerActive ? 'text-primary' : 'text-on-surface-variant',
-          )}
-        >
-          <Icon name={timerActive ? 'timer-outline' : 'dots-horizontal'} size={18} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" aria-label="Track actions">
-        {mainItems.map((item) => (
-          <DropdownMenuItem key={item.id} onSelect={item.onSelect}>
-            <Icon name={item.icon as IconName} size={18} className="text-on-surface-variant" />
-            {item.label}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <Icon name="timer-outline" size={18} className="text-on-surface-variant" />
-            Sleep timer
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent aria-label="Sleep timer">
-            {timerItems.map((item) => (
-              <DropdownMenuItem
-                key={item.id}
-                onSelect={item.onSelect}
-                className={cn(item.active && 'text-primary')}
-              >
-                <Icon name={item.icon as IconName} size={18} className={cn('text-on-surface-variant', item.active && 'text-primary')} />
-                {item.label}
-                {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <MenuTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={label}
+        isDisabled={!song}
+        className={cn('h-10 w-10 rounded-full', timerActive ? 'text-primary' : 'text-on-surface-variant')}
+      >
+        <Icon name={timerActive ? 'timer-outline' : 'dots-horizontal'} size={18} />
+      </Button>
+      <MenuPopover placement="top end" aria-label="Track actions" className="w-56">
+        <Menu aria-label="Track actions">
+          {mainItems.map((item) => (
+            <MenuItem key={item.id} id={item.id} onAction={item.onAction}>
+              <Icon name={item.icon} size={18} className="text-on-surface-variant" />
+              {item.label}
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+          <SubmenuTrigger>
+            <MenuItem id="sleep-timer" textValue="Sleep timer">
+              <Icon name="timer-outline" size={18} className="text-on-surface-variant" />
+              Sleep timer
+            </MenuItem>
+            <MenuPopover placement="right top" aria-label="Sleep timer" className="w-48">
+              <Menu aria-label="Sleep timer">
+                {timerItems.map((item) => (
+                  <MenuItem
+                    key={item.id}
+                    id={item.id}
+                    onAction={item.onAction}
+                    className={cn(item.isActive && 'text-primary')}
+                  >
+                    <Icon name={item.icon} size={18} className={cn('text-on-surface-variant', item.isActive && 'text-primary')} />
+                    {item.label}
+                    {item.isActive && <Icon name="check" size={16} className="ml-auto text-primary" />}
+                  </MenuItem>
+                ))}
+              </Menu>
+            </MenuPopover>
+          </SubmenuTrigger>
+        </Menu>
+      </MenuPopover>
+    </MenuTrigger>
   );
 }

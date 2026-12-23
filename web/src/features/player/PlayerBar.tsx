@@ -4,7 +4,7 @@ import type { AutoDjMode, User } from '../../types';
 import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 import { CoverArt } from '../../features/entities/CoverArt.js';
 import { FavoriteButton, StarRating } from '../../features/entities/ActionButtons.js';
-import { ItemContextMenu } from '../../features/entities/ItemContextMenu.js';
+import { ContextMenu } from '../../components/ui/kit/ContextMenu.js';
 import { ControlButton, PlayPauseButton, Slider } from './PlayerControls.js';
 import { ExplicitTitle } from '../../features/entities/ExplicitTitle.js';
 import { TrackActionsMenu } from '../../features/entities/TrackActionsMenu.js';
@@ -321,15 +321,15 @@ export function PlayerBar({ user }: PlayerBarProps) {
                 onRate={hasTrack ? handleRate : () => {}}
               />
             </fieldset>
-            <ItemContextMenu
+            <ContextMenu
               sections={[
                 {
                   items: djModeItems.map((mode) => ({
                     id: mode.id,
                     label: mode.label,
                     icon: mode.icon,
-                    active: autoDjMode === mode.id,
-                    onClick: () => updatePreferences.mutate({ autoDjMode: mode.id }),
+                    isActive: autoDjMode === mode.id,
+                    onAction: () => updatePreferences.mutate({ autoDjMode: mode.id }),
                   })),
                 },
                 {
@@ -338,13 +338,13 @@ export function PlayerBar({ user }: PlayerBarProps) {
                       id: 'tune',
                       label: 'Tune Auto DJ…',
                       icon: 'cog',
-                      onClick: () => setAutoDjTuneOpen(true),
+                      onAction: () => setAutoDjTuneOpen(true),
                     },
                   ],
                 },
               ]}
-              anchorToTrigger
-              placement="top-end"
+              
+              placement="top end"
             >
               <ControlButton
                 ref={autoDjAnchorRef}
@@ -354,7 +354,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
               >
                 <Icon name="record-player" size={18} />
               </ControlButton>
-            </ItemContextMenu>
+            </ContextMenu>
             <AutoDjTunePopover
               anchorRef={autoDjAnchorRef}
               open={autoDjTuneOpen}

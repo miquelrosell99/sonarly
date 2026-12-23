@@ -10,7 +10,7 @@ import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
 import { useAlbumContextMenu } from '../../../hooks/useAlbumContextMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useLibraryStore, buildLibraryQuery } from '../../../stores/libraryStore.js';
@@ -50,9 +50,9 @@ function AlbumContextMenu({
 }) {
   const sections = useAlbumContextMenu(album);
   return (
-    <ItemContextMenu sections={[...sections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit }] }]}>
+    <ContextMenu sections={[...sections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onAction: onEdit }] }]}>
       {children}
-    </ItemContextMenu>
+    </ContextMenu>
   );
 }
 

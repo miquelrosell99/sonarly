@@ -1,10 +1,9 @@
-import { createPortal } from 'react-dom';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
 import { Input } from '../../../components/ui/kit/Input.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { PageState } from '../../shell/PageState.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { cn } from '../../../lib/cn.js';
 import { useSyncedLyricsEditor, type SyncedLyricsEditorProps } from './synced-lyrics-editor/useSyncedLyricsEditor.js';
 import { formatTime, PX_PER_SECOND } from './synced-lyrics-editor/model.js';
@@ -17,61 +16,69 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
     loading, loadError, saving, actionError, isPlaying, currentTime,
     peaksLoading, draggingId, editId, editText, fetching, pendingMatch,
     effectiveDuration, editLine, visibleLines, centerY,
-    audioRef, dialogRef, areaRef, canvasRef,
+    audioRef, areaRef, canvasRef,
     setEditText, fetchFromLrcLib, togglePlay, addLineAtCenter, handleSave,
     handleAreaPointerDown, handleAreaKeyDown, handlePillPointerDown,
     handlePillClick, handlePillKeyDown, closeEdit, saveEdit, deleteEdit,
     setPendingMatch,
   } = editor;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex bg-black/70 sm:items-center sm:justify-center sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <audio ref={audioRef} preload="metadata" src={`/rest/stream.view?id=${songId}`} className="hidden" />
-
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="synced-lyrics-title"
-        className="flex h-full w-full flex-col overflow-hidden bg-surface shadow-modal outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-dialog"
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-outline px-4 py-4 sm:px-6">
-          <div className="min-w-0">
-            <h2 id="synced-lyrics-title" className="font-display text-lg font-semibold">Synced Lyrics</h2>
-            <p className="truncate text-sm text-on-surface-variant">{title}{artistName ? ` • ${artistName}` : ''}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={fetchFromLrcLib}
-              disabled={fetching}
-              aria-label="Fetch lyrics from LRCLIB"
-              title="Fetch lyrics from LRCLIB"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-            >
-              <Icon
-                name={fetching ? 'loading' : 'cloud-download-outline'}
-                size={20}
-                className={fetching ? 'animate-spin motion-reduce:animate-none' : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Icon name="close" size={20} />
-            </button>
-          </div>
+  return (
+    <>
+      <Dialog
+        isOpen
+        onOpenChange={(next) => { if (!next) onClose(); }}
+        title={
+          <span>
+            <span className="block">Synced Lyrics</span>
+            <span className="block text-sm font-normal text-on-surface-variant">
+              {title}{artistName ? ` • ${artistName}` : ''}
+            </span>
+          </span>
+        }
+        headerActions={
+          <button
+            type="button"
+            onClick={fetchFromLrcLib}
+            disabled={fetching}
+            aria-label="Fetch lyrics from LRCLIB"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-50"
+          >
+            <Icon
+              name={fetching ? 'loading' : 'cloud-download-outline'}
+              size={20}
+              className={fetching ? 'animate-spin motion-reduce:animate-none' : undefined}
+            />
+          </button>
+        }
+        className="max-w-3xl"
+        footerClassName="border-t-0 p-0"
+        footer={(
+          <div>
+{/* Transport + insert, thumb-reachable at the bottom */}
+        <div className="flex items-center gap-3 border-t border-outline px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            <Icon name={isPlaying ? 'pause' : 'play'} size={22} />
+          </button>
+          <Button onPress={addLineAtCenter} className="flex-1 justify-center gap-2 py-3">
+            <Icon name="plus" size={18} />
+            Add line at current position
+          </Button>
         </div>
 
+          <div className="flex items-center justify-end gap-2 border-t border-outline px-4 py-4 sm:px-6">
+            <Button variant="ghost" onPress={onClose} isDisabled={saving}>Cancel</Button>
+            <Button onPress={handleSave} isPending={saving}>Save</Button>
+          </div>
+          </div>
+        )}
+      >
+        <audio ref={audioRef} preload="metadata" src={`/rest/stream.view?id=${songId}`} className="hidden" />
         <PageState loading={loading} error={loadError} className="flex-1 justify-center">
           <div className="flex min-h-0 flex-1 flex-col">
             {/* Waveform viewport: tape scrolls under the pinned center line */}
@@ -162,33 +169,13 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
               </p>
             )}
 
-            {/* Transport + insert, thumb-reachable at the bottom */}
-            <div className="flex items-center gap-3 border-t border-outline px-4 py-3 sm:px-6">
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-              >
-                <Icon name={isPlaying ? 'pause' : 'play'} size={22} />
-              </button>
-              <Button onPress={addLineAtCenter} className="flex-1 justify-center gap-2 py-3">
-                <Icon name="plus" size={18} />
-                Add line at current position
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 border-t border-outline px-4 py-4 sm:px-6">
-              <Button variant="ghost" onPress={onClose} isDisabled={saving}>Cancel</Button>
-              <Button onPress={handleSave} isPending={saving}>Save</Button>
-            </div>
           </div>
         </PageState>
-      </div>
 
-      <Modal
-        open={editId !== null}
-        onClose={closeEdit}
+      </Dialog>
+
+      <Dialog
+
         title={editLine ? `Edit line at ${formatTime(editLine.time)}` : 'Edit line'}
         footer={
           <div className="flex items-center gap-2">
@@ -196,8 +183,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
             <Button variant="ghost" onPress={closeEdit}>Cancel</Button>
             <Button onPress={saveEdit}>Save</Button>
           </div>
-        }
-      >
+        } isOpen={editId !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (closeEdit)(); } }} >
         <Input
           value={editText}
           variant="boxed"
@@ -209,11 +195,11 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
           placeholder="Lyric line"
           className="w-full"
         />
-      </Modal>
+      </Dialog>
 
-      <ConfirmModal
-        open={pendingMatch !== null}
-        onClose={() => setPendingMatch(null)}
+      <ConfirmationModal
+        independent
+
         title="Replace current lyrics?"
         message={
           pendingMatch
@@ -221,9 +207,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
             : ''
         }
         confirmLabel="Apply"
-        onConfirm={() => editor.pendingMatch && editor.applyMatch(editor.pendingMatch)}
-      />
-    </div>,
-    document.body,
+        onConfirm={() => editor.pendingMatch && editor.applyMatch(editor.pendingMatch)} isOpen={pendingMatch !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setPendingMatch(null))(); } }} />
+    </>
   );
 }

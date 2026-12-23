@@ -11,10 +11,11 @@ export interface ButtonProps
     RefAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   className?: string;
+  autoFocus?: boolean;
   children?: ReactNode;
 }
 
-export function Button({ className, variant, size, isPending = false, isDisabled = false, children, ...props }: ButtonProps) {
+export function Button({ className, variant, size, isPending = false, isDisabled = false, autoFocus = false, children, ...props }: ButtonProps) {
   const localRef = useRef<HTMLButtonElement | null>(null);
   const { ref: forwardedRef, ...rest } = props;
 
@@ -24,6 +25,10 @@ export function Button({ className, variant, size, isPending = false, isDisabled
     if (isPending) el.setAttribute('aria-busy', 'true');
     else el.removeAttribute('aria-busy');
   }, [isPending]);
+
+  useEffect(() => {
+    if (autoFocus) localRef.current?.focus();
+  }, [autoFocus]);
 
   const setRefs = (el: HTMLButtonElement | null) => {
     localRef.current = el;

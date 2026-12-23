@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { ContextMenuSection } from '../features/entities/ItemContextMenu.js';
+import type { MenuActionSection } from '../components/ui/kit/Menu.js';
 
-export function useAdminContextMenu(sections: ContextMenuSection[], isAdmin: boolean): ContextMenuSection[] {
+export function useAdminContextMenu(sections: MenuActionSection[], isAdmin: boolean): MenuActionSection[] {
   return useMemo(() => {
     if (isAdmin) return sections;
     return sections

@@ -1,3 +1,4 @@
+import type { IconName } from '../../../components/ui/kit/Icon.js';
 import { useState } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
@@ -5,7 +6,7 @@ import type { Playlist, Song, User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import type { UnderlayParams } from '../../../lib/types.js';
 import { songFromPlaylistEntry } from '../../../lib/entityMappers.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
 import { EmptyState } from '../../../components/ui/kit/EmptyState.js';
 import { PlayButton } from '../../player/PlayButton.js';
@@ -17,7 +18,7 @@ import { patchToPlayerSong } from '../../../lib/songPatch.js';
 import { usePlaylistContextMenu } from '../../../hooks/usePlaylistContextMenu.js';
 import { useSongsContextMenu } from '../../../hooks/useSongsContextMenu.js';
 import { EntityActionsMenu } from '../../entities/EntityActionsMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { usePlaylist } from '../../../hooks/usePlaylist.js';
@@ -39,7 +40,7 @@ function PlaylistHeaderContextMenu({
   children: React.ReactNode;
 }) {
   const sections = usePlaylistContextMenu(playlist, onEdit, onConvert, { allowDownload: true });
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 function PlaylistSongContextMenu({
@@ -66,7 +67,7 @@ function PlaylistSongContextMenu({
   });
   return (
     <>
-      <ItemContextMenu sections={sections}>{children}</ItemContextMenu>
+      <ContextMenu sections={sections}>{children}</ContextMenu>
       {deleteConfirm}
     </>
   );
@@ -301,9 +302,9 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
                 sections={[
                   {
                     items: [
-                      { id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => openForEdit(playlist.id) },
-                      ...(isOwner ? [{ id: 'share', label: 'Share', icon: 'share-variant', onClick: () => setShareOpen(true) }] : []),
-                      ...(isOwner ? [{ id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger' as const, onClick: () => setDeleteOpen(true) }] : []),
+                      { id: 'edit', label: 'Edit', icon: 'pencil' as IconName, onAction: () => openForEdit(playlist.id) },
+                      ...(isOwner ? [{ id: 'share', label: 'Share', icon: 'share-variant' as IconName, onAction: () => setShareOpen(true) }] : []),
+                      ...(isOwner ? [{ id: 'delete', label: 'Delete', icon: 'delete' as IconName, variant: 'danger' as const, onAction: () => setDeleteOpen(true) }] : []),
                     ],
                   },
                 ]}
@@ -407,15 +408,14 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
         />
       )}
       {playlist && (
-        <ConfirmModal
-          open={deleteOpen}
-          onClose={() => setDeleteOpen(false)}
+        <ConfirmationModal
+          
+          
           title="Delete playlist"
           message={`Delete "${playlist.name}"? This cannot be undone.`}
           confirmLabel={deleting ? 'Deleting…' : 'Delete'}
           danger
-          onConfirm={handleDelete}
-        />
+          onConfirm={handleDelete} isOpen={deleteOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setDeleteOpen(false))(); } }} />
       )}
       {syncEditing && (
         <SyncedLyricsEditor

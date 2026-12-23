@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ComboBox } from '../../../../components/ui/kit/ComboBox.js';
 import { api } from '../../../../lib/api.js';
-import { cn } from '../../../../lib/cn.js';
-import { Input } from '../../../../components/ui/kit/Input.js';
-import { Icon } from '../../../../components/ui/kit/Icon.js';
 import type { LookupUser } from './types.js';
 
 export function UserShareSearch({
@@ -16,135 +14,70 @@ export function UserShareSearch({
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LookupUser[]>([]);
-  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [highlighted, setHighlighted] = useState(0);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const ignoreBlurRef = useRef(false);
-  const listboxId = useId();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestSeqRef = useRef(0);
+  const excludeRef = useRef(excludeIds);
+  excludeRef.current = excludeIds;
 
   useEffect(() => {
     setQuery('');
     setResults([]);
-    setOpen(false);
     onSelect(null);
   }, [resetKey, onSelect]);
 
   useEffect(() => () => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
 
   const fetchUsers = useCallback(
     async (input: string) => {
+      const seq = ++requestSeqRef.current;
       setLoading(true);
       try {
         const res = await api<{ users: LookupUser[] }>(`/users/lookup?q=${encodeURIComponent(input)}`);
-        setResults(res.users.filter((u) => !excludeIds.has(u.id)));
-        setHighlighted(0);
-        setOpen(true);
+        if (seq !== requestSeqRef.current) return;
+        const filtered = res.users.filter((u) => !excludeRef.current.has(u.id));
+        setResults(filtered);
       } catch {
-        setResults([]);
-        setOpen(false);
+        if (seq === requestSeqRef.current) setResults([]);
       } finally {
-        setLoading(false);
+        if (seq === requestSeqRef.current) setLoading(false);
       }
     },
-    [excludeIds],
+    [],
   );
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setQuery(value);
-    onSelect(null);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => fetchUsers(value), 200);
-  };
-
-  const selectUser = (user: LookupUser) => {
-    setQuery(user.username);
-    setOpen(false);
-    setResults([]);
-    onSelect(user);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!open) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (results.length > 0) setHighlighted((prev) => (prev + 1) % results.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (results.length > 0) setHighlighted((prev) => (prev - 1 + results.length) % results.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (results[highlighted]) selectUser(results[highlighted]);
-    } else if (e.key === 'Escape') {
-      // Keep the containing modal open; only dismiss the suggestion list.
-      e.stopPropagation();
-      setOpen(false);
-    }
-  };
-
   return (
-    <div className="relative flex-1">
-      <Input
-        type="text"
-        role="combobox"
-        variant="boxed"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-activedescendant={open && results.length > 0 ? `${listboxId}-option-${highlighted}` : undefined}
-        aria-label="Search users"
-        placeholder="Search users…"
-        value={query}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onFocus={() => setOpen(results.length > 0)}
-        onBlur={() => {
-          if (ignoreBlurRef.current) return;
-          setTimeout(() => setOpen(false), 150);
-        }}
-        className="w-full"
-      />
-      {open && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label="Matching users"
-          className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-popover bg-surface shadow-popover"
-          onMouseDown={() => {
-            ignoreBlurRef.current = true;
-          }}
-          onMouseUp={() => {
-            ignoreBlurRef.current = false;
-          }}
-        >
-          {results.length === 0 && !loading && (
-            <li className="px-3 py-2 text-sm text-on-surface-variant">No matches</li>
-          )}
-          {results.map((user, i) => (
-            <li
-              key={user.id}
-              id={`${listboxId}-option-${i}`}
-              role="option"
-              aria-selected={i === highlighted}
-              onClick={() => selectUser(user)}
-              className={cn(
-                'cursor-pointer px-3 py-2 text-sm hover:bg-surface-container-high',
-                i === highlighted && 'bg-surface-container-high',
-              )}
-            >
-              {user.username}
-            </li>
-          ))}
-        </ul>
-      )}
-      {loading && (
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-          <Icon name="loading" size={16} className="animate-spin motion-reduce:animate-none" />
-        </span>
-      )}
-    </div>
+    <ComboBox
+      aria-label="Search users"
+      placeholder="Search users…"
+      inputValue={query}
+      onInputChange={(value) => {
+        setQuery(value);
+        onSelect(null);
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => void fetchUsers(value), 200);
+      }}
+      options={results.map((u) => ({
+        value: u.id,
+        label: u.username,
+        textValue: u.username,
+      }))}
+      selectedKey={null}
+      onSelectionChange={(key) => {
+        const user = results.find((u) => u.id === key) ?? null;
+        if (user) {
+          setQuery(user.username);
+          onSelect(user);
+        }
+      }}
+      isPending={loading}
+      emptyMessage="No matching users"
+      allowsCustomValue
+      shouldFilter={false}
+      hideToggle
+      wrapperClassName="flex-1"
+    />
   );
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
-import { Modal } from '../../../components/ui/Modal.js';
-import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
+import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
 
@@ -79,7 +79,7 @@ export function ConflictsModal({ open, onClose }: ConflictsModalProps) {
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Conflicting files" className="max-w-4xl">
+      <Dialog   title="Conflicting files" className="max-w-4xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <p className="text-sm text-on-surface-variant">
@@ -137,27 +137,25 @@ export function ConflictsModal({ open, onClose }: ConflictsModalProps) {
             </div>
           )}
         </div>
-      </Modal>
+      </Dialog>
 
-      <ConfirmModal
-        open={conflictToDelete !== null}
-        onClose={() => setConflictToDelete(null)}
+      <ConfirmationModal
+        
+        
         title="Delete conflicting file"
         message="Are you sure you want to delete this file from the library? This action cannot be undone."
         confirmLabel="Delete"
         danger
-        onConfirm={() => conflictToDelete && remove(conflictToDelete)}
-      />
+        onConfirm={() => conflictToDelete && remove(conflictToDelete)} isOpen={conflictToDelete !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConflictToDelete(null))(); } }} />
 
-      <ConfirmModal
-        open={confirmDeleteAll}
-        onClose={() => setConfirmDeleteAll(false)}
+      <ConfirmationModal
+        
+        
         title="Delete all conflicting files"
         message={`This will permanently delete all ${conflicts.length} conflicting files from the library. This action cannot be undone.`}
         confirmLabel="Delete all"
         danger
-        onConfirm={removeAll}
-      />
+        onConfirm={removeAll} isOpen={confirmDeleteAll} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConfirmDeleteAll(false))(); } }} />
     </>
   );
 }

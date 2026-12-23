@@ -10,7 +10,7 @@ import { useCreatePlaylistModal } from '../../../hooks/useCreatePlaylistModal.js
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
 import { usePlaylistContextMenu } from '../../../hooks/usePlaylistContextMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { PlaylistCoverGrid } from '../components/PlaylistCoverGrid.js';
 
 function PlaylistContextMenu({
@@ -25,7 +25,7 @@ function PlaylistContextMenu({
   children: React.ReactNode;
 }) {
   const sections = usePlaylistContextMenu(playlist, onEdit, onConvert);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function Playlists() {

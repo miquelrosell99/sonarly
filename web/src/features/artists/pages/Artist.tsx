@@ -13,7 +13,7 @@ import { LibraryView, type LibraryViewCardField } from '../../library-view/index
 import { createSongColumns } from '../../songs/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
@@ -37,7 +37,7 @@ function ArtistHeaderContextMenu({
   children: ReactNode;
 }) {
   const sections = useArtistContextMenu(artist, onEdit);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 function ArtistAlbumContextMenu({
@@ -52,7 +52,7 @@ function ArtistAlbumContextMenu({
   // The same album menu the albums grid renders; artistId keeps "Go to
   // artist" working (this page also serves /album-artists/:id).
   const sections = useAlbumContextMenu({ id: album.id, artistId });
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 function ArtistTrackContextMenu({
@@ -69,7 +69,7 @@ function ArtistTrackContextMenu({
   const { sections, deleteConfirm } = useSongsContextMenu(songs, onEdit, isAdmin);
   return (
     <>
-      <ItemContextMenu sections={sections}>{children}</ItemContextMenu>
+      <ContextMenu sections={sections}>{children}</ContextMenu>
       {deleteConfirm}
     </>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../../lib/api.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { StatusPill } from './StatusPill.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
 import { formatDateTime } from '../../../lib/formatDate.js';
@@ -99,7 +99,7 @@ export function IngestReportModal({ runId, open, onClose }: IngestReportModalPro
   }, [run, filter]);
 
   return (
-    <Modal open={open} onClose={onClose} title="Ingest report" className="max-w-4xl">
+    <Dialog   title="Ingest report" className="max-w-4xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <div className="space-y-5">
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
         {loading && <p className="text-sm text-on-surface-variant">Loading...</p>}
@@ -190,6 +190,6 @@ export function IngestReportModal({ runId, open, onClose }: IngestReportModalPro
           </>
         )}
       </div>
-    </Modal>
+    </Dialog>
   );
 }

@@ -4,7 +4,7 @@ import type { AutoDjMode, User } from '../../../types';
 import { LibraryView, type LibraryViewColumn } from '../../library-view/index.js';
 import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { TrackCover } from '../../entities/TrackCover.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { cn } from '../../../lib/cn.js';
 import { usePlayer, type PlayerSong } from '../../../stores/playerStore.js';
 import { useAutoDjUi } from '../../../stores/autoDjStore.js';
@@ -307,21 +307,21 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
     const menuSections = [
       {
         items: [
-          { id: 'play', label: 'Play now', icon: 'play', onClick: () => handlePlay(item) },
-          { id: 'remove', label: 'Remove from queue', icon: 'delete', variant: 'danger' as const, onClick: () => handleRemove(item) },
+          { id: 'play', label: 'Play now', icon: 'play' as IconName, onAction: () => handlePlay(item) },
+          { id: 'remove', label: 'Remove from queue', icon: 'delete' as IconName, variant: 'danger' as const, onAction: () => handleRemove(item) },
         ],
       },
       {
         items: [
-          ...(song.albumId ? [{ id: 'album', label: 'Go to album', icon: 'album', onClick: () => setLocation(`/albums/${song.albumId}`) }] : []),
-          ...(song.artistId ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music', onClick: () => setLocation(`/artists/${song.artistId}`) }] : []),
+          ...(song.albumId ? [{ id: 'album', label: 'Go to album', icon: 'album' as IconName, onAction: () => setLocation(`/albums/${song.albumId}`) }] : []),
+          ...(song.artistId ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music' as IconName, onAction: () => setLocation(`/artists/${song.artistId}`) }] : []),
         ],
       },
     ];
     return (
-      <ItemContextMenu key={item.id} sections={menuSections}>
+      <ContextMenu key={item.id} sections={menuSections}>
         {children as React.ReactElement}
-      </ItemContextMenu>
+      </ContextMenu>
     );
   };
 
@@ -372,20 +372,20 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
   return (
     <div className={cn('flex h-full flex-col', className)}>
       <div className="flex shrink-0 justify-end gap-1 pb-1">
-        <ItemContextMenu
+        <ContextMenu
           sections={[
             {
               items: djModeItems.map((mode) => ({
                 id: mode.id,
                 label: mode.label,
                 icon: mode.icon,
-                active: autoDjMode === mode.id,
-                onClick: () => updatePreferences.mutate({ autoDjMode: mode.id }),
+                isActive: autoDjMode === mode.id,
+                onAction: () => updatePreferences.mutate({ autoDjMode: mode.id }),
               })),
             },
           ]}
-          anchorToTrigger
-          placement="top-end"
+          
+          placement="top end"
         >
           <button
             type="button"
@@ -403,7 +403,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
             <Icon name="record-player" size={14} />
             Auto DJ
           </button>
-        </ItemContextMenu>
+        </ContextMenu>
         <button
           type="button"
           onClick={() => setSaveModalOpen(true)}

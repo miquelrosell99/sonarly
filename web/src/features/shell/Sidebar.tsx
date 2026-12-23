@@ -3,6 +3,7 @@ import { Link, useLocation } from 'wouter';
 import type { Playlist, User, UserPreferences, SidebarItem } from '../../types';
 import { cn } from '../../lib/cn.js';
 import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 import { usePreferences, useUpdatePreferences } from '../../hooks/usePreferences.js';
 import { useCreatePlaylistModal } from '../../hooks/useCreatePlaylistModal.js';
 import { useLibraryStore } from '../../stores/libraryStore.js';
@@ -99,8 +100,6 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
         : playlists,
     [playlists],
   );
-  const drawerCloseRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLElement>(null);
   const prevLocationRef = useRef(location);
 
   // Close the mobile drawer after navigation
@@ -110,46 +109,6 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
       onMobileClose?.();
     }
   }, [location, onMobileClose]);
-
-  // Move focus into the drawer when it opens; close on Escape; keep Tab
-  // cycling inside while open (the drawer is aria-modal — mirrors the trap
-  // in ui/Modal.tsx, scoped to the drawer element).
-  useEffect(() => {
-    if (!mobileOpen) return;
-    drawerCloseRef.current?.focus();
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onMobileClose?.();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const drawer = drawerRef.current;
-      if (!drawer) return;
-      const focusable = Array.from(
-        drawer.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (focusable.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !drawer.contains(active)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (active === last || !drawer.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [mobileOpen, onMobileClose]);
 
   const orderedLibraryLinks = items
     .filter(
@@ -343,38 +302,33 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
         {rail ? railBody : body}
       </aside>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-[60] md:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation"
-            tabIndex={-1}
-            onClick={onMobileClose}
-            className="absolute inset-0 h-full w-full cursor-default bg-black/50"
-          />
-          <aside
-            ref={drawerRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation"
-            className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-modal"
-          >
-            <div className="flex shrink-0 items-center justify-end px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
-              <button
-                ref={drawerCloseRef}
-                type="button"
-                aria-label="Close navigation"
-                title="Close navigation"
-                onClick={onMobileClose}
-                className="flex h-12 w-12 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <Icon name="close" size={20} />
-              </button>
-            </div>
-            {body}
-          </aside>
+      <Dialog
+        isOpen={mobileOpen}
+        onOpenChange={(next) => {
+          if (!next) onMobileClose?.();
+        }}
+        title="Navigation"
+        variant="bare"
+        aria-label="Navigation"
+        isDismissable
+        backdropClassName="bg-black/50 md:hidden"
+        className="h-dvh w-64 bg-surface shadow-modal"
+      >
+        <div className="flex h-full w-full flex-col bg-surface">
+          <div className="flex shrink-0 items-center justify-end px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
+            <button
+              type="button"
+              aria-label="Close navigation"
+              onClick={onMobileClose}
+              autoFocus
+              className="flex h-12 w-12 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+          {body}
         </div>
-      )}
+      </Dialog>
     </>
   );
 }

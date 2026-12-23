@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { SmartPlaylistRules } from '../../types';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/kit/Button.js';
-import { Modal } from '../../components/ui/Modal.js';
-import { ConfirmModal } from '../../components/ui/ConfirmModal.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
+import { ConfirmationModal } from '../../components/ui/kit/ConfirmationModal.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
 import { normalizeSyncedLyrics } from '../../lib/syncedLyrics.js';
 import { buildSongTagsPatch } from '../../lib/songEditPatch.js';
@@ -219,15 +219,14 @@ export function EditEntityModal({
 
   return (
     <>
-      <Modal
-        open={open}
-        onClose={onClose}
+      <Dialog
+        
+        
         title={
           isMulti ? `Edit ${activeEntities.length} ${entityType}s` : `Edit ${entityType}`
         }
         footer={footer}
-        className="max-w-4xl"
-      >
+        className="max-w-4xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
         <div className="space-y-6">
           {entityType === 'artist' ? (
             <ArtistEditor
@@ -278,17 +277,16 @@ export function EditEntityModal({
             />
           )}
         </div>
-      </Modal>
+      </Dialog>
 
-      <ConfirmModal
-        open={confirmDelete}
-        onClose={() => setConfirmDelete(false)}
+      <ConfirmationModal
+        
+        
         title={`Delete ${entityType}`}
         message="Are you sure you want to delete this? This action cannot be undone."
         confirmLabel="Delete"
         danger
-        onConfirm={confirmDeleteAction}
-      />
+        onConfirm={confirmDeleteAction} isOpen={confirmDelete} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setConfirmDelete(false))(); } }} />
 
       {activeEntities[0] && (
         <FetchModalsHost

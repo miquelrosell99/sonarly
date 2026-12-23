@@ -4,7 +4,7 @@ import type { Song } from '../../../types';
 import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useGenreContextMenu } from '../../../hooks/useGenreContextMenu.js';
-import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
+import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { GenreCoverGrid } from '../components/GenreCoverGrid.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useGenresList, useSongsList } from '../../../hooks/useLibraryLists.js';
@@ -31,7 +31,7 @@ function GenreContextMenu({
 }) {
   const matchingTracks = tracks.filter((t) => t.genres?.includes(genre));
   const sections = useGenreContextMenu(genre, matchingTracks);
-  return <ItemContextMenu sections={sections}>{children}</ItemContextMenu>;
+  return <ContextMenu sections={sections}>{children}</ContextMenu>;
 }
 
 export function Genres() {

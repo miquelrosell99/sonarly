@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../components/ui/kit/Button.js';
 import { Checkbox } from '../../components/ui/kit/Checkbox.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
-import { Modal } from '../../components/ui/Modal.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 import { cn } from '../../lib/cn.js';
 import type { ColumnConfigEntry } from '../../hooks/useColumnConfig.js';
 
@@ -97,9 +97,9 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
       >
         <Icon name="cog" size={20} />
       </Button>
-      <Modal
-        open={open}
-        onClose={close}
+      <Dialog
+        
+        
         title="Configure columns"
         className="max-w-lg"
         footer={(
@@ -107,15 +107,14 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
             <Button type="button" variant="ghost" onPress={close}>Cancel</Button>
             <Button type="button" onPress={save}>Save</Button>
           </div>
-        )}
-      >
+        )} isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (close)(); } }} >
         <p className="mb-4 text-sm text-on-surface-variant">
           Choose which columns to show and change their order.
         </p>
         <ul className="space-y-1">
           {draft.map((entry, index) => renderRow(entry, index))}
         </ul>
-      </Modal>
+      </Dialog>
     </>
   );
 }

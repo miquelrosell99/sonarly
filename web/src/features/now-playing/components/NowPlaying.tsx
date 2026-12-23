@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'wouter';
 import type { User } from '../../../types';
-import { cn } from '../../../lib/cn.js';
-import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '../../../components/ui/kit/Tabs.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { QueuePanelSkeleton } from '../../shell/Skeletons.js';
@@ -40,44 +41,6 @@ function GradientBackground({ coverArtUrl }: { coverArtUrl?: string }) {
   );
 }
 
-function TabButton({
-  active,
-  onClick,
-  label,
-  icon,
-  id,
-  ariaControls,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  icon: IconName;
-  id: string;
-  ariaControls: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={id}
-      onClick={onClick}
-      aria-selected={active}
-      aria-controls={ariaControls}
-      tabIndex={active ? 0 : -1}
-      className={cn(
-        'inline-flex min-h-12 items-center gap-2 rounded-input px-4 py-1.5 text-sm font-medium transition',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-        active
-          ? 'bg-primary-container text-on-primary-container'
-          : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-      )}
-    >
-      <Icon name={icon} size={16} />
-      {label}
-    </button>
-  );
-}
-
 export function NowPlaying({ user }: NowPlayingProps) {
   const isOpen = useNowPlaying((state) => state.isOpen);
   const activeTab = useNowPlaying((state) => state.activeTab);
@@ -103,127 +66,21 @@ export function NowPlaying({ user }: NowPlayingProps) {
     updateCurrentSong({ rating: nextRating });
   };
 
-  const [closing, setClosing] = useState(false);
-  const wasOpenRef = useRef(isOpen);
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  // Move focus into the dialog on open and restore it on close.
-  useEffect(() => {
-    if (!isOpen) return;
-    const previouslyFocused = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    dialogRef.current?.focus();
-    return () => {
-      previouslyFocused?.focus();
-    };
-  }, [isOpen]);
-
-  const handleTabListKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const tabs: NowPlayingTab[] = ['queue', 'lyrics'];
-    const currentIndex = tabs.indexOf(activeTab);
-    const nextIndex =
-      e.key === 'ArrowRight'
-        ? (currentIndex + 1) % tabs.length
-        : (currentIndex - 1 + tabs.length) % tabs.length;
-    const nextTab = tabs[nextIndex];
-    setActiveTab(nextTab);
-    document.getElementById(`now-playing-tab-${nextTab}`)?.focus();
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      setClosing(false);
-    } else if (wasOpenRef.current) {
-      const prefersReducedMotion =
-        typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion) {
-        setClosing(false);
-      } else {
-        setClosing(true);
-        const timer = setTimeout(() => setClosing(false), 250);
-        return () => clearTimeout(timer);
-      }
-    }
-    wasOpenRef.current = isOpen;
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        close();
-        return;
-      }
-      // Focus trap (audit F27c): the overlay is aria-modal, so Tab must cycle
-      // within it — Shift+Tab from the first control must not fall through to
-      // the PlayerBar/Sidebar underneath. Mirrors ui/Modal.tsx.
-      if (e.key !== 'Tab') return;
-      const dialog = dialogRef.current;
-      if (!dialog) return;
-      const focusable = Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          // a[href], not [href]: bare [href] also matches SVG <use> refs,
-          // which are not focusable in browsers and would no-op the wrap.
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (focusable.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !dialog.contains(active)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (active === last || !dialog.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [isOpen, close]);
-
-  useEffect(() => {
-    if (isOpen && currentSong) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, currentSong]);
-
-  if (!isOpen && !closing) return null;
+  if (!isOpen) return null;
   if (!currentSong) return null;
 
-  const panelId = `now-playing-panel-${activeTab}`;
-
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
+    <Dialog
+      isOpen={isOpen}
+      onOpenChange={(next) => { if (!next) close(); }}
+      title="Now Playing"
+      variant="bare"
       aria-label="Now Playing"
-      tabIndex={-1}
-      className={cn(
-        'fixed inset-0 z-50 flex outline-none',
-        closing ? 'now-playing-exit' : 'now-playing-enter'
-      )}
+      className="now-playing-enter flex"
     >
-      {/* Gradient background */}
       <GradientBackground coverArtUrl={coverArtUrl} />
       <div className="absolute inset-0 bg-background/90 backdrop-blur-xl" />
 
-      {/* Close button */}
       <button
         type="button"
         onClick={close}
@@ -233,13 +90,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
         <Icon name="chevron-down" size={24} />
       </button>
 
-      {/* Content: stacked and scrollable on narrow screens, two-column hero on wide */}
-      <div
-        className={cn(
-          'relative z-0 h-full min-h-0 w-full overflow-y-auto pb-[env(safe-area-inset-bottom)]',
-          closing ? 'now-playing-content-exit' : 'now-playing-content'
-        )}
-      >
+      <div className="now-playing-content relative z-0 h-full min-h-0 w-full overflow-y-auto pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto grid w-full max-w-xl grid-cols-1 gap-6 px-4 pb-8 pt-20 sm:gap-8 sm:px-6 md:h-full md:min-h-0 md:max-w-7xl md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-center md:gap-12 md:p-12">
           {/* Left: cover + metadata */}
           <div className="flex min-w-0 flex-col items-center gap-5 text-center md:justify-center md:gap-6">
@@ -321,50 +172,39 @@ export function NowPlaying({ user }: NowPlayingProps) {
             <TransportControls />
           </div>
 
-          {/* Right: card with tabs */}
           <div className="flex h-[58vh] min-h-[320px] min-w-0 flex-col overflow-hidden rounded-card border border-outline/50 bg-surface/80 backdrop-blur-xl md:h-full md:min-h-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline/50 px-3 py-2.5 sm:px-4">
-              <div
-                className="flex max-w-full flex-wrap items-center gap-1 rounded-input border border-outline/50 bg-background/60 p-1"
-                role="tablist"
-                aria-label="Now playing panels"
-                onKeyDown={handleTabListKeyDown}
-              >
-                <TabButton
-                  id="now-playing-tab-queue"
-                  active={activeTab === 'queue'}
-                  onClick={() => setActiveTab('queue')}
-                  label="Queue"
-                  icon="playlist-music"
-                  ariaControls="now-playing-panel-queue"
-                />
-                <TabButton
-                  id="now-playing-tab-lyrics"
-                  active={activeTab === 'lyrics'}
-                  onClick={() => setActiveTab('lyrics')}
-                  label="Lyrics"
-                  icon="text"
-                  ariaControls="now-playing-panel-lyrics"
-                />
-              </div>
-            </div>
-            <div
-              id={panelId}
-              role="tabpanel"
-              aria-labelledby={`now-playing-tab-${activeTab}`}
-              className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4"
+            <Tabs
+              selectedKey={activeTab}
+              onSelectionChange={(key) => setActiveTab(key as NowPlayingTab)}
+              className="flex h-full min-h-0 flex-col"
             >
-              {activeTab === 'queue' ? (
-                <Suspense fallback={<QueuePanelSkeleton />}>
-                  <QueuePanel user={user} />
-                </Suspense>
-              ) : (
-                <LyricsPanel user={user} activeTab={activeTab} />
-              )}
-            </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline/50 px-3 py-2.5 sm:px-4">
+                <TabList aria-label="Now playing panels" className="max-w-full flex-wrap gap-1 rounded-input border border-outline/50 bg-background/60 p-1">
+                  <Tab id="queue" className="min-h-12 gap-2 rounded-input px-4">
+                    <Icon name="playlist-music" size={16} />
+                    Queue
+                  </Tab>
+                  <Tab id="lyrics" className="min-h-12 gap-2 rounded-input px-4">
+                    <Icon name="text" size={16} />
+                    Lyrics
+                  </Tab>
+                </TabList>
+              </div>
+              <TabPanels className="min-h-0 flex-1 pt-0">
+                <TabPanel id={activeTab} className="h-full min-h-0 overflow-y-auto overflow-x-hidden p-4">
+                  {activeTab === 'queue' ? (
+                    <Suspense fallback={<QueuePanelSkeleton />}>
+                      <QueuePanel user={user} />
+                    </Suspense>
+                  ) : (
+                    <LyricsPanel user={user} activeTab={activeTab} />
+                  )}
+                </TabPanel>
+              </TabPanels>
+            </Tabs>
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

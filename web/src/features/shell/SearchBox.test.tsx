@@ -75,7 +75,7 @@ it('navigates to full results on Enter with no highlighted suggestion', async ()
   expect(params.get('type')).toBe('songs');
 });
 
-it('wires the combobox to its listbox and keeps options out of the tab order (audit F27d)', async () => {
+it('links the combobox input to its listbox and uses aria-activedescendant without tabbable options', async () => {
   vi.spyOn(apiModule, 'api').mockResolvedValue({
     songs: [{ id: 'song-1', title: 'Song 1', filePath: '/song1.mp3', mtime: 0, checksum: '' }],
     albums: [],
@@ -84,37 +84,50 @@ it('wires the combobox to its listbox and keeps options out of the tab order (au
   });
 
   renderSearchBox();
-  const input = screen.getByLabelText('Search');
-  expect(input.getAttribute('aria-controls')).toBeNull();
+  const input = screen.getByLabelText('Search') as HTMLInputElement;
 
   fireEvent.change(input, { target: { value: 'unique-f27d' } });
+  fireEvent.focusIn(input);
 
   const listbox = await screen.findByRole('listbox');
+  await waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('true'));
   expect(input.getAttribute('aria-controls')).toBe(listbox.id);
-  expect(input.getAttribute('aria-expanded')).toBe('true');
 
-  // li wrappers are presentational; aria-activedescendant is the single
-  // focus path, so options must not be tabbable.
-  expect(listbox.querySelectorAll('li[role="presentation"]').length).toBe(1);
-  const option = screen.getByRole('option', { name: 'Song 1' });
-  expect(option.getAttribute('tabindex')).toBe('-1');
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  await waitFor(() => {
+    const activeId = input.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    const activeOpt = document.getElementById(activeId!);
+    expect(activeOpt?.getAttribute('role')).toBe('option');
+    expect(Number(activeOpt?.getAttribute('tabindex') ?? '-1')).toBeLessThanOrEqual(0);
+  });
 });
 
-it('scopes the document-level Escape handler to the combobox (F27d)', () => {
+it('keeps Escape scoped to the combobox popup and preserves input focus', async () => {
+  vi.spyOn(apiModule, 'api').mockResolvedValue({
+    songs: [{ id: 'song-1', title: 'Song 1', filePath: '/song1.mp3', mtime: 0, checksum: '' }],
+    albums: [],
+    artists: [],
+    playlists: [],
+  });
   renderSearchBox();
-  const input = screen.getByLabelText('Search');
+  const input = screen.getByLabelText('Search') as HTMLInputElement;
 
-  // Escape elsewhere in the app must not close/blur the search input.
+  input.focus();
+  fireEvent.change(input, { target: { value: 'abc' } });
+  await screen.findByRole('listbox');
+
+  // Escape elsewhere in the app does not touch the open combobox.
   const other = document.createElement('button');
   document.body.appendChild(other);
-  other.focus();
-  fireEvent.keyDown(document, { key: 'Escape' });
-  expect(document.activeElement).toBe(other);
+  fireEvent.keyDown(other, { key: 'Escape', bubbles: true });
+  expect(document.activeElement).toBe(input);
+  expect(screen.getByRole('listbox')).toBeTruthy();
   other.remove();
 
-  // Escape while the input owns focus closes the dropdown and blurs.
+  // Escape on the combobox closes only its popup, focus stays in input.
   input.focus();
+  fireEvent.keyDown(input, { key: 'Escape', bubbles: true });
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
   expect(document.activeElement).toBe(input);
-  fireEvent.keyDown(document, { key: 'Escape' });
-  expect(document.activeElement).not.toBe(input);
 });

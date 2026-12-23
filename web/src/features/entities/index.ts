@@ -17,11 +17,6 @@ export {
   type FilterOption,
   type FilterType,
 } from './FilterPanel.js';
-export {
-  ItemContextMenu,
-  type ContextMenuItem,
-  type ContextMenuSection,
-} from './ItemContextMenu.js';
 export { LibrarySelector } from './LibrarySelector.js';
 export { ListRow, type ListRowActionFavorite, type ListRowActionRating } from './ListRow.js';
 export { MetadataBreadcrumb, type MetadataItem } from './MetadataBreadcrumb.js';

@@ -57,8 +57,8 @@ function createHarness(tracks: Song[]) {
             {
               key: item.id,
               'data-testid': item.id,
-              disabled: item.disabled,
-              onClick: item.onClick,
+              disabled: item.isDisabled,
+              onClick: item.onAction,
             },
             item.label,
           ),

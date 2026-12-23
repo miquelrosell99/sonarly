@@ -1,10 +1,4 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
+import { Select } from '../../../../components/ui/kit/Select.js';
 import { Button } from '../../../../components/ui/kit/Button.js';
 import { Input } from '../../../../components/ui/kit/Input.js';
 import { Icon } from '../../../../components/ui/kit/Icon.js';
@@ -111,25 +105,18 @@ export function GenreTreeItem({
         <div className="flex flex-wrap items-center gap-2">
           {isMoving ? (
             <>
-              {/* Radix Select items can't carry an empty value, so "No parent"
+              {/* "__root" sentinel maps to null parent, so "No parent"
                  rides the '__root' sentinel and maps to null. */}
               <Select
-                value={node.parentId ?? '__root'}
-                onValueChange={(value) => onMove(node.id, value === '__root' ? null : value)}
-                disabled={isBusyNode}
-              >
-                <SelectTrigger aria-label={`Move ${node.name} to parent`} className="h-9 w-auto text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__root">No parent (root)</SelectItem>
-                  {moveTargets.map((g) => (
-                    <SelectItem key={g.id} value={g.id}>
-                      {g.path || g.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              options={[{ value: '__root', label: 'No parent (root)' }, ...(moveTargets.map((g) => (
+                    ({ value: g.id, label: (g.path || g.name) })
+                  )))]}
+              selectedKey={node.parentId ?? '__root'}
+              onSelectionChange={(value) => onMove(node.id, value === '__root' ? null : value)}
+              isDisabled={isBusyNode}
+              aria-label={`Move ${node.name} to parent`}
+              className="h-9 w-auto text-sm"
+            />
               <Button
                 variant="ghost"
                 onPress={() => onMove(node.id, node.parentId ?? null)}

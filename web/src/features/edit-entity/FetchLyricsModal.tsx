@@ -4,14 +4,8 @@ import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
 import { Button } from '../../components/ui/kit/Button.js';
 import { Input } from '../../components/ui/kit/Input.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../components/ui/select.js';
-import { Modal } from '../../components/ui/Modal.js';
+import { Select } from '../../components/ui/kit/Select.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
 
 interface FetchLyricsModalProps {
@@ -180,13 +174,12 @@ export function FetchLyricsModal({
   );
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
+    <Dialog
+      
+      
       title="Fetch synced lyrics from LRCLIB"
       footer={footer}
-      className="max-w-4xl"
-    >
+      className="max-w-4xl" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
       <div className="space-y-4">
         {loading && matches.length === 0 && (
           <div className="flex items-center gap-2 text-on-surface-variant">
@@ -220,24 +213,18 @@ export function FetchLyricsModal({
           <div className="space-y-2">
             <label className="text-sm font-medium text-on-surface-variant">Matches</label>
             <Select
-              value={String(selectedIndex)}
-              onValueChange={(value) => setSelectedIndex(Number(value))}
-              disabled={loading}
-            >
-              <SelectTrigger aria-label="Matches" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {matches.map((match, index) => (
-                  <SelectItem key={`${match.id}-${index}`} value={String(index)}>
-                    {match.title}
+              options={[...(matches.map((match, index) => (
+                  ({ value: String(index), label: <> {match.title}
                     {match.artistName ? ` — ${match.artistName}` : ''}
                     {match.albumName ? ` (${match.albumName})` : ''}
-                    {match.duration ? ` [${Math.round(match.duration)}s]` : ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    {match.duration ? ` [${Math.round(match.duration)}s]` : ''} </> })
+                )))]}
+              selectedKey={String(selectedIndex)}
+              onSelectionChange={(value) => setSelectedIndex(Number(value))}
+              isDisabled={loading}
+              aria-label="Matches"
+              className="w-full"
+            />
           </div>
         )}
 
@@ -315,6 +302,6 @@ export function FetchLyricsModal({
           </div>
         )}
       </div>
-    </Modal>
+    </Dialog>
   );
 }

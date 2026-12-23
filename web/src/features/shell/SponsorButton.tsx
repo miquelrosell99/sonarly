@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
 import { Button } from '../../components/ui/kit/Button.js';
-import { Modal } from '../../components/ui/Modal.js';
+import { Dialog } from '../../components/ui/kit/Dialog.js';
 import { usePreferences, useUpdatePreferences } from '../../hooks/usePreferences.js';
 
 const SPONSOR_URL = 'https://github.com/sponsors/miquelrosell99';
@@ -70,9 +70,9 @@ export function SponsorButton() {
         <Icon name="heart" size={20} />
       </button>
 
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
+      <Dialog
+        
+        
         title="Support Sonarly"
         className="max-w-md"
         footer={
@@ -89,13 +89,12 @@ export function SponsorButton() {
               </Button>
             </div>
           </div>
-        }
-      >
+        } isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setOpen(false))(); } }} >
         <p className="text-sm text-on-surface-variant">
           If Sonarly is useful to you, consider sponsoring the project on GitHub.
           Your support helps keep development going.
         </p>
-      </Modal>
+      </Dialog>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { Select } from '../../../components/ui/kit/Select.js';
 import { useMemo, useState, type CSSProperties } from 'react';
 import type {
   MonthlyGroupedPlaysItem,
@@ -7,7 +8,7 @@ import type {
 } from '../../../types';
 import { cn } from '../../../lib/cn.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { useMonthlyGroupedPlays, type StatisticsMode } from '../hooks/useStatistics.js';
 
 const GROUP_BY_OPTIONS: { value: MonthlyPlaysGroupBy | 'total'; label: string }[] = [
@@ -203,18 +204,13 @@ function GroupBySelect({
   onChange: (value: MonthlyPlaysGroupBy | 'total') => void;
 }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value as MonthlyPlaysGroupBy | 'total')}
-      className="h-11 rounded-input border border-outline bg-surface px-3 text-xs text-on-surface outline-none transition focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+    <Select
       aria-label="Group by"
-    >
-      {GROUP_BY_OPTIONS.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      options={GROUP_BY_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+      selectedKey={value}
+      onSelectionChange={(key) => onChange(key as MonthlyPlaysGroupBy | 'total')}
+      className="h-10 w-auto px-3 text-xs"
+    />
   );
 }
 
@@ -312,12 +308,11 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
         <ChartBody data={chartData} groupBy={groupBy} size="sm" />
       </div>
 
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
+      <Dialog
+        
+        
         title="Listening Activity"
-        className="max-w-5xl"
-      >
+        className="max-w-5xl" isOpen={modalOpen} onOpenChange={(nextOpen) => { if (!nextOpen) { (() => setModalOpen(false))(); } }} >
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-on-surface-variant">
@@ -354,7 +349,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
             </div>
           )}
         </div>
-      </Modal>
+      </Dialog>
     </>
   );
 }

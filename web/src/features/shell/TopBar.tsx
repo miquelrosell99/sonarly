@@ -1,16 +1,12 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import type { User } from '../../types';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Popover } from '../../components/ui/kit/Popover.js';
+import { Menu, MenuTrigger, MenuPopover, type MenuActionSection } from '../../components/ui/kit/Menu.js';
 import { api } from '../../lib/api.js';
 import { Avatar } from '../../features/entities/Avatar.js';
 import { SearchBox } from './SearchBox.js';
@@ -55,68 +51,48 @@ export function usePlayers(userId: string) {
 function PlayersDropdown({ user }: { user: User }) {
   const { data: players = [] } = usePlayers(user.id);
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const otherPlayers = useMemo(
     () => players.filter((player) => player.userId !== user.id),
     [players, user.id],
   );
 
-  // Plain popover (not a menu — the rows are static player info, not
-  // menuitems): outside mousedown and Escape close it.
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const handleMouse = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    document.addEventListener('mousedown', handleMouse);
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.removeEventListener('mousedown', handleMouse);
-    };
-  }, [open]);
-
   if (otherPlayers.length === 0) return null;
 
+  const label = `Connected devices (${otherPlayers.length})`;
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
+    <div className="relative">
+      <Button
+        ref={triggerRef}
+        variant="ghost"
+        size="icon"
+        onPress={() => setOpen((v) => !v)}
+        aria-label={label}
         aria-expanded={open}
-        aria-label={`Connected devices (${otherPlayers.length})`}
-        title={`Connected devices (${otherPlayers.length})`}
-        className={cn(
-          'relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48',
-          open ? 'bg-surface-container-high text-on-surface' : 'hover:bg-surface-container-high hover:text-on-surface',
-        )}
+        className={cn('h-9 w-9 touch-48', open ? 'bg-surface-container-high text-on-surface' : 'text-on-surface-variant')}
       >
         <Icon name="cast-audio" size={20} />
         <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold text-on-primary">
           {otherPlayers.length}
         </span>
-      </button>
-
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Players"
-          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-popover bg-surface p-1 shadow-popover"
-        >
-          {otherPlayers.map((player) => (
-            <div key={player.id} className="px-3 py-2 text-sm">
-              <p className="font-medium text-on-surface">{player.clientId}</p>
-              <p className="truncate text-xs text-on-surface-variant">{player.songTitle}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      </Button>
+      <Popover
+        isOpen={open}
+        onOpenChange={setOpen}
+        triggerRef={triggerRef}
+        placement="bottom end"
+        offset={4}
+        aria-label="Players"
+        className="w-64 rounded-popover bg-popover p-1 text-popover-foreground shadow-popover"
+      >
+        {otherPlayers.map((player) => (
+          <div key={player.id} className="px-3 py-2 text-sm">
+            <p className="font-medium text-on-surface">{player.clientId}</p>
+            <p className="truncate text-xs text-on-surface-variant">{player.songTitle}</p>
+          </div>
+        ))}
+      </Popover>
     </div>
   );
 }
@@ -127,54 +103,41 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
 
   const displayName = [user.name, user.surname].filter(Boolean).join(' ') || user.username;
 
-  return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label="Account menu"
-          className="hit-area flex items-center gap-2 rounded-full p-1 pr-3 text-left transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Avatar user={user} className="h-8 w-8" />
-          <span className="hidden max-w-[8rem] truncate text-sm font-medium md:block">
-            {displayName}
-          </span>
-          <Icon
-            name="chevron-down"
-            size={16}
-            className={cn('hidden text-on-surface-variant transition-transform md:block', open && 'rotate-180')}
-          />
-        </button>
-      </DropdownMenuTrigger>
+  const sections: MenuActionSection[] = [
+    {
+      items: [
+        { id: 'statistics', label: 'Statistics', icon: 'chart-bar', onAction: () => setLocation('/statistics') },
+        ...(onUpload ? [{ id: 'upload', label: 'Upload', icon: 'upload' as const, onAction: onUpload }] : []),
+        { id: 'settings', label: 'Settings', icon: 'cog', onAction: () => setLocation('/settings/profile') },
+        ...(user.isAdmin ? [{ id: 'admin', label: 'Admin', icon: 'account-group' as const, onAction: () => setLocation('/admin') }] : []),
+      ],
+    },
+    {
+      items: [{ id: 'logout', label: 'Log out', icon: 'logout', onAction: onLogout }],
+    },
+  ];
 
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem onSelect={() => setLocation('/statistics')}>
-          <Icon name="chart-bar" size={18} className="text-on-surface-variant" />
-          Statistics
-        </DropdownMenuItem>
-        {onUpload && (
-          <DropdownMenuItem onSelect={onUpload}>
-            <Icon name="upload" size={18} className="text-on-surface-variant" />
-            Upload
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={() => setLocation('/settings/profile')}>
-          <Icon name="cog" size={18} className="text-on-surface-variant" />
-          Settings
-        </DropdownMenuItem>
-        {user.isAdmin && (
-          <DropdownMenuItem onSelect={() => setLocation('/admin')}>
-            <Icon name="account-group" size={18} className="text-on-surface-variant" />
-            Admin
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onLogout}>
-          <Icon name="logout" size={18} className="text-on-surface-variant" />
-          Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+  return (
+    <MenuTrigger isOpen={open} onOpenChange={setOpen}>
+      <Button
+        variant="ghost"
+        aria-label="Account menu"
+        className="hit-area gap-2 rounded-full px-2 text-left font-normal"
+      >
+        <Avatar user={user} className="h-8 w-8" />
+        <span className="hidden max-w-[8rem] truncate text-sm font-medium md:block">
+          {displayName}
+        </span>
+        <Icon
+          name="chevron-down"
+          size={16}
+          className={cn('hidden text-on-surface-variant transition-transform md:block', open && 'rotate-180')}
+        />
+      </Button>
+      <MenuPopover placement="bottom end" aria-label="Account menu" className="w-52">
+        <Menu aria-label="Account menu" sections={sections} />
+      </MenuPopover>
+    </MenuTrigger>
   );
 }
 

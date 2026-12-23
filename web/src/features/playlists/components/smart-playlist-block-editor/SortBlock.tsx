@@ -1,13 +1,7 @@
 import type { SmartPlaylistSort } from '../../../../types';
 import { SMART_PLAYLIST_FIELDS } from '../../../../types';
 import { cn } from '../../../../lib/cn.js';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
+import { Select } from '../../../../components/ui/kit/Select.js';
 import { Icon } from '../../../../components/ui/kit/Icon.js';
 
 export function SortBlock({
@@ -35,34 +29,21 @@ export function SortBlock({
   return (
     <div className="flex items-center gap-2 rounded-item border border-outline bg-background p-3">
       <Select
-        value={sortItem?.field ?? 'title'}
-        onValueChange={onFieldChange}
-        disabled={isRandom}
-      >
-        <SelectTrigger aria-label="Sort field" className={cn(isRandom && 'opacity-50')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {SMART_PLAYLIST_FIELDS.map((f) => (
-            <SelectItem key={f.field} value={f.field}>
-              {f.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+              options={[...(SMART_PLAYLIST_FIELDS.map((f) => (
+            ({ value: f.field, label: (f.label) })
+          )))]}
+              selectedKey={sortItem?.field ?? 'title'}
+              onSelectionChange={onFieldChange}
+              isDisabled={isRandom}
+              aria-label="Sort field"
+              className={cn(isRandom && 'opacity-50')}
+            />
       <Select
-        value={isRandom ? 'random' : sortItem?.direction}
-        onValueChange={(value) => onDirectionChange(value as 'asc' | 'desc' | 'random')}
-      >
-        <SelectTrigger aria-label="Sort direction">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="asc">Ascending</SelectItem>
-          <SelectItem value="desc">Descending</SelectItem>
-          <SelectItem value="random">Random</SelectItem>
-        </SelectContent>
-      </Select>
+              options={[{ value: 'asc', label: 'Ascending' }, { value: 'desc', label: 'Descending' }, { value: 'random', label: 'Random' }]}
+              selectedKey={isRandom ? 'random' : sortItem?.direction}
+              onSelectionChange={(value) => onDirectionChange(value as 'asc' | 'desc' | 'random')}
+              aria-label="Sort direction"
+            />
       <div className="ml-auto flex items-center gap-0.5">
         <button
           type="button"

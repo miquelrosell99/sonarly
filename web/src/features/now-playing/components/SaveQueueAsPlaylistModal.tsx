@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../lib/api.js';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -63,9 +63,9 @@ export function SaveQueueAsPlaylistModal({ open, onClose, songIds }: SaveQueueAs
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
+    <Dialog
+      
+      
       title="Save queue as playlist"
       className="max-w-md"
       footer={
@@ -77,8 +77,7 @@ export function SaveQueueAsPlaylistModal({ open, onClose, songIds }: SaveQueueAs
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
         </div>
-      }
-    >
+      } isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (handleClose)(); } }} >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-error">{error}</p>}
         <div>
@@ -98,6 +97,6 @@ export function SaveQueueAsPlaylistModal({ open, onClose, songIds }: SaveQueueAs
           {songIds.length} {songIds.length === 1 ? 'track' : 'tracks'} will be added in queue order.
         </p>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

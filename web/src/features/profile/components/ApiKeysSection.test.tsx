@@ -96,15 +96,15 @@ describe('ApiKeysSection', () => {
     await screen.findByText('Laptop player');
 
     fireEvent.click(screen.getByRole('button', { name: 'Revoke Laptop player' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Revoke API key?')).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(apiMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Revoke Laptop player' }));
-    const dialog2 = await screen.findByRole('dialog');
+    const dialog2 = await screen.findByRole('alertdialog');
     fireEvent.click(within(dialog2).getByRole('button', { name: 'Revoke' }));
 
     await waitFor(() =>

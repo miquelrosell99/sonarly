@@ -146,11 +146,12 @@ describe('Track detail (react-query, P5)', () => {
 
     // Non-admins get no Delete in the header menu; Edit opens the modal,
     // whose Delete drives the same confirm flow.
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[1]);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
+    const confirm = await screen.findByRole('alertdialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => {
       expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
@@ -214,12 +215,12 @@ describe('Track detail header delete (admin)', () => {
 
     await screen.findByText('Song t1');
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     // ConfirmModal asks first; no DELETE request until confirmed
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete track')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/songs/t1', { method: 'DELETE' });
 
@@ -241,12 +242,12 @@ describe('Track detail header delete (admin)', () => {
 
     await screen.findByText('Song t1');
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(mockApi).not.toHaveBeenCalledWith('/songs/t1', { method: 'DELETE' });
   });
 
@@ -260,7 +261,7 @@ describe('Track detail header delete (admin)', () => {
     expect(screen.getByRole('menu')).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('Delete track')).toBeTruthy();
     expect(mockApi).not.toHaveBeenCalledWith('/songs/t1', { method: 'DELETE' });
 
@@ -305,7 +306,7 @@ describe('Track detail header action order', () => {
     ).toBeTruthy();
 
     // …and Edit precedes Delete inside the header "More actions" menu.
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     const edit = screen.getByRole('menuitem', { name: 'Edit' });
     const deleteItem = screen.getByRole('menuitem', { name: 'Delete' });
@@ -322,7 +323,7 @@ describe('Track detail header action order', () => {
 
     const favorite = screen.getByRole('button', { name: 'Add favorite' });
 
-    /* Radix menu triggers open on pointerdown (fireEvent.click alone won't). */
+    /* Open the trigger menu before choosing an item. */
     fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }));
     const edit = screen.getByRole('menuitem', { name: 'Edit' });
 

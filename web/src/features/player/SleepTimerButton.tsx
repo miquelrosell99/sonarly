@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/ui/kit/Icon.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Menu, MenuTrigger, MenuPopover, type MenuActionSection } from '../../components/ui/kit/Menu.js';
 import { cn } from '../../lib/cn.js';
 import { usePlayer } from '../../stores/playerStore.js';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu.js';
 
 const MINUTE_OPTIONS = [5, 10, 15, 30, 45, 60];
 
@@ -15,13 +11,6 @@ function formatRemaining(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
   return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
-
-interface SleepTimerItem {
-  id: string;
-  label: string;
-  active: boolean;
-  onSelect: () => void;
 }
 
 export function SleepTimerButton() {
@@ -33,8 +22,6 @@ export function SleepTimerButton() {
 
   const active = sleepTimer.mode !== 'off';
 
-  // Tick once a second while a minute-based timer runs so the countdown in
-  // the bar stays current.
   useEffect(() => {
     if (sleepTimer.mode !== 'minutes') return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -51,58 +38,48 @@ export function SleepTimerButton() {
       ? 'Sleep timer: end of track'
       : 'Sleep timer';
 
-  const items: SleepTimerItem[] = [
-    { id: 'off', label: 'Off', active: sleepTimer.mode === 'off', onSelect: clearSleepTimer },
-    ...MINUTE_OPTIONS.map((minutes): SleepTimerItem => ({
-      id: `${minutes}`,
-      label: `${minutes} minutes`,
-      active: false,
-      onSelect: () => setSleepTimer(minutes),
-    })),
+  const sections: MenuActionSection[] = [
     {
-      id: 'endOfTrack',
-      label: 'End of track',
-      active: sleepTimer.mode === 'endOfTrack',
-      onSelect: () => setSleepTimer('endOfTrack'),
+      items: [
+        { id: 'off', label: 'Off', isActive: sleepTimer.mode === 'off', onAction: clearSleepTimer },
+        ...MINUTE_OPTIONS.map((minutes) => ({
+          id: `${minutes}`,
+          label: `${minutes} minutes`,
+          onAction: () => setSleepTimer(minutes),
+        })),
+        {
+          id: 'endOfTrack',
+          label: 'End of track',
+          isActive: sleepTimer.mode === 'endOfTrack',
+          onAction: () => setSleepTimer('endOfTrack'),
+        },
+      ],
     },
   ];
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          className={cn(
-            '-m-1 inline-flex h-12 min-w-12 items-center justify-center gap-1 rounded-full px-1 transition',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-            active
-              ? 'bg-primary-container text-on-primary-container'
-              : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
-          )}
-        >
-          <Icon
-            name={sleepTimer.mode === 'endOfTrack' ? 'timer-sand' : 'timer-outline'}
-            size={18}
-          />
-          {remainingSeconds !== null && (
-            <span className="font-mono text-xs">{formatRemaining(remainingSeconds)}</span>
-          )}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" aria-label="Sleep timer">
-        {items.map((item) => (
-          <DropdownMenuItem
-            key={item.id}
-            onSelect={item.onSelect}
-            className={cn(item.active && 'text-primary')}
-          >
-            {item.label}
-            {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <MenuTrigger>
+      <Button
+        variant="ghost"
+        aria-label={label}
+        className={cn(
+          'h-10 min-w-10 gap-1 rounded-full px-2',
+          active
+            ? 'bg-primary-container text-on-primary-container hover:bg-primary-container'
+            : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+        )}
+      >
+        <Icon
+          name={sleepTimer.mode === 'endOfTrack' ? 'timer-sand' : 'timer-outline'}
+          size={18}
+        />
+        {remainingSeconds !== null && (
+          <span className="font-mono text-xs">{formatRemaining(remainingSeconds)}</span>
+        )}
+      </Button>
+      <MenuPopover placement="top end" aria-label="Sleep timer" className="w-44">
+        <Menu aria-label="Sleep timer" sections={sections} />
+      </MenuPopover>
+    </MenuTrigger>
   );
 }

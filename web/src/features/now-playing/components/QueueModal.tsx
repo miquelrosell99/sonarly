@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
 import type { User } from '../../../types';
-import { cn } from '../../../lib/cn.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
+import { Popover } from '../../../components/ui/kit/Popover.js';
 import { ControlButton } from '../../player/PlayerControls.js';
 import { QueueList } from './QueueList.js';
 
@@ -10,81 +9,9 @@ interface QueueModalProps {
   user: User;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(value, max));
-}
-
-function computePosition(trigger: HTMLElement, panel: HTMLElement) {
-  const triggerRect = trigger.getBoundingClientRect();
-  const panelRect = panel.getBoundingClientRect();
-  const margin = 8;
-  const maxLeft = window.innerWidth - panelRect.width - margin;
-  const left = clamp(triggerRect.right - panelRect.width, margin, maxLeft);
-  const top = clamp(
-    triggerRect.top - panelRect.height - margin,
-    margin,
-    window.innerHeight - panelRect.height - margin,
-  );
-  return { top, left };
-}
-
 export function QueueModal({ user }: QueueModalProps) {
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const [style, setStyle] = useState<React.CSSProperties>({});
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const trigger = triggerRef.current;
-    const panel = panelRef.current;
-    if (!trigger || !panel) return;
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    setStyle(computePosition(trigger, panel));
-    // Non-modal popover, but keyboard users still land inside the dialog on
-    // open (mirrors the shared Modal's first-focusable pattern) instead of
-    // tabbing through the page behind it.
-    panel.querySelector<HTMLElement>('button:not([disabled])')?.focus();
-    return () => {
-      restoreFocusRef.current?.focus?.();
-      restoreFocusRef.current = null;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const handleMouse = (e: MouseEvent) => {
-      const target = e.target as Node;
-      const element = target instanceof Element ? target : target.parentElement;
-      // Ignore clicks inside the modal, its trigger, or any spawned context menu.
-      if (
-        triggerRef.current?.contains(target) ||
-        panelRef.current?.contains(target) ||
-        element?.closest('[role="menu"]')
-      ) {
-        return;
-      }
-      setOpen(false);
-    };
-    const handleResize = () => {
-      const trigger = triggerRef.current;
-      const panel = panelRef.current;
-      if (!trigger || !panel) return;
-      setStyle(computePosition(trigger, panel));
-    };
-    document.addEventListener('keydown', handleKey);
-    document.addEventListener('mousedown', handleMouse);
-    window.addEventListener('resize', handleResize);
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.removeEventListener('mousedown', handleMouse);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [open]);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   return (
     <>
@@ -96,34 +23,31 @@ export function QueueModal({ user }: QueueModalProps) {
       >
         <Icon name="playlist-music" size={18} />
       </ControlButton>
-      {open &&
-        createPortal(
-          <div
-            ref={panelRef}
-            role="dialog"
-            aria-label="Queue"
-            style={style}
-            className={cn(
-              'fixed z-50 flex w-[min(20rem,calc(100vw-1rem))] max-h-[60vh] flex-col overflow-hidden rounded-popover bg-surface shadow-popover',
-            )}
+      <Popover
+        isOpen={open}
+        onOpenChange={setOpen}
+        triggerRef={triggerRef}
+        placement="top end"
+        offset={8}
+        aria-label="Queue"
+        className="flex w-[min(20rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-popover bg-popover p-0 text-popover-foreground shadow-popover"
+        style={{ maxHeight: '60vh' }}
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-outline px-3 py-2">
+          <span className="text-sm font-semibold text-on-surface">Queue</span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close queue"
+            className="-m-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between border-b border-outline px-3 py-2">
-              <span className="text-sm font-semibold text-on-surface">Queue</span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close queue"
-                className="-m-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-            <div className="flex-1 min-h-0 p-2">
-              <QueueList user={user} showHeader={false} />
-            </div>
-          </div>,
-          document.body,
-        )}
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <QueueList user={user} showHeader={false} />
+        </div>
+      </Popover>
     </>
   );
 }

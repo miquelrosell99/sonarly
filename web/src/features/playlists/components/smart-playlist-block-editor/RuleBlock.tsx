@@ -1,15 +1,9 @@
 import type { SmartPlaylistFieldType, SmartPlaylistRule } from '../../../../types';
 import { SMART_PLAYLIST_FIELDS } from '../../../../types';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../components/ui/select.js';
+import { Select } from '../../../../components/ui/kit/Select.js';
 import { Input } from '../../../../components/ui/kit/Input.js';
 import { Icon } from '../../../../components/ui/kit/Icon.js';
-import { AutocompleteInput } from '../../../../components/ui/AutocompleteInput.js';
+import { SuggestionField } from '../../../edit-entity/editors/SuggestionField.js';
 import { getFieldType, isAutocompleteField, operatorsForType } from './smartPlaylistModel.js';
 
 export function RuleBlock({
@@ -39,33 +33,24 @@ export function RuleBlock({
 
   return (
     <div className="flex items-center gap-2 rounded-item border border-outline bg-background p-3">
-      <Select value={rule.field} onValueChange={onFieldChange}>
-        <SelectTrigger aria-label="Rule field" className="w-auto text-sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {SMART_PLAYLIST_FIELDS.map((f) => (
-            <SelectItem key={f.field} value={f.field}>
-              {f.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
       <Select
-        value={rule.operator}
-        onValueChange={(value) => onOperatorChange(value as SmartPlaylistRule['operator'])}
-      >
-        <SelectTrigger aria-label="Rule operator" className="w-auto text-sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {operators.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+              options={[...(SMART_PLAYLIST_FIELDS.map((f) => (
+            ({ value: f.field, label: (f.label) })
+          )))]}
+              selectedKey={rule.field}
+              onSelectionChange={onFieldChange}
+              aria-label="Rule field"
+              className="w-auto text-sm"
+            />
+      <Select
+              options={[...(operators.map((o) => (
+            ({ value: o.value, label: (o.label) })
+          )))]}
+              selectedKey={rule.operator}
+              onSelectionChange={(value) => onOperatorChange(value as SmartPlaylistRule['operator'])}
+              aria-label="Rule operator"
+              className="w-auto text-sm"
+            />
       {showValue && (
         <RuleValueInput
           field={rule.field}
@@ -126,27 +111,25 @@ export function RuleValueInput({
   if (fieldType === 'boolean') {
     return (
       <Select
-        value={value === true ? 'true' : 'false'}
-        onValueChange={(next) => onChange(next === 'true')}
-      >
-        <SelectTrigger aria-label="Rule value" className="w-auto text-sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="true">True</SelectItem>
-          <SelectItem value="false">False</SelectItem>
-        </SelectContent>
-      </Select>
+              options={[{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }]}
+              selectedKey={value === true ? 'true' : 'false'}
+              onSelectionChange={(next) => onChange(next === 'true')}
+              aria-label="Rule value"
+              className="w-auto text-sm"
+            />
     );
   }
 
   if (field === 'rating') {
     return (
-      /* Radix Select items can't carry an empty value, so "any rating" rides
+      /* "__any" sentinel maps to any rating, so "any rating" rides
          the '__any' sentinel and maps back to undefined. */
       <Select
-        value={value === undefined ? '__any' : String(value)}
-        onValueChange={(next) => {
+              options={[{ value: '__any', label: 'Any rating' }, ...([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((r) => (
+            ({ value: String(r), label: <> {r} {r === 1 ? 'star' : 'stars'} </> })
+          )))]}
+              selectedKey={value === undefined ? '__any' : String(value)}
+              onSelectionChange={(next) => {
           if (next === '__any') {
             onChange(undefined);
             return;
@@ -154,19 +137,9 @@ export function RuleValueInput({
           const parsed = parseFloat(next);
           onChange(Number.isNaN(parsed) ? undefined : parsed);
         }}
-      >
-        <SelectTrigger aria-label="Rule value" className="w-auto text-sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__any">Any rating</SelectItem>
-          {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((r) => (
-            <SelectItem key={r} value={String(r)}>
-              {r} {r === 1 ? 'star' : 'stars'}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+              aria-label="Rule value"
+              className="w-auto text-sm"
+            />
     );
   }
 
@@ -225,12 +198,13 @@ export function RuleValueInput({
 
   if (isAutocompleteField(field)) {
     return (
-      <AutocompleteInput
+      <SuggestionField
         field={field}
         value={value === undefined || value === null ? '' : String(value)}
-        onChange={(e) => onChange(e.target.value)}
+        onChangeValue={onChange}
         placeholder="value"
-        className="min-w-[20rem] flex-1 py-1.5 text-sm"
+        aria-label="Rule value"
+        inputClassName="min-w-[20rem] text-sm"
       />
     );
   }

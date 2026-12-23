@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { PlaybackReplayGainCard } from './PlaybackReplayGainCard.js';
 import { api } from '../../../lib/api.js';
-import { renderWithQueryClient, selectRadixOption } from '../../../lib/testing.js';
+import { renderWithQueryClient, selectKitOption } from '../../../lib/testing.js';
 import type { UserPreferences } from '../../../types';
 
 vi.mock('../../../lib/api.js', () => ({
@@ -47,7 +47,7 @@ describe('PlaybackReplayGainCard', () => {
     await waitFor(() =>
       expect(screen.getByLabelText<HTMLInputElement>('Preamp (dB)').value).toBe('-3.5'),
     );
-    expect(screen.getByRole('combobox', { name: 'ReplayGain mode' }).textContent).toContain('Album');
+    expect(screen.getByRole('button', { name: /ReplayGain mode/ }).textContent).toContain('Album');
   });
 
   async function waitFormReady() {
@@ -61,7 +61,7 @@ describe('PlaybackReplayGainCard', () => {
     renderWithQueryClient(<PlaybackReplayGainCard />);
     await waitFormReady();
 
-    selectRadixOption(screen.getByRole('combobox', { name: 'ReplayGain mode' }), 'Track');
+    selectKitOption(screen.getByRole('button', { name: /ReplayGain mode/ }), 'Track');
     fireEvent.change(screen.getByLabelText('Preamp (dB)'), { target: { value: '4.5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save ReplayGain settings' }));
 

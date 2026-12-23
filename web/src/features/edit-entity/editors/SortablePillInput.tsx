@@ -1,6 +1,6 @@
 import { createElement, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { cn } from '../../../lib/cn.js';
-import { AutocompleteInput, type AutocompleteField } from '../../../components/ui/AutocompleteInput.js';
+import { SuggestionField, type AutocompleteField } from './SuggestionField.js';
 import { chipShellClass, ChipMoveButtons, ChipRemoveButton } from './chipBits.js';
 import type { DndChipRowProps } from './PillDnd.js';
 
@@ -160,17 +160,19 @@ export function SortablePillInput({
           </span>
         ))}
       {autocomplete ? (
-        <AutocompleteInput
+        <SuggestionField
           id={id}
           field={autocomplete}
           value={rawInput}
-          onChange={(e) => setRawInput(e.target.value)}
+          onChangeValue={setRawInput}
           onValueSelect={(value) => addValue(value, false)}
-          onKeyDown={disabled ? undefined : handleKeyDown}
+          onInputKeyDown={disabled ? undefined : handleKeyDown}
           placeholder={values.length === 0 ? placeholder : undefined}
-          disabled={disabled}
-          className="min-w-[6rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-sm focus-visible:ring-0 h-auto"
-          ref={inputRef}
+          isDisabled={disabled}
+          inputClassName="h-auto min-w-[6rem] rounded-none border-0 bg-transparent px-1 py-0.5 text-sm focus:ring-0"
+          wrapperClassName="min-w-0 flex-1"
+          inputRef={inputRef}
+          aria-label="Tag value"
         />
       ) : (
         <input

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Modal } from '../../../components/ui/Modal.js';
+import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { EmptyState } from '../../../components/ui/kit/EmptyState.js';
@@ -79,7 +79,7 @@ export function AddToPlaylistModal() {
         : `Add to ${selected.size} playlists`;
 
   return (
-    <Modal open={target !== null} onClose={close} title="Add to playlist" className="max-w-md">
+    <Dialog   title="Add to playlist" className="max-w-md" isOpen={target !== null} onOpenChange={(nextOpen) => { if (!nextOpen) { (close)(); } }} >
       {target && (
         <div className="space-y-4">
           <p className="text-sm text-on-surface-variant">
@@ -148,6 +148,6 @@ export function AddToPlaylistModal() {
           </div>
         </div>
       )}
-    </Modal>
+    </Dialog>
   );
 }
