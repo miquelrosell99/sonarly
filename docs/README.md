@@ -23,7 +23,7 @@ Sonarly is a self-hosted music server for your own collection: one Go container 
 | [features/adding-music.md](features/adding-music.md) | Drop folders, ingest quarantine, browser uploads, and read-only library scanning |
 | [features/browsing-and-search.md](features/browsing-and-search.md) | Catalog views, column settings, and full-text prefix search |
 | [features/web-interface.md](features/web-interface.md) | Layout shell, themes/accents, keyboard access, loading/empty/error states, performance |
-| [features/player.md](features/player.md) | Queue, next-track preloading (cache warming), sleep timer, bookmarks limits, scrobbling, and Auto DJ |
+| [features/player.md](features/player.md) | Queue, true gapless dual-deck playback, sleep timer, bookmarks limits, scrobbling, and Auto DJ |
 | [features/playlists.md](features/playlists.md) | Static playlists, sharing modes, guest share links |
 | [features/smart-playlists.md](features/smart-playlists.md) | Smart playlist rule fields, operators, sorting/limits, resolve modes, compiler and API |
 | [features/favorites-and-ratings.md](features/favorites-and-ratings.md) | Per-user stars and half-star ratings |

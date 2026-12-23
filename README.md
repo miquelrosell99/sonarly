@@ -80,7 +80,7 @@ flowchart LR
 
 - **[Filesystem-authoritative library](docs/features/adding-music.md)** — point it at your existing music folder; scans are read-only and tag writes or renames are explicit actions only. Includes ingest drop folders, `review/` quarantine, and chunked uploads.
 - **[OpenSubsonic-compatible API](docs/features/subsonic-clients.md)** at `/rest` — Feishin, Symphonium, and other Subsonic clients connect with token auth.
-- **[Web player](docs/features/player.md)** — next-track cache preloading, queue with Auto DJ, sleep timer, synced lyrics, Media Session/OS media keys, and album-art tinted chrome.
+- **[Web player](docs/features/player.md)** — true gapless dual-deck playback, queue with Auto DJ, sleep timer, synced lyrics, Media Session/OS media keys, and album-art tinted chrome.
 - **Library management** — polling watcher plus periodic and manual scans, [auto-organization and duplicate strategies](docs/features/administration.md), and explicit tag editing via Mutagen.
 - **[Smart playlists](docs/features/smart-playlists.md)** — rule-based playlists resolved by a SQL compiler, with [sharing modes](docs/features/playlists.md) including tokenized guest links.
 - **[Multi-user with real boundaries](docs/features/libraries-and-access.md)** — per-user library assignment enforced on browse, search, and stream; automatic private per-user libraries with optional upload quotas; per-user favorites, ratings, history, and [statistics](docs/features/statistics.md).

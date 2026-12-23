@@ -360,6 +360,15 @@ var inventory = []endpointRef{
 		},
 	},
 
+	// --- POST /api/me/now-playing ---------------------------------------------
+	{
+		method: "post",
+		path:   "/api/me/now-playing",
+		status: "200",
+		fields: []fieldRef{
+			{"ok", "features/player/AudioController.tsx gapless handoff beacon (documented {ok} envelope)"},
+		},
+	},
 	// --- GET /api/players ----------------------------------------------------
 	// Consumers: web/src/components/TopBar.tsx:39-57 (players poll + select),
 	// 80-113 (other-players menu); web/src/types/player.ts:1-12 (PlayerInfo).

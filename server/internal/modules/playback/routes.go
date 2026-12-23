@@ -48,6 +48,7 @@ func (h *Handler) Routes(r chi.Router) {
 		r.Delete("/api/songs/{id}/bookmark", h.deleteBookmark)
 		r.Get("/api/me/play-queue", h.getPlayQueue)
 		r.Put("/api/me/play-queue", h.putPlayQueue)
+		r.Post("/api/me/now-playing", h.reportNowPlaying)
 	})
 }
 
@@ -259,6 +260,30 @@ func (h *Handler) putPlayQueue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpserver.JSON(w, http.StatusOK, playQueueResponse(snap))
+}
+
+type nowPlayingReportBody struct {
+	SongID string `json:"songId"`
+}
+
+// reportNowPlaying is POST /api/me/now-playing: updates the caller's
+// now-playing tracker entry for a pre-buffered gapless handoff without
+// scrobbling or writing play_count/listening_history.
+func (h *Handler) reportNowPlaying(w http.ResponseWriter, r *http.Request) {
+	var body nowPlayingReportBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeServiceError(w, r, invalidBody("request body must be a JSON object with a songId"))
+		return
+	}
+	if body.SongID == "" {
+		writeServiceError(w, r, invalidBody("songId is required"))
+		return
+	}
+	if err := h.svc.ReportNowPlaying(r, identity(r), body.SongID); err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	httpserver.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
 func playQueueResponse(snap *PlayQueueSnapshot) map[string]any {

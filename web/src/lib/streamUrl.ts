@@ -32,7 +32,7 @@ export interface StreamUrlOptions {
   replayGainPreampDb?: number;
 }
 
-// Player stream URL (main audio and hidden preloader). Every player URL
+// Player stream URL (active deck and standby gapless deck). Every player URL
 // carries the per-tab `c` client identity and `transcodeFallback=0` so web
 // playback never silently receives original file bytes after a transcode
 // startup failure. Preload URLs add `preload=1`: the server skips now-playing

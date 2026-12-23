@@ -125,6 +125,7 @@ var pinnedRoutes = []string{
 	"POST /api/logout",
 	"POST /api/me/api-keys",
 	"POST /api/me/avatar",
+	"POST /api/me/now-playing",
 	"POST /api/me/password",
 	"POST /api/organize",
 	"POST /api/organize/job",

@@ -341,6 +341,28 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 	return nil
 }
 
+// ReportNowPlaying refreshes the caller's now-playing tracker entry after a
+// client-side gapless handoff from a preload=1 standby deck (whose stream GET
+// deliberately skipped recording). Scope and liveness rules match Stream;
+// only the recorder hook runs, never Scrobble, so play_count and
+// listening_history are untouched. `?c=` on r selects the tracker device key.
+func (s *Service) ReportNowPlaying(r *http.Request, id auth.Identity, songID string) error {
+	song, err := s.loadPlayableSong(r.Context(), id, songID, "", false)
+	if err != nil {
+		return err
+	}
+	if s.recorder != nil {
+		s.recorder.RecordStream(r, id.UserID, StreamEvent{
+			SongID:   song.id,
+			Title:    song.title,
+			ArtistID: song.artistID,
+			AlbumID:  song.albumID,
+			Duration: song.duration,
+		})
+	}
+	return nil
+}
+
 // PreloadParam reports whether the `preload` query value requests speculative
 // preload behavior: exact values "1" or "true" (anything else is normal playback).
 func PreloadParam(raw string) bool { return raw == "1" || raw == "true" }

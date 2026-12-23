@@ -280,6 +280,26 @@ export interface paths {
         patch: operations["patchMyPlayback"];
         trace?: never;
     };
+    "/api/me/now-playing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report the caller's current track after a gapless handoff
+         * @description Refreshes the in-memory now-playing tracker entry for the authenticated caller and device without streaming bytes. Used by the web player after handing playback to a standby `<audio>` deck that pre-buffered the song with `preload=1` (which deliberately skipped stream-start recording). The `c` query parameter selects the tracker client/device key (falling back to the first User-Agent token). Only tracks active and inside the caller's `user_libraries` scope (`library_id IS NULL` admin-only) are accepted. Calls `RecordStream` only: never writes `user_songs.play_count` or `listening_history` and never spawns ffmpeg.
+         */
+        post: operations["reportNowPlaying"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/play-queue": {
         parameters: {
             query?: never;
@@ -3683,6 +3703,38 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    reportNowPlaying: {
+        parameters: {
+            query?: {
+                /** @description Client/device identity key used by the now-playing tracker. */
+                c?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    songId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Now-playing tracker entry updated (or no-op when no recorder is configured). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getMyPlayQueue: {

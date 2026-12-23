@@ -592,6 +592,45 @@ paths:
                   user: { $ref: '#/components/schemas/PublicUser' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/me/now-playing:
+    post:
+      operationId: reportNowPlaying
+      tags: [playback]
+      summary: Report the caller's current track after a gapless handoff
+      description: >
+        Refreshes the in-memory now-playing tracker entry for the authenticated
+        caller and device without streaming bytes. Used by the web player after
+        handing playback to a standby `<audio>` deck that pre-buffered the song
+        with `preload=1` (which deliberately skipped stream-start recording).
+        The `c` query parameter selects the tracker client/device key (falling
+        back to the first User-Agent token). Only tracks active and inside the
+        caller's `user_libraries` scope (`library_id IS NULL` admin-only) are
+        accepted. Calls `RecordStream` only: never writes `user_songs.play_count`
+        or `listening_history` and never spawns ffmpeg.
+      parameters:
+        - name: c
+          in: query
+          required: false
+          schema: { type: string }
+          description: Client/device identity key used by the now-playing tracker.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [songId]
+              properties:
+                songId: { type: string, minLength: 1 }
+      responses:
+        '200':
+          description: Now-playing tracker entry updated (or no-op when no recorder is configured).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/me/play-queue:
     get:
       operationId: getMyPlayQueue

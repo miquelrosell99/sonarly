@@ -113,7 +113,7 @@ Stop the container (or use the SQLite `.backup` command for a live consistent sn
 
 ### Does playback gap across tracks work?
 
-Partially. The web player preloads the next track (shuffle/repeat-aware) on a hidden second audio element in the last 30 seconds of the current one (with `preload=1`, so preloading never changes now-playing or spawns ffmpeg), warming the browser cache. However, the main audio element still loads the next track's `src` after `ended`, so a short gap can remain — true gapless handoff is not built yet. Direct streams serve the original bytes, so client-side gapless behavior in Subsonic apps (e.g. Symphonium) is up to those clients.
+Yes in the web player for browser-decodable streams: two `<audio>` decks alternate, with the standby deck buffering the next track during the last 30 seconds using `preload=1` direct bytes (which never change now-playing, write play counts/history, or spawn ffmpeg). On `ended` the already-buffered standby element starts playing immediately without a `src` assignment or `load()` on either element, and a `POST /api/me/now-playing` beacon refreshes now-playing without scrobbling. The residual seam is browser event-dispatch/decode latency (~10 ms measured in local Chromium), not sample-exact Web Audio scheduling. Tracks the browser cannot decode directly from `preload=1` bytes (exotic codecs that normally transcode), stale queue targets, or standby load errors fall back to loading the normal non-preload stream on the active deck at `ended`. Client-side gapless behavior in Subsonic apps (e.g. Symphonium) is up to those clients.
 
 ### What happens to files I delete from the library folder?
 
