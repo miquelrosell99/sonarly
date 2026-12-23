@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"time"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
@@ -90,6 +91,7 @@ func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) 
 	if starred {
 		star = 1
 	}
+	now := time.Now().UTC().Format(createdLayout)
 	tx, err := h.db.BeginTx(ctx, nil)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
@@ -118,15 +120,15 @@ func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) 
 		}
 	}
 
-	if err := starEach(ctx, tx, "user_songs", "song_id", id.UserID, songIDs, star); err != nil {
+	if err := starEach(ctx, tx, "user_songs", "song_id", id.UserID, songIDs, star, now); err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	if err := starEach(ctx, tx, "user_albums", "album_id", id.UserID, albumIDs, star); err != nil {
+	if err := starEach(ctx, tx, "user_albums", "album_id", id.UserID, albumIDs, star, now); err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	if err := starEach(ctx, tx, "user_artists", "artist_id", id.UserID, artistIDs, star); err != nil {
+	if err := starEach(ctx, tx, "user_artists", "artist_id", id.UserID, artistIDs, star, now); err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
@@ -137,17 +139,29 @@ func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) 
 	respond(w, r, emptyPayload{Envelope: okEnvelope()})
 }
 
-func starEach(ctx context.Context, tx *sql.Tx, table, idColumn, userID string, ids []string, starred int) error {
+// starEach upserts starred rows and maintains starred_at: newly starred rows
+// (or legacy starred rows still missing a timestamp) get nowISO, re-starring an
+// already-starred row keeps its original timestamp, and unstarring clears it.
+func starEach(ctx context.Context, tx *sql.Tx, table, idColumn, userID string, ids []string, starred int, now string) error {
 	for _, entityID := range ids {
 		_, err := tx.ExecContext(ctx, `
-			INSERT INTO `+table+` (user_id, `+idColumn+`, starred) VALUES (?, ?, ?)
-			ON CONFLICT(user_id, `+idColumn+`) DO UPDATE SET starred = excluded.starred`,
-			userID, entityID, starred)
+			INSERT INTO `+table+` (user_id, `+idColumn+`, starred, starred_at) VALUES (?, ?, ?, ?)
+			ON CONFLICT(user_id, `+idColumn+`) DO UPDATE SET
+				starred = excluded.starred,
+				starred_at = CASE WHEN excluded.starred = 1 THEN COALESCE(`+table+`.starred_at, excluded.starred_at) ELSE NULL END`,
+			userID, entityID, starred, nullableStarredAt(starred, now))
 		if err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func nullableStarredAt(starred int, now string) any {
+	if starred != 1 {
+		return nil
+	}
+	return now
 }
 
 // ratingPattern is the old setRating validation regex, verbatim (T2):
@@ -286,7 +300,9 @@ func (h *Handler) getStarred2(w http.ResponseWriter, r *http.Request) {
 // the caller's starred songs/albums/artists under the caller's library
 // scope. Songs drop out when they leave the catalog or scope; albums and
 // artists are filtered by the same EXISTS-scope pattern as the browsing
-// endpoints. Starred entities carry the fabricated epoch timestamp (X6).
+// endpoints. Starred entities carry their real starred_at ISO-ms timestamp
+// (X6/T4 delta; legacy epoch only if starred_at is NULL), ordered newest-starred
+// first (starred_at DESC, id ASC tie-break).
 func (h *Handler) starred(w http.ResponseWriter, r *http.Request, starred2 bool) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
@@ -299,7 +315,8 @@ func (h *Handler) starred(w http.ResponseWriter, r *http.Request, starred2 bool)
 
 	songIDs := []string{}
 	rows, err := h.db.QueryContext(ctx,
-		`SELECT song_id FROM user_songs WHERE user_id = ? AND starred = 1`, id.UserID)
+		`SELECT song_id FROM user_songs WHERE user_id = ? AND starred = 1
+		 ORDER BY starred_at DESC, song_id ASC`, id.UserID)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -323,16 +340,28 @@ func (h *Handler) starred(w http.ResponseWriter, r *http.Request, starred2 bool)
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
-	body.Song = songs
+	// songsByIDs uses IN (...) without an ORDER BY, so re-sequence to the
+	// starred_at DESC order and drop ids filtered out by scope/liveness.
+	byID := make(map[string]Song, len(songs))
+	for _, song := range songs {
+		byID[song.ID] = song
+	}
+	body.Song = make([]Song, 0, len(songs))
+	for _, songID := range songIDs {
+		if song, ok := byID[songID]; ok {
+			body.Song = append(body.Song, song)
+		}
+	}
 
 	albumScope := albumScopeFilter(scope)
 	albumRows, err := h.db.QueryContext(ctx,
 		`SELECT `+albumColumns+`,
 			(SELECT AVG(rating) FROM user_albums WHERE album_id = a.id) AS average_rating,
-			ua.starred, ua.rating
+			ua.starred, ua.rating, ua.starred_at
 		FROM albums a
 		JOIN user_albums ua ON ua.album_id = a.id AND ua.user_id = ? AND ua.starred = 1
-		WHERE a.active = 1 `+albumScope.SQL,
+		WHERE a.active = 1 `+albumScope.SQL+`
+		ORDER BY ua.starred_at DESC, a.id ASC`,
 		append([]any{id.UserID}, albumScope.Params...)...)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
@@ -362,10 +391,11 @@ func (h *Handler) starred(w http.ResponseWriter, r *http.Request, starred2 bool)
 
 	artistScope := artistScopeFilter(scope)
 	artistRows, err := h.db.QueryContext(ctx,
-		`SELECT `+artistColumns+`, `+artistAlbumCountSQL+`, uar.starred, uar.rating
+		`SELECT `+artistColumns+`, `+artistAlbumCountSQL+`, uar.starred, uar.rating, uar.starred_at
 		FROM artists ar
 		JOIN user_artists uar ON uar.artist_id = ar.id AND uar.user_id = ? AND uar.starred = 1
-		WHERE ar.active = 1 `+artistScope.SQL,
+		WHERE ar.active = 1 `+artistScope.SQL+`
+		ORDER BY uar.starred_at DESC, ar.id ASC`,
 		append([]any{id.UserID}, artistScope.Params...)...)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")

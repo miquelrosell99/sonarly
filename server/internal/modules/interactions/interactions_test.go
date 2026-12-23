@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -390,5 +391,47 @@ func TestV1EntityTypeShape(t *testing.T) {
 	rec = s.do(t, http.MethodPost, "/api/favorites", map[string]any{"entityType": "bogus", "entityId": "e-1"}, ck)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("bogus entityType: want 400, got %d", rec.Code)
+	}
+}
+
+// TestNativeFavoriteStarredAtTimestamps: native favorites write the same ISO-ms
+// starred_at column as /rest star (COALESCE on re-star keeps original time,
+// unstar clears to NULL) including playlist junctions.
+func TestNativeFavoriteStarredAtTimestamps(t *testing.T) {
+	s := newTestServer(t)
+	s.seedUser(t, userID, "alice")
+	s.seedEntities(t)
+	s.exec(t, `INSERT INTO playlists (id, name, owner_id) VALUES ('pl-1', 'Mix', ?)`, userID)
+	c := s.cookie(t, userID, "alice")
+	isoRe := regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`)
+
+	fav := func(entityKey, id string, starred bool) {
+		t.Helper()
+		rec := s.do(t, http.MethodPost, "/api/favorites", map[string]any{entityKey: id, "starred": starred}, c)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("favorites %s %s = %d (%s)", entityKey, id, rec.Code, rec.Body.String())
+		}
+	}
+	cases := []struct{ key, id, table, col string }{
+		{"songId", "e-1", "user_songs", "song_id"},
+		{"albumId", "e-1", "user_albums", "album_id"},
+		{"artistId", "e-1", "user_artists", "artist_id"},
+		{"playlistId", "pl-1", "user_playlists", "playlist_id"},
+	}
+	for _, tc := range cases {
+		fav(tc.key, tc.id, true)
+		var ts *string
+		if err := s.db.QueryRow(`SELECT starred_at FROM `+tc.table+` WHERE user_id = ? AND `+tc.col+` = ?`, userID, tc.id).Scan(&ts); err != nil || ts == nil || !isoRe.MatchString(*ts) {
+			t.Fatalf("%s initial star ts = %v (err %v)", tc.table, ts, err)
+		}
+		s.exec(t, `UPDATE `+tc.table+` SET starred_at = '2021-03-04T05:06:07.008Z' WHERE user_id = ? AND `+tc.col+` = ?`, userID, tc.id)
+		fav(tc.key, tc.id, true)
+		if err := s.db.QueryRow(`SELECT starred_at FROM `+tc.table+` WHERE user_id = ? AND `+tc.col+` = ?`, userID, tc.id).Scan(&ts); err != nil || ts == nil || *ts != "2021-03-04T05:06:07.008Z" {
+			t.Fatalf("%s re-star ts = %v, want preserved sentinel", tc.table, ts)
+		}
+		fav(tc.key, tc.id, false)
+		if err := s.db.QueryRow(`SELECT starred_at FROM `+tc.table+` WHERE user_id = ? AND `+tc.col+` = ?`, userID, tc.id).Scan(&ts); err != nil || ts != nil {
+			t.Fatalf("%s unstar ts = %v, want NULL", tc.table, ts)
+		}
 	}
 }

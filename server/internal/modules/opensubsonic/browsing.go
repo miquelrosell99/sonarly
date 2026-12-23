@@ -374,7 +374,7 @@ func (h *Handler) getArtists(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+artistColumns+`, `+artistAlbumCountSQL+`,
-			uar.starred, uar.rating
+			uar.starred, uar.rating, uar.starred_at
 		FROM artists ar
 		LEFT JOIN user_artists uar ON uar.user_id = ? AND uar.artist_id = ar.id
 		WHERE ar.active = 1 `+scopeFilter.SQL+`
@@ -425,20 +425,21 @@ func (h *Handler) getArtist(w http.ResponseWriter, r *http.Request) {
 	artistScope := artistScopeFilter(scope)
 
 	var (
-		artistID string
-		name     string
-		imageURL sql.NullString
-		mbIDs    sql.NullString
-		starred  sql.NullInt64
-		rating   sql.NullFloat64
+		artistID  string
+		name      string
+		imageURL  sql.NullString
+		mbIDs     sql.NullString
+		starred   sql.NullInt64
+		rating    sql.NullFloat64
+		starredAt sql.NullString
 	)
 	err = h.db.QueryRowContext(ctx,
-		`SELECT ar.id, ar.name, ar.artist_image_url, ar.musicbrainz_artist_ids, uar.starred, uar.rating
+		`SELECT ar.id, ar.name, ar.artist_image_url, ar.musicbrainz_artist_ids, uar.starred, uar.rating, uar.starred_at
 		FROM artists ar
 		LEFT JOIN user_artists uar ON uar.user_id = ? AND uar.artist_id = ar.id
 		WHERE ar.id = ? AND ar.active = 1 `+artistScope.SQL,
 		append([]any{id.UserID, albumID}, artistScope.Params...)...).
-		Scan(&artistID, &name, &imageURL, &mbIDs, &starred, &rating)
+		Scan(&artistID, &name, &imageURL, &mbIDs, &starred, &rating, &starredAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		Error(w, r, CodeForbidden, "Data not found")
 		return
@@ -486,6 +487,7 @@ func (h *Handler) getArtist(w http.ResponseWriter, r *http.Request) {
 			MusicBrainzIDsJSON: nullStringToPtr(mbIDs),
 			AlbumCount:         len(albums),
 			Starred:            starred.Valid && starred.Int64 == 1,
+			StarredAt:          nullString(starredAt),
 			Rating:             nullFloat(rating),
 		}, id.UserID != ""),
 		Album: albums,
@@ -523,7 +525,7 @@ func (h *Handler) getAlbum(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		`+songJoins+`
 		WHERE s.album_id = ? AND s.active = 1 `+songScope.SQL+`
 		ORDER BY s.disc_number, s.track_number`,
@@ -600,7 +602,7 @@ func (h *Handler) getSong(w http.ResponseWriter, r *http.Request) {
 	row := h.db.QueryRowContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		`+songJoins+`
 		WHERE s.id = ? AND s.active = 1 `+songScope.SQL,
 		append([]any{id.UserID, songID}, songScope.Params...)...)
@@ -827,10 +829,7 @@ func (h *Handler) getGenres(w http.ResponseWriter, r *http.Request) {
 // result keys with no hits are omitted.
 func (h *Handler) search3(w http.ResponseWriter, r *http.Request) {
 	id, _ := auth.IdentityFrom(r.Context())
-	ctx := r.Context()
 	q := r.URL.Query()
-	term := strings.TrimSpace(q.Get("query"))
-	term = strings.Trim(term, "\"'")
 	artistCount := min(queryInt(q.Get("artistCount"), 20), 500)
 	artistOffset := queryInt(q.Get("artistOffset"), 0)
 	albumCount := min(queryInt(q.Get("albumCount"), 20), 500)
@@ -838,11 +837,33 @@ func (h *Handler) search3(w http.ResponseWriter, r *http.Request) {
 	songCount := min(queryInt(q.Get("songCount"), 20), 500)
 	songOffset := queryInt(q.Get("songOffset"), 0)
 
-	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	scope, err := library.GetScope(r.Context(), h.db, id.UserID, id.IsAdmin)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
+	result, err := h.runSearch(r.Context(), id.UserID, scope, normalizeSearchTerm(q.Get("query")),
+		artistCount, artistOffset, albumCount, albumOffset, songCount, songOffset)
+	if err != nil {
+		Error(w, r, CodeGeneric, "internal error")
+		return
+	}
+	respond(w, r, searchResult3Payload{Envelope: okEnvelope(), SearchResult3: result})
+}
+
+// normalizeSearchTerm is the shared search3/search2 term normalization: trim
+// whitespace, then strip surrounding/embedded single or double quotes (B6).
+func normalizeSearchTerm(raw string) string {
+	term := strings.TrimSpace(raw)
+	return strings.Trim(term, "\"'")
+}
+
+// runSearch is the shared scoped search query set behind search3 and search2:
+// empty term = unfiltered paginated browse, escaped LIKE, counts already
+// clamped by the caller, scoped active artists/albums/songs, and result keys
+// left nil (omitted) when a category has no hits.
+func (h *Handler) runSearch(ctx context.Context, userID string, scope library.Scope, term string,
+	artistCount, artistOffset, albumCount, albumOffset, songCount, songOffset int) (searchResult3Body, error) {
 	artistScope := artistScopeFilter(scope)
 	albumScope := albumScopeFilter(scope)
 	songScope := library.ScopeCondition(scope, "s.library_id")
@@ -855,130 +876,121 @@ func (h *Handler) search3(w http.ResponseWriter, r *http.Request) {
 
 	// Artists (B7: full Artist DTO incl. musicBrainzIds).
 	artistSQL := `SELECT ` + artistColumns + `, ` + artistAlbumCountSQL + `,
-			uar.starred, uar.rating
+			uar.starred, uar.rating, uar.starred_at
 		FROM artists ar
 		LEFT JOIN user_artists uar ON uar.user_id = ? AND uar.artist_id = ar.id
 		WHERE ar.active = 1 ` + artistScope.SQL
-	artistParams := []any{id.UserID}
+	// Placeholder order in artistSQL: uar.user_id, then artistScope.SQL's IN
+	// placeholders, then LIKE — params must follow the same textual order.
+	artistParams := []any{userID}
+	artistParams = append(artistParams, artistScope.Params...)
 	if like != "" {
 		artistSQL += ` AND ar.name LIKE ?` + sqlLikeEscape
 		artistParams = append(artistParams, like)
 	}
 	artistSQL += ` ORDER BY ar.name LIMIT ? OFFSET ?`
-	artistParams = append(artistParams, artistScope.Params...)
 	artistParams = append(artistParams, artistCount, artistOffset)
 
 	rows, err := h.db.QueryContext(ctx, artistSQL, artistParams...)
 	if err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	artistRows := []ArtistSource{}
 	for rows.Next() {
 		a, err := scanArtistRow(rows)
 		if err != nil {
 			rows.Close()
-			Error(w, r, CodeGeneric, "internal error")
-			return
+			return result, err
 		}
 		artistRows = append(artistRows, a)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	if len(artistRows) > 0 {
 		result.Artist = make([]Artist, len(artistRows))
 		for i := range artistRows {
-			result.Artist[i] = MapArtist(artistRows[i], id.UserID != "")
+			result.Artist[i] = MapArtist(artistRows[i], userID != "")
 		}
 	}
 
 	// Albums.
 	albumSQL := albumSelect + `
 	WHERE a.active = 1 ` + albumScope.SQL
-	albumParams := []any{id.UserID}
+	albumParams := []any{userID}
+	albumParams = append(albumParams, albumScope.Params...)
 	if like != "" {
 		albumSQL += ` AND (a.name LIKE ?` + sqlLikeEscape + ` OR a.artist_name LIKE ?` + sqlLikeEscape + `)`
 		albumParams = append(albumParams, like, like)
 	}
 	albumSQL += ` ORDER BY a.name LIMIT ? OFFSET ?`
-	albumParams = append(albumParams, albumScope.Params...)
 	albumParams = append(albumParams, albumCount, albumOffset)
 
 	rows, err = h.db.QueryContext(ctx, albumSQL, albumParams...)
 	if err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	albumRows := []AlbumSource{}
 	for rows.Next() {
 		a, err := scanAlbumRow(rows)
 		if err != nil {
 			rows.Close()
-			Error(w, r, CodeGeneric, "internal error")
-			return
+			return result, err
 		}
 		albumRows = append(albumRows, a)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	if len(albumRows) > 0 {
-		result.Album, err = h.mapAlbums(ctx, albumRows, id.UserID != "")
+		result.Album, err = h.mapAlbums(ctx, albumRows, userID != "")
 		if err != nil {
-			Error(w, r, CodeGeneric, "internal error")
-			return
+			return result, err
 		}
 	}
 
 	// Songs.
 	songSQL := `SELECT ` + songColumns + `,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		` + songJoins + `
 		WHERE s.active = 1 ` + songScope.SQL
-	songParams := []any{id.UserID}
+	songParams := []any{userID}
+	songParams = append(songParams, songScope.Params...)
 	if like != "" {
 		songSQL += ` AND (s.title LIKE ?` + sqlLikeEscape + ` OR ar.name LIKE ?` + sqlLikeEscape + ` OR a.name LIKE ?` + sqlLikeEscape + `)`
 		songParams = append(songParams, like, like, like)
 	}
 	songSQL += ` ORDER BY s.title LIMIT ? OFFSET ?`
-	songParams = append(songParams, songScope.Params...)
 	songParams = append(songParams, songCount, songOffset)
 
 	rows, err = h.db.QueryContext(ctx, songSQL, songParams...)
 	if err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	songRows := []SongSource{}
 	for rows.Next() {
 		s, err := scanSongRow(rows)
 		if err != nil {
 			rows.Close()
-			Error(w, r, CodeGeneric, "internal error")
-			return
+			return result, err
 		}
 		songRows = append(songRows, s)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
-		Error(w, r, CodeGeneric, "internal error")
-		return
+		return result, err
 	}
 	if len(songRows) > 0 {
-		result.Song, err = h.mapSongs(ctx, songRows, id.UserID != "")
+		result.Song, err = h.mapSongs(ctx, songRows, userID != "")
 		if err != nil {
-			Error(w, r, CodeGeneric, "internal error")
-			return
+			return result, err
 		}
 	}
 
-	respond(w, r, searchResult3Payload{Envelope: okEnvelope(), SearchResult3: result})
+	return result, nil
 }
 
 // getSongsByGenre ports the old implementation, retired lines 476-492 (B9): missing genre → 10, size default
@@ -1015,7 +1027,7 @@ func (h *Handler) fetchSongsByGenre(r *http.Request, id auth.Identity, genre str
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		`+songJoins+`
 		JOIN song_genres sg ON sg.song_id = s.id
 		JOIN genres g ON g.id = sg.genre_id
@@ -1070,7 +1082,7 @@ func (h *Handler) fetchRandomSongs(r *http.Request, id auth.Identity, size int, 
 	params = append(params, songScope.Params...)
 	sql := `SELECT ` + songColumns + `,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		` + songJoins + `
 		WHERE s.active = 1 ` + songScope.SQL
 
@@ -1148,7 +1160,7 @@ func (h *Handler) fetchTopSongs(r *http.Request, id auth.Identity, artistName st
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		`+songJoins+`
 		WHERE s.active = 1
 		`+songScope.SQL+`
@@ -1249,7 +1261,7 @@ func (h *Handler) fetchSimilarSongs(r *http.Request, id auth.Identity, excludeID
 	rows, err := h.db.QueryContext(ctx,
 		`SELECT `+songColumns+`,
 			a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-			us.starred, us.rating, us.play_count
+			us.starred, us.rating, us.play_count, us.starred_at
 		`+songJoins+` `+where+`
 		ORDER BY RANDOM()
 		LIMIT ?`, append(params, count)...)

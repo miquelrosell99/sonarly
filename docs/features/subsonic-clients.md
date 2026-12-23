@@ -8,12 +8,12 @@ Point any Subsonic/OpenSubsonic client at `http://<host>:4533/rest` and log in w
 
 Two things to know:
 
-- Each user only sees the libraries assigned to them — the same boundary as the web UI. This applies to `star`/`unstar`/`setRating` (inactive, out-of-scope, or unknown ids answer code 70 identically and write nothing) and `getGenres` (non-admins get only genres with in-scope active albums/songs and scoped counts).
+- Each user only sees the libraries assigned to them — the same boundary as the web UI. This applies to `star`/`unstar`/`setRating` (inactive, out-of-scope, or unknown ids answer code 70 identically and write nothing), `getGenres` (non-admins get only genres with in-scope active albums/songs and scoped counts), `getMusicDirectory` (artist/album/library-folder ids), `search2`, and `getLyricsBySongId`.
+- **Favorites, lyrics, and avatars:** starred songs/albums/artists carry real ISO-8601 star timestamps (`starred_at`), and `getStarred`/`getStarred2` list newest-starred first (re-starring an already-starred item keeps its original date). Song `albumArtists` lists the album's `album_artists` entries. `getLyricsBySongId.view` returns structured lyrics (`lyricsList.structuredLyrics` — synced line start times in ms or plain lines) for clients that call it directly, and `getAvatar.view?username=` serves user avatars.
 - `getBookmarks` returns your stored playback-position bookmarks (`createBookmark`/`deleteBookmark` write them); bookmarks whose song left your scope return without an `entry` child. Web resume from bookmarks is a separate unbuilt feature (see [the player](player.md#not-there-yet)).
 - Rotating `SESSION_SECRET` invalidates every stored Subsonic password (it seals them); clients must be re-authenticated after a secret change. See [troubleshooting.md](../troubleshooting.md).
 
 ## Not there yet
 
 - The OpenSubsonic podcast and internet-radio endpoints return valid empty collections — podcast downloads and radio station management are not built.
-- Legacy `getMusicDirectory` and `search2` endpoints are not implemented (use `getIndexes`/`getAlbum` and `search3`).
-- OpenSubsonic extensions such as `formPost`, `transcodeOffset` (`timeOffset`), and `songAnnotate` are not advertised or implemented, and `getLyricsBySongId` is not exposed on `/rest` (plain lyrics via `getLyrics` are available).
+- OpenSubsonic extensions are not advertised (`getOpenSubsonicExtensions` returns an empty list): `formPost` (and `/rest` upload — `uploadRole` stays tied to admin role, separate from native personal-library uploads), `transcodeOffset` (`timeOffset`), `songAnnotate`, and `songLyrics` advertisement are not enabled, though `getLyricsBySongId.view` itself works when called directly.

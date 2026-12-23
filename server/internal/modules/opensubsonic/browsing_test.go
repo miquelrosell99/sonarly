@@ -377,7 +377,7 @@ func TestGetAlbumJSONShape(t *testing.T) {
 	if songs[0].(map[string]any)["bitRate"] != float64(320) {
 		t.Fatalf("bitRate = %v", songs[0])
 	}
-	// X7: albumArtists mirrors the song artists.
+	// X7 fallback: fixture album has no album_artists rows, so albumArtists falls back to song artists.
 	if aa := songs[0].(map[string]any)["albumArtists"].([]any); len(aa) != 1 || aa[0].(map[string]any)["id"] != "ar-beatles" {
 		t.Fatalf("albumArtists = %v", aa)
 	}

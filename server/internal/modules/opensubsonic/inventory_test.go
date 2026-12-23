@@ -1,8 +1,12 @@
 package opensubsonic
 
 import (
+	"bytes"
+	"context"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -64,6 +68,18 @@ var p9aRoutes = []struct {
 	{"deleteBookmark", http.MethodGet, "/rest/deleteBookmark.view"},
 }
 
+// s4Routes lists the Slice 4 additions to endpointRoutes (outside p9aRoutes'
+// frozen phase list). Slice 2 concurrently adds 2 play-queue routes on main.
+var s4Routes = []struct {
+	name   string
+	method string
+	path   string
+}{
+	{"getMusicDirectory", http.MethodGet, "/rest/getMusicDirectory.view"},
+	{"search2", http.MethodGet, "/rest/search2.view"},
+	{"getLyricsBySongId", http.MethodGet, "/rest/getLyricsBySongId.view"},
+}
+
 // TestEndpointInventory asserts every P9a route is registered on the chi
 // router (walking the production route tree) and answers a real request —
 // not the E5 "not implemented" envelope unknown routes get.
@@ -80,7 +96,7 @@ func TestEndpointInventory(t *testing.T) {
 		t.Fatalf("walk routes: %v", err)
 	}
 
-	for _, e := range p9aRoutes {
+	for _, e := range append(slices.Clone(p9aRoutes), s4Routes...) {
 		t.Run(e.name, func(t *testing.T) {
 			if !registered[e.method+" "+e.path] {
 				t.Fatalf("route %s %s not registered", e.method, e.path)
@@ -114,16 +130,47 @@ func TestStreamHeadInventory(t *testing.T) {
 	}
 }
 
-// TestGetAvatarRegistered: the avatar stub is an explicit route (answering
-// 404) rather than the unknown-route envelope.
+// TestGetAvatarRegistered: getAvatar serves real avatar bytes by username and
+// answers plain 404 for missing/blank username, unknown user, or user without
+// an avatar — never the E5 unknown-route envelope, and still behind auth.
 func TestGetAvatarRegistered(t *testing.T) {
 	app := newTestApp(t)
-	app.seedUser(t, testUserID, testUser, testPass, true)
+	app.seedUser(t, testUserID, testUser, testPass, false)
+	app.seedUser(t, "user-bob", "bob", "bobpass", false)
 	app.seedCatalog(t, "")
 
-	rec := app.get(t, authedURL("/rest/getAvatar.view", ""), nil)
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("getAvatar = %d", rec.Code)
+	// Missing username and user without an avatar both answer plain-text 404.
+	for _, extra := range []string{"", "&username=unknown-user", "&username=bob"} {
+		rec := app.get(t, authedURL("/rest/getAvatar.view", extra), nil)
+		if rec.Code != http.StatusNotFound || rec.Header().Get("Content-Type") != "text/plain; charset=utf-8" {
+			t.Fatalf("getAvatar%s = %d (%q), want plain 404", extra, rec.Code, rec.Header().Get("Content-Type"))
+		}
+	}
+
+	// Seed a real PNG avatar through the native users service.
+	png := append([]byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}, []byte("avatar-payload")...)
+	req := httptest.NewRequest(http.MethodPost, "/api/me/avatar", bytes.NewReader(png))
+	if _, err := app.users.SaveAvatar(context.Background(), testUserID, req); err != nil {
+		t.Fatalf("SaveAvatar: %v", err)
+	}
+
+	rec := app.get(t, authedURL("/rest/getAvatar.view", "&username="+testUser), nil)
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/png" ||
+		rec.Header().Get("Cache-Control") != "public, max-age=86400" || !bytes.Equal(rec.Body.Bytes(), png) {
+		t.Fatalf("getAvatar hit = %d ct=%q cc=%q body=%q",
+			rec.Code, rec.Header().Get("Content-Type"), rec.Header().Get("Cache-Control"), rec.Body.Bytes())
+	}
+
+	// Another authenticated user can fetch this user's avatar (avatars are public on /api/avatars/{id}).
+	rec = app.get(t, authedURLAs("bob", "bobpass", "/rest/getAvatar.view", "&username="+testUser), nil)
+	if rec.Code != http.StatusOK || !bytes.Equal(rec.Body.Bytes(), png) {
+		t.Fatalf("bob fetching alice avatar = %d", rec.Code)
+	}
+
+	// Auth hook still protects the route (anonymous -> HTTP 200 enveloped code 10).
+	anon := app.get(t, "/rest/getAvatar.view?username="+testUser, nil)
+	if anon.Code != http.StatusOK || !strings.Contains(anon.Body.String(), `"code":10`) {
+		t.Fatalf("anonymous getAvatar must stay behind auth hook, got %d %s", anon.Code, anon.Body.String())
 	}
 }
 
@@ -142,10 +189,12 @@ func TestRouteTableMatchesInventory(t *testing.T) {
 		}
 	}
 	// The only multi-row paths are the HEAD companions of the two binary
-	// endpoints (stream/download); getAvatar is a the Go server stub beyond the old set.
-	if len(endpointRoutes) != len(p9aRoutes)+4+2+1 {
-		t.Fatalf("endpointRoutes drifted: %d rows (want %d adapter endpoints + 4 system + 2 HEAD + 1 getAvatar)",
-			len(endpointRoutes), len(p9aRoutes))
+	// endpoints (stream/download); getAvatar is one additional registered route.
+	// Slice 4 adds s4Routes (getMusicDirectory, search2, getLyricsBySongId = +3
+	// rows, so 49 total here; Slice 2's 2 play-queue routes are unioned on main).
+	if len(endpointRoutes) != len(p9aRoutes)+4+2+1+len(s4Routes) {
+		t.Fatalf("endpointRoutes drifted: %d rows (want %d phase-inventory endpoints + 4 system + 2 HEAD + 1 getAvatar + %d Slice 4 endpoints)",
+			len(endpointRoutes), len(p9aRoutes), len(s4Routes))
 	}
 	fmt.Printf("adapter route table: %d endpoints registered\n", len(endpointRoutes))
 }

@@ -131,7 +131,7 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 	// library path feeds getMusicFolders' basename fallback. The hook runs
 	// inside the group, after the shared session middleware it leans on for
 	// cookie identity.
-	opensubsonic.NewHandler(database, authMW, cfg.SessionSecret, cfg.LibraryPath, playbackService, playersTracker, playlists.NewService(database, playlistPolicy)).Routes(srv.Router())
+	opensubsonic.NewHandler(database, authMW, cfg.SessionSecret, cfg.LibraryPath, playbackService, playersTracker, playlists.NewService(database, playlistPolicy), opensubsonic.WithUsersService(usersService)).Routes(srv.Router())
 
 	// Library runtime (P4b): job queue, worker, filesystem watcher and
 	// scheduler, all context-driven so shutdown stops a scan between songs.

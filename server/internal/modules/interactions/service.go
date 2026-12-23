@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
@@ -114,10 +115,16 @@ func authorizeEntity(ctx context.Context, q auth.Queries, id auth.Identity, kind
 }
 
 func upsertStar(ctx context.Context, q auth.Queries, table, idColumn, userID, entityID string, starred int) error {
+	var now any
+	if starred == 1 {
+		now = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	}
 	_, err := q.ExecContext(ctx, `
-		INSERT INTO `+table+` (user_id, `+idColumn+`, starred) VALUES (?, ?, ?)
-		ON CONFLICT(user_id, `+idColumn+`) DO UPDATE SET starred = excluded.starred`,
-		userID, entityID, starred)
+		INSERT INTO `+table+` (user_id, `+idColumn+`, starred, starred_at) VALUES (?, ?, ?, ?)
+		ON CONFLICT(user_id, `+idColumn+`) DO UPDATE SET
+			starred = excluded.starred,
+			starred_at = CASE WHEN excluded.starred = 1 THEN COALESCE(`+table+`.starred_at, excluded.starred_at) ELSE NULL END`,
+		userID, entityID, starred, now)
 	return err
 }
 

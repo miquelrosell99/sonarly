@@ -9,6 +9,7 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/players"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/users"
 )
 
 // Handler wires the OpenSubsonic adapter to HTTP: the /rest group carries
@@ -23,6 +24,16 @@ type Handler struct {
 	tracker     *players.Tracker // P8 now-playing registry (N1)
 	playlists   *playlists.Service
 	libraryPath string // config library root: getMusicFolders basename fallback (B1)
+	users       *users.Service
+}
+
+// Option configures optional Handler dependencies without widening NewHandler's
+// positional signature.
+type Option func(*Handler)
+
+// WithUsersService attaches the users domain service (LoadAvatar) for getAvatar.
+func WithUsersService(svc *users.Service) Option {
+	return func(h *Handler) { h.users = svc }
 }
 
 // NewHandler builds the adapter. playback is the P5 StreamingService
@@ -30,8 +41,8 @@ type Handler struct {
 // registry feeding getNowPlaying; playlists is the P6 module service the
 // playlist endpoints delegate to (ONE policy). playback/tracker/playlists
 // may be nil in tests that never hit those endpoints.
-func NewHandler(db *sql.DB, mw *auth.Middleware, sessionSecret, libraryPath string, playback *playback.Service, tracker *players.Tracker, playlistsSvc *playlists.Service) *Handler {
-	return &Handler{
+func NewHandler(db *sql.DB, mw *auth.Middleware, sessionSecret, libraryPath string, playback *playback.Service, tracker *players.Tracker, playlistsSvc *playlists.Service, opts ...Option) *Handler {
+	h := &Handler{
 		db:          db,
 		mw:          mw,
 		auth:        NewAuth(db, sessionSecret),
@@ -40,6 +51,10 @@ func NewHandler(db *sql.DB, mw *auth.Middleware, sessionSecret, libraryPath stri
 		playlists:   playlistsSvc,
 		libraryPath: libraryPath,
 	}
+	for _, opt := range opts {
+		opt(h)
+	}
+	return h
 }
 
 // Routes registers the /rest group. Unknown /rest/* paths answer an
@@ -91,6 +106,8 @@ var endpointRoutes = []endpointRoute{
 	{"getAlbumList", http.MethodGet, "/getAlbumList.view", (*Handler).getAlbumList},
 	{"getAlbumList2", http.MethodGet, "/getAlbumList2.view", (*Handler).getAlbumList2},
 	{"getGenres", http.MethodGet, "/getGenres.view", (*Handler).getGenres},
+	{"getMusicDirectory", http.MethodGet, "/getMusicDirectory.view", (*Handler).getMusicDirectory},
+	{"search2", http.MethodGet, "/search2.view", (*Handler).search2},
 	{"search3", http.MethodGet, "/search3.view", (*Handler).search3},
 	{"getSongsByGenre", http.MethodGet, "/getSongsByGenre.view", (*Handler).getSongsByGenre},
 	{"getRandomSongs", http.MethodGet, "/getRandomSongs.view", (*Handler).getRandomSongs},
@@ -108,6 +125,7 @@ var endpointRoutes = []endpointRoute{
 	{"downloadHEAD", http.MethodHead, "/download.view", (*Handler).download},
 	{"getCoverArt", http.MethodGet, "/getCoverArt.view", (*Handler).getCoverArt},
 	{"getLyrics", http.MethodGet, "/getLyrics.view", (*Handler).getLyrics},
+	{"getLyricsBySongId", http.MethodGet, "/getLyricsBySongId.view", (*Handler).getLyricsBySongId},
 	{"getAvatar", http.MethodGet, "/getAvatar.view", (*Handler).getAvatar},
 	{"getInternetRadioStations", http.MethodGet, "/getInternetRadioStations.view", (*Handler).getInternetRadioStations},
 	{"getPodcasts", http.MethodGet, "/getPodcasts.view", (*Handler).getPodcasts},

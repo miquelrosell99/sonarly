@@ -66,7 +66,7 @@ func TestMapSongWireShape(t *testing.T) {
 	if !reflect.DeepEqual(song.ISRCs, []string{"X1", "X2"}) || !reflect.DeepEqual(song.ISRC, []string{"X1", "X2"}) {
 		t.Errorf("isrc alias = %v / %v", song.ISRCs, song.ISRC)
 	}
-	// X7: albumArtists duplicates the song artists.
+	// X7 fallback: without albumArtistEntries MapSong defaults AlbumArtists to song artists.
 	if !reflect.DeepEqual(song.AlbumArtists, song.Artists) || len(song.Artists) != 1 {
 		t.Errorf("artists = %v, albumArtists = %v", song.Artists, song.AlbumArtists)
 	}

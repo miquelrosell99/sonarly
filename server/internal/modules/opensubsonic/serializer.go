@@ -11,8 +11,9 @@ import (
 	"time"
 )
 
-// epochStarred is the fabricated star timestamp the retired server emitted for starred
-// entities (toStarredDate; quirks doc X6) — no real star time is stored.
+// epochStarred is the legacy fallback for a starred row whose starred_at is NULL
+// (only possible on hand-written rows bypassing the star upserts) and the album
+// `created` fallback when an album has no song mtime (quirks doc X6/X13).
 const epochStarred = "1970-01-01T00:00:00.000Z"
 
 // createdLayout renders mtimes the way JS Date.toISOString() does
@@ -77,6 +78,7 @@ type SongSource struct {
 	// Per-user interactions; Starred/Rating/PlayCount stay unset for
 	// anonymous callers (the mapper gates on forUser, quirks doc X14).
 	Starred   bool
+	StarredAt *string
 	Rating    *float64
 	PlayCount *int
 }
@@ -105,6 +107,7 @@ type AlbumSource struct {
 
 	AverageRating *float64
 	Starred       bool
+	StarredAt     *string
 	Rating        *float64
 }
 
@@ -116,12 +119,15 @@ type ArtistSource struct {
 	MusicBrainzIDsJSON *string
 	AlbumCount         int
 	Starred            bool
+	StarredAt          *string
 	Rating             *float64
 }
 
 // MapSong ports the old toOpenSubsonicSong (quirks doc X1-X11). artistEntries
 // are the song_artists junction entries; when empty the mapper falls back
-// to the song's primary artist. forUser gates the interaction fields.
+// to the song's primary artist. AlbumArtists defaults to the song artists here
+// (fallback); mapSongs overrides it from the album_artists junction when present.
+// forUser gates the interaction fields.
 func MapSong(src SongSource, artistEntries, composerEntries []Entry, genreNames []string, forUser bool) Song {
 	artists := artistEntries
 	if len(artists) == 0 && src.ArtistID != nil {
@@ -238,7 +244,7 @@ func MapSong(src SongSource, artistEntries, composerEntries []Entry, genreNames 
 			song.PlayCount = src.PlayCount
 		}
 		if src.Starred {
-			song.Starred = epochStarred
+			song.Starred = starredDate(src.StarredAt)
 		}
 		if src.Rating != nil {
 			song.UserRating = src.Rating
@@ -327,7 +333,7 @@ func MapAlbum(src AlbumSource, songs []Song, duration int, forUser bool, artistE
 
 	if forUser {
 		if src.Starred {
-			album.Starred = epochStarred
+			album.Starred = starredDate(src.StarredAt)
 		}
 		if src.Rating != nil {
 			album.UserRating = src.Rating
@@ -350,7 +356,7 @@ func MapArtist(src ArtistSource, forUser bool) Artist {
 	}
 	if forUser {
 		if src.Starred {
-			artist.Starred = epochStarred
+			artist.Starred = starredDate(src.StarredAt)
 		}
 		if src.Rating != nil {
 			artist.UserRating = src.Rating
@@ -486,6 +492,19 @@ func albumArtistName(joined string, primary *string) string {
 		return joined
 	}
 	return stringOr(primary)
+}
+
+// starredDate renders a star timestamp as ISO-8601 UTC with milliseconds
+// (matching created/changed per P9b #7); a NULL timestamp on a starred row
+// falls back to the legacy epoch string (X6 delta).
+func starredDate(starredAt *string) string {
+	if starredAt != nil && *starredAt != "" {
+		if t, err := time.Parse(time.RFC3339Nano, *starredAt); err == nil {
+			return t.UTC().Format(createdLayout)
+		}
+		return *starredAt
+	}
+	return epochStarred
 }
 
 func stringOr(s *string) string {

@@ -16,6 +16,7 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/users"
 )
 
 // Retrieval group payloads (retired routes/retrieval.ts, quirks doc R group).
@@ -506,14 +507,41 @@ func (h *Handler) getLyrics(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// getAvatar stays a the Go server stub even though native avatars exist (P9c): the retired server had
-// no getAvatar endpoint at all — Subsonic clients received its default 404
-// — and serving avatar bytes through /rest would leak them outside the
-// session policy the native /api/avatars/{id} route deliberately keeps
-// public. The binary-endpoint convention answers a plain 404; recorded in
-// the quirks doc R group.
+// getAvatar serves the avatar of the user named by `username` (Subsonic
+// getAvatar param). Avatars are already public via /api/avatars/{id}; the
+// /rest route still sits behind the /rest auth hook. Missing/blank username,
+// unknown user, or no avatar file answers plain-text 404 (binary convention
+// R1/R10). Cache-Control matches the native avatar route (`public, max-age=86400`).
 func (h *Handler) getAvatar(w http.ResponseWriter, r *http.Request) {
-	notFoundPlain(w)
+	username := strings.TrimSpace(r.URL.Query().Get("username"))
+	if username == "" || h.users == nil {
+		notFoundPlain(w)
+		return
+	}
+	var userID string
+	err := h.db.QueryRowContext(r.Context(),
+		`SELECT id FROM users WHERE username = ?`, username).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		notFoundPlain(w)
+		return
+	}
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	data, contentType, err := h.users.LoadAvatar(r.Context(), userID)
+	if err != nil {
+		if errors.Is(err, users.ErrNotFound) {
+			notFoundPlain(w)
+			return
+		}
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }
 
 // getInternetRadioStations / getPodcasts / getNewestPodcasts are the empty

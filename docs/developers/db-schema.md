@@ -2,7 +2,7 @@
 
 Sonarly uses **SQLite** via `modernc.org/sqlite` (pure Go). The database file is `SONARLY_DB_PATH` — default `./data/sonarly.db` in bare `config.Load` and `/data/db/sonarly.db` in the image/compose (independent of `SONARLY_DATA_DIR`, which defaults to `./data` and holds avatars/artist images/upload staging). Migrations run automatically on startup from the embedded files in `server/internal/db/migrations/`.
 
-This document reflects the schema produced by migrations **0001–0009**:
+This document reflects the schema produced by migrations **0001–0012** (0010 is reserved and not present on main):
 
 | Migration | What it does |
 |---|---|
@@ -15,6 +15,8 @@ This document reflects the schema produced by migrations **0001–0009**:
 | `0007_song_codec.sql` | `songs.codec` (TEXT, NULL = not yet probed) + `songs.atmos` (INTEGER NOT NULL DEFAULT 0 — true Dolby Atmos, E-AC-3 JOC) |
 | `0008_user_library_owner.sql` | `libraries.owner_user_id` → `users(id)` `ON DELETE SET NULL` + partial UNIQUE index `idx_libraries_owner_user` (one managed library per user) |
 | `0009_user_storage_quota.sql` | `users.storage_quota_gb` (REAL NOT NULL DEFAULT 0 — personal library upload quota in decimal GB, 0 = disabled) + `upload_sessions.user_id` → `users(id)` `ON DELETE CASCADE` with index |
+| `0011_api_key_metadata.sql` | `api_keys.name` (`TEXT NOT NULL DEFAULT ''`) + `api_keys.last_used_at` (nullable `TEXT`) + unique index `idx_api_keys_key_hash` |
+| `0012_starred_at.sql` | `starred_at` (`TEXT`, nullable) on `user_songs`, `user_albums`, `user_artists`, and `user_playlists`; backfills `starred = 1` rows to migration run time `strftime('%Y-%m-%dT%H:%M:%fZ','now')` (ISO-8601 UTC millis) and leaves `starred = 0` rows `NULL` |
 
 ## Contents
 
@@ -136,7 +138,7 @@ Per-user library assignment — **a security boundary**, enforced on every conte
 
 ## Per-user interaction state
 
-`user_songs`, `user_albums`, `user_artists`, `user_playlists` — star/rating rows per entity (ratings are `REAL`; `user_songs` also carries `play_count`/`last_played`). Composite PKs, cascading FKs, child-column indexes.
+`user_songs`, `user_albums`, `user_artists`, `user_playlists` — star/rating rows per entity (ratings are `REAL`; `user_songs` also carries `play_count`/`last_played`). All four also carry `starred_at` (`TEXT`, nullable, added in `0012`): ISO-8601 UTC timestamp with milliseconds (e.g. `2026-12-23T09:00:00.123Z`) while `starred = 1`, `NULL` when unstarred. Both native favorites (`interactions.upsertStar`) and `/rest` `star`/`unstar` write it with `COALESCE(starred_at, now)` semantics so re-starring an already-starred row preserves its original timestamp; pre-`0012` starred rows were backfilled with the migration run timestamp because the junction tables store no star-time column (`user_songs.last_played` is last-play time, not star time). `user_playlists.starred_at` is maintained for uniform upsert writes; `getStarred` only lists songs/albums/artists. Composite PKs, cascading FKs, child-column indexes.
 
 ## Playlists
 

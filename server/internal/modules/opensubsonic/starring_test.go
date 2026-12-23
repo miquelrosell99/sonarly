@@ -278,12 +278,24 @@ func TestGetStarredRoundTrip(t *testing.T) {
 	if song["id"] != c.SAbbey1 {
 		t.Fatalf("song id = %v", song["id"])
 	}
-	// The fabricated epoch star date (quirks doc X6).
-	if song["starred"] != "1970-01-01T00:00:00.000Z" {
-		t.Fatalf("starred = %v, want the epoch quirk", song["starred"])
+	// Real starred_at ISO-ms date (T4/X6 Slice 4 delta), matching the DB column.
+	var dbStarredAt string
+	if err := app.db.QueryRow(`SELECT starred_at FROM user_songs WHERE user_id = ? AND song_id = ?`,
+		testUserID, c.SAbbey1).Scan(&dbStarredAt); err != nil {
+		t.Fatal(err)
 	}
-	if len(starred["album"].([]any)) != 1 || len(starred["artist"].([]any)) != 1 {
+	if song["starred"] != dbStarredAt || !strings.HasSuffix(dbStarredAt, "Z") {
+		t.Fatalf("starred = %v, want DB starred_at %s", song["starred"], dbStarredAt)
+	}
+	albums := starred["album"].([]any)
+	artists := starred["artist"].([]any)
+	if len(albums) != 1 || len(artists) != 1 {
 		t.Fatalf("starred album/artist missing: %v", starred)
+	}
+	for _, item := range []map[string]any{albums[0].(map[string]any), artists[0].(map[string]any)} {
+		if v, ok := item["starred"].(string); !ok || v != dbStarredAt {
+			t.Fatalf("album/artist starred = %v, want %s", item["starred"], dbStarredAt)
+		}
 	}
 
 	// Unstar and the lists go empty (keys stay, arrays empty — the retired server shape).
@@ -365,10 +377,15 @@ func TestGetStarredXML(t *testing.T) {
 		t.Fatalf("HTTP %d", rec.Code)
 	}
 	body := rec.Body.String()
+	var songStarredAt string
+	if err := app.db.QueryRow(`SELECT starred_at FROM user_songs WHERE user_id = ? AND song_id = ?`,
+		testUserID, c.SAbbey1).Scan(&songStarredAt); err != nil {
+		t.Fatal(err)
+	}
 	for _, check := range []string{
 		`<starred>`,
 		fmt.Sprintf(`<song id="%s"`, c.SAbbey1),
-		`starred="1970-01-01T00:00:00.000Z"`,
+		fmt.Sprintf(`starred="%s"`, songStarredAt),
 		fmt.Sprintf(`<album id="%s"`, c.AlAbbey),
 		fmt.Sprintf(`<artist id="%s"`, c.ArBeatles),
 	} {

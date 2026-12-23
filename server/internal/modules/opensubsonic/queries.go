@@ -261,6 +261,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 	var starred sql.NullInt64
 	var rating sql.NullFloat64
 	var playCount sql.NullInt64
+	var starredAt sql.NullString
 	var mtime db.Millis
 	err := s.Scan(
 		&src.ID, &albumID, &artistID, &src.Title, &trackNumber, &discNumber,
@@ -272,7 +273,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 		&producers, &isrcs, &originalYear, &originalArtist, &gapless, &totalTracks, &totalDiscs,
 		&libraryID,
 		&albumName, &artistName, &libraryPath,
-		&starred, &rating, &playCount,
+		&starred, &rating, &playCount, &starredAt,
 	)
 	if err != nil {
 		return SongSource{}, err
@@ -317,6 +318,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 	src.ArtistName = nullString(artistName)
 	src.LibraryPath = nullString(libraryPath)
 	src.Starred = starred.Valid && starred.Int64 == 1
+	src.StarredAt = nullString(starredAt)
 	src.Rating = nullFloat(rating)
 	if playCount.Valid {
 		pc := int(playCount.Int64)
@@ -380,11 +382,12 @@ func scanAlbumRow(s interface{ Scan(...any) error }) (AlbumSource, error) {
 	var averageRating sql.NullFloat64
 	var starred sql.NullInt64
 	var rating sql.NullFloat64
+	var starredAt sql.NullString
 	err := s.Scan(
 		&src.ID, &src.Name, &artistID, &src.ArtistName, &coverArtID, &year, &genre,
 		&catalogNumbers, &barcode, &asin, &mbAlbumID, &mbReleaseGroupID,
 		&mbArtistIDs, &originalYear, &compilation, &totalTracks, &totalDiscs,
-		&averageRating, &starred, &rating,
+		&averageRating, &starred, &rating, &starredAt,
 	)
 	if err != nil {
 		return AlbumSource{}, err
@@ -405,6 +408,7 @@ func scanAlbumRow(s interface{ Scan(...any) error }) (AlbumSource, error) {
 	src.TotalDiscs = nullString(totalDiscs)
 	src.AverageRating = nullFloat(averageRating)
 	src.Starred = starred.Valid && starred.Int64 == 1
+	src.StarredAt = nullString(starredAt)
 	src.Rating = nullFloat(rating)
 	return src, nil
 }
@@ -413,7 +417,7 @@ func scanAlbumRow(s interface{ Scan(...any) error }) (AlbumSource, error) {
 // the global average rating subquery.
 const albumSelect = `SELECT ` + albumColumns + `,
 		(SELECT AVG(rating) FROM user_albums WHERE album_id = a.id) AS average_rating,
-		ua.starred, ua.rating
+		ua.starred, ua.rating, ua.starred_at
 	FROM albums a
 	LEFT JOIN user_albums ua ON ua.user_id = ? AND ua.album_id = a.id`
 
@@ -428,7 +432,8 @@ func scanArtistRow(s interface{ Scan(...any) error }) (ArtistSource, error) {
 	var albumCount int
 	var starred sql.NullInt64
 	var rating sql.NullFloat64
-	err := s.Scan(&src.ID, &src.Name, &imageURL, &mbIDs, &albumCount, &starred, &rating)
+	var starredAt sql.NullString
+	err := s.Scan(&src.ID, &src.Name, &imageURL, &mbIDs, &albumCount, &starred, &rating, &starredAt)
 	if err != nil {
 		return ArtistSource{}, err
 	}
@@ -436,6 +441,7 @@ func scanArtistRow(s interface{ Scan(...any) error }) (ArtistSource, error) {
 	src.MusicBrainzIDsJSON = nullString(mbIDs)
 	src.AlbumCount = albumCount
 	src.Starred = starred.Valid && starred.Int64 == 1
+	src.StarredAt = nullString(starredAt)
 	src.Rating = nullFloat(rating)
 	return src, nil
 }
@@ -488,8 +494,25 @@ func (h *Handler) mapSongs(ctx context.Context, rows []SongSource, forUser bool)
 	if err != nil {
 		return nil, err
 	}
+	albumIDs := make([]string, 0, len(rows))
+	seenAlbum := make(map[string]bool, len(rows))
+	for _, r := range rows {
+		if r.AlbumID != nil && *r.AlbumID != "" && !seenAlbum[*r.AlbumID] {
+			seenAlbum[*r.AlbumID] = true
+			albumIDs = append(albumIDs, *r.AlbumID)
+		}
+	}
+	albumArtistMap, err := entriesForMany(ctx, h.db, albumArtistJoin, albumIDs)
+	if err != nil {
+		return nil, err
+	}
 	for i := range rows {
 		songs[i] = MapSong(rows[i], artistMap[rows[i].ID], composerMap[rows[i].ID], genreMap[rows[i].ID], forUser)
+		if rows[i].AlbumID != nil {
+			if aa := albumArtistMap[*rows[i].AlbumID]; len(aa) > 0 {
+				songs[i].AlbumArtists = aa
+			}
+		}
 	}
 	return songs, nil
 }
@@ -567,7 +590,7 @@ func (h *Handler) songsByIDs(ctx context.Context, userID string, ids []string, s
 		result, err := h.db.QueryContext(ctx,
 			`SELECT `+songColumns+`,
 				a.name AS album_name, ar.name AS artist_name, l.path AS library_path,
-				us.starred, us.rating, us.play_count
+				us.starred, us.rating, us.play_count, us.starred_at
 			`+songJoins+`
 			WHERE s.active = 1 AND s.id IN (`+placeholders(len(chunk))+`) `+scopeCond.SQL,
 			append(append([]any{userID}, stringArgs(chunk)...), scopeCond.Params...)...)

@@ -18,6 +18,7 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/players"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/users"
 )
 
 const (
@@ -37,6 +38,7 @@ type testApp struct {
 	playback  *playback.Service
 	tracker   *players.Tracker
 	playlists *playlists.Service
+	users     *users.Service
 }
 
 func newTestApp(t *testing.T) *testApp {
@@ -51,10 +53,11 @@ func newTestApp(t *testing.T) *testApp {
 	svc := playback.NewService(database, playback.Options{FFmpegPath: "ffmpeg"}, nil, nil)
 	tracker := players.NewTracker()
 	playlistSvc := playlists.NewService(database, playlists.NewPolicy())
-	h := NewHandler(database, mw, testSecret, "/music", svc, tracker, playlistSvc)
+	usersSvc := users.NewService(database, store, testSecret, t.TempDir())
+	h := NewHandler(database, mw, testSecret, "/music", svc, tracker, playlistSvc, WithUsersService(usersSvc))
 	r := chi.NewRouter()
 	h.Routes(r)
-	return &testApp{db: database, store: store, router: r, playback: svc, tracker: tracker, playlists: playlistSvc}
+	return &testApp{db: database, store: store, router: r, playback: svc, tracker: tracker, playlists: playlistSvc, users: usersSvc}
 }
 
 func (a *testApp) seedUser(t *testing.T, id, username, password string, isAdmin bool) {

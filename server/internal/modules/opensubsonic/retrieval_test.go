@@ -483,7 +483,8 @@ func colorClose(a, b uint32, tolerance int) bool {
 }
 
 // solidJPEG renders a solid-color JPEG the mosaic tests can decode back.
-func solidJPEG(t *testing.T, c color.Color) []byte {	t.Helper()
+func solidJPEG(t *testing.T, c color.Color) []byte {
+	t.Helper()
 	img := image.NewRGBA(image.Rect(0, 0, 64, 64))
 	for y := 0; y < 64; y++ {
 		for x := 0; x < 64; x++ {
@@ -685,18 +686,6 @@ func TestGetLyricsAbsentEmptyStructure(t *testing.T) {
 // getAvatar + radio/podcast stubs (R9 + the Go-server avatar decision: /rest
 // getAvatar stays 404 even though native avatars exist — see retrieval.go)
 // ---------------------------------------------------------------------------
-
-func TestGetAvatarNotImplemented(t *testing.T) {
-	app := newTestApp(t)
-	app.seedUser(t, testUserID, testUser, testPass, true)
-	app.seedCatalog(t, "")
-
-	rec := app.get(t, authedURL("/rest/getAvatar.view", ""), nil)
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("avatar status = %d", rec.Code)
-	}
-}
-
 func TestRadioAndPodcastStubs(t *testing.T) {
 	app := newTestApp(t)
 	app.seedUser(t, testUserID, testUser, testPass, true)
