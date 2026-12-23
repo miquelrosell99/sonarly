@@ -75,7 +75,7 @@ Problem → cause → fix, ordered by how often each comes up in self-hosted set
 
 ### Which Subsonic clients work with Sonarly?
 
-Any client that speaks the OpenSubsonic/Subsonic REST API. Tested in this project: Feishin (desktop), Symphonium (Android), and Music Assistant. DSub and Ultrasonic are expected to work; open an issue if a client doesn't. Point the client at `http://<host>:4533/rest` and use token auth (username + password — the client generates the token). Known gaps: the OpenSubsonic podcast/internet-radio endpoints return empty collections, and `getBookmarks` returns an empty list. See [api.md](api.md#opensubsonic-api-rest).
+Any client that speaks the OpenSubsonic/Subsonic REST API. Tested in this project: Feishin (desktop), Symphonium (Android), and Music Assistant. DSub and Ultrasonic are expected to work; open an issue if a client doesn't. Point the client at `http://<host>:4533/rest` and use token auth (username + password — the client generates the token). Known gaps: the OpenSubsonic podcast/internet-radio endpoints return empty collections, and legacy `getMusicDirectory`/`search2` are not implemented (`getBookmarks` is implemented). See [api.md](api.md#opensubsonic-api-rest).
 
 ### Does Sonarly modify my music files?
 
@@ -113,7 +113,7 @@ Stop the container (or use the SQLite `.backup` command for a live consistent sn
 
 ### Does playback gap across tracks work?
 
-Yes. The web player preloads the next track (shuffle/repeat-aware) on a hidden audio element in the last 30 seconds of the current one, so consecutive tracks play without a gap. Direct streams serve the original bytes, so client-side gapless behavior in Subsonic apps (e.g. Symphonium) also works.
+Partially. The web player preloads the next track (shuffle/repeat-aware) on a hidden second audio element in the last 30 seconds of the current one (with `preload=1`, so preloading never changes now-playing or spawns ffmpeg), warming the browser cache. However, the main audio element still loads the next track's `src` after `ended`, so a short gap can remain — true gapless handoff is not built yet. Direct streams serve the original bytes, so client-side gapless behavior in Subsonic apps (e.g. Symphonium) is up to those clients.
 
 ### What happens to files I delete from the library folder?
 

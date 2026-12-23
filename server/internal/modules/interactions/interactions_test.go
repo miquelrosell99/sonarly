@@ -56,10 +56,13 @@ func (s *testServer) seedUser(t *testing.T, id, username string) {
 // exactly like the old schema).
 func (s *testServer) seedEntities(t *testing.T) {
 	t.Helper()
+	s.exec(t, `INSERT INTO libraries (id, name, path, created_at, updated_at)
+		VALUES ('lib-1', 'Lib 1', '/lib-1', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`)
+	s.exec(t, `INSERT OR IGNORE INTO user_libraries (user_id, library_id) VALUES (?, 'lib-1')`, userID)
 	s.exec(t, `INSERT INTO artists (id, name) VALUES ('e-1', 'Artist')`)
 	s.exec(t, `INSERT INTO albums (id, name) VALUES ('e-1', 'Album')`)
-	s.exec(t, `INSERT INTO songs (id, title, file_path, mtime, checksum, active)
-		VALUES ('e-1', 'Song', '/e-1.mp3', 0, 'sum', 1)`)
+	s.exec(t, `INSERT INTO songs (id, title, file_path, mtime, checksum, active, library_id, album_id, artist_id)
+		VALUES ('e-1', 'Song', '/e-1.mp3', 0, 'sum', 1, 'lib-1', 'e-1', 'e-1')`)
 }
 
 func (s *testServer) exec(t *testing.T, query string, args ...any) {

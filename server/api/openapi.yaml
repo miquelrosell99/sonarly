@@ -355,6 +355,32 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+    patch:
+      operationId: patchMyProfile
+      tags: [auth]
+      summary: Update current user's profile fields
+      description: >
+        Self-service profile update limited to name, surname, and email. Omitted
+        fields stay unchanged; strings are trimmed and empty strings or explicit
+        null clear the column to NULL. Unknown keys (such as isAdmin, password,
+        storageQuotaGb, maxBitrateKbps) are ignored and never modify user columns.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfilePatch' }
+      responses:
+        '200':
+          description: The updated public user row.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/me/preferences:
     get:
       operationId: getMyPreferences
@@ -3764,6 +3790,16 @@ components:
         sidebarConfig: { type: object }
         viewOptions: { type: object }
       additionalProperties: false
+    ProfilePatch:
+      type: object
+      description: >
+        Self-service PATCH /api/me body. Only name, surname, and email are
+        accepted; unknown properties are ignored by the server. Omitted fields
+        stay unchanged; strings are trimmed and empty strings or null clear to NULL.
+      properties:
+        name: { type: [string, 'null'] }
+        surname: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
     AdminUpdateInput:
       type: object
       description: >

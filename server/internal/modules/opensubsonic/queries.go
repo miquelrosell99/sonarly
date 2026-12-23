@@ -23,27 +23,13 @@ import (
 // albumScopeFilter scopes albums to those with at least one active in-scope
 // song (the old EXISTS pattern; albums have no library_id of their own).
 func albumScopeFilter(scope library.Scope) library.Condition {
-	if scope.All {
-		return library.Condition{}
-	}
-	c := library.ScopeCondition(scope, "s.library_id")
-	return library.Condition{
-		SQL:    "AND EXISTS (SELECT 1 FROM songs s WHERE s.album_id = a.id AND s.active = 1 " + c.SQL + ")",
-		Params: c.Params,
-	}
+	return library.AlbumScopeCondition(scope)
 }
 
 // artistScopeFilter scopes artists to those with at least one active
 // in-scope song via the primary artist column.
 func artistScopeFilter(scope library.Scope) library.Condition {
-	if scope.All {
-		return library.Condition{}
-	}
-	c := library.ScopeCondition(scope, "s.library_id")
-	return library.Condition{
-		SQL:    "AND EXISTS (SELECT 1 FROM songs s WHERE s.artist_id = ar.id AND s.active = 1 " + c.SQL + ")",
-		Params: c.Params,
-	}
+	return library.ArtistScopeCondition(scope)
 }
 
 // millisToISO renders an mtime the way JS Date.toISOString() did in the old server.

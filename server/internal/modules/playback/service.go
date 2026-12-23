@@ -218,25 +218,32 @@ func (s *Service) transcodePrefs(ctx context.Context, userID string) *UserTransc
 // shareToken carries the P6 share-token hook: consulted ONLY when the
 // request is anonymous (a session identity wins), authorizing the song when
 // it belongs to the token's link-shared playlist — see loadPlayableSong.
+// preload (preload=1/preload=true) marks a speculative cache-warming fetch:
+// it never calls the recorder hook and never transcodes (serves direct bytes
+// with normal Range support) so preloading cannot pollute now-playing or
+// occupy an ffmpeg slot. failClosed (transcodeFallback=0) answers a 503 +
+// Retry-After with zero original-file bytes when ffmpeg fails at spawn/pipe
+// startup instead of falling back to direct bytes; default fallback is R5.
 // Errors before the first byte (missing/inactive/out-of-scope song,
 // anonymous without a valid token) are returned for the route layer to map
 // onto the error contract; once bytes are flowing the response is committed
 // and failures are logged instead.
 //
-// Decision order (old retrieval.ts parity, productionized per S2 §8):
-// liveness + scope (or token grant) → decide → HEAD shortcut → transcode
-// with fallback, or direct. Transcode saturation answers 503 + Retry-After
-// and direct streams are never capped.
-func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identity, songID string, requested int, hasRequested bool, download bool, shareToken string) error {
+// Decision order: liveness + scope (or token grant) → decide (skipped for
+// download/preload) → HEAD shortcut → transcode (fail-closed 503 or direct
+// fallback on startup failure), or direct. Transcode saturation answers 503
+// + Retry-After and direct streams are never capped.
+func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identity, songID string, requested int, hasRequested bool, download bool, shareToken string, preload bool, failClosed bool) error {
 	song, err := s.loadPlayableSong(r.Context(), id, songID, shareToken, download)
 	if err != nil {
 		return err
 	}
 
-	// The recorder hook sees every authorized GET stream (Go-server counts ALL
-	// clients, not just Subsonic ones — the players module documents the
-	// deviation). HEAD probes never reach here.
-	if s.recorder != nil && r.Method != http.MethodHead {
+	// The recorder hook sees every authorized non-preload GET stream (Go-server
+	// counts ALL clients, not just Subsonic ones). RecordStream only updates the
+	// now-playing tracker; play counts and listening_history rows are written
+	// exclusively by Scrobble. HEAD probes and preloads never reach here.
+	if !preload && s.recorder != nil && r.Method != http.MethodHead {
 		s.recorder.RecordStream(r, id.UserID, StreamEvent{
 			SongID:   song.id,
 			Title:    song.title,
@@ -247,7 +254,7 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 	}
 
 	decision := TranscodeDecision{}
-	if !download {
+	if !download && !preload {
 		decision = DecideTranscode(SongInfo{FilePath: song.filePath, BitRate: song.bitRate},
 			s.transcodePrefs(r.Context(), id.UserID), requested, hasRequested)
 	}
@@ -270,11 +277,19 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 			// Client disconnected before/at spawn; nothing more to do.
 		default:
 			// Spawn/pipe failure BEFORE any body byte (Go surfaces spawn
-			// errors synchronously — no the old B12 race): fall back to direct
-			// serving, the client gets the full original file.
-			s.log.ErrorContext(r.Context(), "transcode spawn failed, falling back to direct",
-				"req", middleware.GetReqID(r.Context()), "file", song.filePath, "err", err.Error())
-			s.direct.Stream(w, r, song.filePath, false)
+			// errors synchronously — no the old B12 race). Fail-closed clients
+			// get 503 + Retry-After with zero original bytes; default clients
+			// keep R5 direct fallback.
+			if failClosed {
+				s.log.ErrorContext(r.Context(), "transcode spawn failed, answering 503 (fail-closed)",
+					"req", middleware.GetReqID(r.Context()), "file", song.filePath, "err", err.Error())
+				w.Header().Set("Retry-After", RetryAfter())
+				http.Error(w, "Transcode unavailable", http.StatusServiceUnavailable)
+			} else {
+				s.log.ErrorContext(r.Context(), "transcode spawn failed, falling back to direct",
+					"req", middleware.GetReqID(r.Context()), "file", song.filePath, "err", err.Error())
+				s.direct.Stream(w, r, song.filePath, false)
+			}
 		}
 		return nil
 	}
@@ -282,3 +297,12 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 	s.direct.Stream(w, r, song.filePath, download)
 	return nil
 }
+
+// PreloadParam reports whether the `preload` query value requests speculative
+// preload behavior: exact values "1" or "true" (anything else is normal playback).
+func PreloadParam(raw string) bool { return raw == "1" || raw == "true" }
+
+// TranscodeFailClosed reports whether the `transcodeFallback` query value opts
+// out of R5 direct fallback: only exact "0" disables fallback; absent, "1", or
+// any other value keeps the legacy fallback default.
+func TranscodeFailClosed(raw string) bool { return raw == "0" }

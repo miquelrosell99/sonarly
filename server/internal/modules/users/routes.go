@@ -41,6 +41,7 @@ func (h *Handler) Routes(r chi.Router) {
 	r.Group(func(r chi.Router) {
 		r.Use(h.mw.AuthMiddleware, auth.RequireAuth)
 		r.Get("/api/me", h.me)
+		r.Patch("/api/me", h.patchProfile)
 		r.Get("/api/me/preferences", h.getPreferences)
 		r.Patch("/api/me/preferences", h.patchPreferences)
 		r.Post("/api/me/avatar", h.uploadAvatar)

@@ -13,11 +13,17 @@ import (
 	"math"
 
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
+	"github.com/miquelrosell99/sonarly/server/internal/modules/playlists"
 )
 
 // ErrInvalidInput marks a request-body validation failure (400); the route
 // layer surfaces the message.
 var ErrInvalidInput = errors.New("interactions: invalid input")
+
+// ErrNotFound marks a missing, inactive, out-of-scope, or non-viewable target
+// entity (404, indistinguishable from missing).
+var ErrNotFound = errors.New("interactions: entity not found")
 
 func invalidf(format string, args ...any) error {
 	return fmt.Errorf("%w: %s", ErrInvalidInput, fmt.Sprintf(format, args...))
@@ -42,7 +48,7 @@ var (
 // playlistId}, exactly one) and returns its junction target. the old native
 // endpoints took {entityType, entityId} (routed here by the handlers); the
 // the Go server native body may also use the id keys directly.
-func entityFor(songID, albumID, artistID, playlistID string) (entityJunction, string, error) {
+func entityFor(songID, albumID, artistID, playlistID string) (string, entityJunction, string, error) {
 	ids := map[string]string{"song": songID, "album": albumID, "artist": artistID, "playlist": playlistID}
 	set := []string{}
 	for kind, id := range ids {
@@ -51,17 +57,17 @@ func entityFor(songID, albumID, artistID, playlistID string) (entityJunction, st
 		}
 	}
 	if len(set) != 1 {
-		return entityJunction{}, "", invalidf("exactly one entity id is required")
+		return "", entityJunction{}, "", invalidf("exactly one entity id is required")
 	}
 	switch set[0] {
 	case "song":
-		return songJunction, songID, nil
+		return "song", songJunction, songID, nil
 	case "album":
-		return albumJunction, albumID, nil
+		return "album", albumJunction, albumID, nil
 	case "artist":
-		return artistJunction, artistID, nil
+		return "artist", artistJunction, artistID, nil
 	default:
-		return playlistJunction, playlistID, nil
+		return "playlist", playlistJunction, playlistID, nil
 	}
 }
 
@@ -72,11 +78,54 @@ type Service struct {
 
 func NewService(db *sql.DB) *Service { return &Service{db: db} }
 
-// SetFavorite stars or unstars the entity for the caller (old setFavorite:
-// upsert of the starred flag; absent entities are not probed — the junction
-// row is harmless and the retired server did the same).
+// authorizeEntity enforces target write authorization: catalog entities must
+// be active and in the caller's library scope; playlists must be viewable
+// under playlists.Resolve. Denials answer ErrNotFound (surfaced as 404).
+func authorizeEntity(ctx context.Context, q auth.Queries, id auth.Identity, kind, entityID string) error {
+	if kind == "playlist" {
+		p, err := playlists.GetByID(ctx, q, entityID)
+		if errors.Is(err, playlists.ErrNotFound) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("load playlist for authorization: %w", err)
+		}
+		access, err := playlists.Resolve(ctx, q, p, id, "")
+		if err != nil {
+			return fmt.Errorf("resolve playlist access: %w", err)
+		}
+		if access < playlists.AccessView {
+			return ErrNotFound
+		}
+		return nil
+	}
+	scope, err := library.GetScope(ctx, q, id.UserID, id.IsAdmin)
+	if err != nil {
+		return err
+	}
+	ok, err := library.IsActiveEntityInScope(ctx, q, scope, kind, entityID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func upsertStar(ctx context.Context, q auth.Queries, table, idColumn, userID, entityID string, starred int) error {
+	_, err := q.ExecContext(ctx, `
+		INSERT INTO `+table+` (user_id, `+idColumn+`, starred) VALUES (?, ?, ?)
+		ON CONFLICT(user_id, `+idColumn+`) DO UPDATE SET starred = excluded.starred`,
+		userID, entityID, starred)
+	return err
+}
+
+// SetFavorite stars or unstars an authorized entity for the caller. The
+// scope/access check and the upsert run in one transaction so denied targets
+// never gain a junction row.
 func (s *Service) SetFavorite(ctx context.Context, id auth.Identity, songID, albumID, artistID, playlistID string, starred bool) error {
-	junction, entityID, err := entityFor(songID, albumID, artistID, playlistID)
+	kind, junction, entityID, err := entityFor(songID, albumID, artistID, playlistID)
 	if err != nil {
 		return err
 	}
@@ -84,21 +133,25 @@ func (s *Service) SetFavorite(ctx context.Context, id auth.Identity, songID, alb
 	if starred {
 		star = 1
 	}
-	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO `+junction.table+` (user_id, `+junction.idColumn+`, starred) VALUES (?, ?, ?)
-		ON CONFLICT(user_id, `+junction.idColumn+`) DO UPDATE SET starred = excluded.starred`,
-		id.UserID, entityID, star)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
+		return fmt.Errorf("begin set favorite: %w", err)
+	}
+	defer tx.Rollback()
+	if err := authorizeEntity(ctx, tx, id, kind, entityID); err != nil {
+		return err
+	}
+	if err := upsertStar(ctx, tx, junction.table, junction.idColumn, id.UserID, entityID, star); err != nil {
 		return fmt.Errorf("set favorite: %w", err)
 	}
-	return nil
+	return tx.Commit()
 }
 
 // SetRating stores the caller's rating (0..5 in 0.5 steps, the retired server half-ratings)
-// or clears it with nil. Song ratings recompute songs.average_rating exactly
-// like the old setRating (albums/artists compute the average at read time).
+// or clears it with nil on an authorized entity. Song ratings recompute
+// songs.average_rating exactly like the old setRating.
 func (s *Service) SetRating(ctx context.Context, id auth.Identity, songID, albumID, artistID, playlistID string, rating *float64) error {
-	junction, entityID, err := entityFor(songID, albumID, artistID, playlistID)
+	kind, junction, entityID, err := entityFor(songID, albumID, artistID, playlistID)
 	if err != nil {
 		return err
 	}
@@ -113,6 +166,9 @@ func (s *Service) SetRating(ctx context.Context, id auth.Identity, songID, album
 		return fmt.Errorf("begin set rating: %w", err)
 	}
 	defer tx.Rollback()
+	if err := authorizeEntity(ctx, tx, id, kind, entityID); err != nil {
+		return err
+	}
 	var value any
 	if rating != nil {
 		value = *rating

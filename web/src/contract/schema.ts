@@ -165,7 +165,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update current user's profile fields
+         * @description Self-service profile update limited to name, surname, and email. Omitted fields stay unchanged; strings are trimmed and empty strings or explicit null clear the column to NULL. Unknown keys (such as isAdmin, password, storageQuotaGb, maxBitrateKbps) are ignored and never modify user columns.
+         */
+        patch: operations["patchMyProfile"];
         trace?: never;
     };
     "/api/me/preferences": {
@@ -2172,6 +2176,13 @@ export interface components {
             sidebarConfig?: Record<string, never>;
             viewOptions?: Record<string, never>;
         };
+        /** @description Self-service PATCH /api/me body. Only name, surname, and email are accepted; unknown properties are ignored by the server. Omitted fields stay unchanged; strings are trimmed and empty strings or null clear to NULL. */
+        ProfilePatch: {
+            name?: string | null;
+            surname?: string | null;
+            /** Format: email */
+            email?: string | null;
+        };
         /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). `storageQuotaGb` set to `0` or `null` disables the personal library upload quota. */
         AdminUpdateInput: {
             isAdmin?: boolean | null;
@@ -3276,6 +3287,34 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    patchMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description The updated public user row. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: components["schemas"]["PublicUser"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     getMyPreferences: {

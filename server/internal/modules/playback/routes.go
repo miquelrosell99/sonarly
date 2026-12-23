@@ -81,12 +81,11 @@ func invalidBody(msg string) error { return &bodyError{msg: msg} }
 // same StreamingService the OpenSubsonic adapter (P9) will reuse.
 //
 // Query surface: maxBitRate (the old parse semantics, clamped against the user's
-// cap), download (direct + Content-Disposition, never transcodes), and the
-// P6 share token (`?share=`): consulted only when the request is anonymous;
-// a session identity wins. Anonymous with a valid token streams the linked
-// playlist's songs without the library-scope check (the old share semantics);
-// anonymous with a missing/unknown token gets 401; a known token whose
-// playlist does not contain the song gets 404.
+// cap), download (direct + Content-Disposition, never transcodes), preload
+// ("1"/"true": no recorder hook, direct bytes instead of ffmpeg), transcodeFallback
+// ("0" = fail-closed 503 on transcode startup failure instead of R5 direct
+// fallback), and the P6 share token (`?share=`): consulted only when the
+// request is anonymous; a session identity wins.
 func (h *Handler) stream(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	var requested int
@@ -96,7 +95,8 @@ func (h *Handler) stream(w http.ResponseWriter, r *http.Request) {
 	}
 	download, _ := strconv.ParseBool(q.Get("download"))
 
-	if err := h.svc.Stream(w, r, identity(r), chi.URLParam(r, "id"), requested, hasRequested, download, q.Get("share")); err != nil {
+	if err := h.svc.Stream(w, r, identity(r), chi.URLParam(r, "id"), requested, hasRequested, download, q.Get("share"),
+		PreloadParam(q.Get("preload")), TranscodeFailClosed(q.Get("transcodeFallback"))); err != nil {
 		writeServiceError(w, r, err)
 	}
 }

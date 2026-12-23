@@ -646,21 +646,76 @@ func TestGetGenres(t *testing.T) {
 	app.seedUser(t, testUserID, testUser, testPass, false)
 	app.seedCatalog(t, "")
 
+	// B10 v2 delta: non-admin counts are library-scoped and genres with zero
+	// in-scope albums/songs are omitted (Pop only exists on lib-b's Ziggy).
 	env := getOK(t, app, "/rest/getGenres.view", "")
 	genres := env["genres"].(map[string]any)["genre"].([]any)
-	if len(genres) != 2 {
+	if len(genres) != 1 {
 		t.Fatalf("genres = %v", genres)
 	}
-	// B10: global counts, NOT scoped — alice sees lib-b's songs too.
+	g := genres[0].(map[string]any)
+	if g["value"] != "Rock" || g["songCount"] != float64(2) || g["albumCount"] != float64(1) {
+		t.Fatalf("Rock = %v", g)
+	}
+
+	rec := app.get(t, authedURL("/rest/getGenres.view", "&f=xml"), nil)
+	if body := rec.Body.String(); !strings.Contains(body, `<genre albumCount="1" songCount="2">Rock</genre>`) || strings.Contains(body, ">Pop</genre>") {
+		t.Fatalf("scoped genre XML: %s", body)
+	}
+}
+
+func TestGetGenresAdminGlobal(t *testing.T) {
+	app := newTestApp(t)
+	app.seedUser(t, testUserID, testUser, testPass, false)
+	c := app.seedCatalog(t, "")
+	// A NULL-library song on Pop is included in the admin's global song_count.
+	app.exec(t, `INSERT INTO songs (id, title, library_id, file_path, mtime, checksum, active) VALUES ('s-null-lib', 'Orphan', NULL, '/null.mp3', 0, 'sum-null', 1)`)
+	app.junction(t, "song_genres", "song_id", "genre_id", "s-null-lib", c.GPop, 0)
+
+	adminEnv := assertOK(t, app.get(t, authedURLAs("root", "adminpass", "/rest/getGenres.view", ""), nil))
+	genres := adminEnv["genres"].(map[string]any)["genre"].([]any)
+	if len(genres) != 2 {
+		t.Fatalf("admin genres = %v", genres)
+	}
 	byName := map[string]map[string]any{}
 	for _, g := range genres {
 		byName[g.(map[string]any)["value"].(string)] = g.(map[string]any)
 	}
 	if byName["Rock"]["songCount"] != float64(3) || byName["Rock"]["albumCount"] != float64(3) {
-		t.Fatalf("Rock = %v", byName["Rock"])
+		t.Fatalf("admin Rock = %v", byName["Rock"])
+	}
+	// Pop now has one NULL-library song: global counts still see it.
+	if byName["Pop"]["songCount"] != float64(1) || byName["Pop"]["albumCount"] != float64(1) {
+		t.Fatalf("admin Pop = %v", byName["Pop"])
+	}
+}
+
+func TestGetGenresDisjointLibraryUsers(t *testing.T) {
+	app := newTestApp(t)
+	app.seedUser(t, testUserID, testUser, testPass, false)
+	app.seedUser(t, "user-bob", "bob", "bobpass", false)
+	c := app.seedCatalog(t, "")
+	app.assignLibrary(t, "user-bob", c.LibB)
+	// A genre on a NULL-library song is admin-only and never leaks to users.
+	app.seedGenre(t, "g-orphan", "Orphan")
+	app.exec(t, `INSERT INTO songs (id, title, library_id, file_path, mtime, checksum, active) VALUES ('s-orphan', 'Orphan', NULL, '/orphan.mp3', 0, 'sum-orphan', 1)`)
+	app.junction(t, "song_genres", "song_id", "genre_id", "s-orphan", "g-orphan", 0)
+
+	bobEnv := assertOK(t, app.get(t, authedURLAs("bob", "bobpass", "/rest/getGenres.view", ""), nil))
+	bobGenres := bobEnv["genres"].(map[string]any)["genre"].([]any)
+	if len(bobGenres) != 2 {
+		t.Fatalf("bob genres = %v", bobGenres)
+	}
+	byName := map[string]map[string]any{}
+	for _, g := range bobGenres {
+		byName[g.(map[string]any)["value"].(string)] = g.(map[string]any)
+	}
+	// Bob (lib-b): Rock = al-low + al-ziggy albums, s-low-1 in song_genres.
+	if byName["Rock"]["songCount"] != float64(1) || byName["Rock"]["albumCount"] != float64(2) {
+		t.Fatalf("bob Rock = %v", byName["Rock"])
 	}
 	if byName["Pop"]["songCount"] != float64(0) || byName["Pop"]["albumCount"] != float64(1) {
-		t.Fatalf("Pop = %v", byName["Pop"])
+		t.Fatalf("bob Pop = %v", byName["Pop"])
 	}
 }
 

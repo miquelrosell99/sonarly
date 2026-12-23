@@ -1,12 +1,49 @@
 import { getShareToken } from './shareToken.js';
 
-// /rest/stream.view needs a session; anonymous share-link viewers use
-// the token-scoped /api/stream endpoint instead, which reads the token
-// under the `share` param. The gapless preloader uses this too so both
-// audio elements always request identical URLs.
-export function streamUrl(songId: string): string {
+const TAB_CLIENT_KEY = 'sonarly:tab-client-id';
+let fallbackClientId: string | null = null;
+
+function randomClientId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `tab-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+}
+
+// Stable per browser tab (sessionStorage survives reloads in that tab but is
+// distinct across tabs). Tracker keys now-playing by `c` so two tabs get
+// separate now-playing entries; scrobble/history client labels are unchanged.
+export function tabClientId(): string {
+  try {
+    const existing = window.sessionStorage.getItem(TAB_CLIENT_KEY);
+    if (existing) return existing;
+    const created = randomClientId();
+    window.sessionStorage.setItem(TAB_CLIENT_KEY, created);
+    return created;
+  } catch {
+    if (!fallbackClientId) fallbackClientId = randomClientId();
+    return fallbackClientId;
+  }
+}
+
+export interface StreamUrlOptions {
+  preload?: boolean;
+}
+
+// Player stream URL (main audio and hidden preloader). Every player URL
+// carries the per-tab `c` client identity and `transcodeFallback=0` so web
+// playback never silently receives original file bytes after a transcode
+// startup failure. Preload URLs add `preload=1`: the server skips now-playing
+// recording and streams direct bytes without spawning ffmpeg. Share-link
+// viewers use /api/stream with `share` (not `shareToken`).
+export function streamUrl(songId: string, options?: StreamUrlOptions): string {
   const shareToken = getShareToken();
-  return shareToken
+  const base = shareToken
     ? `/api/stream/${songId}?share=${encodeURIComponent(shareToken)}`
     : `/rest/stream.view?id=${songId}`;
+  const params = new URLSearchParams();
+  params.set('c', tabClientId());
+  params.set('transcodeFallback', '0');
+  if (options?.preload) params.set('preload', '1');
+  return `${base}&${params.toString()}`;
 }

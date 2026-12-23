@@ -116,10 +116,10 @@ export function AudioController() {
     }
   }, [volume]);
 
-  // Gapless aid: when the current track is almost over, silently buffer the
-  // next queue item on a second audio element so the browser cache is warm
-  // when `ended` fires. Track changes and rapid skips re-run this effect and
-  // replace or abort any in-flight preload; pausing keeps it.
+  // Preload/cache warming: when the current track is almost over, buffer the
+  // next queue item on a hidden second audio element with `preload=1` so the
+  // server neither records now-playing nor transcodes it. The main element
+  // still reloads `src` after `ended` (cache warming, not true gapless).
   useEffect(() => {
     const preloader = preloadRef.current;
     if (!preloader) return;
@@ -130,7 +130,7 @@ export function AudioController() {
     if (currentSong && trackDuration > 0 && remaining <= PRELOAD_REMAINING_SECONDS) {
       const nextSong = getNextSong({ queue, queueIndex, shuffle, repeat, shuffledIndices });
       if (nextSong) {
-        url = streamUrl(nextSong.id);
+        url = streamUrl(nextSong.id, { preload: true });
       }
     }
 

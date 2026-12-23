@@ -106,7 +106,7 @@ Smart playlists use the normal playlist endpoints with `isSmart: true` and a `ru
 
 - `POST /api/playlists` / `PUT /api/playlists/:id` — accept `rules: SmartPlaylistRules` and `resolveMode`.
 - `GET /api/playlists/:id` — resolves and returns the current entries; converting to manual (`isSmart: false`) freezes the resolved list.
-- Validation in `serializeRules()` is intentionally loose (shape check only); unknown fields compile to a `title` fallback rather than erroring.
+- Validation in `serializeRules()` checks rule shape; unknown field names are rejected by the server SQL compiler's field whitelist as rules errors (400 on validated writes/resolution) rather than silently compiling against `title`.
 
 ## Web editor
 

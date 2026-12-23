@@ -101,6 +101,7 @@ var pinnedRoutes = []string{
 	"GET /healthz",
 	"GET /ready",
 	"HEAD /api/stream/{id}",
+	"PATCH /api/me",
 	"PATCH /api/me/preferences",
 	"PATCH /api/playlists/{id}/share-link",
 	"PATCH /api/settings/media",

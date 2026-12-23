@@ -306,7 +306,14 @@ describe('gapless preloader', () => {
 
     audio.currentTime = 80;
     fireEvent.timeUpdate(audio);
-    expect(preloader.getAttribute('src')).toBe('/rest/stream.view?id=b');
+    const preloadSrc = preloader.getAttribute('src')!;
+    expect(preloadSrc.startsWith('/rest/stream.view?id=b&')).toBe(true);
+    const preloadParams = new URL(preloadSrc, 'http://localhost').searchParams;
+    expect(preloadParams.get('preload')).toBe('1');
+    expect(preloadParams.get('transcodeFallback')).toBe('0');
+    const mainParams = new URL(audio.getAttribute('src')!, 'http://localhost').searchParams;
+    expect(preloadParams.get('c')).toBe(mainParams.get('c'));
+    expect(preloadParams.get('c')).toBeTruthy();
 
     // Advance to the last track: nothing left to preload.
     act(() => {

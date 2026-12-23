@@ -131,7 +131,9 @@ func (h *Handler) streamOrDownload(w http.ResponseWriter, r *http.Request, downl
 	if raw := r.URL.Query().Get("maxBitRate"); raw != "" {
 		requested, hasRequested = playback.ParseMaxBitRate(raw)
 	}
-	err = h.playback.Stream(w, r, id, songID, requested, hasRequested, download, "")
+	err = h.playback.Stream(w, r, id, songID, requested, hasRequested, download, "",
+		playback.PreloadParam(r.URL.Query().Get("preload")),
+		playback.TranscodeFailClosed(r.URL.Query().Get("transcodeFallback")))
 	switch {
 	case err == nil:
 		// Body committed by the service.

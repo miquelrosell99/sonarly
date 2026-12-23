@@ -35,6 +35,8 @@ func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 	switch {
 	case errors.Is(err, ErrInvalidInput):
 		httpserver.Error(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, ErrNotFound):
+		httpserver.Error(w, http.StatusNotFound, "Not found")
 	default:
 		slog.ErrorContext(r.Context(), "interactions service error", "err", err)
 		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")

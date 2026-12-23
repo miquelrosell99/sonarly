@@ -748,10 +748,19 @@ func (h *Handler) fetchAlbumList(r *http.Request, id auth.Identity, listType str
 	return h.mapAlbums(ctx, albumRows, id.UserID != "")
 }
 
-// getGenres answers the global genre list (old lines 336-362, B10): counts from
-// distinct active album/song joins, deliberately NOT library-scoped.
+// getGenres answers the genre list (old lines 336-362, B10): wire shape is
+// unchanged (value + counts). Admins get the global active query unchanged;
+// non-admins get only genres with >=1 in-scope active album or song, with
+// album_count and song_count computed over their scoped active albums/songs.
 func (h *Handler) getGenres(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.QueryContext(r.Context(), `
+	ctx := r.Context()
+	id, _ := auth.IdentityFrom(ctx)
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	if err != nil {
+		Error(w, r, CodeGeneric, "internal error")
+		return
+	}
+	query := `
 		SELECT g.name AS value,
 			(SELECT COUNT(DISTINCT ag.album_id)
 				FROM album_genres ag
@@ -763,7 +772,30 @@ func (h *Handler) getGenres(w http.ResponseWriter, r *http.Request) {
 				WHERE sg.genre_id = g.id AND s.active = 1) AS song_count
 		FROM genres g
 		WHERE g.active = 1
-		ORDER BY g.name`)
+		ORDER BY g.name`
+	var queryArgs []any
+	if !scope.All {
+		albumScope := albumScopeFilter(scope)
+		songScope := library.ScopeCondition(scope, "s.library_id")
+		query = `
+		SELECT * FROM (
+			SELECT g.name AS value,
+				(SELECT COUNT(DISTINCT ag.album_id)
+					FROM album_genres ag
+					JOIN albums a ON a.id = ag.album_id
+					WHERE ag.genre_id = g.id AND a.active = 1 ` + albumScope.SQL + `) AS album_count,
+				(SELECT COUNT(DISTINCT sg.song_id)
+					FROM song_genres sg
+					JOIN songs s ON s.id = sg.song_id
+					WHERE sg.genre_id = g.id AND s.active = 1 ` + songScope.SQL + `) AS song_count
+			FROM genres g
+			WHERE g.active = 1
+		)
+		WHERE album_count > 0 OR song_count > 0
+		ORDER BY value`
+		queryArgs = append(append([]any{}, albumScope.Params...), songScope.Params...)
+	}
+	rows, err := h.db.QueryContext(ctx, query, queryArgs...)
 	if err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return

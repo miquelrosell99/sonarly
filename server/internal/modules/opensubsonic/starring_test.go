@@ -303,12 +303,14 @@ func TestGetStarredScoped(t *testing.T) {
 	app.seedUser(t, testUserID, testUser, testPass, false)
 	c := app.seedCatalog(t, "") // the root admin comes from seedCatalog
 
-	// Alice stars lib-a and lib-b content; her scope is lib-a only. The
-	// admin stars the same set from their own account — getStarred lists
-	// the CALLER's stars, so each user's scope applies to their own rows.
+	// Alice stars her in-scope lib-a content through the API; out-of-scope
+	// lib-b junction rows are seeded directly (e.g. legacy stars surviving a
+	// library unassignment) because star.view now refuses out-of-scope ids.
 	app.get(t, authedURL("/rest/star.view",
-		"&id="+c.SAbbey1+"&id="+c.SLow1+"&albumId="+c.AlAbbey+"&albumId="+c.AlLow+
-			"&artistId="+c.ArBeatles+"&artistId="+c.ArBowie), nil)
+		"&id="+c.SAbbey1+"&albumId="+c.AlAbbey+"&artistId="+c.ArBeatles), nil)
+	app.exec(t, `INSERT INTO user_songs (user_id, song_id, starred) VALUES (?, ?, 1)`, testUserID, c.SLow1)
+	app.exec(t, `INSERT INTO user_albums (user_id, album_id, starred) VALUES (?, ?, 1)`, testUserID, c.AlLow)
+	app.exec(t, `INSERT INTO user_artists (user_id, artist_id, starred) VALUES (?, ?, 1)`, testUserID, c.ArBowie)
 	app.get(t, authedURLAs("root", "adminpass", "/rest/star.view",
 		"&id="+c.SAbbey1+"&id="+c.SLow1+"&albumId="+c.AlAbbey+"&albumId="+c.AlLow+
 			"&artistId="+c.ArBeatles+"&artistId="+c.ArBowie), nil)

@@ -61,20 +61,18 @@ func normalizeIDs(q map[string][]string, key string) []string {
 	return out
 }
 
-// entityExists is the old check-then-write probe: existence only, deliberately
-// NOT active- or scope-filtered (quirks doc T1/T2 — the retired server ran
-// `SELECT 1 FROM <table> WHERE id = ?`).
+// entityExists is the existence-only probe still used by scrobble before it
+// delegates to the playback service's own active + scope check.
 func (h *Handler) entityExists(ctx context.Context, table, id string) bool {
 	var one int
 	err := h.db.QueryRowContext(ctx, `SELECT 1 FROM `+table+` WHERE id = ?`, id).Scan(&one)
 	return err == nil
 }
 
-// setStar implements star.view/unstar.view (retired starring.ts:23-60, T1):
-// multi-id (id, albumId, artistId repeatable), all-or-nothing existence
-// validation — ANY unknown id answers 70 and nothing is written. the retired server wrote
-// each row in its own statement; the Go server wraps the whole set in one transaction
-// (cheap robustness fix recorded in the quirks doc, same wire behavior).
+// setStar implements star.view/unstar.view (retired starring.ts:23-60, T1 +
+// v2 scope delta): multi-id (id, albumId, artistId repeatable), all-or-nothing
+// active + library-scope validation inside ONE transaction — ANY missing,
+// inactive, or out-of-scope id answers 70 and nothing is written.
 func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
@@ -83,25 +81,11 @@ func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) 
 	albumIDs := normalizeIDs(q, "albumId")
 	artistIDs := normalizeIDs(q, "artistId")
 
-	for _, songID := range songIDs {
-		if !h.entityExists(ctx, "songs", songID) {
-			Error(w, r, CodeForbidden, "Data not found")
-			return
-		}
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	if err != nil {
+		Error(w, r, CodeGeneric, "internal error")
+		return
 	}
-	for _, albumID := range albumIDs {
-		if !h.entityExists(ctx, "albums", albumID) {
-			Error(w, r, CodeForbidden, "Data not found")
-			return
-		}
-	}
-	for _, artistID := range artistIDs {
-		if !h.entityExists(ctx, "artists", artistID) {
-			Error(w, r, CodeForbidden, "Data not found")
-			return
-		}
-	}
-
 	star := 0
 	if starred {
 		star = 1
@@ -112,6 +96,28 @@ func (h *Handler) setStar(w http.ResponseWriter, r *http.Request, starred bool) 
 		return
 	}
 	defer tx.Rollback()
+
+	for _, check := range []struct {
+		kind string
+		ids  []string
+	}{
+		{"song", songIDs},
+		{"album", albumIDs},
+		{"artist", artistIDs},
+	} {
+		for _, entityID := range check.ids {
+			ok, err := library.IsActiveEntityInScope(ctx, tx, scope, check.kind, entityID)
+			if err != nil {
+				Error(w, r, CodeGeneric, "internal error")
+				return
+			}
+			if !ok {
+				Error(w, r, CodeForbidden, "Data not found")
+				return
+			}
+		}
+	}
+
 	if err := starEach(ctx, tx, "user_songs", "song_id", id.UserID, songIDs, star); err != nil {
 		Error(w, r, CodeGeneric, "internal error")
 		return
@@ -165,11 +171,11 @@ func parseRating(values []string) (float64, bool) {
 	return n, true
 }
 
-// setRating implements setRating.view (retired starring.ts:143-179, T2): the
-// song must exist (existence only, any scope — the deferred the old semantics)
-// else 70; the rating must match the regex and range else 10. The write
-// upserts user_songs.rating and recomputes songs.average_rating exactly like
-// the retired server (and like the native ratings endpoint — one data path).
+// setRating implements setRating.view (retired starring.ts:143-179, T2 + v2
+// scope delta): the song must be active and in the caller's library scope
+// (admins global, active still required) else 70; the rating must match the
+// regex and range else 10. The write upserts user_songs.rating and recomputes
+// songs.average_rating in one transaction.
 func (h *Handler) setRating(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
@@ -184,8 +190,9 @@ func (h *Handler) setRating(w http.ResponseWriter, r *http.Request) {
 		Error(w, r, CodeMissingParam, "Missing or invalid rating parameter")
 		return
 	}
-	if !h.entityExists(ctx, "songs", songID) {
-		Error(w, r, CodeForbidden, "Data not found")
+	scope, err := library.GetScope(ctx, h.db, id.UserID, id.IsAdmin)
+	if err != nil {
+		Error(w, r, CodeGeneric, "internal error")
 		return
 	}
 
@@ -195,6 +202,15 @@ func (h *Handler) setRating(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
+	inScope, err := library.IsActiveEntityInScope(ctx, tx, scope, "song", songID)
+	if err != nil {
+		Error(w, r, CodeGeneric, "internal error")
+		return
+	}
+	if !inScope {
+		Error(w, r, CodeForbidden, "Data not found")
+		return
+	}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO user_songs (user_id, song_id, rating) VALUES (?, ?, ?)
 		ON CONFLICT(user_id, song_id) DO UPDATE SET rating = excluded.rating`,
