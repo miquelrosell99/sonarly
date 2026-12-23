@@ -28,7 +28,7 @@ const mockUser: User = {
   createdAt: new Date().toISOString(),
 };
 
-function makeLibrary(id: string, name: string): Library {
+function makeLibrary(id: string, name: string, extra: Partial<Library> = {}): Library {
   return {
     id,
     name,
@@ -37,6 +37,7 @@ function makeLibrary(id: string, name: string): Library {
     isDefault: false,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    ...extra,
   };
 }
 
@@ -105,5 +106,25 @@ describe('AdminLibraries (Phase 10e: CRUD refreshes the selector)', () => {
     await waitFor(() => {
       expect(screen.getByTestId('selector-libraries').textContent).toBe('Main,New');
     });
+  });
+
+  it('lists all libraries from /admin/libraries in the table even when the picker excludes other users personal libraries', async () => {
+    selectorLibraries = [
+      makeLibrary('lib-shared', 'Main'),
+      makeLibrary('lib-own', "admin's Library", { ownerUserId: 'user-1' }),
+    ];
+    adminLibraries = [
+      ...selectorLibraries,
+      makeLibrary('lib-alice', "alice's Library", { ownerUserId: 'user-alice', path: '/media/users/alice' }),
+    ];
+    renderAdminLibraries();
+
+    await waitFor(() => {
+      expect(screen.getByText("alice's Library")).toBeTruthy();
+    });
+    expect(screen.getByText('/media/users/alice')).toBeTruthy();
+    expect(screen.getByTestId('selector-libraries').textContent).toBe("Main,admin's Library");
+    expect(mockApi.mock.calls.some(([path]) => path === '/admin/libraries')).toBe(true);
+    expect(mockApi.mock.calls.some(([path]) => path === '/libraries')).toBe(true);
   });
 });

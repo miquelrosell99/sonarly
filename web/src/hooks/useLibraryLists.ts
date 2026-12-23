@@ -45,6 +45,12 @@ export interface LibrariesResponse {
  * lived in libraryStore until Phase 10e retired that copy. Keyed ['libraries']
  * so admin CRUD (`AdminLibraries`) can target it by exact key.
  *
+ * Backed by the picker endpoint GET /api/libraries: non-personal libraries
+ * (all for admins, assigned for non-admins) plus the caller's own personal
+ * library — never another user's personal library. Admin management reads
+ * /admin/libraries separately so management rows are not filtered by picker
+ * visibility.
+ *
  * The P4-era TopBar refresh is consolidated here: the sonarly:library-changed
  * DOM bridge (dispatched by useServerEvents on SSE library:changed and on
  * EventSource reconnect) invalidates the key, so every mounted selector

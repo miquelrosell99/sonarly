@@ -162,6 +162,43 @@ func TestUserLibrariesEndToEnd(t *testing.T) {
 	if err := database.QueryRow(`SELECT COUNT(1) FROM user_libraries WHERE user_id = ? AND library_id = ?`, aliceID, aliceLibID).Scan(&ownerGrant); err != nil || ownerGrant != 1 {
 		t.Fatalf("owner grant missing after auto-heal: %d err=%v", ownerGrant, err)
 	}
+
+	// Pre-existing admin without a personal library gets backfilled by Reconcile,
+	// and the picker never shows other users' personal libraries to admin or user.
+	if err := mounted.userLibraryManager.Reconcile(ctx); err != nil {
+		t.Fatalf("reconcile for admin backfill: %v", err)
+	}
+	var adminLibID string
+	if err := database.QueryRow(`SELECT id FROM libraries WHERE owner_user_id = 'u-admin-root'`).Scan(&adminLibID); err != nil {
+		t.Fatalf("admin personal library missing after reconcile: %v", err)
+	}
+	pickerIDs := func(cookie *http.Cookie) map[string]bool {
+		rec := call(http.MethodGet, "/api/libraries", nil, cookie)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("picker status: %d", rec.Code)
+		}
+		var payload struct {
+			Libraries []struct {
+				ID string `json:"id"`
+			} `json:"libraries"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]bool{}
+		for _, l := range payload.Libraries {
+			out[l.ID] = true
+		}
+		return out
+	}
+	adminIDs := pickerIDs(adminCookie)
+	if !adminIDs[adminLibID] || adminIDs[aliceLibID] || adminIDs[bobLibID] {
+		t.Fatalf("admin picker = %v, want own admin library %s and neither alice nor bob", adminIDs, adminLibID)
+	}
+	bobIDs := pickerIDs(bobCookie)
+	if !bobIDs[bobLibID] || bobIDs[adminLibID] || bobIDs[aliceLibID] {
+		t.Fatalf("bob picker leaked another personal library: %v", bobIDs)
+	}
 }
 
 func sessionCookieFor(t *testing.T, ctx context.Context, store *auth.Store, userID, username string, isAdmin bool) *http.Cookie {

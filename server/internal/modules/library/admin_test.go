@@ -111,7 +111,7 @@ func TestPickerListScopesToAssignments(t *testing.T) {
 	s.createLibrary(t, "lib-b", "Beta", "/music/b", false)
 	s.createLibrary(t, "lib-c", "Gamma", "/music/c", false)
 
-	// Admin sees everything.
+	// Admin sees all non-personal libraries (plus own personal library if any).
 	admin := s.session(t, "u-admin", "admin", true)
 	rec := s.do(t, http.MethodGet, "/api/libraries", nil, admin)
 	if rec.Code != http.StatusOK {
@@ -362,5 +362,130 @@ func TestPickerCanUploadOnlyForOwnedUserLibraries(t *testing.T) {
 	}
 	if byID["lib-owned"]["canUpload"] != true {
 		t.Fatalf("owned user library must have canUpload=true: %v", byID["lib-owned"])
+	}
+}
+
+func TestPickerListNeverExposesOtherUsersPersonalLibraries(t *testing.T) {
+	s := newServer(t)
+	ctx := context.Background()
+	s.createLibrary(t, "lib-s", "Shared", "/music/s", true)
+	s.createLibrary(t, "lib-s2", "Shared Two", "/music/s2", false)
+	s.createLibrary(t, "lib-pa", "AdminA's Library", "/music/pa", false)
+	s.createLibrary(t, "lib-pb", "B's Library", "/music/pb", false)
+	adminCookie := s.session(t, "u-admin-a", "admin-a", true)
+	bCookie := s.session(t, "u-b", "b", false)
+	for _, pair := range [][2]string{{"lib-pa", "u-admin-a"}, {"lib-pb", "u-b"}} {
+		if _, err := s.db.Exec(`UPDATE libraries SET owner_user_id = ? WHERE id = ?`, pair[1], pair[0]); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Give B a manual grant on admin A's personal library, and NO grant on B's
+	// own personal library (owner must still see own library in picker).
+	if err := library.AssignToUser(ctx, s.db, "u-b", []string{"lib-s", "lib-pa"}); err != nil {
+		t.Fatal(err)
+	}
+	// Also give admin A a grant on B's personal library: manual grants must not
+	// surface foreign personal libraries in the picker.
+	if err := library.AssignToUser(ctx, s.db, "u-admin-a", []string{"lib-pb"}); err != nil {
+		t.Fatal(err)
+	}
+
+	fetchPicker := func(cookie *http.Cookie) map[string]map[string]any {
+		t.Helper()
+		rec := s.do(t, http.MethodGet, "/api/libraries", nil, cookie)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("picker status: %d", rec.Code)
+		}
+		out := map[string]map[string]any{}
+		for _, item := range decode(t, rec)["libraries"].([]any) {
+			entry := item.(map[string]any)
+			if _, ok := entry["path"]; ok {
+				t.Fatalf("picker DTO leaked path: %v", entry)
+			}
+			if _, ok := entry["organizePattern"]; ok {
+				t.Fatalf("picker DTO leaked organizePattern: %v", entry)
+			}
+			id := entry["id"].(string)
+			if _, dup := out[id]; dup {
+				t.Fatalf("picker returned duplicate library %s", id)
+			}
+			out[id] = entry
+		}
+		return out
+	}
+
+	adminPicker := fetchPicker(adminCookie)
+	if _, ok := adminPicker["lib-pb"]; ok {
+		t.Fatal("admin picker exposed another user's personal library despite manual grant")
+	}
+	for _, id := range []string{"lib-s", "lib-s2", "lib-pa"} {
+		if _, ok := adminPicker[id]; !ok {
+			t.Fatalf("admin picker missing %s: %v", id, adminPicker)
+		}
+		if adminPicker[id]["canUpload"] != true {
+			t.Fatalf("admin canUpload must be true on %s: %v", id, adminPicker[id])
+		}
+	}
+	if adminPicker["lib-pa"]["isUserLibrary"] != true || adminPicker["lib-s"]["isUserLibrary"] != false {
+		t.Fatalf("admin isUserLibrary flags wrong: %v", adminPicker)
+	}
+	if len(adminPicker) != 3 {
+		t.Fatalf("admin picker count = %d, want 3 (S, S2, own PA)", len(adminPicker))
+	}
+
+	// Remove admin's own user_libraries grant on PA: admin must still see own PA.
+	if _, err := s.db.Exec(`INSERT OR IGNORE INTO user_libraries (user_id, library_id) VALUES ('u-admin-a', 'lib-pa')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`DELETE FROM user_libraries WHERE user_id = 'u-admin-a' AND library_id = 'lib-pa'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := fetchPicker(adminCookie)["lib-pa"]; !ok {
+		t.Fatal("admin picker dropped own personal library when user_libraries row absent")
+	}
+
+	bPicker := fetchPicker(bCookie)
+	if _, ok := bPicker["lib-pa"]; ok {
+		t.Fatal("B picker exposed admin's personal library despite manual assignment")
+	}
+	if _, ok := bPicker["lib-s2"]; ok {
+		t.Fatal("B picker exposed unassigned shared library S2")
+	}
+	if len(bPicker) != 2 {
+		t.Fatalf("B picker count = %d, want 2 (S and own PB): %v", len(bPicker), bPicker)
+	}
+	if bPicker["lib-s"]["canUpload"] != false || bPicker["lib-s"]["isUserLibrary"] != false {
+		t.Fatalf("B shared library flags wrong: %v", bPicker["lib-s"])
+	}
+	if bPicker["lib-pb"]["canUpload"] != true || bPicker["lib-pb"]["isUserLibrary"] != true {
+		t.Fatalf("B own personal library flags wrong: %v", bPicker["lib-pb"])
+	}
+	// Assignment order: S comes from scope.IDs, own PB (missing grant) appended.
+	recB := s.do(t, http.MethodGet, "/api/libraries", nil, bCookie)
+	ordered := decode(t, recB)["libraries"].([]any)
+	if ordered[0].(map[string]any)["id"] != "lib-s" || ordered[1].(map[string]any)["id"] != "lib-pb" {
+		t.Fatalf("B picker order = %v, want [lib-s lib-pb]", ordered)
+	}
+
+	// Admin management endpoints stay full-scope; non-admin management blocked.
+	recMgmt := s.do(t, http.MethodGet, "/api/admin/libraries", nil, adminCookie)
+	if recMgmt.Code != http.StatusOK {
+		t.Fatalf("admin management list: %d", recMgmt.Code)
+	}
+	mgmtLibs := decode(t, recMgmt)["libraries"].([]any)
+	if len(mgmtLibs) != 4 {
+		t.Fatalf("admin management list count = %d, want all 4", len(mgmtLibs))
+	}
+	for _, item := range mgmtLibs {
+		if _, ok := item.(map[string]any)["path"]; !ok {
+			t.Fatal("admin management list must include full path DTO")
+		}
+	}
+	if rec := s.do(t, http.MethodGet, "/api/admin/libraries", nil, bCookie); rec.Code != http.StatusForbidden {
+		t.Fatalf("non-admin management list: want 403, got %d", rec.Code)
+	}
+	if rec := s.do(t, http.MethodGet, "/api/admin/libraries", nil, nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous management list: want 401, got %d", rec.Code)
 	}
 }

@@ -19,9 +19,11 @@ import (
 // folders, rows and owner grants between startups.
 const UserLibraryHealInterval = 10 * time.Minute
 
-// UserLibraryManager provisions and self-heals one app-managed library per
-// non-admin user under root at <root>/<user id>. Content isolation still runs
-// exclusively through user_libraries (owner_user_id drives lifecycle only).
+// UserLibraryManager provisions and self-heals one app-managed personal library
+// per user (including admins) under root at <root>/<user id>. Non-admin content
+// access still runs through user_libraries (owner_user_id drives lifecycle
+// only); admins keep global content scope but never see other users' personal
+// libraries in the picker.
 type UserLibraryManager struct {
 	db          *sql.DB
 	root        string
@@ -61,13 +63,14 @@ func (m *UserLibraryManager) UserCreateHook(ctx context.Context, tx *sql.Tx, use
 }
 
 // EnsureUserInTx creates (or verifies) the user's folder, libraries row and
-// owner grant inside the caller's user-creation transaction. It returns
-// needScan when a library row was created or a missing folder was recreated,
-// so the caller can enqueue a scan AFTER committing the transaction (never
-// call Queue.Push while holding SQLite's write transaction). It never creates
-// the root directory itself and never touches non-owner grants.
-func (m *UserLibraryManager) EnsureUserInTx(ctx context.Context, tx *sql.Tx, userID, username string, isAdmin bool) (libraryID string, needScan bool, err error) {
-	if !m.Enabled() || isAdmin {
+// owner grant inside the caller's user-creation transaction. Admins are
+// provisioned too (the isAdmin parameter is kept for hook signature parity).
+// It returns needScan when a library row was created or a missing folder was
+// recreated, so the caller can enqueue a scan AFTER committing the transaction
+// (never call Queue.Push while holding SQLite's write transaction). It never
+// creates the root directory itself and never touches non-owner grants.
+func (m *UserLibraryManager) EnsureUserInTx(ctx context.Context, tx *sql.Tx, userID, username string, _ bool) (libraryID string, needScan bool, err error) {
+	if !m.Enabled() {
 		return "", false, nil
 	}
 	if !safeUserDirSegment(userID) {
@@ -123,8 +126,8 @@ func (m *UserLibraryManager) EnsureUserInTx(ctx context.Context, tx *sql.Tx, use
 	return libraryID, needScan, nil
 }
 
-// Reconcile checks root health and non-overlap once, then ensures every
-// non-admin user's folder, library row and owner grant in its own short
+// Reconcile checks root health and non-overlap once, then ensures every user's
+// folder, library row and owner grant (admins included) in its own short
 // transaction so one failing user does not starve the rest. Scan jobs for
 // created/recreated libraries are enqueued after each transaction commits.
 func (m *UserLibraryManager) Reconcile(ctx context.Context) error {
@@ -138,15 +141,18 @@ func (m *UserLibraryManager) Reconcile(ctx context.Context) error {
 		return err
 	}
 
-	rows, err := m.db.QueryContext(ctx, `SELECT id, username FROM users WHERE is_admin = 0 ORDER BY id`)
+	rows, err := m.db.QueryContext(ctx, `SELECT id, username, is_admin FROM users ORDER BY id`)
 	if err != nil {
-		return fmt.Errorf("list non-admin users: %w", err)
+		return fmt.Errorf("list users: %w", err)
 	}
-	type targetUser struct{ id, username string }
+	type targetUser struct {
+		id, username string
+		isAdmin      bool
+	}
 	var targets []targetUser
 	for rows.Next() {
 		var u targetUser
-		if err := rows.Scan(&u.id, &u.username); err != nil {
+		if err := rows.Scan(&u.id, &u.username, &u.isAdmin); err != nil {
 			rows.Close()
 			return fmt.Errorf("scan user: %w", err)
 		}
@@ -168,7 +174,7 @@ func (m *UserLibraryManager) Reconcile(ctx context.Context) error {
 			errs = append(errs, fmt.Errorf("begin user library reconcile for %s: %w", u.id, err))
 			continue
 		}
-		libraryID, needScan, provErr := m.EnsureUserInTx(ctx, tx, u.id, u.username, false)
+		libraryID, needScan, provErr := m.EnsureUserInTx(ctx, tx, u.id, u.username, u.isAdmin)
 		if provErr != nil {
 			tx.Rollback()
 			errs = append(errs, fmt.Errorf("user %s: %w", u.username, provErr))

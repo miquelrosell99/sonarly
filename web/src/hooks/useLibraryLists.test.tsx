@@ -44,6 +44,22 @@ describe('useLibraries selection validation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(useLibraryStore.getState().selectedLibraryId).toBe('lib-private');
   });
+
+  it('resets a stale foreign personal-library selection after the picker filter excludes it (back to All libraries)', async () => {
+    // Simulates an admin upgrading with another user's personal library id in localStorage.
+    useLibraryStore.setState({ selectedLibraryId: 'lib-alice-personal' });
+    mockApi.mockResolvedValue({
+      libraries: [
+        { id: 'lib-shared', name: 'Shared', isDefault: true, isUserLibrary: false, canUpload: true },
+        { id: 'lib-admin-personal', name: "admin's Library", isDefault: false, isUserLibrary: true, canUpload: true },
+      ],
+    });
+    const { result } = renderHook(() => useLibraries(), { wrapper: hookWrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(useLibraryStore.getState().selectedLibraryId).toBeNull());
+    expect(result.current.data?.libraries.map((l) => l.id)).toEqual(['lib-shared', 'lib-admin-personal']);
+  });
 });
 
 const previewData: SearchResultsResponse = {

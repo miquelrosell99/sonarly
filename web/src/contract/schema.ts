@@ -1321,7 +1321,7 @@ export interface paths {
         };
         /**
          * Libraries visible to the caller (picker DTO)
-         * @description The scope-trimmed list every library picker renders: `id`, `name`, `isDefault` and `isUserLibrary` (true for per-user private libraries), in the caller's assignment order — never container paths or organize patterns. Admins see everything.
+         * @description The scope-trimmed list every library picker renders: `id`, `name`, `isDefault`, `isUserLibrary` (true for per-user private libraries) and `canUpload` — never container paths or organize patterns. Lists non-personal libraries (all for admins, assigned ones for non-admins) plus the caller's own personal library; another user's personal library is never listed, even for admins or via manual `user_libraries` grants. Non-admins follow assignment order with their own personal library appended if missing from grants. Content scope (`GetScope`) is unchanged.
          */
         get: operations["listLibrariesForPicker"];
         put?: never;

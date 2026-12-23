@@ -43,10 +43,26 @@ func TestUserLibraryProvisionHookAndAutoHeal(t *testing.T) {
 	if err := usersSvc.CreateUser(ctx, users.CreateInput{Username: "boss", Password: "password123", IsAdmin: true}); err != nil {
 		t.Fatalf("create admin: %v", err)
 	}
-	var adminLibs int
-	if err := s.db.QueryRow(`SELECT COUNT(1) FROM libraries WHERE owner_user_id IS NOT NULL`).Scan(&adminLibs); err != nil || adminLibs != 0 {
-		t.Fatalf("admins must not get auto user libraries: count=%d err=%v", adminLibs, err)
+	adminID := userIDByName(t, s.db, "boss")
+	adminDir := filepath.Join(root, adminID)
+	if info, err := os.Stat(adminDir); err != nil || !info.IsDir() {
+		t.Fatalf("admin folder not created: %v", err)
 	}
+	var adminLibID, adminLibName string
+	var adminDefault int
+	if err := s.db.QueryRow(`SELECT id, name, is_default FROM libraries WHERE owner_user_id = ?`, adminID).Scan(&adminLibID, &adminLibName, &adminDefault); err != nil {
+		t.Fatalf("admin library row: %v", err)
+	}
+	if adminLibName != "boss's Library" || adminDefault != 0 {
+		t.Fatalf("unexpected admin library fields: name=%q default=%d", adminLibName, adminDefault)
+	}
+	if countRowsWhere(t, s.db, `SELECT COUNT(1) FROM user_libraries WHERE user_id = ? AND library_id = ?`, adminID, adminLibID) != 1 {
+		t.Fatal("admin owner grant missing")
+	}
+	if len(enqueued) != 1 || enqueued[0] != adminLibID {
+		t.Fatalf("admin creation must enqueue a targeted scan post-commit: %v", enqueued)
+	}
+	enqueued = nil
 
 	if err := usersSvc.CreateUser(ctx, users.CreateInput{Username: "alice", Password: "password123"}); err != nil {
 		t.Fatalf("create alice: %v", err)
@@ -153,6 +169,145 @@ func TestUserLibraryProvisionHookAndAutoHeal(t *testing.T) {
 	if !foundPrivate {
 		t.Fatal("alice picker missing her user library")
 	}
+
+	// Admin sees their own personal library in the picker, never alice's.
+	adminCookie := s.session(t, adminID, "boss", true)
+	rec = s.do(t, http.MethodGet, "/api/libraries", nil, adminCookie)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("admin picker status: %d", rec.Code)
+	}
+	foundAdminPrivate := false
+	for _, item := range decode(t, rec)["libraries"].([]any) {
+		entry := item.(map[string]any)
+		if entry["id"] == libID {
+			t.Fatal("admin picker leaked alice's personal library")
+		}
+		if entry["id"] == adminLibID {
+			foundAdminPrivate = true
+			if entry["isUserLibrary"] != true || entry["canUpload"] != true {
+				t.Fatalf("admin own personal library flags wrong: %v", entry)
+			}
+		}
+	}
+	if !foundAdminPrivate {
+		t.Fatal("admin picker missing admin's own personal library")
+	}
+}
+
+func TestEnsureUserInTxProvisionsAdminIdempotently(t *testing.T) {
+	s := newServer(t)
+	ctx := context.Background()
+	root := t.TempDir()
+	var enqueued []string
+	manager, _ := newUserLibraryTestManager(s, root, &enqueued)
+	if _, err := s.db.Exec(`INSERT INTO users (id, username, password_hash, is_admin) VALUES ('u-root-admin', 'rootboss', 'x', 1)`); err != nil {
+		t.Fatal(err)
+	}
+
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	libID, needScan, err := manager.EnsureUserInTx(ctx, tx, "u-root-admin", "rootboss", true)
+	if err != nil || !needScan {
+		t.Fatalf("first EnsureUserInTx(admin): id=%q needScan=%v err=%v", libID, needScan, err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+
+	if info, err := os.Stat(filepath.Join(root, "u-root-admin")); err != nil || !info.IsDir() {
+		t.Fatalf("admin personal folder missing: %v", err)
+	}
+	var name, path string
+	var isDefault int
+	if err := s.db.QueryRow(`SELECT name, path, is_default FROM libraries WHERE id = ?`, libID).Scan(&name, &path, &isDefault); err != nil {
+		t.Fatal(err)
+	}
+	if name != "rootboss's Library" || path != filepath.Join(root, "u-root-admin") || isDefault != 0 {
+		t.Fatalf("unexpected admin library row: name=%q path=%q default=%d", name, path, isDefault)
+	}
+	if countRowsWhere(t, s.db, `SELECT COUNT(1) FROM user_libraries WHERE user_id = 'u-root-admin' AND library_id = ?`, libID) != 1 {
+		t.Fatal("admin owner grant missing")
+	}
+
+	tx2, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx2.Rollback()
+	libID2, needScan2, err := manager.EnsureUserInTx(ctx, tx2, "u-root-admin", "rootboss", true)
+	if err != nil || needScan2 || libID2 != libID {
+		t.Fatalf("second EnsureUserInTx(admin) not idempotent: id=%q/%q needScan=%v err=%v", libID2, libID, needScan2, err)
+	}
+}
+
+func TestReconcileBackfillsMissingAdminPersonalLibraryOnly(t *testing.T) {
+	s := newServer(t)
+	ctx := context.Background()
+	root := t.TempDir()
+	sharedDir := t.TempDir()
+	s.createLibrary(t, "lib-shared", "Shared", sharedDir, true)
+
+	// Simulate a pre-upgrade DB: admin exists with no personal library, and a
+	// non-admin already owns a personal library (custom name + owner grant).
+	if _, err := s.db.Exec(`INSERT INTO users (id, username, password_hash, is_admin) VALUES
+		('u-admin-pre', 'adminpre', 'x', 1),
+		('u-alice-pre', 'alicepre', 'x', 0)`); err != nil {
+		t.Fatal(err)
+	}
+	aliceDir := filepath.Join(root, "u-alice-pre")
+	if err := os.MkdirAll(aliceDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO libraries (id, name, path, organize_pattern, is_default, owner_user_id, created_at, updated_at)
+		VALUES ('lib-alice-pre', 'Alice Custom', ?, 'default', 0, 'u-alice-pre', datetime('now'), datetime('now'))`, aliceDir); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO user_libraries (user_id, library_id) VALUES ('u-alice-pre', 'lib-alice-pre')`); err != nil {
+		t.Fatal(err)
+	}
+	beforeLibs := countRowsWhere(t, s.db, `SELECT COUNT(1) FROM libraries`)
+	beforeGrants := countRowsWhere(t, s.db, `SELECT COUNT(1) FROM user_libraries`)
+
+	var enqueued []string
+	manager, _ := newUserLibraryTestManager(s, root, &enqueued)
+	if err := manager.Reconcile(ctx); err != nil {
+		t.Fatalf("backfill reconcile: %v", err)
+	}
+
+	var adminLibID, adminName, adminPath string
+	var adminDefault int
+	if err := s.db.QueryRow(`SELECT id, name, path, is_default FROM libraries WHERE owner_user_id = 'u-admin-pre'`).Scan(&adminLibID, &adminName, &adminPath, &adminDefault); err != nil {
+		t.Fatalf("admin personal library not backfilled: %v", err)
+	}
+	if adminName != "adminpre's Library" || adminPath != filepath.Join(root, "u-admin-pre") || adminDefault != 0 {
+		t.Fatalf("bad admin backfill fields: %q %q default=%d", adminName, adminPath, adminDefault)
+	}
+	if info, err := os.Stat(adminPath); err != nil || !info.IsDir() {
+		t.Fatalf("admin backfill folder missing: %v", err)
+	}
+	if len(enqueued) != 1 || enqueued[0] != adminLibID {
+		t.Fatalf("backfill should enqueue one scan for new admin library: %v", enqueued)
+	}
+	if got := countRowsWhere(t, s.db, `SELECT COUNT(1) FROM libraries`); got != beforeLibs+1 {
+		t.Fatalf("libraries row count = %d, want %d (only admin library added)", got, beforeLibs+1)
+	}
+	if got := countRowsWhere(t, s.db, `SELECT COUNT(1) FROM user_libraries`); got != beforeGrants+1 {
+		t.Fatalf("grants count = %d, want %d (only admin owner grant added)", got, beforeGrants+1)
+	}
+	var aliceName string
+	if err := s.db.QueryRow(`SELECT name FROM libraries WHERE id = 'lib-alice-pre'`).Scan(&aliceName); err != nil || aliceName != "Alice Custom" {
+		t.Fatalf("existing non-admin personal library modified: %q %v", aliceName, err)
+	}
+
+	enqueued = nil
+	if err := manager.Reconcile(ctx); err != nil {
+		t.Fatalf("second reconcile: %v", err)
+	}
+	if len(enqueued) != 0 || countRowsWhere(t, s.db, `SELECT COUNT(1) FROM libraries`) != beforeLibs+1 {
+		t.Fatalf("second reconcile created duplicates or scans: enqueued=%v", enqueued)
+	}
 }
 
 func TestUserLibraryNeverCreatesMissingRoot(t *testing.T) {
@@ -180,6 +335,19 @@ func TestUserLibraryNeverCreatesMissingRoot(t *testing.T) {
 	}
 	if _, err := os.Stat(missingRoot); !os.IsNotExist(err) {
 		t.Fatalf("user creation hook created missing root: %v", err)
+	}
+
+	// Admin provisioning obeys the same mount-loss guard.
+	adminTx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer adminTx.Rollback()
+	if _, _, err := manager.EnsureUserInTx(ctx, adminTx, "u-admin-missing", "missingadmin", true); err == nil {
+		t.Fatal("EnsureUserInTx(admin) must fail when root is missing")
+	}
+	if _, err := os.Stat(missingRoot); !os.IsNotExist(err) {
+		t.Fatalf("admin EnsureUserInTx created missing root: %v", err)
 	}
 }
 

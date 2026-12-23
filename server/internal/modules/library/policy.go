@@ -18,7 +18,8 @@ import (
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 )
 
-// Scope is a user's reachable library set.
+// Scope is a user's reachable content library set (distinct from the
+// /api/libraries picker list, which never lists another user's personal library).
 type Scope struct {
 	All bool
 	IDs []string

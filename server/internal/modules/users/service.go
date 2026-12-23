@@ -125,8 +125,8 @@ func NewService(db *sql.DB, sessions *auth.Store, sessionSecret, dataDir string)
 	return &Service{db: db, sessions: sessions, secret: sessionSecret, dataDir: dataDir, throttle: auth.NewLoginThrottle()}
 }
 
-// SetUserLibraryHook wires optional per-user library provisioning into
-// CreateUser (which also backs public signup). Must be set before serving HTTP.
+// SetUserLibraryHook wires optional per-user library provisioning into Setup
+// and CreateUser (which also backs public signup). Must be set before serving HTTP.
 func (s *Service) SetUserLibraryHook(hook func(ctx context.Context, tx *sql.Tx, userID, username string, isAdmin bool) (func(), error)) {
 	s.userLibraryHook = hook
 }
@@ -231,8 +231,18 @@ func (s *Service) Setup(ctx context.Context, in SetupInput) (*PublicUser, error)
 		}
 		return nil, fmt.Errorf("insert user: %w", err)
 	}
+	var afterCommit func()
+	if s.userLibraryHook != nil {
+		afterCommit, err = s.userLibraryHook(ctx, tx, id, username, true)
+		if err != nil {
+			return nil, fmt.Errorf("provision user library: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit setup: %w", err)
+	}
+	if afterCommit != nil {
+		afterCommit()
 	}
 
 	return &PublicUser{

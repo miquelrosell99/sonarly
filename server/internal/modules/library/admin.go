@@ -57,9 +57,11 @@ func (h *AdminHandler) Routes(r chi.Router) {
 	})
 }
 
-// pickerList is GET /api/libraries: the scope-trimmed picker DTO (wire parity,
-// including the B8 fix — the route is auth+scoped, never exposing paths or
-// patterns).
+// pickerList is GET /api/libraries: the scope-trimmed picker DTO (B8: never
+// exposes paths or patterns). Pickers only list non-personal libraries plus the
+// caller's own personal library — never another user's personal library, even
+// for admins or via manual user_libraries grants. Content scope (GetScope) is
+// unchanged.
 func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, _ := auth.IdentityFrom(ctx)
@@ -73,10 +75,23 @@ func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 		httpserver.Error(w, http.StatusInternalServerError, "Internal Server Error")
 		return
 	}
+	isOwnPersonal := func(lib Library) bool {
+		return lib.OwnerUserID != nil && *lib.OwnerUserID == id.UserID
+	}
+	toPicker := func(lib Library) LibraryPicker {
+		return LibraryPicker{
+			ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault,
+			IsUserLibrary: lib.OwnerUserID != nil,
+			CanUpload:     id.IsAdmin || isOwnPersonal(lib),
+		}
+	}
 	out := []LibraryPicker{}
 	if scope.All {
+		// Shared/non-personal libraries plus own personal library in List order.
 		for _, lib := range libs {
-			out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil, CanUpload: true})
+			if lib.OwnerUserID == nil || isOwnPersonal(lib) {
+				out = append(out, toPicker(lib))
+			}
 		}
 	} else {
 		// the retired server order: the scope's assignment order, not the libraries table order.
@@ -84,9 +99,18 @@ func (h *AdminHandler) pickerList(w http.ResponseWriter, r *http.Request) {
 		for _, lib := range libs {
 			byID[lib.ID] = lib
 		}
+		included := make(map[string]bool, len(scope.IDs))
 		for _, assigned := range scope.IDs {
-			if lib, ok := byID[assigned]; ok {
-				out = append(out, LibraryPicker{ID: lib.ID, Name: lib.Name, IsDefault: lib.IsDefault, IsUserLibrary: lib.OwnerUserID != nil, CanUpload: lib.OwnerUserID != nil && *lib.OwnerUserID == id.UserID})
+			if lib, ok := byID[assigned]; ok && (lib.OwnerUserID == nil || isOwnPersonal(lib)) {
+				out = append(out, toPicker(lib))
+				included[lib.ID] = true
+			}
+		}
+		// The owner always sees their own personal library, even if the grant row is missing.
+		for _, lib := range libs {
+			if isOwnPersonal(lib) && !included[lib.ID] {
+				out = append(out, toPicker(lib))
+				included[lib.ID] = true
 			}
 		}
 	}
