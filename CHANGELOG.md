@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.39] - 2026-12-23
+
 ### Added
 
 - **feat(playback): cross-device play-queue sync and web position save/resume.** Added `user_play_queues` migration (`0010_user_play_queues.sql`, ledger-safe after `0011`), one scope-filtered play-queue service exposed on native `GET`/`PUT /api/me/play-queue` (millisecond `positionMs`, optional `baseUpdatedAt` compare-and-set returning 409 with current server queue) and OpenSubsonic `savePlayQueue`/`getPlayQueue` (millisecond `position`, LWW overwrite, full-Child `entry` in JSON and XML). The signed-in web player now saves bookmarks in milliseconds on a ~12s/>=5s throttle plus keepalive flushes (pause, track change, hidden tab, `pagehide`) without scrobbling, restores once on metadata load with user-seek/skip precedence and a 3s near-end guard, and syncs the play queue automatically with a per-user last-synced marker and conflict backoff (no retry loops, isolated on user switch; guests/share links excluded).
