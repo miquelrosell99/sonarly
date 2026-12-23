@@ -75,10 +75,10 @@ export function SleepTimerButton() {
           aria-label={label}
           title={label}
           className={cn(
-            '-m-1 inline-flex h-11 min-w-[2.75rem] items-center justify-center gap-1 rounded-full px-1 transition',
+            '-m-1 inline-flex h-12 min-w-12 items-center justify-center gap-1 rounded-full px-1 transition',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
             active
-              ? 'bg-primary/15 text-primary hover:bg-primary/25'
+              ? 'bg-primary-container text-on-primary-container'
               : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
           )}
         >

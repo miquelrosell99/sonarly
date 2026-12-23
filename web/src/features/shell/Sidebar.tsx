@@ -54,7 +54,7 @@ function SidebarNavLink({
     <Link
       href={href}
       className={cn(
-        'group relative flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition [@media(pointer:coarse)]:min-h-11',
+        'group relative flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition [@media(pointer:coarse)]:min-h-12',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         active
           ? 'bg-surface-container-high text-primary'
@@ -202,7 +202,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
               aria-label="Collapse playlists"
               title="Collapse playlists"
               onClick={toggleCollapsed}
-              className="-m-2.5 flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="-m-2.5 flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Icon
                 name="mdi-chevron-down"
@@ -225,7 +225,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
               aria-label="All playlists"
               title="All playlists"
               className={cn(
-                'rounded-full aspect-square p-1.5 leading-none transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11',
+                'rounded-full aspect-square p-1.5 leading-none transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-12 [@media(pointer:coarse)]:min-w-12',
                 isActive(location, '/playlists')
                   ? 'text-primary'
                   : 'text-on-surface-variant hover:text-on-surface',
@@ -238,7 +238,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
               aria-label="Create playlist"
               title="Create playlist"
               onClick={openCreatePlaylist}
-              className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+              className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-12 [@media(pointer:coarse)]:min-w-12"
             >
               <Icon name="mdi-playlist-plus" size={18} />
             </button>
@@ -319,7 +319,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
             aria-label="Create playlist"
             title="Create playlist"
             onClick={openCreatePlaylist}
-            className="flex h-11 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex h-12 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Icon name="mdi-playlist-plus" size={22} />
           </button>
@@ -357,7 +357,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-xl"
+            className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-modal"
           >
             <div className="flex shrink-0 items-center justify-end px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
               <button
@@ -366,7 +366,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
                 aria-label="Close navigation"
                 title="Close navigation"
                 onClick={onMobileClose}
-                className="flex h-11 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex h-12 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Icon name="mdi-close" size={20} />
               </button>

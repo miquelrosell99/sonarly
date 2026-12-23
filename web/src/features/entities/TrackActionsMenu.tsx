@@ -112,7 +112,7 @@ export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
           title={timerActive ? 'More actions (sleep timer active)' : 'More actions'}
           disabled={!song}
           className={cn(
-            '-m-1 inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40',
+            '-m-1 inline-flex h-12 w-11 items-center justify-center rounded-full transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40',
             timerActive ? 'text-primary' : 'text-on-surface-variant',
           )}
         >

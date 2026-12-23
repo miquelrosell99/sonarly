@@ -24,7 +24,7 @@ export function HeroStats({ totals }: { totals: StatisticsTotals }) {
   return (
     <section
       aria-label="Listening summary"
-      className="stat-reveal relative overflow-hidden rounded-card border border-outline bg-surface p-6 sm:p-8"
+      className="stat-reveal relative overflow-hidden rounded-card border border-outline bg-surface shadow-card p-6 sm:p-8"
       style={staggerStyle(0)}
     >
       <div className="relative">

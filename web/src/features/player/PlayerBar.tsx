@@ -80,7 +80,7 @@ const TrackInfo = memo(function TrackInfo({ song, blur }: TrackInfoProps) {
             type="button"
             onClick={handleOpenNowPlaying}
             aria-label="Open Now Playing"
-            className="h-14 w-14 shrink-0 overflow-hidden rounded-item transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-14 w-14 shrink-0 overflow-hidden rounded-item transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <CoverArt
               coverArt={song.albumCoverArt ?? song.coverArt}

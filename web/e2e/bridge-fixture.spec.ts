@@ -17,8 +17,33 @@ import { test, expect } from '@playwright/test';
 const FIXTURE = '/__design-bridge-fixture';
 
 function normalize(color: string) {
-  // rgb(r, g, b) → r,g,b for cross-format comparison
+  // rgb(r, g, b) → r,g,b for cross-format comparison (prefer rgbaEqual for
+  // computed colors — Tailwind relative-color utilities serialize as color(srgb …)).
   return color.replace(/rgba?\(|\)|\s/g, '');
+}
+
+// Rasterize a CSS color through a 1x1 canvas so color(srgb …), rgb(), hsl(),
+// and hex all resolve to exact 8-bit RGB channels before comparing or
+// computing WCAG luminance.
+async function toRgb(page: import('@playwright/test').Page, color: string): Promise<number[]> {
+  return page.evaluate((c) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
+  }, color);
+}
+
+async function expectSameColor(page: import('@playwright/test').Page, actual: string, expected: string, label: string) {
+  const [a, b] = await Promise.all([toRgb(page, actual), toRgb(page, expected)]);
+  for (let i = 0; i < 3; i++) {
+    expect(Math.abs(a[i] - b[i]), `${label} (channel ${i}: ${a} vs ${b})`).toBeLessThanOrEqual(1);
+  }
 }
 
 async function token(page, name: string): Promise<string> {
@@ -35,25 +60,17 @@ async function token(page, name: string): Promise<string> {
   }, name);
 }
 
-async function contrast(page, fg: string, bg: string): Promise<number | null> {
-  return page.evaluate(([f, b]) => {
-    const parse = (s: string) => {
-      const m = s.match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
-      return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+async function contrast(page: import('@playwright/test').Page, fg: string, bg: string): Promise<number> {
+  const [A, B] = await Promise.all([toRgb(page, fg), toRgb(page, bg)]);
+  const lum = ([r, g, b]: number[]) => {
+    const f = (c: number) => {
+      c /= 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
-    const lum = ([r, g, b]: number[]) => {
-      const f = (c: number) => {
-        c /= 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      };
-      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-    };
-    const A = parse(f);
-    const B = parse(b);
-    if (!A || !B) return null;
-    const [l1, l2] = [lum(A), lum(B)].sort((x, y) => y - x);
-    return (l1 + 0.05) / (l2 + 0.05);
-  }, [fg, bg]);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const [l1, l2] = [lum(A), lum(B)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
 }
 
 async function themeMatrix(page) {
@@ -75,6 +92,8 @@ async function themeMatrix(page) {
 
 async function runAssertions(page, label: string) {
   const primary = await token(page, '--md-sys-color-primary');
+  const error = await token(page, '--md-sys-color-error');
+  const onError = await token(page, '--md-sys-color-on-error');
   const onPrimary = await token(page, '--md-sys-color-on-primary');
   const hoverSurface = await token(page, '--md-sys-color-surface-container-high');
 
@@ -88,16 +107,36 @@ async function runAssertions(page, label: string) {
   const btnBg = await page
     .locator('[data-fix="btn-primary"]')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(normalize(btnBg), `${label}: primary button bg resolves to the seed`).toBe(normalize(primary));
+  await expectSameColor(page, btnBg, primary, `${label}: primary button bg resolves to the seed`);
 
   const btnColor = await page
     .locator('[data-fix="btn-primary"]')
     .evaluate((el) => getComputedStyle(el).color);
-  expect(normalize(btnColor), `${label}: primary button fg resolves to on-primary`).toBe(normalize(onPrimary));
+  await expectSameColor(page, btnColor, onPrimary, `${label}: primary button fg resolves to on-primary`);
 
   // 2. contrast of the designed pair >= 4.5:1 in every theme
   const ratio = await contrast(page, btnColor, btnBg);
   expect(ratio, `${label}: primary/on-primary contrast >= 4.5 (got ${ratio?.toFixed(2)})`).toBeGreaterThanOrEqual(4.5);
+
+  // 2b. solid destructive button fg/bg tokens + >=4.5 contrast (locks the
+  // destructive-foreground alias to a real full color, not an HSL triplet)
+  const destBg = await page.locator('[data-fix="btn-destructive"]').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const destColor = await page.locator('[data-fix="btn-destructive"]').evaluate((el) => getComputedStyle(el).color);
+  await expectSameColor(page, destBg, error, `${label}: destructive button bg resolves to error role`);
+  await expectSameColor(page, destColor, onError, `${label}: destructive button fg resolves to on-error role`);
+  const destRatio = await contrast(page, destColor, destBg);
+  expect(destRatio, `${label}: destructive/on-error contrast >= 4.5 (got ${destRatio.toFixed(2)})`).toBeGreaterThanOrEqual(4.5);
+
+  // 2c. popover/menu radius token follows the 4px ruling
+  const popoverRadius = await page.evaluate(() => {
+    const el = document.createElement('div');
+    el.className = 'rounded-popover';
+    document.body.appendChild(el);
+    const r = getComputedStyle(el).borderRadius;
+    el.remove();
+    return r;
+  });
+  expect(popoverRadius, `${label}: rounded-popover computes to the 4px menu ruling`).toBe('4px');
 
   // 3. interaction states
   await page.locator('[data-fix="btn-outline"]').hover();
@@ -105,7 +144,7 @@ async function runAssertions(page, label: string) {
   const outlineHover = await page
     .locator('[data-fix="btn-outline"]')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(normalize(outlineHover), `${label}: hover is the app hover register (surface-container-high)`).toBe(normalize(hoverSurface));
+  await expectSameColor(page, outlineHover, hoverSurface, `${label}: hover is the app hover register (surface-container-high)`);
 
   await page.locator('[data-fix="btn-primary"]').focus();
   const ring = await page.locator('[data-fix="btn-primary"]').evaluate((el) => {
@@ -132,6 +171,16 @@ async function runAssertions(page, label: string) {
     .locator('[data-fix="dialog"]')
     .evaluate((el) => getComputedStyle(el).boxShadow);
   expect(dialogShadow, `${label}: dialog shadow present (elevation)`).not.toBe('none');
+  const canonicalShadow = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.className = 'shadow-modal';
+    document.body.appendChild(probe);
+    const computed = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return computed;
+  });
+  expect(dialogShadow, `${label}: dialog rides shadow-modal (M3 elevation level 3 token)`).toBe(canonicalShadow);
+  expect(dialogShadow).toContain('0px 4px 8px 3px');
   const backdropEl = await page.$('[data-fix="dialog"] >> xpath=preceding-sibling::*[1]');
   expect(backdropEl, `${label}: dialog backdrop renders`).toBeTruthy();
   const backdrop = await backdropEl!.evaluate((el) => getComputedStyle(el).backgroundColor);

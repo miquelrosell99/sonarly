@@ -8,7 +8,7 @@ interface StatCardProps {
 
 export function StatCard({ icon, label, value }: StatCardProps) {
   return (
-    <div className="rounded-card border border-outline bg-surface p-3">
+    <div className="rounded-card border border-outline bg-surface shadow-card p-3">
       <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-item bg-surface-container-high text-primary">
         <Icon name={icon} size={18} />
       </div>

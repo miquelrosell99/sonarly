@@ -128,6 +128,16 @@
     --md-sys-color-shadow: 0 0% 0%;
     --md-sys-color-scrim: 0 0% 0%;
 
+    /* M3 elevation shadow set (law/spec.md §5, rulings.mjs SCALES.elevation):
+       ONE theme-independent shadow scale; tonal surface steps do the work
+       in dark/OLED. Level 1 static cards/rails, 2 menus/popovers, 3 dialogs. */
+    --elevation-0: none;
+    --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+    --elevation-2: 0 1px 2px 0 rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+    --elevation-3: 0 1px 3px 0 rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%);
+    --elevation-4: 0 2px 3px 0 rgb(0 0 0 / 30%), 0 6px 10px 4px rgb(0 0 0 / 15%);
+    --elevation-5: 0 4px 4px 0 rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%);
+
     /* State overlays — M3 state layers (law/spec.md §4). Triplets holding
        the overlay INK (light theme: black, dark theme: white); the opacity
        rides the use site per the §4 table (hover 8 / focus 10 / pressed 10). */
@@ -148,9 +158,9 @@
     --muted: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(0 0% 100%));
     --muted-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 7%, hsl(30 5% 33%));
     --accent-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --primary-foreground: var(--background);
+    --primary-foreground: hsl(var(--md-sys-color-on-primary));
     --secondary-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 5%, hsl(30 35% 10%));
-    --destructive-foreground: var(--background);
+    --destructive-foreground: hsl(var(--md-sys-color-on-error));
     --border: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(43 13% 78%));
     --input: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 10%, hsl(43 13% 78%));
   }
@@ -233,9 +243,9 @@
     --muted: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 8%, hsl(30 7% 14%));
     --muted-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 7%, hsl(30 6% 65%));
     --accent-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 3%, hsl(40 12% 95%));
-    --primary-foreground: var(--background);
+    --primary-foreground: hsl(var(--md-sys-color-on-primary));
     --secondary-foreground: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 3%, hsl(40 12% 95%));
-    --destructive-foreground: var(--background);
+    --destructive-foreground: hsl(var(--md-sys-color-on-error));
     --border: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 10%, hsl(30 6% 30%));
     --input: color-mix(in oklab, hsl(var(--md-sys-color-primary)) 13%, hsl(30 6% 30%));
   }
@@ -314,9 +324,9 @@
     --muted: hsl(30 6% 7%);
     --muted-foreground: hsl(30 6% 65%);
     --accent-foreground: hsl(40 11% 97%);
-    --primary-foreground: var(--background);
+    --primary-foreground: hsl(var(--md-sys-color-on-primary));
     --secondary-foreground: hsl(40 11% 97%);
-    --destructive-foreground: var(--background);
+    --destructive-foreground: hsl(var(--md-sys-color-on-error));
     --border: hsl(30 5% 18%);
     --input: hsl(30 5% 18%);
   }
@@ -495,9 +505,9 @@
   .slider {
     -webkit-appearance: none;
     appearance: none;
-    /* 24px interactive hit area; the visible track lives on the
-       pseudo-elements below. !important beats any h-* utility applied
-       alongside this class. */
+    /* 24px desktop hit box (48px on coarse pointers below); the visible
+       track lives on the pseudo-elements. !important beats any h-*
+       utility applied alongside this class. */
     height: 24px !important;
     background: transparent;
     outline: none;

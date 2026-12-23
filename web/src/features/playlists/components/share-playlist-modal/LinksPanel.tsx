@@ -41,7 +41,7 @@ export function LinksPanel({
               onFocus={(e) => e.target.select()}
               className="min-w-0 flex-1 font-mono text-xs"
             />
-            <Button variant="ghost" onClick={onCopy} className="min-h-[44px] shrink-0">
+            <Button variant="ghost" onClick={onCopy} className="shrink-0">
               <Icon name={copied ? 'mdi-check' : 'mdi-content-copy'} size={16} className="mr-1.5" />
               {copied ? 'Copied' : 'Copy'}
             </Button>
@@ -57,11 +57,11 @@ export function LinksPanel({
             />
           </div>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={onGenerate} disabled={busy} className="min-h-[44px]">
+            <Button variant="ghost" onClick={onGenerate} disabled={busy} >
               <Icon name="mdi-refresh" size={16} className="mr-1.5" />
               Regenerate
             </Button>
-            <Button variant="danger" onClick={onRevoke} disabled={busy} className="min-h-[44px]">
+            <Button variant="danger" onClick={onRevoke} disabled={busy} >
               <Icon name="mdi-link-variant-off" size={16} className="mr-1.5" />
               Revoke
             </Button>
@@ -72,7 +72,7 @@ export function LinksPanel({
           <PageState isEmpty emptyMessage="No share link yet." emptyIcon="mdi-link-variant-off">
             {null}
           </PageState>
-          <Button onClick={onGenerate} disabled={busy} className="min-h-[44px] w-full">
+          <Button onClick={onGenerate} disabled={busy} className="min-h-12 w-full">
             <Icon name="mdi-link-variant" size={16} className="mr-1.5" />
             Generate link
           </Button>

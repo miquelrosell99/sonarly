@@ -29,6 +29,9 @@ export default function DesignBridgeFixture() {
         <Button data-fix="btn-outline" variant="outline">
           Cancel
         </Button>
+        <Button data-fix="btn-destructive" variant="destructive">
+          Delete
+        </Button>
         <Button data-fix="btn-disabled" disabled>
           Disabled
         </Button>

@@ -65,7 +65,7 @@ function TabButton({
       aria-controls={ariaControls}
       tabIndex={active ? 0 : -1}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-input px-4 py-1.5 text-sm font-medium transition',
+        'inline-flex min-h-12 items-center gap-2 rounded-input px-4 py-1.5 text-sm font-medium transition',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         active
           ? 'bg-primary-container text-on-primary-container'
@@ -228,7 +228,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
         type="button"
         onClick={close}
         aria-label="Close Now Playing"
-        className="absolute left-6 top-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="absolute left-6 top-6 z-10 inline-flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Icon name="mdi-chevron-down" size={24} />
       </button>

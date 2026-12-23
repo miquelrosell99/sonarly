@@ -135,7 +135,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
       role="dialog"
       aria-label="Auto DJ settings"
       style={style}
-      className="fixed z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-popover bg-surface shadow-2xl"
+      className="fixed z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-popover bg-surface shadow-popover"
     >
       <div className="flex items-center justify-between border-b border-outline px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface">
@@ -146,7 +146,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
           type="button"
           onClick={onClose}
           aria-label="Close Auto DJ settings"
-          className="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="-m-2 inline-flex h-12 w-11 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Icon name="mdi-close" size={18} />
         </button>
@@ -165,7 +165,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
                   onClick={() => updatePreferences.mutate({ autoDjMode: option.value })}
                   aria-pressed={selected}
                   className={cn(
-                    'inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-11',
+                    'inline-flex min-h-12 flex-1 items-center justify-center gap-1 px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     selected
                       ? 'bg-surface-container-high font-medium text-primary'
                       : 'bg-surface text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
@@ -214,7 +214,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
                   onClick={() => updatePreferences.mutate({ autoDjExcludeWindow: window })}
                   aria-pressed={selected}
                   className={cn(
-                    'min-h-[36px] flex-1 px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-11',
+                    'min-h-12 flex-1 px-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-12',
                     selected
                       ? 'bg-surface-container-high font-medium text-primary'
                       : 'bg-surface text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',

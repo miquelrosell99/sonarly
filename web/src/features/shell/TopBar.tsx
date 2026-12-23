@@ -93,7 +93,7 @@ function PlayersDropdown({ user }: { user: User }) {
         aria-label={`Connected devices (${otherPlayers.length})`}
         title={`Connected devices (${otherPlayers.length})`}
         className={cn(
-          'relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+          'relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
           open ? 'bg-surface-container-high text-on-surface' : 'hover:bg-surface-container-high hover:text-on-surface',
         )}
       >
@@ -107,7 +107,7 @@ function PlayersDropdown({ user }: { user: User }) {
         <div
           role="dialog"
           aria-label="Players"
-          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-popover bg-surface p-1 shadow-xl"
+          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-popover bg-surface p-1 shadow-popover"
         >
           {otherPlayers.map((player) => (
             <div key={player.id} className="px-3 py-2 text-sm">
@@ -286,7 +286,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           onClick={onMenuClick}
           aria-label="Toggle navigation"
           title="Toggle navigation"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
         >
           <Icon name="mdi-menu" size={20} />
         </button>
@@ -320,7 +320,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           href="/search"
           aria-label="Search"
           title="Search"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[640px]:hidden [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[640px]:hidden [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
         >
           <Icon name="mdi-magnify" size={20} />
         </Link>

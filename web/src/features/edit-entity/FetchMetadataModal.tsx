@@ -430,7 +430,7 @@ export function FetchMetadataModal({
                         disabled={!mbValue || applyingCoverArt || entityType === 'artist'}
                         title="Apply cover art"
                         aria-label="Apply cover art"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex h-8 w-8 items-center justify-center rounded-full [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {applyingCoverArt ? (
                           <Icon name="mdi-loading" className="animate-spin" size={16} />
@@ -445,7 +445,7 @@ export function FetchMetadataModal({
                         disabled={!mbHasValue}
                         title="Transfer value"
                         aria-label="Transfer value"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex h-8 w-8 items-center justify-center rounded-full [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Icon name="mdi-arrow-right" size={16} />
                       </button>
@@ -456,7 +456,7 @@ export function FetchMetadataModal({
                         onClick={() => revertValue(key)}
                         title="Revert"
                         aria-label="Revert"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex h-8 w-8 items-center justify-center rounded-full [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <Icon name="mdi-undo" size={16} />
                       </button>

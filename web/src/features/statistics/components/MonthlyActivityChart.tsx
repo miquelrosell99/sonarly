@@ -291,7 +291,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
 
   return (
     <>
-      <div className="rounded-card border border-outline bg-surface p-4 sm:p-5">
+      <div className="rounded-card border border-outline bg-surface shadow-card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Icon name="mdi-chart-bar" size={20} className="text-primary" />
@@ -302,7 +302,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-outline text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-12 w-11 items-center justify-center rounded-full border border-outline text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Expand chart"
             >
               <Icon name="mdi-arrow-expand" size={18} />

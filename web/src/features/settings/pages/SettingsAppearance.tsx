@@ -132,11 +132,11 @@ function AppearanceSettings() {
                 title={color.label}
                 onClick={() => update({ accentColor: color.value })}
                 className={cn(
-                  'h-10 w-10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                  'hit-area h-10 w-10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                   color.className,
                   selected
                     ? 'ring-2 ring-on-surface ring-offset-2 ring-offset-background'
-                    : 'hover:scale-105',
+                    : 'hover:brightness-90',
                 )}
               />
             );

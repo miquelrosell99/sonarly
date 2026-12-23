@@ -1,6 +1,6 @@
 // shadcn catalog copy, NORMALIZED per components/shadcn-bridge.md: the app
 // card register has no static elevation (border hairline only) — the
-// catalog default shadow is dropped; rounded-card; muted text cites
+// normalized to M3 level-1 shadow-card at rest; rounded-card; muted text cites
 // on-surface-variant.
 import * as React from "react"
 
@@ -13,7 +13,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-card border bg-card text-card-foreground",
+      "rounded-card border bg-card text-card-foreground shadow-card",
       className
     )}
     {...props}

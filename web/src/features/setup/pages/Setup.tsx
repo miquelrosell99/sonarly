@@ -72,7 +72,7 @@ export function Setup({ onSetup }: { onSetup: (user: User) => void }) {
             required
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className="mb-1 block text-sm font-medium text-on-surface">
               Name

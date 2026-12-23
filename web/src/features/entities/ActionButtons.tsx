@@ -26,9 +26,9 @@ export function FavoriteButton({ starred, onClick, label, className, variant = '
       aria-label={label ?? (starred ? 'Remove favorite' : 'Add favorite')}
       title={label ?? (starred ? 'Remove favorite' : 'Add favorite')}
       className={cn(
-        'icon-btn flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+        'icon-btn flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
         starred
-          ? 'text-primary hover:bg-primary/10'
+          ? 'text-primary hover:bg-surface-container-high'
           : variant === 'overlay'
             ? 'text-white/80 hover:bg-white/20 hover:text-white'
             : 'text-on-surface-variant hover:bg-on-surface/10 hover:text-primary',
@@ -107,7 +107,7 @@ export function StarRating({ rating = 0, onRate, className, variant = 'default' 
             onMouseEnter={(e) => handleMove(e, value)}
             aria-label={label}
             className={cn(
-              'icon-btn inline-flex min-h-6 min-w-6 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+              'icon-btn inline-flex min-h-6 min-w-6 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12',
               isOverlay ? 'p-0' : 'p-0.5',
               filled || half
                 ? 'text-primary'

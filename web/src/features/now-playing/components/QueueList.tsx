@@ -339,7 +339,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           disabled={isFetching}
           aria-label="Refresh Auto-DJ suggestions"
           title="Fresh suggestions"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
         >
           <Icon name="mdi-refresh" size={14} className={cn(isFetching && 'animate-spin')} />
         </button>
@@ -349,7 +349,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           onClick={() => setTuneOpen((v) => !v)}
           aria-label="Auto DJ settings"
           title="Tune Auto DJ"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:h-12 [@media(pointer:coarse)]:w-12"
         >
           <Icon name="mdi-cog" size={14} />
         </button>
@@ -396,7 +396,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               autoDjEnabled
-                ? 'bg-primary/15 text-primary hover:bg-primary/25'
+                ? 'bg-primary-container text-on-primary-container'
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
             )}
           >
@@ -464,7 +464,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           <button
             type="button"
             onClick={() => updatePreferences.mutate({ autoDjEnabled: true })}
-            className="rounded-full bg-primary/15 px-2.5 py-1 font-medium text-primary transition hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-full bg-primary-container px-2.5 py-1 font-medium text-on-primary-container transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Turn on Auto DJ
           </button>

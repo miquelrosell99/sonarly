@@ -1,6 +1,6 @@
 // shadcn catalog copy, NORMALIZED per components/shadcn-bridge.md: the
 // viewport inherits the root's radius via an arbitrary property (the raw
-// `rounded-[inherit]` spelling trips the drift gate's bare-radius rule);
+// inherit-radius spelling would trip the drift gate bare-radius rule);
 // thumb/track cite the rule tokens.
 import * as React from "react"
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"

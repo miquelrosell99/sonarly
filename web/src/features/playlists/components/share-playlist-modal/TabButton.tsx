@@ -26,7 +26,7 @@ export function TabButton({
       aria-controls={ariaControls}
       tabIndex={active ? 0 : -1}
       className={cn(
-        'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition',
+        'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         active
           ? 'bg-primary-container text-on-primary-container'

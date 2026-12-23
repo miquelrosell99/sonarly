@@ -52,7 +52,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className="group/card relative flex flex-col gap-2 rounded-card p-1 transition-colors duration-200 hover:bg-surface"
+      className="group/card relative flex flex-col gap-2 rounded-card shadow-card p-1 transition-colors duration-200 hover:bg-surface"
       onContextMenu={onContextMenu}
     >
       {cover ? (

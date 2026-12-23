@@ -14,7 +14,7 @@ interface SettingsCardProps {
 /** Grouped settings section: card body with a muted icon + label header. */
 export function SettingsCard({ icon, title, description, actions, children }: SettingsCardProps) {
   return (
-    <section className="rounded-card border border-outline bg-surface p-5 sm:p-6">
+    <section className="rounded-card border border-outline bg-surface p-5 sm:p-6 shadow-card">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

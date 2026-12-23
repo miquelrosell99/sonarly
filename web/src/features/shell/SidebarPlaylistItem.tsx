@@ -99,7 +99,7 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
           onDrop={handleDrop}
           aria-describedby={playlist.isSmart ? undefined : `drop-desc-${playlist.id}`}
           className={cn(
-            'group relative flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition [@media(pointer:coarse)]:min-h-11',
+            'group relative flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition [@media(pointer:coarse)]:min-h-12',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
             active
               ? 'bg-surface-container-high text-primary'

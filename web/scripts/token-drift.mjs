@@ -39,8 +39,9 @@
 //        files — the register entry must still exist (self-check);
 //    13. the legacy class stems and theme/accent class seam from rule 7.
 //
-// The gate is CSS/class-only by construction: it cannot judge elevation
-// (shadow on static vs floating layers) — that stays an audit-checklist duty.
+// The gate enforces token/shape/elevation-token values, alias color types,
+// sourcing/hover/touch/appearance-seam rules statically. Judging composed
+// visual appearance (which surfaces carry static shadows) stays an audit duty.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -146,6 +147,154 @@ export const OFFGRID_ALLOWLIST = {
   '640': ['TopBar.tsx', 'StatisticsView.tsx'],
   '1280': ['StatisticsView.tsx'],
 };
+
+// Canonical M3 elevation shadows (law/spec.md §5, rulings.mjs SCALES.elevation).
+// Theme-independent; must be defined in index.css verbatim so every shadow-*
+// token resolves to the law's recipe and never to a Tailwind default shadow.
+export const ELEVATION_VALUES = {
+  '--elevation-0': 'none',
+  '--elevation-1': '0 1px 2px 0 rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%)',
+  '--elevation-2': '0 1px 2px 0 rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%)',
+  '--elevation-3': '0 1px 3px 0 rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%)',
+  '--elevation-4': '0 2px 3px 0 rgb(0 0 0 / 30%), 0 6px 10px 4px rgb(0 0 0 / 15%)',
+  '--elevation-5': '0 4px 4px 0 rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%)',
+};
+
+// Shape tokens asserted in tailwind.config.js (law/spec.md §5 shape scale).
+export const EXPECTED_RADII = {
+  card: '20px',
+  sheet: '28px',
+  dialog: '16px',
+  button: '9999px',
+  input: '12px',
+  item: '8px',
+  popover: '4px',
+};
+
+// Self-hover scale on interactive controls is banned by the hover register
+// (law/spec.md §4: state layer / brightness hover, press scale only). Cover
+// zoom rides group-hover/card on Card.tsx and never matches HOVER_SCALE_RE.
+// Every allowlisted exception must also be named (file + token) in
+// .agents/design-overrides.md — verified in the self-checks below.
+export const HOVER_SCALE_ALLOWLIST = {};
+
+// Tailwind default shadows + arbitrary box-shadow utilities bypass the
+// --elevation-* tokens (shadow-card/popover/modal/overlay/none are allowed).
+export const RAW_SHADOW_RE =
+  /(?<![\w-])shadow-(?:sm|md|lg|xl|2xl|inner)(?![\w-])|(?<![\w-])shadow-\[[^\]]*\]/g;
+export const HOVER_SHADOW_RE = /(?<![\w-])hover:shadow-(?!none\b)[\w-]+/g;
+export const ARBITRARY_RADIUS_RE = /(?<![\w-])rounded(?:-(?:t|b|l|r|s|e|tl|tr|bl|br))?-\[[^\]]*\]/g;
+export const BARE_DIALOG_RE =
+  /\bwindow\.(?:confirm|alert|prompt)\s*\(|(?<![.\w])(?:confirm|alert|prompt)\s*\(/g;
+export const BANNED_UI_IMPORT_RE =
+  /(?:\bfrom|\bimport)\s*\(?\s*['"](?:@mui(?:\/[^'"]*)?|antd(?:\/[^'"]*)?|@chakra-ui(?:\/[^'"]*)?|react-bootstrap)['"]/g;
+export const APPEARANCE_WRITE_RE =
+  /setAttribute\(\s*['"]data-(?:theme|accent|oled)['"]|dataset\.(?:theme|accent|oled)\s*=/g;
+export const HOVER_SCALE_RE = /(?<![\w-])hover:scale-(?!100\b)[\w.[\]]+/g;
+export const ACCENT_HOVER_FILL_RE = /(?<![\w-])hover:bg-primary(?:\/[\d.]+)?(?![\w-])/g;
+
+export const EXPECTED_SHADOWS = {
+  card: 'var(--elevation-1)',
+  popover: 'var(--elevation-2)',
+  modal: 'var(--elevation-3)',
+  overlay: 'var(--elevation-3)',
+  none: 'var(--elevation-0)',
+};
+
+// Canonical static card components must carry level-1 shadow-card at rest
+// (law/spec.md §5 owner ruling: M3 level-1 on static cards/rails, never
+// growing on hover — hover growth is already banned by tsx/hover-shadow).
+export const STATIC_CARD_OWNERS = [
+  'src/components/ui/card.tsx',
+  'src/features/entities/Card.tsx',
+  'src/features/settings/components/SettingsCard.tsx',
+  'src/features/admin/components/StatCard.tsx',
+  'src/features/statistics/components/statistics-view/SectionCard.tsx',
+  'src/features/statistics/components/MonthlyActivityChart.tsx',
+  'src/features/statistics/components/statistics-view/HeroStats.tsx',
+];
+export const SUB48_MIN_SIZE_RE = /\bmin-(?:h|w)-\[(\d+(?:\.\d+)?)(px|rem)\]/g;
+export const COARSE_44_RE =
+  /pointer:coarse\)\]:(?:min-)?[hw]-11\b|(?<![\w-])coarse:(?:min-)?[hw]-11\b/g;
+
+export const APPEARANCE_WRITER_FILE = 'src/stores/themeStore.ts';
+
+const COLOR_FN_RE = /^(?:color-mix|hsl|rgb|oklch|oklab|lab|lch)\(/i;
+const HSL_TRIPLET_RE = /^[\d.]+\s+[\d.]+%\s+[\d.]+%$/;
+
+function normalizeCssValue(value) {
+  return value.trim().replace(/\s+/g, ' ');
+}
+
+function isColorValue(value) {
+  const v = normalizeCssValue(value);
+  return COLOR_FN_RE.test(v) || HEX_RE.test(v);
+}
+
+// Collect every custom-property definition value in CSS (comments stripped).
+function collectVarDefinitions(cssTexts) {
+  const defs = new Map();
+  for (const text of cssTexts) {
+    const clean = text.replace(CSS_COMMENT_RE, '');
+    for (const m of clean.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+      const val = normalizeCssValue(m[2]);
+      if (!defs.has(m[1])) defs.set(m[1], new Set());
+      defs.get(m[1]).add(val);
+    }
+  }
+  return defs;
+}
+
+// Resolve pure var(--x) chains to their terminal definition values across
+// all theme/accent branches so Tailwind color-expression types can be checked.
+export function resolveVarValues(defs, name, seen = new Set()) {
+  if (seen.has(name)) return new Set();
+  const next = new Set(seen).add(name);
+  const out = new Set();
+  for (const val of defs.get(name) ?? []) {
+    const wrapMatch = /^var\((--[a-z0-9-]+)\)$/i.exec(val);
+    if (wrapMatch) {
+      for (const terminal of resolveVarValues(defs, wrapMatch[1], next)) out.add(terminal);
+    } else {
+      out.add(val);
+    }
+  }
+  return out;
+}
+
+function tailwindColorViolations(configSource, defs, relConfig) {
+  const violations = [];
+  const colorsBlock = /colors:\s*\{([\s\S]*?)\n\s*\}/.exec(configSource)?.[1] ?? '';
+  for (const m of colorsBlock.matchAll(/['"]?([\w-]+)['"]?\s*:\s*['"]([^'"]+)['"]/g)) {
+    const [, key, expr] = m;
+    const fromMatch = /^rgb\(from\s+var\((--[\w-]+)\)/i.exec(expr);
+    const hslMatch = /^hsl\(var\((--[\w-]+)\)/i.exec(expr);
+    const target = fromMatch?.[1] ?? hslMatch?.[1];
+    if (!target) continue;
+    const resolved = [...resolveVarValues(defs, target)];
+    if (resolved.length === 0) {
+      violations.push({
+        rule: 'css/tailwind-color-type',
+        file: relConfig,
+        line: 0,
+        snippet: `${key}: ${expr} — ${target} is never defined in CSS`,
+      });
+      continue;
+    }
+    const bad = fromMatch
+      ? resolved.filter((v) => !isColorValue(v))
+      : resolved.filter((v) => !HSL_TRIPLET_RE.test(v));
+    if (bad.length > 0) {
+      violations.push({
+        rule: 'css/tailwind-color-type',
+        file: relConfig,
+        line: 0,
+        snippet: `${key}: ${expr} expects ${fromMatch ? 'a full <color>' : 'an HSL triplet'}, got ${bad.join(' | ')}`,
+      });
+    }
+  }
+  return violations;
+}
 
 const GENERATED_DIRS = new Set(['contract']);
 
@@ -253,11 +402,26 @@ export function collectDrift(webRoot, options = {}) {
 
     eachLine(file, source, (line, lineNo) => {
       const tintedAlias = TINTED_ALIAS_RE.test(line);
+      const elevMatch = /--elevation-(\d)\s*:\s*([^;]+);/.exec(line);
+      const canonicalElevation =
+        elevMatch && ELEVATION_VALUES[`--elevation-${elevMatch[1]}`] === elevMatch[2].trim().replace(/\s+/g, ' ');
       if (
         !tintedAlias &&
+        !canonicalElevation &&
         (HEX_RE.test(line) || RGB_FN_RE.test(line) || HSL_LITERAL_RE.test(line))
       ) {
         violations.push({ rule: 'css/color-literal', file: fileRel, line: lineNo, snippet: line });
+      }
+      for (const bs of line.matchAll(/box-shadow\s*:\s*([^;}]+)/gi)) {
+        const val = bs[1].trim();
+        if (val !== 'none' && !/^var\(--elevation-\d\)$/.test(val)) {
+          violations.push({
+            rule: 'css/raw-box-shadow',
+            file: fileRel,
+            line: lineNo,
+            snippet: bs[0],
+          });
+        }
       }
       if (PX_FONT_SIZE_RE.test(line)) {
         violations.push({ rule: 'css/px-font-size', file: fileRel, line: lineNo, snippet: line });
@@ -276,6 +440,73 @@ export function collectDrift(webRoot, options = {}) {
           });
         }
       }
+    });
+  }
+
+  // Canonical --elevation-* definitions + 48px hit-area floor in CSS.
+  const defs = collectVarDefinitions(cssFiles.map((f) => sources.get(f)));
+  for (const [name, expected] of Object.entries(ELEVATION_VALUES)) {
+    const values = defs.get(name);
+    if (!values || values.size !== 1 || !values.has(expected)) {
+      violations.push({
+        rule: 'css/elevation-token-value',
+        file: 'src/index.css',
+        line: 0,
+        snippet: `${name} must be defined as ${expected}`,
+      });
+    }
+  }
+  const combinedCss = cssFiles.map((f) => sources.get(f).replace(CSS_COMMENT_RE, '')).join('\n');
+  const hitAreaBlock = /\.hit-area::after\s*\{([^}]*)\}/.exec(combinedCss)?.[1] ?? '';
+  if (!/width\s*:\s*3rem\b/.test(hitAreaBlock) || !/height\s*:\s*3rem\b/.test(hitAreaBlock)) {
+    violations.push({
+      rule: 'css/hit-area-floor',
+      file: 'src/index.css',
+      line: 0,
+      snippet: '.hit-area::after must keep width: 3rem and height: 3rem (48px floor)',
+    });
+  }
+
+  const tailwindConfigPath = join(root, 'tailwind.config.js');
+  if (existsSync(tailwindConfigPath)) {
+    const twSource = readFileSync(tailwindConfigPath, 'utf8');
+    for (const v of tailwindColorViolations(twSource, defs, 'tailwind.config.js')) {
+      violations.push(v);
+    }
+    const radiiBlock = /borderRadius:\s*\{([\s\S]*?)\}/.exec(twSource)?.[1] ?? '';
+    const radii = Object.fromEntries(
+      [...radiiBlock.matchAll(/(\w+)\s*:\s*['"]([^'"]+)['"]/g)].map((m) => [m[1], m[2]]),
+    );
+    for (const [key, expected] of Object.entries(EXPECTED_RADII)) {
+      if (radii[key] !== expected) {
+        violations.push({
+          rule: 'tailwind/radius-token',
+          file: 'tailwind.config.js',
+          line: 0,
+          snippet: `borderRadius.${key} must be '${expected}' (got ${radii[key] ?? 'missing'})`,
+        });
+      }
+    }
+    const shadowBlock = /boxShadow:\s*\{([\s\S]*?)\}/.exec(twSource)?.[1] ?? '';
+    const shadows = Object.fromEntries(
+      [...shadowBlock.matchAll(/(\w+)\s*:\s*['"]([^'"]+)['"]/g)].map((m) => [m[1], m[2]]),
+    );
+    for (const [key, expected] of Object.entries(EXPECTED_SHADOWS)) {
+      if (shadows[key] !== expected) {
+        violations.push({
+          rule: 'tailwind/elevation-mapping',
+          file: 'tailwind.config.js',
+          line: 0,
+          snippet: `boxShadow.${key} must be '${expected}' (got ${shadows[key] ?? 'missing'})`,
+        });
+      }
+    }
+  } else {
+    violations.push({
+      rule: 'tailwind/config-missing',
+      file: 'tailwind.config.js',
+      line: 0,
+      snippet: 'tailwind.config.js missing — token mapping cannot be verified',
     });
   }
 
@@ -322,6 +553,113 @@ export function collectDrift(webRoot, options = {}) {
     for (const match of source.matchAll(LEGACY_TOKEN_READ_RE)) {
       violations.push({ rule: 'tsx/legacy-token-read', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
     }
+
+    const isTest = /\.(?:test|spec)\.[jt]sx?$/.test(file);
+    for (const [re, rule] of [
+      [RAW_SHADOW_RE, 'tsx/raw-shadow'],
+      [HOVER_SHADOW_RE, 'tsx/hover-shadow'],
+      [ARBITRARY_RADIUS_RE, 'tsx/arbitrary-radius'],
+    ]) {
+      for (const match of source.matchAll(new RegExp(re.source, 'g'))) {
+        violations.push({ rule, file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+      }
+    }
+    for (const match of source.matchAll(new RegExp(HOVER_SCALE_RE.source, 'g'))) {
+      if (HOVER_SCALE_ALLOWLIST[base]?.includes(match[0])) continue;
+      violations.push({ rule: 'tsx/hover-scale', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+    }
+    for (const match of source.matchAll(new RegExp(ACCENT_HOVER_FILL_RE.source, 'g'))) {
+      violations.push({ rule: 'tsx/accent-hover-fill', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+    }
+    for (const match of source.matchAll(new RegExp(SUB48_MIN_SIZE_RE.source, 'g'))) {
+      const px = match[2] === 'rem' ? Number(match[1]) * 16 : Number(match[1]);
+      if (px < 48) {
+        violations.push({ rule: 'tsx/sub-48-min-size', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+      }
+    }
+    for (const match of source.matchAll(new RegExp(COARSE_44_RE.source, 'g'))) {
+      violations.push({ rule: 'tsx/coarse-sub-48-size', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+    }
+    if (!isTest) {
+      for (const match of source.matchAll(new RegExp(BARE_DIALOG_RE.source, 'g'))) {
+        violations.push({ rule: 'tsx/bare-dialog', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+      }
+      for (const match of source.matchAll(new RegExp(BANNED_UI_IMPORT_RE.source, 'g'))) {
+        violations.push({ rule: 'tsx/banned-ui-lib', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+      }
+      if (fileRel.split('\\').join('/') !== APPEARANCE_WRITER_FILE) {
+        for (const match of source.matchAll(new RegExp(APPEARANCE_WRITE_RE.source, 'g'))) {
+          violations.push({ rule: 'tsx/appearance-writer', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
+        }
+      }
+    }
+  }
+
+  // Single runtime appearance writer must still exist and write the seam.
+  const writerFile = tsFiles.find((f) => rel(f) === APPEARANCE_WRITER_FILE);
+  if (!writerFile || !new RegExp(APPEARANCE_WRITE_RE.source).test(sources.get(writerFile))) {
+    violations.push({
+      rule: 'appearance/orphaned-writer',
+      file: APPEARANCE_WRITER_FILE,
+      line: 0,
+      snippet: 'single runtime appearance writer not found — update the canonical owner deliberately',
+    });
+  }
+  if (!tsFiles.some((f) => rel(f) === 'src/appearance-bootstrap-parity.test.ts')) {
+    violations.push({
+      rule: 'appearance/parity-test-missing',
+      file: 'src/appearance-bootstrap-parity.test.ts',
+      line: 0,
+      snippet: 'appearance bootstrap parity test missing (seam law requires parity proof)',
+    });
+  }
+
+  // Catalog Button keeps its invisible 48px touch overlay (after:h-12 w-12).
+  const catalogButton = tsFiles.find((f) => rel(f) === 'src/components/ui/button.tsx');
+  if (!catalogButton || !sources.get(catalogButton).includes('after:h-12') || !sources.get(catalogButton).includes('after:w-12')) {
+    violations.push({
+      rule: 'catalog/button-touch-overlay',
+      file: 'src/components/ui/button.tsx',
+      line: 0,
+      snippet: 'catalog Button lost its after:h-12 after:w-12 (48px) touch overlay',
+    });
+  }
+
+  for (const owner of STATIC_CARD_OWNERS) {
+    const ownerFile = tsFiles.find((f) => rel(f) === owner);
+    if (!ownerFile || !sources.get(ownerFile).includes('shadow-card')) {
+      violations.push({
+        rule: 'tsx/static-card-elevation',
+        file: owner,
+        line: 0,
+        snippet: 'canonical static card must keep level-1 shadow-card at rest (law/spec.md §5)',
+      });
+    }
+  }
+
+  if (!existsSync(join(root, 'components.json'))) {
+    violations.push({
+      rule: 'catalog/components-json-missing',
+      file: 'components.json',
+      line: 0,
+      snippet: 'components.json missing — shadcn catalog adoption is required',
+    });
+  }
+
+  const pkgPath = join(root, 'package.json');
+  if (existsSync(pkgPath)) {
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+    for (const name of Object.keys(deps)) {
+      if (name === 'shadcn' || name === 'antd' || name === 'react-bootstrap' || name.startsWith('@mui/') || name.startsWith('@chakra-ui/')) {
+        violations.push({
+          rule: 'pkg/banned-dependency',
+          file: 'package.json',
+          line: 0,
+          snippet: `${name} — shadcn is copy-in only; MUI/Ant/Chakra/banned libs are forbidden`,
+        });
+      }
+    }
   }
 
   // ---- Allowlist self-checks ----------------------------------------------
@@ -353,6 +691,22 @@ export function collectDrift(webRoot, options = {}) {
         line: 0,
         snippet: 'boundary missing from .agents/design-overrides.md — re-register or remove from OFFGRID_ALLOWLIST',
       });
+    }
+  }
+
+  // Hover-scale allowlist entries must still be used and named in the register.
+  for (const [fileName, tokens] of Object.entries(HOVER_SCALE_ALLOWLIST)) {
+    const owners = tsFiles.filter((f) => f.split(/[\\/]/).pop() === fileName);
+    for (const token of tokens) {
+      const stillUsed = owners.some((f) => sources.get(f).includes(token));
+      if (!stillUsed || !register.includes(fileName) || !register.includes(token)) {
+        violations.push({
+          rule: 'allowlist/orphaned-hover-scale',
+          file: `(allowlist) ${fileName} → ${token}`,
+          line: 0,
+          snippet: 'hover-scale exception needs a live owner usage AND a register entry citing both',
+        });
+      }
     }
   }
 

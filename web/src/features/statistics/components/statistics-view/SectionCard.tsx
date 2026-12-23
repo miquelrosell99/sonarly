@@ -9,7 +9,7 @@ export function ShowMoreButton({ expanded, onClick, count }: { expanded: boolean
     <button
       type="button"
       onClick={onClick}
-      className="mt-3 flex h-11 w-full items-center justify-center rounded-item text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="mt-3 flex h-12 w-full items-center justify-center rounded-item text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {expanded ? 'Show less' : `Show ${count - 5} more`}
     </button>
@@ -31,7 +31,7 @@ export function SectionCard({
 }) {
   return (
     <section
-      className={cn('stat-reveal rounded-card border border-outline bg-surface p-4 sm:p-5', className)}
+      className={cn('stat-reveal rounded-card border border-outline bg-surface shadow-card p-4 sm:p-5', className)}
       style={staggerStyle(stagger)}
     >
       <div className="mb-4 flex items-center gap-2">

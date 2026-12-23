@@ -38,7 +38,16 @@ export default {
         button: '9999px',
         input: '12px',
         item: '8px',
-        popover: '8px',
+        popover: '4px',
+      },
+      boxShadow: {
+        // M3 elevation tokens (--elevation-* in src/index.css, law/spec.md §5).
+        // Raw Tailwind shadow-sm..2xl are banned by token-drift.
+        card: 'var(--elevation-1)',
+        popover: 'var(--elevation-2)',
+        modal: 'var(--elevation-3)',
+        overlay: 'var(--elevation-3)',
+        none: 'var(--elevation-0)',
       },
       colors: {
         /* Canonical Material You roles (design-system law/spec.md

@@ -202,7 +202,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
                 type="button"
                 onClick={() => setEditorOpen(true)}
                 aria-label="Edit lyrics"
-                className="inline-flex h-11 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
+                className="inline-flex h-12 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
               >
                 <Icon name="mdi-pencil" size={14} />
                 Edit lyrics
@@ -211,7 +211,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
                 type="button"
                 onClick={() => setFetchOpen(true)}
                 aria-label="Fetch lyrics"
-                className="inline-flex h-11 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
+                className="inline-flex h-12 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
               >
                 <Icon name="mdi-cloud-download-outline" size={14} />
                 Fetch lyrics
@@ -225,10 +225,10 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
               aria-label="Auto-scroll lyrics"
               aria-pressed={autoScroll}
               className={cn(
-                'inline-flex h-11 w-11 items-center justify-center rounded-full transition',
+                'inline-flex h-12 w-11 items-center justify-center rounded-full transition',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                 autoScroll
-                  ? 'bg-primary/15 text-primary hover:bg-primary/25'
+                  ? 'bg-primary-container text-on-primary-container'
                   : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
               )}
             >
@@ -243,7 +243,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
             aria-label="Dynamic lyrics"
             aria-pressed={mode === 'dynamic'}
             className={cn(
-              'inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-medium transition',
+              'inline-flex min-h-12 items-center gap-1 rounded-full px-3 text-xs font-medium transition',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               mode === 'dynamic' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
             )}
@@ -257,7 +257,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
             aria-label="Static lyrics"
             aria-pressed={mode === 'static'}
             className={cn(
-              'inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-medium transition',
+              'inline-flex min-h-12 items-center gap-1 rounded-full px-3 text-xs font-medium transition',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               mode === 'static' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
             )}

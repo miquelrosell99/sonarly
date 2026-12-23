@@ -103,7 +103,7 @@ export function MembersPanel({
                   onClick={() => onRemove(share)}
                   disabled={busy}
                   aria-label={`Remove ${share.username}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex h-12 w-11 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Icon name="mdi-close" size={18} />
                 </button>
@@ -139,17 +139,16 @@ export function MembersPanel({
               variant="ghost"
               onClick={onCancelAdd}
               disabled={busy}
-              className="min-h-[44px]"
             >
               Cancel
             </Button>
-            <Button onClick={onAdd} disabled={!selectedUser || busy} className="min-h-[44px]">
+            <Button onClick={onAdd} disabled={!selectedUser || busy}>
               Add
             </Button>
           </div>
         </div>
       ) : (
-        <Button variant="ghost" onClick={onOpenAdd} className="min-h-[44px] w-full">
+        <Button variant="ghost" onClick={onOpenAdd} className="min-h-12 w-full">
           <Icon name="mdi-account-plus-outline" size={18} className="mr-1.5" />
           Add user
         </Button>

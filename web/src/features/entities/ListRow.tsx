@@ -125,7 +125,7 @@ export function ListRow({
       className={cn(
         'group h-12 cursor-pointer select-none transition outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
         isSelected ? 'bg-surface-container-high' : 'hover:bg-surface-container-high',
-        isDragging && 'z-10 scale-[1.02] shadow-lg',
+        isDragging && 'z-10 scale-[1.02] shadow-popover',
         draggable && 'cursor-grab active:cursor-grabbing',
         className,
       )}

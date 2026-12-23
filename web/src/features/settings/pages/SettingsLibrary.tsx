@@ -100,7 +100,7 @@ function LibrarySettings() {
                           type="button"
                           onClick={() => setPageMode(page.key, option.value)}
                           aria-pressed={selected}
-                          className={`min-h-[40px] px-4 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          className={`min-h-12 px-4 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             selected
                               ? 'bg-surface-container-high font-medium text-primary'
                               : 'bg-background text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'

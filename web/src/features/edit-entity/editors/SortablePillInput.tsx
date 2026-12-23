@@ -132,7 +132,7 @@ export function SortablePillInput({
   return (
     <div
       className={cn(
-        'input flex h-auto min-h-[2.5rem] flex-wrap items-center gap-1.5 px-2 py-1.5',
+        'input flex h-auto min-h-12 flex-wrap items-center gap-1.5 px-2 py-1.5',
         disabled && 'cursor-not-allowed opacity-50',
         className,
       )}
