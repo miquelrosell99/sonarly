@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.40] - 2026-12-23
+
 ### Added
 
 - **feat(covers): `size` thumbnails, bounded disk cache, and ETag/If-None-Match on cover art endpoints.** `/rest/getCoverArt.view` (all local image tiers including playlist mosaic and embedded art) and native `GET /api/cover-art/{id}` accept optional `size` (positive integer clamped to 32..1024, fit-downscaled JPEG q85 without upscaling; omitted/non-numeric/non-integer/`<= 0` keeps exact original bytes and Content-Type; external artist 302 redirects pass through unchanged). Non-redirect 200s carry a strong SHA-256 `ETag` with RFC 7232 weak `If-None-Match` (`W/`, lists, `*`) → 304 keeping `Cache-Control: private, max-age=86400`. Resized JPEGs are cached in `<DataDir>/cache/covers/` (256 MiB / 4096 entries LRU by mtime, content-hash + size keys, atomic temp+rename writes, graceful uncached fallback on disk errors). Scope and share-token authorization always run before cache lookup and 304 handling; `openapi.yaml` documents native `size` (`schema.ts` regenerated), `QUIRKS.md` R7 + Slice 5.2 delta section updated.
