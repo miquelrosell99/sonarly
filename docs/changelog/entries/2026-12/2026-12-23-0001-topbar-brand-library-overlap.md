@@ -1,2 +1,0 @@
-- **fix(web): top bar brand text no longer overlaps the library selector.** The header grid now sizes its left and right columns to their content and gives the search bar the remaining flexible space (capped at `max-w-lg`), and the library selector uses a narrower width below `lg`.
-  - Verification: `pnpm -r build` and `pnpm test` pass.

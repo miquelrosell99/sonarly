@@ -1,3 +1,0 @@
-### v2.3.6 — Changed
-
-- **Song API responses no longer embed lyrics**: `lyrics` and `syncedLyrics` are kilobyte-sized fields that rode along on every song row of every list response (~7 MB across a 6k-track library), yet only the tag editor ever read them. `GET /api/songs/{id}/lyrics` is now the single lyrics source, with `PUT` unchanged for writes. The tag editor loads lyrics when it opens (single-song edits), and the synced-lyrics editor and Now Playing lyrics panel already fetched on demand. Collection payloads (Tracks, album/artist song lists, search, playlist contents) drop the lyrics weight entirely.

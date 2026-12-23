@@ -101,23 +101,23 @@ See [docs/feature-status.md](docs/feature-status.md) for Today vs Designed label
 - **Users:** [Documentation index](docs/README.md) · [Getting started](docs/getting-started.md) · [Configuration](docs/configuration.md) · [Troubleshooting & FAQ](docs/troubleshooting.md) · [Feature status](docs/feature-status.md)
 - **Machine surfaces:** [API reference](docs/api.md) (OpenAPI spec `server/api/openapi.yaml` + OpenSubsonic `/rest`) · [CLI reference](docs/cli.md)
 - **Operators / developers:** [Deployment](docs/developers/deployment.md) · [Architecture](docs/developers/architecture.md) · [DB schema](docs/developers/db-schema.md) · [Development](docs/developers/development.md) · [Design language](docs/developers/design-language.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Changelog:** [docs/changelog/](docs/changelog/README.md) (one fragment file per change, compiled monthly pages; root [CHANGELOG.md](CHANGELOG.md) is a pointer)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md) (Keep a Changelog — notable changes per release, with an `[Unreleased]` section)
 
 ## Project status
 
-**Stable 3.1.x** — annotated `v*` tags on `main` (latest `v3.1.x` series) trigger `release-docker.yml` to publish semver tags and `:latest` to GHCR; GitHub Releases are not created, so tags are the release record. The Go modular-monolith server is the production server (cut over from the retired TypeScript server in 2.0.0). Always back up the database and your music before upgrades ([backup and rollback](docs/developers/deployment.md#backup-and-rollback)).
+**Stable 3.1.x** — annotated `v*` tags on `main` (latest `v3.1.x` series) trigger `release-docker.yml` to publish semver tags and `:latest` to GHCR; GitHub Releases are not created, so annotated tags and root [CHANGELOG.md](CHANGELOG.md) are the release record. The Go modular-monolith server is the production server (cut over from the retired TypeScript server in 2.0.0). Always back up the database and your music before upgrades ([backup and rollback](docs/developers/deployment.md#backup-and-rollback)).
 
 ## Repository layout
 
 - `server/` — Go server module: `internal/modules/` domain packages, `opensubsonic/` adapter, SQLite migrations in `internal/db/migrations/`, OpenAPI spec in `api/openapi.yaml`.
 - `web/` — React 18 + Vite 6 + TypeScript client (`src/features/` grouped into `playback`, `curation`, `system` boundary contexts).
 - `docker/` — all-in-one Dockerfile, entrypoint, and compose examples.
-- `scripts/` — dependency-free repo gates (module boundaries, docs links, fragment changelog) and screenshot capture.
-- `docs/` — person-facing documentation and fragment changelog; `agents/` and `AGENTS.md` — agent/maintainer conventions.
+- `scripts/` — dependency-free repo gates (module boundaries, docs links, Keep a Changelog format) and screenshot capture.
+- `docs/` — person-facing documentation (the changelog lives at root `CHANGELOG.md`); `agents/` and `AGENTS.md` — agent/maintainer conventions.
 
 ## Contributing, security, and license
 
-- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, build traps, tests/gates, Conventional Commits, and the fragment-changelog ritual.
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, build traps, tests/gates, Conventional Commits, and the Keep a Changelog ritual.
 - **Security:** [SECURITY.md](SECURITY.md) documents private reporting status, scope, and trust boundaries.
 - **AI-assisted development:** Sonarly is developed with assistance from AI coding agents under human direction; human review is required before merging, and all contributions pass the same gates.
 - **License:** [GNU Affero General Public License v3.0](LICENSE), with third-party notices in [NOTICE](NOTICE).

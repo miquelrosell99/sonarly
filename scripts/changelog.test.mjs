@@ -1,91 +1,105 @@
-// Self-tests for the reusable fragment-changelog script (run: node --test scripts/changelog.test.mjs)
-import { test } from 'node:test';
+// Self-tests for the Keep a Changelog gate and fragment archive folder (node --test scripts/changelog.test.mjs)
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkChangelog, collectEntries, migrateMonolith } from './changelog.mjs';
+import { checkChangelog, foldFragmentArchive } from './changelog.mjs';
 
-function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-generator-changelog-'));
+function tmpDir(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
-test('check detects unbuilt fragments and drifted pages; --write restores sync (prevents stale generated pages)', (t) => {
-  const root = tempDir(t);
-  const dir = path.join(root, 'docs/changelog/entries/2026-12');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, '2026-12-01-0001-a.md'), '- **feat(x): first**\n', 'utf8');
-  assert.ok(checkChangelog(root).problems.length > 0);
-  checkChangelog(root, 'docs/changelog', { write: true });
+function writeChangelog(root, body) {
+  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), body);
+}
+
+test('valid Keep a Changelog with Unreleased, version sections, and folded date archive passes', (t) => {
+  const root = tmpDir(t);
+  writeChangelog(root, [
+    '# Changelog', '',
+    '## [Unreleased]', '',
+    '### Added', '', '- **feat(x): thing.** Details.',
+    '  - Verification: `pnpm test` green.', '',
+    '### Fixed', '', '- Fixed a bug.', '',
+    '## [1.2.0] - 2026-12-01', '',
+    '### Changed', '', '- Changed default port.', '',
+    '---', '', '## 2026-11-20', '', '### v1.1.0 — Added', '', '- Historical entry.', '',
+  ].join('\n'));
+  const res = checkChangelog(root);
+  assert.deepEqual(res.problems, []);
+  assert.equal(res.ok, true);
+  assert.equal(res.versionCount, 1);
+});
+
+test('rejects missing Unreleased, non-standard groups, empty groups, stray bullets, bad versions, and leftover fragment dirs', (t) => {
+  const root = tmpDir(t);
+  writeChangelog(root, [
+    '# Changelog', '',
+    '## [1.0.0] - 2026-13-40', '',
+    '- Bullet outside group', '',
+    '### Added', '', '',
+    '### Improvements', '', '- Nice thing', '',
+    '## Release notes', '',
+  ].join('\n'));
+  fs.mkdirSync(path.join(root, 'docs/changelog/entries'), { recursive: true });
+  const res = checkChangelog(root);
+  const text = res.problems.join('\n');
+  assert.equal(res.ok, false);
+  assert.match(text, /\[Unreleased\]/);
+  assert.match(text, /non-standard group/);
+  assert.match(text, /no top-level "- " entries/);
+  assert.match(text, /outside a "### Added/);
+  assert.match(text, /not a real calendar date/);
+  assert.match(text, /unexpected '## Release notes'/);
+  assert.match(text, /entries\/ still exists/);
+});
+
+test('headings and bullets inside fenced code blocks and HTML comments are ignored', (t) => {
+  const root = tmpDir(t);
+  writeChangelog(root, [
+    '# Changelog', '',
+    '## [Unreleased]', '',
+    '### Fixed', '', '- Fix parsing of docs.', '  ```markdown', '  ## Not a heading', '  ### Also not a group', '- not a bullet', '  ```',
+    '<!--', '## [Hidden] - 2026-01-01', '-->', '',
+  ].join('\n'));
   assert.deepEqual(checkChangelog(root).problems, []);
-  fs.writeFileSync(path.join(dir, '2026-12-01-0002-b.md'), '- **fix(x): second**\n', 'utf8');
-  assert.ok(checkChangelog(root).problems.length > 0);
 });
 
-test('fragment validation rejects wrong month folder, # headings, and impossible dates (prevents broken month output)', (t) => {
-  const root = tempDir(t);
-  const dir = path.join(root, 'docs/changelog/entries/2026-11');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, '2026-12-01-0001-a.md'), '- **x**\n', 'utf8');
-  fs.writeFileSync(path.join(dir, '2026-11-02-0001-b.md'), '- **x**\n## bad\n', 'utf8');
-  fs.writeFileSync(path.join(dir, '2026-11-31-0001-c.md'), '- **x**\n', 'utf8');
-  const { errors } = collectEntries(root);
-  assert.equal(errors.length, 3);
-});
+test('foldFragmentArchive merges month pages newest-first, strips generated headers, verifies every fragment verbatim, and writes check-clean CHANGELOG.md', (t) => {
+  const root = tmpDir(t);
+  const m10 = path.join(root, 'docs/changelog/entries/2026-10');
+  const m11 = path.join(root, 'docs/changelog/entries/2026-11');
+  fs.mkdirSync(m10, { recursive: true });
+  fs.mkdirSync(m11, { recursive: true });
+  const f1 = '- **feat: one.** Body one.\n  - Verification: tests.\n';
+  const f2 = '- **fix: two.** Body two.\n';
+  fs.writeFileSync(path.join(m10, '2026-10-01-0001-one.md'), f1);
+  fs.writeFileSync(path.join(m11, '2026-11-02-0001-two.md'), f2);
+  fs.writeFileSync(path.join(root, 'docs/changelog/2026-10.md'),
+    '# Changelog — 2026-10\n\nGenerated from `docs/changelog/entries/2026-10/` by `node scripts/changelog.mjs --write` — edit the fragment files, never this page.\n\nBack to the [changelog index](README.md).\n\n## 2026-10-01\n\n' + f1.trimEnd() + '\n');
+  fs.writeFileSync(path.join(root, 'docs/changelog/2026-11.md'),
+    '# Changelog — 2026-11\n\nGenerated by `pnpm changelog:build` from `docs/changelog/entries/2026-11/` — edit the fragment files, never this page.\n\nBack to the [changelog index](README.md).\n\n## 2026-11-02\n\n' + f2.trimEnd() + '\n');
 
-test('migrateMonolith preserves every entry byte-identically across duplicate dates, wrapped lines, groups, and missing dashes, then writes pointer', (t) => {
-  const root = tempDir(t);
-  const monolith = [
-    '# Changelog',
-    '',
-    'Intro paragraph with context that must survive in the report or git history.',
-    '',
-    '## 2026-12-02',
-    '',
-    '- **feat(b): newer same day, hard wrapped line at column',
-    'zero.** rest of sentence.',
-    '  - Verification: suite green.',
-    '',
-    '### Group label (web client)',
-    '- first group bullet',
-    '- second group bullet',
-    '',
-    '## 2026-12-02',
-    '',
-    '*fix(c): missing dash bullet.** mechanism body',
-    '  - Verification: unit tests.',
-    '',
-    '## 2026-12-01',
-    '',
-    '- **fix(a): older day.** body line one',
-    '  continued with indent after a blank line',
-    '',
-    '  indented after blank still part of same item.',
-    '',
-  ].join('\n');
-  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), monolith, 'utf8');
-
-  const res = migrateMonolith(root);
-  assert.equal(res.fragmentCount, 4, `expected 4 chunks (bullet, group, missing-dash, older-day), got ${res.fragmentCount}`);
-  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /^# Changelog\n\nThis project records shipped work \*\*one file per change\*\*/);
+  const res = foldFragmentArchive(root, { write: true });
+  assert.deepEqual(res.problems, []);
+  assert.equal(res.fragmentCount, 2);
+  assert.equal(res.dateCount, 2);
+  assert.ok(res.content.indexOf('## 2026-11-02') < res.content.indexOf('## 2026-10-01'), 'newer month appears first');
+  assert.ok(!res.content.includes('Back to the [changelog index]'));
+  assert.ok(!res.content.includes('# Changelog — 2026-10'));
+  fs.rmSync(path.join(root, 'docs/changelog'), { recursive: true });
   assert.deepEqual(checkChangelog(root).problems, []);
-
-  const dec = fs.readFileSync(path.join(root, 'docs/changelog/2026-12.md'), 'utf8');
-  assert.equal((dec.match(/^## 2026-12-02$/gm) || []).length, 1, 'duplicate date headings merged into one');
-  assert.ok(dec.includes('zero.** rest of sentence.\n  - Verification: suite green.\n'), 'column-0 wrapped continuation kept verbatim with no blank between items');
-  assert.ok(dec.includes('- first group bullet\n- second group bullet'), 'group bullets kept together under their ### label');
-  assert.ok(!dec.includes('- - '), 'never double-dash');
-  assert.ok(dec.includes('- *fix(c): missing dash bullet.**'), 'dash restored only on missing-dash entry');
-  assert.ok(dec.includes('body line one\n  continued with indent after a blank line\n\n  indented after blank still part of same item.'), 'blank-separated continuation preserved verbatim');
-  assert.ok(dec.indexOf('newer same day') < dec.indexOf('Group label') && dec.indexOf('Group label') < dec.indexOf('missing dash'), 'encounter order within day preserved');
 });
 
-test('failed migration leaves source CHANGELOG.md untouched (no silent data loss on unrecognized format)', (t) => {
-  const root = tempDir(t);
-  const monolith = '# Changelog\n\n## Keep a Changelog\n\n- not a date heading\n';
-  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), monolith, 'utf8');
-  assert.throws(() => migrateMonolith(root), /non-date/);
-  assert.equal(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), monolith);
+test('foldFragmentArchive refuses to write when a fragment is missing from month pages (drift protection)', (t) => {
+  const root = tmpDir(t);
+  fs.mkdirSync(path.join(root, 'docs/changelog/entries/2026-12'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'docs/changelog/entries/2026-12/2026-12-01-0001-x.md'), '- **feat: unbuilt fragment.**\n');
+  fs.writeFileSync(path.join(root, 'docs/changelog/2026-12.md'), '# Changelog — 2026-12\n\n## 2026-12-01\n\n- **other:** stale page.\n');
+  const res = foldFragmentArchive(root, { write: true });
+  assert.equal(res.ok, false);
+  assert.equal(fs.existsSync(path.join(root, 'CHANGELOG.md')), false);
 });

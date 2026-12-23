@@ -1,6 +1,6 @@
 # Parked decisions
 
-Open leftovers from completed plans whose shipped slices are recorded in `docs/changelog/` and durable docs. Parked items here are candidates, not active work.
+Open leftovers from completed plans whose shipped slices are recorded in root `CHANGELOG.md` and durable docs. Parked items here are candidates, not active work.
 
 ## Monorepo structure audit leftovers (shipped 2026-12-22; plan retired from `docs/`)
 

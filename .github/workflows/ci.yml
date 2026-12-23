@@ -44,7 +44,7 @@ jobs:
       - name: Structure boundary gates (Go rings + web module boundaries)
         run: pnpm test:gates
 
-      - name: Changelog fragment and docs link gates
+      - name: Keep a Changelog and docs link gates
         run: |
           node --test scripts/changelog.test.mjs scripts/check_docs_links.test.mjs
           node scripts/changelog.mjs

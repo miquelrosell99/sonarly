@@ -7,8 +7,8 @@
 ├── docker/                 # Dockerfile (all-in-one image), entrypoint.sh, compose.yaml.example
 ├── docs/                   # Person-facing documentation: features/ (one page per feature),
 │                           # developers/ runbooks, getting-started.md, feature-status.md,
-│                           # api.md, cli.md, configuration.md, changelog/ (fragment entries/
-│                           # + generated month pages). Plans never sit directly in docs/.
+│                           # api.md, cli.md, configuration.md (changelog lives at root
+│                           # CHANGELOG.md). Plans never sit directly in docs/.
 ├── server/                 # Go server (the only server)
 │   ├── cmd/sonarly/        # entrypoint: config → db → modules → http server
 │   ├── internal/

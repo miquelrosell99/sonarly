@@ -1,3 +1,0 @@
-### v2.3.3 — Fixed
-
-- **Genre, Label, and Composer pages showed your whole library instead of the filtered set**: the web client requests those lists by display name (`?genre=`, `?label=`, `?composer=`), but the Go server only read `genreId`, so the filters were silently ignored. `/api/songs` now accepts `genre`, `label`, and `composer` name filters, and `/api/albums` accepts `genre` and `label` — all junction-based (same rows as the existing `genreId` filter, case-insensitive, scope-aware), so the header/context-menu "Play all" and "Shuffle" actions on those pages now cover exactly the right songs.

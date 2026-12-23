@@ -59,8 +59,7 @@ Web (from the repo root or `web/`):
 | `pnpm test` | Vitest suite |
 | `pnpm --filter @sonarly/web contract:gen` | Regenerate `web/src/contract/schema.ts` from `server/api/openapi.yaml` |
 | `pnpm test:gates` | Run Go import-ring and web module-boundary gates plus their self-tests |
-| `pnpm changelog:build` | Rebuild generated `docs/changelog/` month pages and index from fragment files |
-| `pnpm docs:check` | Verify changelog fragments are built and all root/docs relative Markdown links and anchors resolve |
+| `pnpm docs:check` | Verify root `CHANGELOG.md` (Keep a Changelog format) and all root/docs relative Markdown links and anchors resolve |
 
 Root `pnpm dev` (`pnpm -r --parallel dev`) runs only the `web` workspace's Vite dev server — `web` is the sole pnpm workspace package (`pnpm-workspace.yaml`), so the Go server is always started with `go run`/`go build` separately. Root `pnpm build` / `pnpm test` build and test all pnpm workspace packages.
 

@@ -1,2 +1,0 @@
-### v3.1.30 — Fixed
-- **Cross-library move detection and watcher scans stay library-scoped.** Checksum and inactive-metadata move/replace matching now only match rows in the same `library_id` (and checksum moves require the source path to be missing on disk), so copying an identical file into a private library cannot steal or rewrite another library's song row. The filesystem watcher now enqueues `resync` jobs scoped to the library that actually drifted instead of a global all-libraries scan.

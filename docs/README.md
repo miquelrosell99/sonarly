@@ -54,4 +54,4 @@ Runbooks live in [developers/](developers/):
 
 ## Changelog
 
-Shipped changes are recorded one file per change under `docs/changelog/` — read the compiled [changelog index](changelog/README.md) and monthly pages. Contribution rules are in [CONTRIBUTING.md](../CONTRIBUTING.md); security reporting and boundaries in [SECURITY.md](../SECURITY.md). Agent-facing conventions live in [AGENTS.md](../AGENTS.md) and [agents/](../agents/), and maintainer-oriented internals under [docs/developers/](developers/).
+Notable changes are recorded in root [CHANGELOG.md](../CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (an `[Unreleased]` section plus dated version sections; historical entries appear as a date-ordered archive below). Contribution rules are in [CONTRIBUTING.md](../CONTRIBUTING.md); security reporting and boundaries in [SECURITY.md](../SECURITY.md). Agent-facing conventions live in [AGENTS.md](../AGENTS.md) and [agents/](../agents/), and maintainer-oriented internals under [docs/developers/](developers/).

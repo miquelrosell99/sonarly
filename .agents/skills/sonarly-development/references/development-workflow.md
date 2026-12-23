@@ -15,8 +15,7 @@ go test ./... -count=1        # full Go suite
 go run ./cmd/sonarly          # run server (env required)
 pnpm --filter @sonarly/web contract:gen          # regen web/src/contract/schema.ts
 pnpm test:gates                # Go ring + web module boundary gates + self-tests
-pnpm changelog:build           # rebuild docs/changelog month pages + index from fragments
-pnpm docs:check                # changelog fragment sync + Markdown link/anchor gate
+pnpm docs:check                # Keep a Changelog format + Markdown link/anchor gate
 npx @redocly/cli lint openapi.yaml               # spec lint (config server/api/redocly.yaml)
 ```
 
@@ -39,13 +38,13 @@ cd server && go build ./... && go vet ./... && go test ./... -count=1
 
 ## Release flow (user-facing changes)
 
-1. Record the change as a fragment in `docs/changelog/entries/YYYY-MM/YYYY-MM-DD-NNNN-<slug>.md`
-   (one `- **type(scope): ...**` bullet; rules in `docs/changelog/README.md#adding-an-entry`)
-   and run `pnpm changelog:build` — never edit root `CHANGELOG.md` (it is a
-   pointer) or generated month pages by hand. Verify with `pnpm docs:check`.
-2. Push `main` with fragments and regenerated pages staged together. When
-   cutting a release tag, `main` is already compiled and green — no
-   `[Unreleased]` rename or release-commit heading edit is needed.
+1. Record the change in root `CHANGELOG.md` under `## [Unreleased]` inside the
+   matching `### Added` / `Changed` / `Fixed` (etc.) group (`- **type(scope): ...**`
+   bullet + `  - Verification:` sub-bullet). Verify with `pnpm docs:check`.
+2. Push `main`. When cutting a release tag `vX.Y.Z`, make a
+   `chore(release): vX.Y.Z` commit that promotes `[Unreleased]` to
+   `## [X.Y.Z] - YYYY-MM-DD` (leaving a fresh empty `## [Unreleased]`) on green
+   `main`, push `main`, then tag that commit.
 3. `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z` — the
    `release-docker.yml` workflow publishes `ghcr.io/miquelrosell99/sonarly`
    at `:vX.Y.Z`, `:X.Y.Z`, `:X.Y` and — for stable semver tags only —
@@ -62,7 +61,7 @@ cd server && go build ./... && go vet ./... && go test ./... -count=1
 - Ship workflow (AGENTS.md): never leave complete verified work uncommitted;
   commit → push `main`; hold back only when told not to ship or the action is
   hard to undo.
-- Same-pass doc updates: a changelog fragment (`pnpm changelog:build` +
+- Same-pass doc updates: a `CHANGELOG.md` entry under `[Unreleased]` (
   `pnpm docs:check`), the feature page in `docs/features/` (or `docs/cli.md` /
   `docs/api.md` / `docs/configuration.md` / `docs/developers/*` runbook) the
   change affects, `docs/feature-status.md` when status/limits shift,
@@ -90,8 +89,7 @@ the same dev environment — concurrently. Assume it by default.
   is in flight — wait, re-fetch, redo the rebase. Then clean up: `git
   worktree remove .worktrees/<slug>` + `git branch -d <slug>` (the safe
   delete only succeeds once the slice is fully merged).
-- **Shared record files**: changelog fragments (`docs/changelog/entries/` —
-  new file per slice; rebuild generated pages with `pnpm changelog:build`),
+- **Shared record files**: root `CHANGELOG.md` (`## [Unreleased]` — append to its `###` groups and keep both sides' bullets on conflict),
   `docs/`, `agents/`, `AGENTS.md`, and the API contract
   (`server/api/openapi.yaml` + the regenerated `web/src/contract/schema.ts`)
   are touched by nearly every slice and conflict at merge time by

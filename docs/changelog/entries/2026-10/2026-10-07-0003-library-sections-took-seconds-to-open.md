@@ -1,3 +1,0 @@
-### v2.3.7 — Fixed
-
-- **Library sections took seconds to open** (Firefox profile: a 17-second task): the virtualized views only kicked in after the scroll container resolved, so the first render of every section — Tracks, Albums, Artists, every large list or grid — committed the entire unwindowed table (thousands of rows) and tore it down before paint; the scroll-restoration write then forced a full style flush over that DOM. `LibraryView` now chooses the windowed renderer unconditionally for large lists, and `VirtualList`/`VirtualGrid` render a small fixed first window (with an exact-height spacer) until the scroll container resolves, so section opens mount a few dozen rows instead of thousands.

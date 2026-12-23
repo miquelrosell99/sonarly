@@ -8,7 +8,6 @@
     "build": "pnpm -r build",
     "test": "pnpm -r --no-bail test",
     "test:gates": "node --test scripts/gates/*.test.mjs && node scripts/gates/check-go-rings.mjs && node scripts/gates/check-web-module-boundaries.mjs",
-    "changelog:build": "node scripts/changelog.mjs --write",
     "docs:check": "node scripts/changelog.mjs && node scripts/check_docs_links.mjs",
     "lint": "echo 'Linting not configured'"
   },

@@ -1,3 +1,0 @@
-### v3.1.0 — Added
-
-- **Concurrent-session discipline for agent fleets** — AGENTS.md, the `sonarly-development` skill, and the agent references now carry the same rules the fleet developed in the Notees repo (2026-10-08): a gitignored `.worktrees/<slug>/` worktree per concurrent session (own branch off main, own install, own gate runs, distinct dev ports — server :3000, Vite :5173), a serialized landing flow on main (fetch, rebase, fast-forward merge, push, then worktree/branch cleanup), shared-record-file rules (`CHANGELOG.md` under `[Unreleased]`, `docs/`, `agents/`, `AGENTS.md`, the OpenAPI contract — minimal anchored edits, keep-both conflict resolution), and detect-and-coexist handling for the shared environment. Internal guidance; no behavior change.

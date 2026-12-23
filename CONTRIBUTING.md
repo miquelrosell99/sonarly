@@ -49,7 +49,7 @@ The pre-merge bar is real suites, not lint (linting is not configured in this re
 pnpm -r build                  # tsc + vite build + bundle budget
 pnpm test                      # Vitest
 pnpm test:gates                # Go import-ring + web feature-boundary gates and their self-tests
-pnpm docs:check                # fragment-changelog sync + Markdown link/anchor gates
+pnpm docs:check                # Keep a Changelog format + Markdown link/anchor gates
 
 # Token and contract drift checks
 (cd web && node scripts/token-drift.mjs)
@@ -68,7 +68,7 @@ There is no per-push CI on `main`: `.github/workflows/ci.yml` runs on pull reque
 - `server/` — Go modular monolith: platform packages under `server/internal/` and domain packages under `server/internal/modules/` (`opensubsonic` is the outer adapter). Import rings are CI-gated.
 - `web/` — React + Vite + TypeScript web client (`src/features/` grouped into `playback`, `curation`, `system` boundary contexts).
 - `docker/` — all-in-one Dockerfile, entrypoint, and compose example.
-- `docs/` — person-facing documentation only: `features/` (one page per feature), `developers/` (runbooks), `getting-started.md`, `configuration.md`, `api.md`, `cli.md`, `feature-status.md`, and `changelog/` (fragment source + generated pages). In-flight plans never live directly under `docs/`; internal audits stay in `.audits/` and are never Markdown-linked from docs.
+- `docs/` — person-facing documentation only: `features/` (one page per feature), `developers/` (runbooks), `getting-started.md`, `configuration.md`, `api.md`, `cli.md`, and `feature-status.md` (the changelog lives at root `CHANGELOG.md`). In-flight plans never live directly under `docs/`; internal audits stay in `.audits/` and are never Markdown-linked from docs.
 
 ## Commit conventions
 
@@ -89,17 +89,17 @@ Examples:
 ## Documentation and changelog ritual
 
 - **Docs in the same pass:** behavior, model, API/CLI, or UX changes update their canonical page in the same commit. A rule lives in one home (`docs/features/<feature>.md` for features, `docs/configuration.md` for env vars, `docs/api.md`/`docs/cli.md` for machine surfaces); other pages link rather than duplicate. Keep `docs/feature-status.md` Today/Designed rows in sync.
-- **Person-facing `docs/` only:** internal proposals go in `docs/.plans/YYYY-MM-DD-HHMM-<slug>/` (gitignored or deleted once shipped — never Markdown-linked from docs or changelogs), and shipped plans are removed once recorded in `docs/changelog/` and durable docs.
-- **One changelog fragment per change — never edit root `CHANGELOG.md`:** create `docs/changelog/entries/YYYY-MM/YYYY-MM-DD-NNNN-short-slug.md` (`NNNN` = `0001` for the day's first entry, else next unused number above the day's max — higher `NNNN` sorts higher within the day; folder month must match filename month). Body is a single top-level `- **type(scope): what changed.**` bullet ending with a newline (no `#`/`##` headings; a `  - Verification:` sub-bullet is expected). Then run `pnpm changelog:build` and stage your fragment **together with** regenerated `docs/changelog/YYYY-MM.md` and `docs/changelog/README.md`. Never hand-edit generated pages.
-- **Gate before pushing docs/changelog edits:** `pnpm docs:check` (or `node scripts/changelog.mjs && node scripts/check_docs_links.mjs` — dependency-free, no install needed) must pass locally and in CI. Never link to `.plans/` or `.audits/` from Markdown files — `scripts/check_docs_links.mjs` rejects them. Use descriptive link labels for the target page, never retired filenames like `usage.md`/`ux.md`. Keep native ` ```mermaid ` blocks parse-verified and true to shipped code.
-- **Cutting a release:** on a green `main` with fragments built and `pnpm docs:check` clean, create and push an annotated `git tag -a vX.Y.Z -m "vX.Y.Z"`. `release-docker.yml` publishes GHCR tags `:vX.Y.Z`, `:X.Y.Z`, `:X.Y`, and `:latest` (stable tags only); there is no `[Unreleased]` heading to rename.
+- **Person-facing `docs/` only:** internal proposals go in `docs/.plans/YYYY-MM-DD-HHMM-<slug>/` (gitignored or deleted once shipped — never Markdown-linked from docs or changelogs), and shipped plans are removed once recorded in `CHANGELOG.md` and durable docs.
+- **Keep a Changelog in root `CHANGELOG.md`:** add your entry in the same commit as the change under `## [Unreleased]` inside `### Added` / `### Changed` / `### Deprecated` / `### Removed` / `### Fixed` / `### Security` (omit empty groups) as a top-level `- **type(scope): what changed.**` bullet with a `  - Verification:` sub-bullet for gate evidence. Never create fragment files or `docs/changelog/` pages. On rebase conflicts in `[Unreleased]`, keep both sides' bullets; never edit or drop past entries.
+- **Gate before pushing changelog edits:** `pnpm docs:check` (or `node scripts/changelog.mjs && node scripts/check_docs_links.mjs` — dependency-free, no install needed) must pass locally and in CI. Never link to `.plans/` or `.audits/` from Markdown files — `scripts/check_docs_links.mjs` rejects them. Use descriptive link labels for the target page, never retired filenames like `usage.md`/`ux.md`. Keep native ` ```mermaid ` blocks parse-verified and true to shipped code.
+- **Cutting a release:** in a `chore(release): vX.Y.Z` commit on green `main`, move the filled `## [Unreleased]` entries under `## [X.Y.Z] - YYYY-MM-DD` (today's date) and leave a fresh empty `## [Unreleased]` at the top, then `git push origin main` and create/push an annotated `git tag -a vX.Y.Z -m "vX.Y.Z"`. `release-docker.yml` publishes GHCR tags `:vX.Y.Z`, `:X.Y.Z`, `:X.Y`, and `:latest` (stable tags only).
 
 ## Pull request process and branch strategy
 
 1. Branch from `main` (or use a `.worktrees/<slug>` git worktree when other sessions are active — see [AGENTS.md](AGENTS.md)). Do not commit directly onto `main` in a PR branch.
 2. Make focused changes with Conventional Commit messages; never use `git add -A` in a shared checkout.
 3. Add or update tests for behavioral changes. A test names the regression it catches — no render-smoke or tautology tests.
-4. Update feature docs and add your changelog fragment + rebuilt pages (`pnpm changelog:build`). Never revert or drop another slice's changelog fragment or edits.
+4. Update feature docs and add your entry under `## [Unreleased]` in root `CHANGELOG.md`. Never revert or drop another slice's changelog entry or edits.
 5. Run the gates above and open a PR against `main` with motivation and verification evidence. Human review is required before merging.
 
 ## Code style
