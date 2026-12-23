@@ -37,6 +37,15 @@ func (a *Auth) Hook(next http.Handler) http.Handler {
 		ctx := r.Context()
 		q := r.URL.Query()
 
+		// OpenSubsonic spec requires getOpenSubsonicExtensions to be publicly
+		// accessible without login (clients probe capabilities before auth).
+		// Static capability list only — no user data. Like A8, bypass before
+		// credential checks so a stale apiKey param does not turn discovery into 40.
+		if r.URL.Path == "/rest/getOpenSubsonicExtensions.view" {
+			next.ServeHTTP(w, r)
+			return
+		}
+
 		// A8: an anonymous shareToken authorizes getPlaylist.view on its own;
 		// the endpoint (P9) validates the token against the playlist policy.
 		if r.URL.Path == "/rest/getPlaylist.view" && q.Get("shareToken") != "" {

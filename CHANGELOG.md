@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+### Added
+
+- **feat(opensubsonic): make `getOpenSubsonicExtensions` publicly accessible per OpenSubsonic spec.** `/rest/getOpenSubsonicExtensions.view` now bypasses credential checks in `auth.Hook` (alongside the A8 share-token bypass, before `apiKey`/token validation so stale credentials never turn capability discovery into an auth error) and returns HTTP 200 `status:"ok"` with `[{"name":"transcodeOffset","versions":[1]}]` for anonymous and authenticated callers in JSON and XML. All other `/rest` endpoints keep their auth hook behavior (`ping`/`getUser` anonymous still answer code 10). Updated `QUIRKS.md` S3 and client/API docs.
+  - Verification: `TestGetOpenSubsonicExtensionsPublicAnonymousAndStaleKey` (anonymous JSON/XML, invalid `apiKey` param, authenticated parity, protected endpoints still code 10) and full `go test ./... -count=1` + `go vet ./...` (Go 1.23.12); `pnpm docs:check` passes.
+
 ## [3.1.43] - 2026-12-23
 
 ### Added
