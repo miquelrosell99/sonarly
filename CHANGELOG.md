@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.36] - 2026-12-23
+
 ### Fixed
 
 - **fix(users): implement `PATCH /api/me` profile self-update.** New `users/profile.go` handler/service updates only `name`, `surname`, and `email` (omitted fields unchanged; strings trimmed; empty strings or `null` clear to NULL), ignores mass-assignment keys (`isAdmin`, `password`, quotas, bitrates), and returns `{"user": ...}` matching `GET /api/me`. Added OpenAPI `patchMyProfile` + `ProfilePatch` schema, regenerated `schema.ts`, and `ProfileForm` submit Vitest coverage.
