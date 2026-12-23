@@ -1,13 +1,11 @@
 # Changelog
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-All notable changes to this project are documented in this file. Add new entries under `## [Unreleased]
-
-## [3.1.35] - 2026-12-23
-
-` using `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, or `Security` subsections; move them into a versioned section when cutting a release. Monthly sections below are condensed historical summaries folded from the retired fragment archive; full original detail for those entries lives in git history.
+All notable changes to this project are documented in this file. Add new entries under `## [Unreleased]` using `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, or `Security` subsections; move them into a versioned section when cutting a release. Monthly sections below are condensed historical summaries folded from the retired fragment archive; full original detail for those entries lives in git history.
 
 ## [Unreleased]
+
+## [3.1.35] - 2026-12-23
 
 ### Changed
 
