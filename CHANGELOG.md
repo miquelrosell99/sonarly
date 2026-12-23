@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.42] - 2026-12-23
+
 ### Added
 
 - **feat(library): give admin accounts their own personal libraries too.** With `SONARLY_USER_LIBRARIES_PATH` set, `EnsureUserInTx` and `Reconcile` now provision every user account (admins included) at `<root>/<user-id>` named `"<username>'s Library"` with `is_default = 0` locked, `owner_user_id` set, and the `user_libraries` owner grant; pre-existing admins without one are backfilled on startup reconcile (and healed every 10 minutes) without duplicating existing rows or touching mount-loss/overlap guards. `users.Service.Setup` now invokes `SetUserLibraryHook` inside the first-admin insert transaction (`isAdmin: true`, bcrypt outside tx, zero-user gate in tx), rolls back cleanly on hook error, and runs `afterCommit` scan enqueue after commit; `CreateUser` (admin create and public signup) already ran it. Promoting or demoting an account keeps the same personal library row and folder.
