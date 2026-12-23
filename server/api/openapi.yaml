@@ -430,6 +430,168 @@ paths:
                   preferences: { $ref: '#/components/schemas/Preferences' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/me/api-keys:
+    get:
+      operationId: listMyApiKeys
+      tags: [auth]
+      summary: List the caller's API keys (metadata only)
+      description: >
+        Lists the caller's own API keys newest first, scoped to their user
+        id. Returns only id, display name, creation timestamp, and last-used
+        timestamp — never plaintext tokens or key_hash digests. Pre-existing
+        keys created before self-service metadata carry an empty name.
+      responses:
+        '200':
+          description: The caller's API keys.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [apiKeys]
+                properties:
+                  apiKeys:
+                    type: array
+                    items: { $ref: '#/components/schemas/ApiKeySummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createMyApiKey
+      tags: [auth]
+      summary: Create an API key for the caller (session cookie only)
+      security:
+        - sessionId: []
+      description: >
+        Generates a cryptographically random token ("snk_" followed by 64
+        hex chars) and stores ONLY its SHA-256 hex digest. The plaintext
+        `apiKey` is returned ONCE in this response and is never retrievable
+        again; list responses only carry metadata. Requires an interactive
+        session cookie: callers authenticated via `X-API-Key` get 403, so a
+        leaked API key cannot mint new keys.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100, description: 'Trimmed non-empty display name, at most 100 characters.' }
+      responses:
+        '201':
+          description: API key created; plaintext token returned once.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiKeyCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Caller authenticated with an API key instead of a session cookie.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/me/api-keys/{id}:
+    delete:
+      operationId: deleteMyApiKey
+      tags: [auth]
+      summary: Revoke one of the caller's API keys (session cookie only)
+      security:
+        - sessionId: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: API key id owned by the caller.
+      description: >
+        Revokes immediately. Requires an interactive session cookie
+        (`X-API-Key` callers get 403). The delete runs `WHERE id = ? AND
+        user_id = ?`: unknown ids and other users' key ids both answer 404
+        without revealing ownership.
+      responses:
+        '200':
+          description: API key revoked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Caller authenticated with an API key instead of a session cookie.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/me/password:
+    post:
+      operationId: changeMyPassword
+      tags: [auth]
+      summary: Rotate the caller's password (session cookie only)
+      security:
+        - sessionId: []
+      description: >
+        Verifies `currentPassword` against the stored bcrypt hash before
+        starting a transaction, validates `newPassword` (at least 8
+        characters), and atomically updates BOTH `password_hash` (bcrypt
+        cost 12) and `subsonic_password_encrypted` (AES-256-GCM sealed with
+        the SESSION_SECRET-derived key). Subsonic token auth
+        (`t = md5(password + salt)`) switches to the new password
+        immediately; plaintext `p=` stays unimplemented. All OTHER sessions
+        of this user are deleted in the same transaction while the caller's
+        current session stays valid. Existing API keys are NOT revoked by a
+        password change (revoke them via `/api/me/api-keys/{id}`). Callers
+        authenticated via `X-API-Key` get 403. Wrong current password and
+        short new password answer 400 without changing any credential.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordChangeInput' }
+      responses:
+        '200':
+          description: Password changed; other sessions invalidated, current session kept.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400':
+          description: Wrong current password, new password shorter than 8 characters, or invalid JSON body.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Caller authenticated with an API key instead of a session cookie.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/me/playback:
+    patch:
+      operationId: patchMyPlayback
+      tags: [auth]
+      summary: Update the caller's transcode format and bitrate ceiling
+      description: >
+        Self-service update of the caller's `transcode_format` and
+        `max_bitrate_kbps` columns on `users` (separate from the profile-only
+        `PATCH /api/me`). Omitted keys stay unchanged; explicit `null` clears
+        the column back to server default. Allowed formats: mp3, aac, opus;
+        bitrate bounds: 64–320 kbps (same validation as admin user edits).
+        The stored bitrate remains a hard ceiling on stream transcode
+        decisions (`effective = min(requested, userCap)`), regardless of
+        whether it was set by the user or an admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaybackSelfUpdateInput' }
+      responses:
+        '200':
+          description: Updated public user (including transcodeFormat and maxBitrateKbps).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/favorites:
     post:
       operationId: setFavorite
@@ -3800,6 +3962,39 @@ components:
         name: { type: [string, 'null'] }
         surname: { type: [string, 'null'] }
         email: { type: [string, 'null'], format: email }
+    ApiKeySummary:
+      type: object
+      required: [id, name, createdAt, lastUsedAt]
+      properties:
+        id: { type: string }
+        name: { type: string, description: 'Display name (empty string for keys created before self-service metadata).' }
+        createdAt: { type: string, description: 'UTC ISO 8601 creation timestamp.' }
+        lastUsedAt: { type: [string, 'null'], description: 'UTC ISO 8601 timestamp of most recent verified use, or null if never used. Updated at most once per 60s per key.' }
+    ApiKeyCreated:
+      type: object
+      required: [id, name, createdAt, apiKey]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: string, description: 'UTC ISO 8601 creation timestamp.' }
+        apiKey: { type: string, description: 'One-time plaintext token ("snk_" + 64 hex chars). Never returned again and never stored at rest.' }
+    PasswordChangeInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, format: password }
+        newPassword: { type: string, format: password, minLength: 8 }
+    PlaybackSelfUpdateInput:
+      type: object
+      description: >
+        Partial self-service playback patch. Explicit null clears the stored
+        column back to default; omitted keys are untouched.
+      properties:
+        maxBitrateKbps: { type: [integer, 'null'], minimum: 64, maximum: 320 }
+        transcodeFormat:
+          anyOf:
+            - { $ref: '#/components/schemas/TranscodeFormat' }
+            - { type: 'null' }
     AdminUpdateInput:
       type: object
       description: >

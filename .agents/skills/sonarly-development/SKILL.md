@@ -44,7 +44,7 @@ user-facing `docs/developers/development.md` / `docs/developers/architecture.md`
    `go vet ./...` (from `server/`) + `pnpm -r build` + `pnpm test` (web).
    Never claim "lint passes".
 4. **The bundle budget fails the build:** entry chunk >380 KiB raw, any lazy
-   chunk >350 KiB, total JS >940 KiB (`scripts/bundle-budget.mjs`, last build
+   chunk >350 KiB, total JS >960 KiB (`scripts/bundle-budget.mjs`, last build
    step). Watch it when adding dependencies.
 5. **`/rest` changes follow QUIRKS.md**, not the OpenSubsonic spec text alone
    (`server/internal/modules/opensubsonic/QUIRKS.md` — 62 production-observed

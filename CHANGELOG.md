@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+### Added
+
+- **feat(users): self-service API keys and current-password-verified password rotation.** Authenticated users can list, create (named, SHA-256-only at rest, plaintext `snk_` token returned once on create), and revoke their own API keys under `/api/me/api-keys`; `last_used_at` stamps throttled at most once per 60s per key. `POST /api/me/password` verifies the current bcrypt hash outside the transaction, atomically updates both `password_hash` and AES-GCM `subsonic_password_encrypted`, invalidates other sessions while keeping the caller's current session, and leaves existing API keys active. Mint/revoke key and password routes require session cookie auth (`X-API-Key` callers get 403). Web profile settings expose API key management with copy-once reveal and confirmation-modal revoke, plus a password change form. Migration `0011_api_key_metadata.sql` adds `api_keys.name`, `api_keys.last_used_at`, and unique index `idx_api_keys_key_hash`.
+  - Verification: `go test ./... -count=1` (self-service key lifecycle/ownership/throttle/password-rotation tests including Subsonic secret-box decryption and session semantics, `TestSpec*`, `TestRouteInventory`, `TestClientResponseFields`), `go vet ./...`, web Vitest `ApiKeysSection`/`PasswordForm` suites, `pnpm -r build`, `pnpm test:gates`, `pnpm docs:check`.
+- **feat(users): self-service transcode format and bitrate preferences on playback settings.** `PATCH /api/me/playback` lets users update or clear (`null`) their own `transcodeFormat` (`mp3`/`aac`/`opus`) and `maxBitrateKbps` (64–320 kbps) using the same validation as admin user edits, with `GET /api/me` returning the current values. The bitrate remains a hard ceiling (`min(requested, userCap)`) on stream transcode decisions. Web Playback settings gains a Streaming quality card for format and bitrate, prefilled from `/api/me` and saved independently of Auto DJ drafts.
+  - Verification: `go test ./... -count=1` (playback patch bounds/null-clear/mass-assignment tests and transcode ceiling clamp test, OpenAPI route coverage and generated `web/src/contract/schema.ts`), web Vitest `PlaybackTranscodeCard` suite, `pnpm --filter @sonarly/web token-drift`, 1440/768/390 live screenshots (dark and light).
+
 ## [3.1.36] - 2026-12-23
 
 ### Fixed

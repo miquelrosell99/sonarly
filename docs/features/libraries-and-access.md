@@ -8,6 +8,31 @@ Admins create and manage accounts. Each user is assigned one or more libraries, 
 
 In **Add User** and **Edit User** dialogs, **Personal library quota (GB)** caps how much music a non-admin user can upload into their personal library. `0` or blank (the default) disables the quota; setting a positive GB value shows a muted estimate next to the input (`≈ N songs at 320 kbps MP3`, assuming ~4 minutes per track = 9.6 MB per song and 1 GB = 10⁹ bytes). The user table also shows a **Library quota** column. Quotas apply to non-admin uploads, not admin uploads.
 
+## Account self-service
+
+Every signed-in user can manage their own password, API keys, and streaming transcode preferences without an admin. In the web UI these live in **Settings → Profile** (password and API keys) and **Settings → Playback → Streaming quality** (transcode format and bitrate).
+
+### Password and sessions
+
+- Changing your password requires your current password (verified with bcrypt before any database write) and a new password of at least 8 characters.
+- One rotation updates **both** the web login hash (`password_hash`, bcrypt) and the AES-256-GCM-encrypted Subsonic password (`subsonic_password_encrypted`) from the same new password. Subsonic clients using token authentication (`t = md5(password + salt)`) must switch to the new password immediately; the next sync with the old password fails. Clients authenticating with an API key (`X-API-Key` or Subsonic `apiKey`) are unaffected.
+- **Session semantics:** rotating your password invalidates every *other* session on that account (other browsers and devices are signed out), while your current session stays signed in. Existing API keys are **not** revoked by a password change — revoke a leaked key separately under API keys. Rotating `SESSION_SECRET` on the host is still separate and breaks all stored Subsonic passwords until users re-set their passwords (see [Subsonic clients](subsonic-clients.md)).
+
+### API keys
+
+API keys let scripts and clients call `/api/*` (or `/rest/*`) with an `X-API-Key` header instead of a session cookie.
+
+- **List and create:** give a key a short name (1–100 characters, trimmed). The server generates a random `snk_…` token and returns the plaintext **once** in the create response (and in a one-time copy box in the web UI). Only its SHA-256 hex digest is stored in `api_keys.key_hash` — the list never contains plaintext tokens or hashes, and you cannot reveal a key again after dismissing the box. Pre-existing keys created before self-service metadata show an empty name.
+- **Last used:** `last_used_at` records the most recent successful `X-API-Key` authentication through the API middleware (ISO 8601, or `null`/"Never" if unused). Writes are throttled to at most once per 60 seconds per key, so `last_used_at` can lag real usage by up to a minute and hot stream requests do not pay for a database write every time.
+- **Revoke:** deleting a key revokes it immediately (`WHERE id = ? AND user_id = ?` — you can only revoke your own keys, and an unknown or someone else's key id returns `404`). Clients using a revoked key get `401`.
+- **Session-only credential management:** minting API keys, revoking them, and changing your password require a **session cookie**, never `X-API-Key` (`403 Session authentication required`). A leaked API key therefore cannot mint replacement keys or take over the account password, even though it can otherwise call ordinary `/api` endpoints. Listing keys (`GET /api/me/api-keys`) is allowed with either credential and only ever returns your own metadata.
+
+### Streaming quality (transcode format and bitrate)
+
+Under **Settings → Playback → Streaming quality** you can set your own transcode format (`mp3`, `aac`, or `opus`, or server default) and maximum bitrate (`64`–`320` kbps, or blank for server default). These are the same `users.transcode_format` and `users.max_bitrate_kbps` columns an admin can edit in the user admin dialog — either surface overwrites the shared columns, and clearing to default (`null`) restores NULL. Your bitrate is a hard ceiling on streams: if you (or a Subsonic client) request a lower bitrate, the lower bitrate is used; a higher request is clamped down to your cap (`min(requested, userCap)`).
+
+Still admin-only: creating, deleting, or promoting/demoting accounts (roles and admin flag); assigning or revoking library access (`user_libraries`); personal-library upload quotas; and resetting another user's password or playback settings. Users never change their own `isAdmin` or `storageQuotaGb` through self-service endpoints.
+
 ## Per-user private libraries
 
 Set `SONARLY_USER_LIBRARIES_PATH` to a dedicated bind-mounted folder to give every non-admin user an automatic personal library. The container binary leaves it unset (disabled); `docker/compose.yaml.example` enables it by default with container path `/media/users` and host bind source `USER_LIBRARIES_PATH` (default `./config/sonarly/user-libraries`):

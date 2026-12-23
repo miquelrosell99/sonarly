@@ -9,15 +9,16 @@ whenToUse: When working on authentication, sessions, login, user CRUD, admin rou
 
 ## Map of the subsystem
 
-- `server/internal/modules/auth/` — `store.go` (SQLite session store), `cookie.go` (signed cookie, wire-compatible with the previous format so existing sessions survived the cutover), `throttle.go` (login throttling), `secret.go` (AES-256-GCM for `users.subsonic_password_encrypted`; key = SHA-256 of `SESSION_SECRET`), `apikeys.go` (SHA-256 key verification — **no management routes yet**, still half-built), `middleware.go` (session resolution).
-- `server/internal/modules/users/` — `service.go` (user CRUD, bcrypt cost 12, last-admin protections, session invalidation on role/password change), `routes.go` (login/logout/setup/me, profile, admin routes), `repository.go`, `preferences.go` (allowlisted PATCH keys, defaults merged under stored blob), `avatar.go` (file-backed avatars).
-- Auth wiring: `internal/httpserver` mounts the session middleware; the OpenAPI spec marks the public routes (login/logout/setup/me, share-token playlist access). Everything else requires a session cookie or `X-API-Key`.
+- `server/internal/modules/auth/` — `store.go` (SQLite session store, `DeleteOtherSessionsForUserTx`), `cookie.go` (signed cookie, wire-compatible with the previous format so existing sessions survived the cutover), `throttle.go` (login throttling), `secret.go` (AES-256-GCM for `users.subsonic_password_encrypted`; key = SHA-256 of `SESSION_SECRET`), `apikeys.go` (SHA-256 key verification), `middleware.go` (session resolution, `Identity.AuthMethod`/`SessionID`, throttled `last_used_at` stamping, `RequireSessionAuth`).
+- `server/internal/modules/users/` — `service.go` (user CRUD, bcrypt cost 12, last-admin protections, session invalidation on admin role/password change), `routes.go` (login/logout/setup/me, profile, self-service route group, admin routes), `apikeys.go` (self-service key CRUD), `selfservice.go` (self-service password rotation and playback transcode patch), `repository.go`, `preferences.go` (allowlisted PATCH keys, defaults merged under stored blob), `avatar.go` (file-backed avatars).
+- Auth wiring: `internal/httpserver` mounts the session middleware; the OpenAPI spec marks the public routes (login/logout/setup/me, share-token playlist access). Everything else requires a session cookie or `X-API-Key`, except session-only endpoints (`/api/events`, `POST /api/me/api-keys`, `DELETE /api/me/api-keys/{id}`, `POST /api/me/password`) which require the session cookie (`RequireSessionAuth` → 403 for `X-API-Key` callers).
 
 ## Session facts
 
 - Cookie: `httpOnly`, `sameSite=strict` (CSRF-safe by construction), `secure` from `SESSION_COOKIE_SECURE` (default false), 7-day absolute lifetime, **no rolling renewal**.
 - Session regeneration on login and setup (fixation-safe).
-- Sessions are invalidated on role change, password change/reset, and user deletion.
+- Sessions are invalidated on admin role change, admin password change/reset, and user deletion. Self-service `POST /api/me/password` deletes every OTHER session of the user in the same transaction while keeping the caller's current session alive; API keys are NOT revoked by password change.
+- Self-service password rotation verifies `bcrypt.CompareHashAndPassword` before any transaction and updates BOTH `password_hash` and `subsonic_password_encrypted` from `hashCredentials` atomically (Subsonic token auth switches immediately).
 - Login throttle: in-memory, keyed by client; lockout window enforced in `throttle.go`.
 
 ## Multi-user scoping model

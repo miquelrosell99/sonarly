@@ -30,7 +30,11 @@ export const LIMITS = {
   lazyChunk: 350 * 1024,
   // 900 → 940 KiB (same migration): the catalog runtime lands in both the
   // entry and the lazy route chunks that host the migrated modals/pages.
-  total: 940 * 1024,
+  // 940 → 960 KiB (account self-service): baseline sat at 939.3 KiB (0.7 KiB
+  // headroom). Self-service API key list/create/reveal/copy/revoke + confirm
+  // modal and password form on profile settings plus the playback transcode
+  // card add ~10 KiB of lazy route JS (entry and lazyChunk limits unchanged).
+  total: 960 * 1024,
 };
 
 const VENDOR_RE = /^(react|tanstack|dnd-kit|wouter|zustand)-.+\.js$/;

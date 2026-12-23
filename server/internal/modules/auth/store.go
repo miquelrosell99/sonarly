@@ -120,7 +120,18 @@ func (s *Store) DeleteAllForUserTx(ctx context.Context, tx *sql.Tx, userID strin
 	return deleteAllForUser(ctx, tx, userID)
 }
 
+// DeleteOtherSessionsForUserTx removes every session belonging to userID
+// except keepSID inside tx. Password rotation uses it to revoke other
+// devices while keeping the caller's current session alive.
+func (s *Store) DeleteOtherSessionsForUserTx(ctx context.Context, tx *sql.Tx, userID, keepSID string) error {
+	return deleteSessionsForUser(ctx, tx, userID, keepSID)
+}
+
 func deleteAllForUser(ctx context.Context, q Queries, userID string) error {
+	return deleteSessionsForUser(ctx, q, userID, "")
+}
+
+func deleteSessionsForUser(ctx context.Context, q Queries, userID, keepSID string) error {
 	rows, err := q.QueryContext(ctx, `SELECT sid, sess FROM sessions`)
 	if err != nil {
 		return fmt.Errorf("list sessions: %w", err)
@@ -137,7 +148,7 @@ func deleteAllForUser(ctx context.Context, q Queries, userID string) error {
 		if err := json.Unmarshal([]byte(payload), &sess); err != nil {
 			continue // malformed payload, nothing to match
 		}
-		if sess.UserID == userID {
+		if sess.UserID == userID && sid != keepSID {
 			sids = append(sids, sid)
 		}
 	}

@@ -118,6 +118,7 @@ func (a *Auth) apiKeyIdentity(ctx context.Context, key string) (auth.Identity, b
 		}
 		return auth.Identity{}, false
 	}
+	auth.TouchAPIKeyLastUsed(ctx, a.db, key)
 	return auth.Identity{UserID: userID, Username: username, IsAdmin: isAdmin}, true
 }
 

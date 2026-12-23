@@ -396,6 +396,37 @@ var inventory = []endpointRef{
 			{"ok", "useFavoriteActions.ts:26-30 (documented Ok envelope)"},
 		},
 	},
+	// --- Account self-service ----------------------------------------------
+	{
+		method: "get",
+		path:   "/api/me/api-keys",
+		status: "200",
+		fields: []fieldRef{
+			{"apiKeys", "features/profile/hooks/useApiKeys.ts queryFn unwraps data.apiKeys"},
+			{"apiKeys.id", "features/profile/components/ApiKeysSection.tsx key id + revoke URL"},
+			{"apiKeys.name", "features/profile/components/ApiKeysSection.tsx key display name"},
+			{"apiKeys.createdAt", "features/profile/components/ApiKeysSection.tsx Created date"},
+			{"apiKeys.lastUsedAt", "features/profile/components/ApiKeysSection.tsx Last used date / Never"},
+		},
+	},
+	{
+		method: "post",
+		path:   "/api/me/api-keys",
+		status: "201",
+		fields: []fieldRef{
+			{"name", "features/profile/components/ApiKeysSection.tsx one-time reveal heading"},
+			{"apiKey", "features/profile/components/ApiKeysSection.tsx plaintext block + clipboard writeText"},
+		},
+	},
+	{
+		method: "get",
+		path:   "/api/me",
+		status: "200",
+		fields: []fieldRef{
+			{"user.maxBitrateKbps", "features/settings/components/PlaybackTranscodeCard.tsx prefill bitrate"},
+			{"user.transcodeFormat", "features/settings/components/PlaybackTranscodeCard.tsx prefill format"},
+		},
+	},
 }
 
 // loadSpec parses the OpenAPI document relative to the module root.

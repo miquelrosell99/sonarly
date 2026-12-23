@@ -15,6 +15,11 @@ import (
 // OpenSubsonic adapter accepted.
 const APIKeyHeader = "X-API-Key"
 
+const (
+	AuthMethodSession = "session"
+	AuthMethodAPIKey  = "apikey"
+)
+
 // Identity is the authenticated principal attached to the request context.
 type Identity struct {
 	UserID   string
@@ -22,6 +27,11 @@ type Identity struct {
 	// IsAdmin is the snapshot stored in the session at login. Gate admin
 	// routes with RequireAdmin, which re-reads the flag from the database.
 	IsAdmin bool
+	// AuthMethod is "session" or "apikey" when set by Middleware.
+	AuthMethod string
+	// SessionID is the verified session id for cookie-authenticated callers
+	// (empty for API keys and synthetic test identities).
+	SessionID string
 }
 
 type identityKey struct{}
@@ -49,7 +59,9 @@ type Middleware struct {
 }
 
 func NewMiddleware(store *Store, db *sql.DB, sessionSecret string, secureCookie bool) *Middleware {
-	return &Middleware{store: store, db: db, secret: sessionSecret, secure: secureCookie}
+	return &Middleware{
+		store: store, db: db, secret: sessionSecret, secure: secureCookie,
+	}
 }
 
 // AuthMiddleware attaches an Identity when credentials are present and valid.
@@ -77,7 +89,8 @@ func (m *Middleware) authenticate(r *http.Request) (Identity, bool) {
 			if err := m.db.QueryRowContext(ctx,
 				`SELECT username, is_admin FROM users WHERE id = ?`, userID).
 				Scan(&username, &isAdmin); err == nil {
-				return Identity{UserID: userID, Username: username, IsAdmin: isAdmin}, true
+				TouchAPIKeyLastUsed(ctx, m.db, key)
+				return Identity{UserID: userID, Username: username, IsAdmin: isAdmin, AuthMethod: AuthMethodAPIKey}, true
 			}
 		} else if !errors.Is(err, ErrNotFound) {
 			slog.Default().ErrorContext(ctx, "api key lookup failed", "err", err)
@@ -101,12 +114,33 @@ func (m *Middleware) SessionIdentity(r *http.Request) (Identity, bool) {
 	}
 	sess, err := m.store.Get(ctx, sid)
 	if err == nil {
-		return Identity{UserID: sess.UserID, Username: sess.Username, IsAdmin: sess.IsAdmin}, true
+		return Identity{
+			UserID: sess.UserID, Username: sess.Username, IsAdmin: sess.IsAdmin,
+			AuthMethod: AuthMethodSession, SessionID: sid,
+		}, true
 	}
 	if !errors.Is(err, ErrNotFound) {
 		slog.Default().ErrorContext(ctx, "session load failed", "err", err)
 	}
 	return Identity{}, false
+}
+
+// RequireSessionAuth requires an interactive session cookie (not an API key).
+// Compose after AuthMiddleware (and RequireAuth). Credential-management
+// endpoints use it so a leaked API key cannot mint keys or rotate passwords.
+func RequireSessionAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id, ok := IdentityFrom(r.Context())
+		if !ok {
+			httpserver.Error(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
+		if id.AuthMethod != AuthMethodSession || id.SessionID == "" {
+			httpserver.Error(w, http.StatusForbidden, "Session authentication required")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // RequireAuth rejects anonymous requests with 401.

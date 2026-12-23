@@ -196,6 +196,90 @@ export interface paths {
         patch: operations["patchMyPreferences"];
         trace?: never;
     };
+    "/api/me/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the caller's API keys (metadata only)
+         * @description Lists the caller's own API keys newest first, scoped to their user id. Returns only id, display name, creation timestamp, and last-used timestamp — never plaintext tokens or key_hash digests. Pre-existing keys created before self-service metadata carry an empty name.
+         */
+        get: operations["listMyApiKeys"];
+        put?: never;
+        /**
+         * Create an API key for the caller (session cookie only)
+         * @description Generates a cryptographically random token ("snk_" followed by 64 hex chars) and stores ONLY its SHA-256 hex digest. The plaintext `apiKey` is returned ONCE in this response and is never retrievable again; list responses only carry metadata. Requires an interactive session cookie: callers authenticated via `X-API-Key` get 403, so a leaked API key cannot mint new keys.
+         */
+        post: operations["createMyApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke one of the caller's API keys (session cookie only)
+         * @description Revokes immediately. Requires an interactive session cookie (`X-API-Key` callers get 403). The delete runs `WHERE id = ? AND user_id = ?`: unknown ids and other users' key ids both answer 404 without revealing ownership.
+         */
+        delete: operations["deleteMyApiKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rotate the caller's password (session cookie only)
+         * @description Verifies `currentPassword` against the stored bcrypt hash before starting a transaction, validates `newPassword` (at least 8 characters), and atomically updates BOTH `password_hash` (bcrypt cost 12) and `subsonic_password_encrypted` (AES-256-GCM sealed with the SESSION_SECRET-derived key). Subsonic token auth (`t = md5(password + salt)`) switches to the new password immediately; plaintext `p=` stays unimplemented. All OTHER sessions of this user are deleted in the same transaction while the caller's current session stays valid. Existing API keys are NOT revoked by a password change (revoke them via `/api/me/api-keys/{id}`). Callers authenticated via `X-API-Key` get 403. Wrong current password and short new password answer 400 without changing any credential.
+         */
+        post: operations["changeMyPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/playback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update the caller's transcode format and bitrate ceiling
+         * @description Self-service update of the caller's `transcode_format` and `max_bitrate_kbps` columns on `users` (separate from the profile-only `PATCH /api/me`). Omitted keys stay unchanged; explicit `null` clears the column back to server default. Allowed formats: mp3, aac, opus; bitrate bounds: 64–320 kbps (same validation as admin user edits). The stored bitrate remains a hard ceiling on stream transcode decisions (`effective = min(requested, userCap)`), regardless of whether it was set by the user or an admin.
+         */
+        patch: operations["patchMyPlayback"];
+        trace?: never;
+    };
     "/api/favorites": {
         parameters: {
             query?: never;
@@ -2183,6 +2267,34 @@ export interface components {
             /** Format: email */
             email?: string | null;
         };
+        ApiKeySummary: {
+            id: string;
+            /** @description Display name (empty string for keys created before self-service metadata). */
+            name: string;
+            /** @description UTC ISO 8601 creation timestamp. */
+            createdAt: string;
+            /** @description UTC ISO 8601 timestamp of most recent verified use, or null if never used. Updated at most once per 60s per key. */
+            lastUsedAt: string | null;
+        };
+        ApiKeyCreated: {
+            id: string;
+            name: string;
+            /** @description UTC ISO 8601 creation timestamp. */
+            createdAt: string;
+            /** @description One-time plaintext token ("snk_" + 64 hex chars). Never returned again and never stored at rest. */
+            apiKey: string;
+        };
+        PasswordChangeInput: {
+            /** Format: password */
+            currentPassword: string;
+            /** Format: password */
+            newPassword: string;
+        };
+        /** @description Partial self-service playback patch. Explicit null clears the stored column back to default; omitted keys are untouched. */
+        PlaybackSelfUpdateInput: {
+            maxBitrateKbps?: number | null;
+            transcodeFormat?: components["schemas"]["TranscodeFormat"] | null;
+        };
         /** @description All properties optional. `name`, `surname`, `email`, `maxBitrateKbps`, `transcodeFormat`, `hideExplicit`, `blurExplicitTitles` and `blurExplicitCovers` accept explicit `null` to clear the stored value; `isAdmin` and `password` treat null like absent (untouched). `storageQuotaGb` set to `0` or `null` disables the personal library upload quota. */
         AdminUpdateInput: {
             isAdmin?: boolean | null;
@@ -3361,6 +3473,172 @@ export interface operations {
                 content: {
                     "application/json": {
                         preferences: components["schemas"]["Preferences"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    listMyApiKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's API keys. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        apiKeys: components["schemas"]["ApiKeySummary"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createMyApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed non-empty display name, at most 100 characters. */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description API key created; plaintext token returned once. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description Caller authenticated with an API key instead of a session cookie. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteMyApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description API key id owned by the caller. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API key revoked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Caller authenticated with an API key instead of a session cookie. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    changeMyPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeInput"];
+            };
+        };
+        responses: {
+            /** @description Password changed; other sessions invalidated, current session kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Wrong current password, new password shorter than 8 characters, or invalid JSON body. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Caller authenticated with an API key instead of a session cookie. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchMyPlayback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybackSelfUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated public user (including transcodeFormat and maxBitrateKbps). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: components["schemas"]["PublicUser"];
                     };
                 };
             };

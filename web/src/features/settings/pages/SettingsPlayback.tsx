@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Settings } from '../components/Settings.js';
 import { SettingsCard } from '../components/SettingsCard.js';
+import { PlaybackTranscodeCard } from '../components/PlaybackTranscodeCard.js';
 import { useSettingsDraft, useSettingsSaveBar } from '../hooks/useSettingsDraft.js';
 import { Input } from '../../../components/ui/input.js';
 import { Checkbox } from '../../../components/ui/checkbox.js';
@@ -107,6 +108,7 @@ function PlaybackSettings() {
 
   return (
     <div className="w-full space-y-6">
+      <PlaybackTranscodeCard />
     <SettingsCard
       icon="mdi-robot"
       title="Auto DJ"

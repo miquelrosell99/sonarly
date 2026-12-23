@@ -58,6 +58,23 @@ Stream query parameters on `GET /api/stream/{id}` (and `/rest/stream.view`):
 
 Native API errors are JSON `{"error": "..."}` with an appropriate status code. The OpenSubsonic adapter is different by design — see below.
 
+### Account self-service
+
+| Method & path | Authentication | Contract |
+|---|---|---|
+| `GET /api/me/api-keys` | Session cookie or `X-API-Key` | `{ "apiKeys": [ { id, name, createdAt, lastUsedAt } ] }` — caller's own keys newest first; `lastUsedAt` is ISO 8601 or `null`. Never returns `key_hash` or plaintext tokens. |
+| `POST /api/me/api-keys` | Session cookie **only** (`X-API-Key` → 403) | Body `{ "name": string }` (trimmed, non-empty, max 100 chars). Returns `201` `{ id, name, createdAt, apiKey }` — `apiKey` (`snk_` + 64 hex chars, 256 random bits) is shown **once**; only its SHA-256 hex digest is stored. |
+| `DELETE /api/me/api-keys/{id}` | Session cookie **only** (`X-API-Key` → 403) | Returns `200` `{"ok": true}`. Runs `WHERE id = ? AND user_id = ?`; unknown ids and another user's key ids both return `404` (ownership never leaked). Revoked keys fail immediately. |
+| `POST /api/me/password` | Session cookie **only** (`X-API-Key` → 403) | Body `{ "currentPassword": string, "newPassword": string }`. Returns `200` `{"ok": true}`; wrong current password or `newPassword` shorter than 8 chars returns `400` without changing anything. |
+| `PATCH /api/me/playback` | Session cookie or `X-API-Key` | Body `{ "transcodeFormat"?: "mp3"\|"aac"\|"opus"\|null, "maxBitrateKbps"?: integer\|null }` (64–320 kbps). Omitted fields stay unchanged; explicit `null` clears to server default. Returns `200` `{ user }` (`PublicUser`, same shape as `GET /api/me`, which also includes `transcodeFormat` and `maxBitrateKbps`). |
+
+Security and session rules:
+
+- **A leaked API key cannot mint keys or rotate the password.** Creating/revoking API keys and changing the password require an interactive session cookie; an `X-API-Key` caller receives `403` with `{"error": "Session authentication required"}` (anonymous callers receive `401`). `GET /api/me/api-keys` also works with a session cookie and is fully scoped to the caller's user id.
+- **API key usage tracking:** on a successful `X-API-Key` authentication through the session middleware, `api_keys.last_used_at` is updated best-effort in UTC ISO 8601, throttled in memory to at most one write per 60s per key hash so hot streaming requests do not issue a SQLite write per request.
+- **Password rotation and Subsonic auth:** `currentPassword` is verified with `bcrypt.CompareHashAndPassword` before any transaction begins. On success both `password_hash` (bcrypt cost 12) and `subsonic_password_encrypted` (AES-256-GCM sealed with the `SESSION_SECRET`-derived key) are updated from `newPassword` in one transaction together with deleting all **other** sessions of that user. The caller's current session stays valid; existing API keys are **not** revoked (revoke them explicitly via `DELETE /api/me/api-keys/{id}`). OpenSubsonic token auth (`t = md5(subsonicPassword + salt)`) uses the new password immediately because `subsonic_password_encrypted` seals the same account password; plaintext `p=` auth remains unimplemented, and `apiKey` clients are unaffected. `password` and API-key create bodies ignore extra JSON fields (never mass-assigned).
+- **Transcode preferences:** `transcodeFormat` and `maxBitrateKbps` live on the `users` table columns read by stream transcoding. `maxBitrateKbps` is a hard ceiling regardless of who set it: the stream decision computes `min(requested, userCap)`, so a client requesting a lower bitrate gets the lower bitrate and a request above the cap is capped.
+
 ## OpenSubsonic API (`/rest`)
 
 Subsonic clients talk to `/rest/*`. Key properties:

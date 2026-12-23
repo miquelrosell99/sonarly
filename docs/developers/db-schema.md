@@ -55,12 +55,23 @@ Authenticated accounts.
 | `subsonic_password_encrypted` | `TEXT` | AES-GCM-sealed password used for Subsonic token derivation (key derived from `SESSION_SECRET`) |
 | `name` / `surname` / `email` | `TEXT` | Optional profile fields |
 | `avatar_path` | `TEXT` | Filename of the avatar stored under `SONARLY_DATA_DIR/avatars/` |
-| `max_bitrate_kbps` / `transcode_format` | `INTEGER`/`TEXT` | Per-user playback preferences |
+| `max_bitrate_kbps` / `transcode_format` | `INTEGER`/`TEXT` | Per-user playback preferences (bitrate ceiling 64–320 kbps, format `mp3`/`aac`/`opus`, or NULL for server default). Editable by admins or by the user themselves via `PATCH /api/me/playback`; `max_bitrate_kbps` is a hard ceiling (`min(requested, userCap)`) on stream transcode decisions |
 | `hide_explicit` / `blur_explicit_titles` / `blur_explicit_covers` | `INTEGER` | Explicit-content preferences |
 
 ### `sessions` / `api_keys`
 
-Session store (`sid`, `sess`, `expire`; index on `expire` for the periodic sweep) and API keys (`key_hash`, never the raw key; cascade on user delete).
+Session store (`sid`, `sess`, `expire`; index on `expire` for the periodic sweep; `sess` holds the JSON `userId`/`username`/`isAdmin` snapshot, so per-user session invalidation scans and filters in Go, optionally keeping the current `sid`).
+
+API keys (`ON DELETE CASCADE` from `users`):
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | `TEXT` | Primary key (UUID) |
+| `user_id` | `TEXT` | Owning user → `users(id)` `ON DELETE CASCADE` (indexed by `idx_api_keys_user`) |
+| `key_hash` | `TEXT` | SHA-256 hex digest of the plaintext token (never the raw key); unique index `idx_api_keys_key_hash` (`0011`) backs O(1) verification |
+| `name` | `TEXT NOT NULL DEFAULT ''` | Display name added in `0011_api_key_metadata.sql` (`''` for pre-existing keys); 1–100 trimmed characters on self-service create |
+| `created_at` | `TEXT` | Default `datetime('now')`; self-service writes UTC ISO 8601 with milliseconds |
+| `last_used_at` | `TEXT` (nullable) | Added in `0011`; UTC ISO 8601 of most recent verified `X-API-Key` authentication through `AuthMiddleware`, written best-effort at most once per 60s per key |
 
 ### `settings` / `user_preferences`
 

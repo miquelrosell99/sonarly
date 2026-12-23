@@ -56,6 +56,23 @@ func (h *Handler) Routes(r chi.Router) {
 		})
 	})
 
+	// Account self-service. Credential management (mint/revoke API keys,
+	// rotate password) additionally requires an interactive session cookie
+	// via RequireSessionAuth so a leaked API key cannot mint keys or change
+	// the password.
+	r.Group(func(r chi.Router) {
+		r.Use(h.mw.AuthMiddleware, auth.RequireAuth)
+		r.Get("/api/me/api-keys", h.listAPIKeys)
+		r.Patch("/api/me/playback", h.patchPlayback)
+
+		r.Group(func(r chi.Router) {
+			r.Use(auth.RequireSessionAuth)
+			r.Post("/api/me/api-keys", h.createAPIKey)
+			r.Delete("/api/me/api-keys/{id}", h.deleteAPIKey)
+			r.Post("/api/me/password", h.changePassword)
+		})
+	})
+
 	// Avatars are publicly reachable: an avatar is rendered by <img> tags,
 	// which carry no API-key header and may lack the session cookie (wire
 	// parity — GET serves the file when one exists, 404 otherwise).
