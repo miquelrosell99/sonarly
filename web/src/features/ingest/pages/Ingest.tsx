@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Library } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
 } from '../../../components/ui/select.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
 import { PageState } from '../../shell/PageState.js';
-import { ProgressBar } from '../../../components/ui/ProgressBar.js';
+import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
 import { StatusPill } from '../../admin/components/StatusPill.js';
 import { formatDateTime } from '../../../lib/formatDate.js';
 
@@ -145,7 +145,7 @@ export function Ingest() {
               ))}
             </SelectContent>
           </Select>
-          <Button onClick={trigger} disabled={triggering || libraries.length === 0}>
+          <Button onPress={trigger} isDisabled={triggering || libraries.length === 0}>
             Trigger Ingest
           </Button>
         </div>

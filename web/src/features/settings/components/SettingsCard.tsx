@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 
 interface SettingsCardProps {
   /** MDI icon name rendered as a small muted marker next to the label. */
-  icon?: string;
+  icon?: IconName;
   title: ReactNode;
   description?: ReactNode;
   /** Optional trailing control in the card header (rarely needed). */

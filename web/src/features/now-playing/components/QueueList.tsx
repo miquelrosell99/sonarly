@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { AutoDjMode, User } from '../../../types';
 import { LibraryView, type LibraryViewColumn } from '../../library-view/index.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { TrackCover } from '../../entities/TrackCover.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { cn } from '../../../lib/cn.js';
@@ -98,10 +98,10 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
   const autoDjMode = preferences?.autoDjMode ?? 'smart';
   const isFetching = useAutoDjUi((state) => state.isFetching);
   const requestRefresh = useAutoDjUi((state) => state.requestRefresh);
-  const djModeItems: { id: AutoDjMode; label: string; icon: string }[] = [
-    { id: 'similar', label: 'Similar', icon: 'mdi-account-music' },
-    { id: 'random', label: 'Random', icon: 'mdi-shuffle' },
-    { id: 'smart', label: 'Smart', icon: 'mdi-brain' },
+  const djModeItems: { id: AutoDjMode; label: string; icon: IconName }[] = [
+    { id: 'similar', label: 'Similar', icon: 'account-music' },
+    { id: 'random', label: 'Random', icon: 'shuffle' },
+    { id: 'smart', label: 'Smart', icon: 'brain' },
   ];
   const { notify } = useNotification();
 
@@ -169,7 +169,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           </span>
           {item.song.addedByAutoDj && !djSectionIds.has(item.id) && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary/70">
-              <Icon name="mdi-robot" size={12} />
+              <Icon name="robot" size={12} />
               Auto DJ
             </span>
           )}
@@ -307,14 +307,14 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
     const menuSections = [
       {
         items: [
-          { id: 'play', label: 'Play now', icon: 'mdi-play', onClick: () => handlePlay(item) },
-          { id: 'remove', label: 'Remove from queue', icon: 'mdi-delete', variant: 'danger' as const, onClick: () => handleRemove(item) },
+          { id: 'play', label: 'Play now', icon: 'play', onClick: () => handlePlay(item) },
+          { id: 'remove', label: 'Remove from queue', icon: 'delete', variant: 'danger' as const, onClick: () => handleRemove(item) },
         ],
       },
       {
         items: [
-          ...(song.albumId ? [{ id: 'album', label: 'Go to album', icon: 'mdi-album', onClick: () => setLocation(`/albums/${song.albumId}`) }] : []),
-          ...(song.artistId ? [{ id: 'artist', label: 'Go to artist', icon: 'mdi-account-music', onClick: () => setLocation(`/artists/${song.artistId}`) }] : []),
+          ...(song.albumId ? [{ id: 'album', label: 'Go to album', icon: 'album', onClick: () => setLocation(`/albums/${song.albumId}`) }] : []),
+          ...(song.artistId ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music', onClick: () => setLocation(`/artists/${song.artistId}`) }] : []),
         ],
       },
     ];
@@ -341,7 +341,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           title="Fresh suggestions"
           className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 touch-48"
         >
-          <Icon name="mdi-refresh" size={14} className={cn(isFetching && 'animate-spin')} />
+          <Icon name="refresh" size={14} className={cn(isFetching && 'animate-spin')} />
         </button>
         <button
           type="button"
@@ -351,7 +351,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           title="Tune Auto DJ"
           className="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48"
         >
-          <Icon name="mdi-cog" size={14} />
+          <Icon name="cog" size={14} />
         </button>
       </span>
     </span>
@@ -363,7 +363,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
   if (queue.length === 0) {
     return (
       <div className={`flex h-full flex-col items-center justify-center gap-2 text-on-surface-variant ${className ?? ''}`}>
-        <Icon name="mdi-playlist-music" size={48} />
+        <Icon name="playlist-music" size={48} />
         <p className="text-sm">The queue is empty.</p>
       </div>
     );
@@ -400,7 +400,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
             )}
           >
-            <Icon name="mdi-record-player" size={14} />
+            <Icon name="record-player" size={14} />
             Auto DJ
           </button>
         </ItemContextMenu>
@@ -409,7 +409,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
           onClick={() => setSaveModalOpen(true)}
           className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-playlist-plus" size={14} />
+          <Icon name="playlist-plus" size={14} />
           Save as playlist
         </button>
         {queue.length > 1 && (
@@ -459,7 +459,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
       )}
       {futureCount === 0 && !autoDjEnabled && (
         <div className="flex shrink-0 items-center gap-2 rounded-item border border-outline bg-surface px-3 py-2 text-xs text-on-surface-variant">
-          <Icon name="mdi-record-player" size={14} className="text-on-surface-variant" />
+          <Icon name="record-player" size={14} className="text-on-surface-variant" />
           <span className="flex-1">Queue's end — turn on Auto DJ to keep listening</span>
           <button
             type="button"

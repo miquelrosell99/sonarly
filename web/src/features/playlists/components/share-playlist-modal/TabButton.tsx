@@ -1,5 +1,5 @@
 import { cn } from '../../../../lib/cn.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../../components/ui/kit/Icon.js';
 
 export function TabButton({
   active,
@@ -12,7 +12,7 @@ export function TabButton({
   active: boolean;
   onClick: () => void;
   label: string;
-  icon: string;
+  icon: IconName;
   id: string;
   ariaControls: string;
 }) {

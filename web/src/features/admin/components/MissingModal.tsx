@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '../../../contract/schema.js';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
@@ -99,8 +99,8 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
       render: (s) => (
         <Button
           variant="ghost"
-          onClick={() => purge('songs', s.id)}
-          disabled={purging[`songs-${s.id}`]}
+          onPress={() => purge('songs', s.id)}
+          isDisabled={purging[`songs-${s.id}`]}
           className="text-error"
         >
           {purging[`songs-${s.id}`] ? '...' : 'Purge'}
@@ -119,8 +119,8 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
       render: (a) => (
         <Button
           variant="ghost"
-          onClick={() => purge('albums', a.id)}
-          disabled={purging[`albums-${a.id}`]}
+          onPress={() => purge('albums', a.id)}
+          isDisabled={purging[`albums-${a.id}`]}
           className="text-error"
         >
           {purging[`albums-${a.id}`] ? '...' : 'Purge'}
@@ -138,8 +138,8 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
       render: (a) => (
         <Button
           variant="ghost"
-          onClick={() => purge('artists', a.id)}
-          disabled={purging[`artists-${a.id}`]}
+          onPress={() => purge('artists', a.id)}
+          isDisabled={purging[`artists-${a.id}`]}
           className="text-error"
         >
           {purging[`artists-${a.id}`] ? '...' : 'Purge'}
@@ -181,8 +181,8 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
                 />
                 <Button
                   variant="danger"
-                  onClick={() => setConfirmPurgeAll(tab)}
-                  disabled={data[tab].length === 0 || purging[`${tab}-all`]}
+                  onPress={() => setConfirmPurgeAll(tab)}
+                  isDisabled={data[tab].length === 0 || purging[`${tab}-all`]}
                 >
                   {purging[`${tab}-all`] ? '...' : purgeAllLabel[tab]}
                 </Button>

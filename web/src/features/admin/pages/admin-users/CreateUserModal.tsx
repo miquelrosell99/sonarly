@@ -1,5 +1,5 @@
-import { Button } from '../../../../components/ui/button.js';
-import { Input } from '../../../../components/ui/input.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
 import { Modal } from '../../../../components/ui/Modal.js';
 import { type CreateForm } from './userForms.js';
 import { StorageQuotaField } from './StorageQuotaField.js';
@@ -18,10 +18,10 @@ interface CreateUserModalProps {
 export function CreateUserModal({ open, form, creating, error, onClose, onChange, onCreate }: CreateUserModalProps) {
   const footer = (
     <div className="flex justify-end gap-2">
-      <Button variant="ghost" onClick={onClose} disabled={creating}>
+      <Button variant="ghost" onPress={onClose} isDisabled={creating}>
         Cancel
       </Button>
-      <Button onClick={onCreate} disabled={creating || !form.username.trim() || !form.password}>
+      <Button onPress={onCreate} isDisabled={creating || !form.username.trim() || !form.password}>
         Create User
       </Button>
     </div>

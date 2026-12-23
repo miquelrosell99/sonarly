@@ -29,7 +29,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: '26.15.1'
           cache: pnpm
 
       - name: Install dependencies
@@ -49,6 +49,9 @@ jobs:
           node --test scripts/changelog.test.mjs scripts/check_docs_links.test.mjs
           node scripts/changelog.mjs
           node scripts/check_docs_links.mjs
+
+      - name: Brand token and asset freshness check
+        run: pnpm --filter @sonarly/web brand:check
 
       - name: Design-token drift check
         working-directory: web
@@ -72,7 +75,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: '26.15.1'
           cache: pnpm
 
       - name: Install dependencies

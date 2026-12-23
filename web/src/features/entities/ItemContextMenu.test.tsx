@@ -5,7 +5,7 @@ import { ItemContextMenu } from './ItemContextMenu.js';
 afterEach(() => cleanup());
 
 const sections = [
-  { title: 'Playback', items: [{ id: 'play', label: 'Play', icon: 'mdi-play', onClick: vi.fn() }] },
+  { title: 'Playback', items: [{ id: 'play', label: 'Play', icon: 'play', onClick: vi.fn() }] },
   { items: [{ id: 'edit', label: 'Edit', onClick: vi.fn() }] },
 ];
 

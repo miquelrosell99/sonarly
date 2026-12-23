@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn.js';
 import { computeAnchoredMenuPosition, computePointerMenuPosition, type MenuPlacement, type Point } from '../../lib/menuPosition.js';
 import { createMenuTypeahead } from '../../lib/menuTypeahead.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 
 export interface ContextMenuItem {
   id: string;
@@ -323,12 +323,12 @@ export function ItemContextMenu({ sections, children, anchorToTrigger = false, p
               )}
             >
               {item.loading ? (
-                <Icon name="mdi-loading" size={18} className="animate-spin motion-reduce:animate-none" />
+                <Icon name="loading" size={18} className="animate-spin motion-reduce:animate-none" />
               ) : (
-                item.icon && <Icon name={item.icon} size={18} />
+                item.icon && <Icon name={item.icon as IconName} size={18} />
               )}
               {item.label}
-              {item.active && <Icon name="mdi-check" size={16} className="ml-auto text-primary" />}
+              {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
             </button>
           ))}
           {sIdx < visibleSections.length - 1 && <hr role="separator" className="my-1 border-outline" />}

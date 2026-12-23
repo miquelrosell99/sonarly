@@ -6,7 +6,7 @@ import type {
   StatisticsTimeRange,
 } from '../../../types';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { useMonthlyGroupedPlays, type StatisticsMode } from '../hooks/useStatistics.js';
 
@@ -294,7 +294,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
       <div className="rounded-card border border-outline bg-surface shadow-card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Icon name="mdi-chart-bar" size={20} className="text-primary" />
+            <Icon name="chart-bar" size={20} className="text-primary" />
             <h2 className="font-display text-lg font-semibold tracking-tight text-on-surface">Listening Activity</h2>
           </div>
           <div className="flex items-center gap-2">
@@ -305,7 +305,7 @@ export function MonthlyActivityChart({ monthlyPlays, mode, userId, range }: Mont
               className="flex h-12 w-12 items-center justify-center rounded-full border border-outline text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Expand chart"
             >
-              <Icon name="mdi-arrow-expand" size={18} />
+              <Icon name="arrow-expand" size={18} />
             </button>
           </div>
         </div>

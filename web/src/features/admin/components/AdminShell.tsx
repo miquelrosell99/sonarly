@@ -1,5 +1,5 @@
 import type { User } from '../../../types';
-import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/SaveBar.js';
+import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/kit/SaveBar.js';
 import { TabNav } from '../../settings/index.js';
 
 // Overview → people → content sources → content pipeline → metadata →

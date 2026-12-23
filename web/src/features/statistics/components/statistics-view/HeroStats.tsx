@@ -1,9 +1,9 @@
 import type { StatisticsTotals } from '../../../../types';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../../components/ui/kit/Icon.js';
 import { AnimatedNumber } from './AnimatedNumber.js';
 import { formatListenDuration, formatListenDurationLong, formatNumber, staggerStyle } from './format.js';
 
-function HeroStat({ icon, label, value }: { icon: string; label: string; value: number }) {
+function HeroStat({ icon, label, value }: { icon: IconName; label: string; value: number }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-surface-container-high text-on-surface-variant">
@@ -39,10 +39,10 @@ export function HeroStats({ totals }: { totals: StatisticsTotals }) {
           {totals.totalPlays > 0 ? ` across ${formatNumber(totals.totalPlays)} plays` : ''}
         </p>
         <div className="mt-8 grid grid-cols-1 gap-x-4 gap-y-5 border-t border-outline pt-6 min-[420px]:grid-cols-2 lg:grid-cols-4">
-          <HeroStat icon="mdi-play" label="Plays" value={totals.totalPlays} />
-          <HeroStat icon="mdi-music" label="Favorite songs" value={totals.favoriteSongs} />
-          <HeroStat icon="mdi-disc" label="Favorite albums" value={totals.favoriteAlbums} />
-          <HeroStat icon="mdi-account-star" label="Favorite artists" value={totals.favoriteArtists} />
+          <HeroStat icon="play" label="Plays" value={totals.totalPlays} />
+          <HeroStat icon="music" label="Favorite songs" value={totals.favoriteSongs} />
+          <HeroStat icon="disc" label="Favorite albums" value={totals.favoriteAlbums} />
+          <HeroStat icon="account-star" label="Favorite artists" value={totals.favoriteArtists} />
         </div>
       </div>
     </section>

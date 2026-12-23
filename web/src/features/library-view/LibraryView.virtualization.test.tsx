@@ -37,6 +37,12 @@ describe('LibraryView virtualization', () => {
         return 500;
       },
     });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return 500;
+      },
+    });
     Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
       configurable: true,
       get() {
@@ -49,6 +55,7 @@ describe('LibraryView virtualization', () => {
     cleanup();
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+    delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
     delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
   });
 
@@ -161,6 +168,12 @@ describe('LibraryView scroll restoration after windowing (audit F8)', () => {
         return 500;
       },
     });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return 500;
+      },
+    });
     Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
       configurable: true,
       get() {
@@ -173,6 +186,7 @@ describe('LibraryView scroll restoration after windowing (audit F8)', () => {
     cleanup();
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+    delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
     delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
   });
 

@@ -1,5 +1,5 @@
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { AdminShell } from '../components/AdminShell.js';
 import type { User } from '../../../types';
@@ -34,7 +34,7 @@ export function AdminGenres({ user }: { user: User }) {
               disabled={genres.creatingRoot}
             />
           </div>
-          <Button onClick={() => void genres.handleCreateRoot()} disabled={genres.creatingRoot || !genres.rootName.trim()}>
+          <Button onPress={() => void genres.handleCreateRoot()} isDisabled={genres.creatingRoot || !genres.rootName.trim()}>
             Create root
           </Button>
         </div>

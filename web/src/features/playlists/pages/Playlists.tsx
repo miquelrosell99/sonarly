@@ -1,8 +1,8 @@
 import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Playlist } from '../../../types';
-import { Button } from '../../../components/ui/button.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { usePlaylists } from '../../../hooks/usePlaylists.js';
@@ -108,8 +108,8 @@ export function Playlists() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Playlists</h1>
-        <Button onClick={openCreateModal}>
-          <Icon name="mdi-plus" size={18} className="mr-1.5" />
+        <Button onPress={openCreateModal}>
+          <Icon name="plus" size={18} className="mr-1.5" />
           Create
         </Button>
       </div>

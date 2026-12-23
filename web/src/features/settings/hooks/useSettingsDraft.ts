@@ -12,7 +12,7 @@ import type { UserPreferences } from '../../../types/index.js';
 import { DEFAULT_USER_PREFERENCES } from '../../../types/index.js';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
-import { useSaveBar } from '../../../components/ui/SaveBar.js';
+import { useSaveBar } from '../../../components/ui/kit/SaveBar.js';
 import { useSettingsDraftStore } from '../stores/settingsDraftStore.js';
 
 function deepEqual(a: unknown, b: unknown): boolean {

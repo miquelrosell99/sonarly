@@ -1,4 +1,4 @@
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { ControlButton, PlayPauseButton, Slider } from '../../player/PlayerControls.js';
 import { cn } from '../../../lib/cn.js';
 import { usePlayer } from '../../../stores/playerStore.js';
@@ -36,10 +36,10 @@ export function TransportControls() {
     <div className={cn('flex w-full max-w-md flex-col items-center gap-3')}>
       <div className={cn('flex flex-wrap items-center justify-center gap-1 sm:gap-2')}>
         <ControlButton onClick={toggleShuffle} label="Shuffle" active={shuffle} className="h-12 w-12">
-          <Icon name="mdi-shuffle" size={20} />
+          <Icon name="shuffle" size={20} />
         </ControlButton>
         <ControlButton onClick={previous} label="Previous" disabled={!hasTrack} className="h-12 w-12">
-          <Icon name="mdi-skip-previous" size={30} />
+          <Icon name="skip-previous" size={30} />
         </ControlButton>
         <PlayPauseButton
           isPlaying={isPlaying}
@@ -49,10 +49,10 @@ export function TransportControls() {
           iconSize={32}
         />
         <ControlButton onClick={next} label="Next" disabled={!hasTrack} className="h-12 w-12">
-          <Icon name="mdi-skip-next" size={30} />
+          <Icon name="skip-next" size={30} />
         </ControlButton>
         <ControlButton onClick={cycleRepeat} label={`Repeat: ${repeat}`} active={repeat !== 'off'} className="h-12 w-12">
-          <Icon name={repeat === 'one' ? 'mdi-repeat-once' : 'mdi-repeat'} size={20} />
+          <Icon name={repeat === 'one' ? 'repeat-once' : 'repeat'} size={20} />
         </ControlButton>
       </div>
       <div className={cn('flex w-full items-center gap-3')}>
@@ -74,7 +74,7 @@ export function TransportControls() {
           label={volume > 0 ? 'Mute' : 'Unmute'}
           className="h-12 w-12"
         >
-          <Icon name={volume > 0 ? 'mdi-volume-high' : 'mdi-volume-mute'} size={20} />
+          <Icon name={volume > 0 ? 'volume-high' : 'volume-mute'} size={20} />
         </ControlButton>
         <Slider
           min={0}

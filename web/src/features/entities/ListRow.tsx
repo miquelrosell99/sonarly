@@ -1,6 +1,6 @@
 import { Children, type MouseEvent, type KeyboardEvent, type ReactNode, cloneElement, isValidElement } from 'react';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { PlayButton } from '../player/PlayButton.js';
 import { FavoriteButton, StarRating } from './ActionButtons.js';
 import { PlayingIndicator } from '../player/PlayingIndicator.js';
@@ -107,7 +107,7 @@ export function ListRow({
   const restCells = cells.slice(1);
 
   const highlightedTitle = isValidElement(titleCell)
-    ? cloneElement(titleCell, {
+    ? cloneElement(titleCell as import("react").ReactElement<Record<string, unknown>>, {
         className: cn(
           (titleCell.props as { className?: string }).className,
           // Title column reads 600 per spec; Tailwind emits font-semibold
@@ -148,7 +148,7 @@ export function ListRow({
             aria-label="Drag to reorder"
             className="flex h-6 w-6 cursor-grab items-center justify-center text-on-surface-variant opacity-0 transition hover:text-on-surface group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing touch-48"
           >
-            <Icon name="mdi-drag-vertical" size={18} />
+            <Icon name="drag-vertical" size={18} />
           </button>
         </td>
       )}

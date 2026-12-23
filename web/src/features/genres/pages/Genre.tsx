@@ -3,8 +3,8 @@ import { useParams, useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Album, User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
@@ -42,8 +42,8 @@ function GenreHeaderContextMenu({
         ...playSections,
         {
           items: [
-            { id: 'rename', label: 'Rename', icon: 'mdi-pencil', onClick: onRename },
-            { id: 'delete', label: 'Delete', icon: 'mdi-delete', variant: 'danger', onClick: onDelete },
+            { id: 'rename', label: 'Rename', icon: 'pencil', onClick: onRename },
+            { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onClick: onDelete },
           ],
         },
       ]
@@ -88,10 +88,10 @@ function RenameGenreModal({
       className="max-w-md"
       footer={
         <div className="flex justify-end gap-3">
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onPress={onClose} isDisabled={saving}>
             Cancel
           </Button>
-          <Button onClick={() => void submit()} disabled={saving || !name.trim()}>
+          <Button onPress={() => void submit()} isDisabled={saving || !name.trim()}>
             {saving ? 'Saving…' : 'Save'}
           </Button>
         </div>
@@ -179,7 +179,7 @@ export function Genre({ user, underlay }: { user: User | null; underlay?: Underl
       <PlayButton variant="default" onPlay={() => playSongs(tracks)}>
         Play all
       </PlayButton>
-      <Button variant="ghost" onClick={() => shufflePlay(tracks)}>
+      <Button variant="ghost" onPress={() => shufflePlay(tracks)}>
         Shuffle
       </Button>
     </>

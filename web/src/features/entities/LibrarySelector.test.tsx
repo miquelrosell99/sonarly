@@ -65,7 +65,7 @@ describe('LibrarySelector', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /library:/i }));
 
-    expect(screen.getByText('Main').closest('[role="option"]')?.querySelector('use[href*="mdi-lock"]')).toBeNull();
-    expect(screen.getByText("alice's Library").closest('[role="option"]')?.querySelector('use[href*="mdi-lock"]')).not.toBeNull();
+    expect(screen.getByText('Main').closest('[role="option"]')?.querySelector('svg.lucide-lock')).toBeNull();
+    expect(screen.getByText("alice's Library").closest('[role="option"]')?.querySelector('svg.lucide-lock')).not.toBeNull();
   });
 });

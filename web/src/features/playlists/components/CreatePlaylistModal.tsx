@@ -4,9 +4,9 @@ import type { PlaylistResolveMode, SmartPlaylistRules } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Textarea } from '../../../components/ui/textarea.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Textarea } from '../../../components/ui/kit/Textarea.js';
 import { cn } from '../../../lib/cn.js';
 
 import { SmartPlaylistBlockEditor } from './SmartPlaylistBlockEditor.js';
@@ -118,8 +118,8 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!name.trim()) {
       setError('Enter a playlist name.');
       return;
@@ -141,10 +141,10 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
       className="max-w-4xl"
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={handleClose} disabled={save.isPending || loadingPlaylist}>
+          <Button variant="ghost" onPress={handleClose} isDisabled={save.isPending || loadingPlaylist}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={save.isPending || loadingPlaylist} aria-disabled={!name.trim()}>
+          <Button onPress={() => handleSubmit()} isDisabled={save.isPending || loadingPlaylist} aria-disabled={!name.trim()}>
             {save.isPending ? 'Saving…' : isEditing ? 'Save' : 'Create'}
           </Button>
         </div>

@@ -74,17 +74,17 @@ export function AdminStatus({ user }: AdminStatusProps) {
       <div className="space-y-4">
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard icon="mdi-account-group" label="Users" value={status?.counts.users ?? 0} />
-          <StatCard icon="mdi-music" label="Songs" value={status?.counts.songs ?? 0} />
-          <StatCard icon="mdi-album" label="Albums" value={status?.counts.albums ?? 0} />
-          <StatCard icon="mdi-account-music" label="Artists" value={status?.counts.artists ?? 0} />
+          <StatCard icon="account-group" label="Users" value={status?.counts.users ?? 0} />
+          <StatCard icon="music" label="Songs" value={status?.counts.songs ?? 0} />
+          <StatCard icon="album" label="Albums" value={status?.counts.albums ?? 0} />
+          <StatCard icon="account-music" label="Artists" value={status?.counts.artists ?? 0} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatusWidget
             label="Conflicting files"
             count={status?.conflictsCount ?? 0}
-            icon="mdi-file-alert"
+            icon="file-alert"
             onClick={() => setActiveModal('conflicts')}
           />
           <StatusWidget
@@ -92,7 +92,7 @@ export function AdminStatus({ user }: AdminStatusProps) {
             count={status
               ? status.missingCounts.songs + status.missingCounts.albums + status.missingCounts.artists
               : 0}
-            icon="mdi-file-hidden"
+            icon="file-hidden"
             onClick={() => setActiveModal('missing')}
           />
         </div>

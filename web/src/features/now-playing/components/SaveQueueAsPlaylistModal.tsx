@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../lib/api.js';
 import { Modal } from '../../../components/ui/Modal.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { formatDateShortMonth } from '../../../lib/formatDate.js';
 
@@ -50,8 +50,8 @@ export function SaveQueueAsPlaylistModal({ open, onClose, songIds }: SaveQueueAs
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!name.trim() || songIds.length === 0) return;
     save.mutate();
   };
@@ -70,10 +70,10 @@ export function SaveQueueAsPlaylistModal({ open, onClose, songIds }: SaveQueueAs
       className="max-w-md"
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={handleClose} disabled={save.isPending}>
+          <Button variant="ghost" onPress={handleClose} isDisabled={save.isPending}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={save.isPending || !name.trim()}>
+          <Button onPress={() => handleSubmit()} isDisabled={save.isPending || !name.trim()}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
         </div>

@@ -1,0 +1,6 @@
+.kit-scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--md-sys-color-outline)) transparent;
+}

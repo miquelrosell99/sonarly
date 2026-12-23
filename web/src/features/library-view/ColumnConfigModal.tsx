@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui/button.js';
-import { Checkbox } from '../../components/ui/checkbox.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Checkbox } from '../../components/ui/kit/Checkbox.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { Modal } from '../../components/ui/Modal.js';
 import { cn } from '../../lib/cn.js';
 import type { ColumnConfigEntry } from '../../hooks/useColumnConfig.js';
@@ -47,11 +47,11 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
   ) => (
     <li key={entry.key} className="flex min-h-12 items-center gap-2 rounded-item px-2 hover:bg-surface-container-high">
       <Checkbox
-        checked={entry.visible}
-        disabled={entry.locked}
+        isSelected={entry.visible}
+        isDisabled={entry.locked}
         aria-label={`${entry.label} column`}
         label={entry.label}
-        onCheckedChange={() => toggle(entry.key)}
+        onChange={() => toggle(entry.key)}
         className={cn(
           'min-w-0 flex-1',
           entry.locked ? 'cursor-default opacity-100' : !entry.visible && 'opacity-60',
@@ -63,24 +63,22 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
           variant="ghost"
           size="icon"
           aria-label={`Move ${entry.label} up`}
-          title={`Move ${entry.label} up`}
-          disabled={index === 0}
-          onClick={() => move(entry.key, -1)}
+          isDisabled={index === 0}
+          onPress={() => move(entry.key, -1)}
           className="h-8 w-8 min-w-8 px-0"
         >
-          <Icon name="mdi-chevron-up" size={16} />
+          <Icon name="chevron-up" size={16} />
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           aria-label={`Move ${entry.label} down`}
-          title={`Move ${entry.label} down`}
-          disabled={index === draft.length - 1}
-          onClick={() => move(entry.key, 1)}
+          isDisabled={index === draft.length - 1}
+          onPress={() => move(entry.key, 1)}
           className="h-8 w-8 min-w-8 px-0"
         >
-          <Icon name="mdi-chevron-down" size={16} />
+          <Icon name="chevron-down" size={16} />
         </Button>
       </div>
     </li>
@@ -93,12 +91,11 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
         variant="ghost"
         size="icon"
         aria-label="Configure columns"
-        title="Configure columns"
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={openModal}
+        onPress={openModal}
       >
-        <Icon name="mdi-cog" size={20} />
+        <Icon name="cog" size={20} />
       </Button>
       <Modal
         open={open}
@@ -107,8 +104,8 @@ export function ColumnConfigModal({ entries, onSave }: ColumnConfigModalProps) {
         className="max-w-lg"
         footer={(
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
-            <Button type="button" onClick={save}>Save</Button>
+            <Button type="button" variant="ghost" onPress={close}>Cancel</Button>
+            <Button type="button" onPress={save}>Save</Button>
           </div>
         )}
       >

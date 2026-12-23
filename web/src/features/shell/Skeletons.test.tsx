@@ -8,8 +8,8 @@ import {
   ListPageSkeleton,
   PageSkeleton,
 } from './Skeletons.js';
-import { Skeleton } from '../../components/ui/skeleton.js';
-import { EmptyState } from '../../components/ui/EmptyState.js';
+import { Skeleton } from '../../components/ui/kit/Skeleton.js';
+import { EmptyState } from '../../components/ui/kit/EmptyState.js';
 import { PageState } from './PageState.js';
 
 describe('skeletons (route Suspense fallbacks)', () => {
@@ -18,13 +18,15 @@ describe('skeletons (route Suspense fallbacks)', () => {
   it('renders pulse placeholders with the reduced-motion guard', () => {
     const { container } = render(<Skeleton className="h-4 w-24" />);
     const el = container.firstElementChild as HTMLElement;
-    expect(el.className).toContain('animate-pulse');
-    // Skeletons render static when the user prefers reduced motion.
-    expect(el.className).toContain('motion-reduce:animate-none');
+    expect(el.className).toContain('kit-skeleton');
+    expect(el.getAttribute('aria-hidden')).toBe('true');
+    const skCss = readFileSync(join(__dirname, '../../components/ui/kit/Skeleton.css'), 'utf8');
+    expect(skCss).toContain('var(--duration-skeleton)');
+    expect(skCss).toContain('prefers-reduced-motion: reduce');
   });
 
-  it('index.css has a global prefers-reduced-motion guard', () => {
-    const css = readFileSync(join(__dirname, '../../index.css'), 'utf8');
+  it('base.css has a global prefers-reduced-motion guard', () => {
+    const css = readFileSync(join(__dirname, '../../styles/base.css'), 'utf8');
     expect(css).toContain('prefers-reduced-motion: reduce');
   });
 
@@ -33,7 +35,7 @@ describe('skeletons (route Suspense fallbacks)', () => {
     expect(container.querySelector('[role="status"]')).toBeTruthy();
     const rows = container.querySelectorAll('[role="status"] > div');
     expect(rows.length).toBe(12);
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(20);
+    expect(container.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(20);
   });
 
   it('grid skeleton mirrors the responsive card grid', () => {
@@ -47,13 +49,13 @@ describe('skeletons (route Suspense fallbacks)', () => {
   it('entity skeleton mirrors a detail page header', () => {
     const { container } = render(<EntityDetailSkeleton />);
     expect(container.querySelector('[role="status"]')).toBeTruthy();
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(10);
+    expect(container.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(10);
   });
 
   it('page skeleton renders section blocks', () => {
     const { container } = render(<PageSkeleton sections={2} />);
     expect(container.querySelector('[role="status"]')).toBeTruthy();
-    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(5);
+    expect(container.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(5);
   });
 });
 
@@ -64,7 +66,7 @@ describe('EmptyState', () => {
     const onAction = vi.fn();
     render(
       <EmptyState
-        icon="mdi-playlist-music"
+        icon="playlist-music"
         title="This playlist is empty"
         description="Add songs from any track, album, artist, or search page using the context menu."
         actionLabel="Add songs"

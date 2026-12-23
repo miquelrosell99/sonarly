@@ -1,6 +1,6 @@
 import { cn } from '../../../lib/cn.js';
 import { CoverArt } from '../../../features/entities/CoverArt.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 
 export function EditableCoverArt({
   coverArt,
@@ -59,7 +59,7 @@ export function EditableCoverArt({
               title="Change cover art"
               className="flex h-9 w-9 items-center justify-center rounded-full touch-48 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Icon name="mdi-pencil" size={18} />
+              <Icon name="pencil" size={18} />
             </button>
           )}
           {onRequestDelete && coverArt && (
@@ -74,7 +74,7 @@ export function EditableCoverArt({
               title="Remove cover art"
               className="flex h-9 w-9 items-center justify-center rounded-full touch-48 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Icon name="mdi-delete" size={18} />
+              <Icon name="delete" size={18} />
             </button>
           )}
         </div>

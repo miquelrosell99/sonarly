@@ -1,6 +1,6 @@
 import { useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
 import { usePlayer, type PlayerSong } from '../../stores/playerStore.js';
@@ -67,37 +67,37 @@ export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
     ? []
     : [
         ...(song.albumId
-          ? [{ id: 'album', label: 'Go to album', icon: 'mdi-album', onSelect: () => setLocation(`/albums/${song.albumId}`) }]
+          ? [{ id: 'album', label: 'Go to album', icon: 'album', onSelect: () => setLocation(`/albums/${song.albumId}`) }]
           : []),
         ...(song.artistEntries && song.artistEntries.length > 0
           ? song.artistEntries.map((artist) => ({
               id: `artist-${artist.id}`,
               label: `Go to ${artist.name}`,
-              icon: 'mdi-account-music',
+              icon: 'account-music',
               onSelect: () => setLocation(`/artists/${artist.id}`),
             }))
           : song.artistId
-            ? [{ id: 'artist', label: 'Go to artist', icon: 'mdi-account-music', onSelect: () => setLocation(`/artists/${song.artistId}`) }]
+            ? [{ id: 'artist', label: 'Go to artist', icon: 'account-music', onSelect: () => setLocation(`/artists/${song.artistId}`) }]
             : []),
       ];
 
   const mainItems: MenuItem[] = [
     ...navigationItems,
-    { id: 'save-queue', label: 'Save queue as playlist', icon: 'mdi-playlist-plus', onSelect: () => { void saveQueueAsPlaylist(); } },
+    { id: 'save-queue', label: 'Save queue as playlist', icon: 'playlist-plus', onSelect: () => { void saveQueueAsPlaylist(); } },
   ];
 
   const timerItems: MenuItem[] = [
-    { id: 'off', label: 'Off', icon: 'mdi-close', active: sleepTimer.mode === 'off', onSelect: clearSleepTimer },
+    { id: 'off', label: 'Off', icon: 'close', active: sleepTimer.mode === 'off', onSelect: clearSleepTimer },
     ...SLEEP_MINUTE_OPTIONS.map((minutes): MenuItem => ({
       id: `${minutes}`,
       label: `${minutes} minutes`,
-      icon: 'mdi-timer-outline',
+      icon: 'timer-outline',
       onSelect: () => setSleepTimer(minutes),
     })),
     {
       id: 'endOfTrack',
       label: 'End of track',
-      icon: 'mdi-timer-sand',
+      icon: 'timer-sand',
       active: sleepTimer.mode === 'endOfTrack',
       onSelect: () => setSleepTimer('endOfTrack'),
     },
@@ -116,19 +116,19 @@ export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
             timerActive ? 'text-primary' : 'text-on-surface-variant',
           )}
         >
-          <Icon name={timerActive ? 'mdi-timer-outline' : 'mdi-dots-horizontal'} size={18} />
+          <Icon name={timerActive ? 'timer-outline' : 'dots-horizontal'} size={18} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end" aria-label="Track actions">
         {mainItems.map((item) => (
           <DropdownMenuItem key={item.id} onSelect={item.onSelect}>
-            <Icon name={item.icon} size={18} className="text-on-surface-variant" />
+            <Icon name={item.icon as IconName} size={18} className="text-on-surface-variant" />
             {item.label}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
-            <Icon name="mdi-timer-outline" size={18} className="text-on-surface-variant" />
+            <Icon name="timer-outline" size={18} className="text-on-surface-variant" />
             Sleep timer
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent aria-label="Sleep timer">
@@ -138,9 +138,9 @@ export function TrackActionsMenu({ song }: TrackActionsMenuProps) {
                 onSelect={item.onSelect}
                 className={cn(item.active && 'text-primary')}
               >
-                <Icon name={item.icon} size={18} className={cn('text-on-surface-variant', item.active && 'text-primary')} />
+                <Icon name={item.icon as IconName} size={18} className={cn('text-on-surface-variant', item.active && 'text-primary')} />
                 {item.label}
-                {item.active && <Icon name="mdi-check" size={16} className="ml-auto text-primary" />}
+                {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>

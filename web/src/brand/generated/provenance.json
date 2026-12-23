@@ -1,0 +1,36 @@
+{
+  "schema": "sonarly-brand-provenance@1",
+  "adapterVersion": "1.0.0",
+  "kit": {
+    "set": "B",
+    "sourceHashes": {
+      "tokens/tokens.dtcg.json": "4071de38a979820c195e1c5194e23826b4f4aeebd504f6cb05b09b617f6f6eff",
+      "fonts.md": "d1c553e445d915484c0bb46356409b4a9fb0760b2e49260c56120424f0b5d5c9",
+      "logo/manifest.json": "5482d423d37125b88d6d3e04fab07cf8814ae878e1bd53ae9c9ec1fa576c2056",
+      "logo/master-symbol-small.svg": "a51d063b5d84f21ecc746781a4d82efac4fb57f4d51db0c8e885c8752c8a12af",
+      "logo/favicon-16.png": "2eba1cb0bcc6820c6fb9d4e2fe97dad9bb8ec2d532fe1cb08ff7661eee42c5ff",
+      "logo/favicon-32.png": "adf6c48fcb7f1b3b2a026ad791067996107dc0db3ee3d97997e8574b3b315ad2",
+      "logo/app-icon-512.png": "72f1fc16d6494d533348158364c97333d2697e4f343b080a701980a550a802f6",
+      "logo/master-symbol.svg": "c93e36198a070a68b872c4769bfd8ede84ae0581dbbbab8ee509d0215d8726a5",
+      "logo/full-color.svg": "1f54a1c9281019c888641b628c0c5392470759ebd9aed4fd6e87062036c263a2"
+    }
+  },
+  "brandColors": {
+    "paper": "#eeece6",
+    "archiveInk": "#171513",
+    "copperLight": "#9b541c",
+    "copperDark": "#db8342"
+  },
+  "outputs": {
+    "public/brand/app-icon-512.png": "72f1fc16d6494d533348158364c97333d2697e4f343b080a701980a550a802f6",
+    "public/brand/favicon-16.png": "2eba1cb0bcc6820c6fb9d4e2fe97dad9bb8ec2d532fe1cb08ff7661eee42c5ff",
+    "public/brand/favicon-32.png": "adf6c48fcb7f1b3b2a026ad791067996107dc0db3ee3d97997e8574b3b315ad2",
+    "public/brand/favicon.svg": "a51d063b5d84f21ecc746781a4d82efac4fb57f4d51db0c8e885c8752c8a12af",
+    "public/brand/logo-full-color.svg": "1f54a1c9281019c888641b628c0c5392470759ebd9aed4fd6e87062036c263a2",
+    "public/brand/manifest.json": "4a535ec34cfdfba0ef53f57bad4fdc1c7a4e14a0693b14878e035c3b810d7c0c",
+    "public/brand/symbol.svg": "c93e36198a070a68b872c4769bfd8ede84ae0581dbbbab8ee509d0215d8726a5",
+    "src/brand/generated/parity.json": "046ed348989c028d487a4bc90c33b0f64ef917deb8b89798c6cc4e3b8def8aff",
+    "src/styles/generated/signal-archive.css": "88d0faaa37a34bc4a6461ea876812a190ed0c8693cd4c93ec9ba3de134336c70",
+    "src/styles/generated/tailwind-theme.css": "1a079846e1cc18c33f392a5eb8a472ff43a1f4912b99aa0ede85270b470c41e9"
+  }
+}

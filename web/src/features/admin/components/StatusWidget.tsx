@@ -1,9 +1,9 @@
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 
 interface StatusWidgetProps {
   label: string;
   count: number;
-  icon: string;
+  icon: IconName;
   onClick: () => void;
   status?: string;
 }

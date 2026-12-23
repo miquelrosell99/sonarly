@@ -1,8 +1,8 @@
 import { cn } from '../../lib/cn.js';
 import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
-import { Button } from '../../components/ui/button.js';
-import { EmptyState } from '../../components/ui/EmptyState.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { EmptyState } from '../../components/ui/kit/EmptyState.js';
+import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 
 interface PageStateProps {
   loading?: boolean;
@@ -14,7 +14,7 @@ interface PageStateProps {
   /** Primary action for the empty state, when one exists (e.g. "Clear filters"). */
   emptyAction?: { label: string; onClick: () => void };
   loadingMessage?: string;
-  emptyIcon?: string;
+  emptyIcon?: IconName;
   onRetry?: () => void;
   className?: string;
   children: React.ReactNode;
@@ -28,7 +28,7 @@ export function PageState({
   emptyDescription,
   emptyAction,
   loadingMessage = 'Loading...',
-  emptyIcon = 'mdi-information-outline',
+  emptyIcon = 'information-outline',
   onRetry,
   className,
   children,
@@ -44,7 +44,7 @@ export function PageState({
       >
         {showSpinner && (
           <>
-            <Icon name="mdi-loading" size={24} className="animate-spin motion-reduce:animate-none" />
+            <Icon name="loading" size={24} className="animate-spin motion-reduce:animate-none" />
             <p>{loadingMessage}</p>
           </>
         )}
@@ -59,10 +59,10 @@ export function PageState({
         role="alert"
         className={cn('flex flex-col items-center justify-center gap-3 py-8 text-sm text-error', className)}
       >
-        <Icon name="mdi-alert-circle-outline" size={24} />
+        <Icon name="alert-circle-outline" size={24} />
         <p>{errorText}</p>
         {onRetry && (
-          <Button variant="ghost" onClick={onRetry}>
+          <Button variant="ghost" onPress={onRetry}>
             Try again
           </Button>
         )}

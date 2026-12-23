@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { StatisticsRatedLists } from '../../../../types';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import { SectionCard, ShowMoreButton } from './SectionCard.js';
 import { ArtistAvatar, TopListRow } from './TopLists.js';
 import { useCollapsed } from './useCollapsed.js';
@@ -14,7 +14,7 @@ export function TopRatedArtists({ artists, stagger }: { artists: StatisticsRated
   const { expanded, limit, toggle } = useCollapsed();
   const max = artists.length > 0 ? Math.max(...artists.map((a) => a.ratedSongs)) : 0;
   return (
-    <SectionCard icon="mdi-account-star" title="Top Rated Artists" stagger={stagger}>
+    <SectionCard icon="account-star" title="Top Rated Artists" stagger={stagger}>
       {artists.length === 0 ? (
         <EmptyHint>Rate at least 2 songs by an artist to see this list.</EmptyHint>
       ) : (
@@ -44,7 +44,7 @@ export function TopRatedGenres({ genres, stagger }: { genres: StatisticsRatedLis
   const { expanded, limit, toggle } = useCollapsed();
   const max = genres.length > 0 ? Math.max(...genres.map((g) => g.ratedSongs)) : 0;
   return (
-    <SectionCard icon="mdi-tag-multiple" title="Top Rated Genres" stagger={stagger}>
+    <SectionCard icon="tag-multiple" title="Top Rated Genres" stagger={stagger}>
       {genres.length === 0 ? (
         <EmptyHint>Rate at least 2 songs in a genre to see this list.</EmptyHint>
       ) : (
@@ -60,7 +60,7 @@ export function TopRatedGenres({ genres, stagger }: { genres: StatisticsRatedLis
                 subtitle={`${formatNumber(genre.ratedSongs)} rated songs`}
                 image={
                   <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-item bg-surface-container-high">
-                    <Icon name="mdi-tag" size={20} className="text-on-surface-variant" />
+                    <Icon name="tag" size={20} className="text-on-surface-variant" />
                   </span>
                 }
                 value={`${formatRating(genre.averageRating)}/5`}
@@ -79,7 +79,7 @@ export function TopRatedYears({ years, stagger }: { years: StatisticsRatedLists[
   if (years.length === 0) return null;
   const max = Math.max(...years.map((y) => y.ratedSongs));
   return (
-    <SectionCard icon="mdi-calendar-clock" title="Top Rated Years" stagger={stagger}>
+    <SectionCard icon="calendar-clock" title="Top Rated Years" stagger={stagger}>
       <div className="space-y-1">
         {years.slice(0, limit).map((year, index) => (
           <TopListRow
@@ -91,7 +91,7 @@ export function TopRatedYears({ years, stagger }: { years: StatisticsRatedLists[
             subtitle={`${formatNumber(year.ratedSongs)} rated songs`}
             image={
               <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-item bg-surface-container-high">
-                <Icon name="mdi-calendar-clock" size={20} className="text-on-surface-variant" />
+                <Icon name="calendar-clock" size={20} className="text-on-surface-variant" />
               </span>
             }
             value={`${formatRating(year.averageRating)}/5`}

@@ -1,4 +1,4 @@
-import { Input } from '../../../../components/ui/input.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
 import {
   Select,
   SelectContent,

@@ -1,7 +1,8 @@
+import { LinkButton } from '../../components/ui/kit/LinkButton.js';
 import { useState } from 'react';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
-import { Button } from '../../components/ui/button.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
+import { Button } from '../../components/ui/kit/Button.js';
 import { Modal } from '../../components/ui/Modal.js';
 import { usePreferences, useUpdatePreferences } from '../../hooks/usePreferences.js';
 
@@ -66,7 +67,7 @@ export function SponsorButton() {
           'touch-48',
         )}
       >
-        <Icon name="mdi-heart" size={20} />
+        <Icon name="heart" size={20} />
       </button>
 
       <Modal
@@ -76,16 +77,14 @@ export function SponsorButton() {
         className="max-w-md"
         footer={
           <div className="flex items-center justify-between gap-3">
-            <Button asChild className="whitespace-nowrap">
-              <a href={SPONSOR_URL} target="_blank" rel="noopener noreferrer">
-                Open sponsors
-              </a>
-            </Button>
+            <LinkButton href={SPONSOR_URL} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap">
+              Open sponsors
+            </LinkButton>
             <div className="flex items-center gap-2">
-              <Button variant="ghost" className="whitespace-nowrap" onClick={handleDontShowAgain}>
+              <Button variant="ghost" className="whitespace-nowrap" onPress={handleDontShowAgain}>
                 Don&apos;t show again
               </Button>
-              <Button variant="ghost" className="whitespace-nowrap" onClick={() => setOpen(false)}>
+              <Button variant="ghost" className="whitespace-nowrap" onPress={() => setOpen(false)}>
                 Close
               </Button>
             </div>

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import type { User } from '../../types';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -97,7 +97,7 @@ function PlayersDropdown({ user }: { user: User }) {
           open ? 'bg-surface-container-high text-on-surface' : 'hover:bg-surface-container-high hover:text-on-surface',
         )}
       >
-        <Icon name="mdi-cast-audio" size={20} />
+        <Icon name="cast-audio" size={20} />
         <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold text-on-primary">
           {otherPlayers.length}
         </span>
@@ -140,7 +140,7 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
             {displayName}
           </span>
           <Icon
-            name="mdi-chevron-down"
+            name="chevron-down"
             size={16}
             className={cn('hidden text-on-surface-variant transition-transform md:block', open && 'rotate-180')}
           />
@@ -149,28 +149,28 @@ function UserMenu({ user, onLogout, onUpload }: TopBarProps) {
 
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuItem onSelect={() => setLocation('/statistics')}>
-          <Icon name="mdi-chart-bar" size={18} className="text-on-surface-variant" />
+          <Icon name="chart-bar" size={18} className="text-on-surface-variant" />
           Statistics
         </DropdownMenuItem>
         {onUpload && (
           <DropdownMenuItem onSelect={onUpload}>
-            <Icon name="mdi-upload" size={18} className="text-on-surface-variant" />
+            <Icon name="upload" size={18} className="text-on-surface-variant" />
             Upload
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => setLocation('/settings/profile')}>
-          <Icon name="mdi-cog" size={18} className="text-on-surface-variant" />
+          <Icon name="cog" size={18} className="text-on-surface-variant" />
           Settings
         </DropdownMenuItem>
         {user.isAdmin && (
           <DropdownMenuItem onSelect={() => setLocation('/admin')}>
-            <Icon name="mdi-account-group" size={18} className="text-on-surface-variant" />
+            <Icon name="account-group" size={18} className="text-on-surface-variant" />
             Admin
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onLogout}>
-          <Icon name="mdi-logout" size={18} className="text-on-surface-variant" />
+          <Icon name="logout" size={18} className="text-on-surface-variant" />
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -288,7 +288,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           title="Toggle navigation"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-48"
         >
-          <Icon name="mdi-menu" size={20} />
+          <Icon name="menu" size={20} />
         </button>
         <Link
           href="/home"
@@ -322,7 +322,7 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
           title="Search"
           className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[640px]:hidden touch-48"
         >
-          <Icon name="mdi-magnify" size={20} />
+          <Icon name="magnify" size={20} />
         </Link>
         <SponsorButton />
         <PlayersDropdown user={user} />

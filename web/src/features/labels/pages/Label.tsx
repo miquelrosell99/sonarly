@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'wouter';
 import type { Album } from '../../../types';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { PlayButton } from '../../player/PlayButton.js';
@@ -54,7 +54,7 @@ export function Label({ underlay }: { underlay?: UnderlayParams }) {
       <PlayButton variant="default" onPlay={() => playSongs(tracks, undefined, undefined, { type: 'label', id: label })}>
         Play all
       </PlayButton>
-      <Button variant="ghost" onClick={() => shufflePlay(tracks, { type: 'label', id: label })}>
+      <Button variant="ghost" onPress={() => shufflePlay(tracks, { type: 'label', id: label })}>
         Shuffle
       </Button>
     </>

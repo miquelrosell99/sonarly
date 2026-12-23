@@ -1,5 +1,5 @@
 import { cn } from '../../../lib/cn.js';
-import { Input } from '../../../components/ui/input.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { AutocompleteInput, type AutocompleteField } from '../../../components/ui/AutocompleteInput.js';
 
 export function TagInput({

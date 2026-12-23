@@ -1,11 +1,11 @@
 import { useEffect, useState, cloneElement, type ReactElement } from 'react';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { Table } from '../../../components/ui/Table.js';
 import { StatusPill } from './StatusPill.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
 import { formatDateTime } from '../../../lib/formatDate.js';
@@ -109,10 +109,10 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
               <h3 className="text-sm font-medium">Recent runs</h3>
               <Button
                 variant="danger"
-                onClick={() => setConfirmClearOpen(true)}
-                disabled={runsLoading || runs.length === 0}
+                onPress={() => setConfirmClearOpen(true)}
+                isDisabled={runsLoading || runs.length === 0}
               >
-                <Icon name="mdi-delete-sweep" size={16} className="mr-1.5" />
+                <Icon name="delete-sweep" size={16} className="mr-1.5" />
                 Clear history
               </Button>
             </div>
@@ -161,7 +161,7 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
                         aria-label="Delete ingest run"
                         title="Delete"
                       >
-                        <Icon name="mdi-delete" size={16} />
+                        <Icon name="delete" size={16} />
                       </button>
                     ),
                   },
@@ -170,7 +170,7 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
                 rowKey={(r) => r.id}
                 empty="No ingest runs."
                 renderRow={(run, element) =>
-                  cloneElement(element as ReactElement, {
+                  cloneElement(element as ReactElement<Record<string, unknown>>, {
                     onClick: () => onSelectRun?.(run.id),
                     tabIndex: 0,
                     onKeyDown: (e: React.KeyboardEvent) => {

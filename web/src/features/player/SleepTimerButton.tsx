@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { cn } from '../../lib/cn.js';
 import { usePlayer } from '../../stores/playerStore.js';
 import {
@@ -83,7 +83,7 @@ export function SleepTimerButton() {
           )}
         >
           <Icon
-            name={sleepTimer.mode === 'endOfTrack' ? 'mdi-timer-sand' : 'mdi-timer-outline'}
+            name={sleepTimer.mode === 'endOfTrack' ? 'timer-sand' : 'timer-outline'}
             size={18}
           />
           {remainingSeconds !== null && (
@@ -99,7 +99,7 @@ export function SleepTimerButton() {
             className={cn(item.active && 'text-primary')}
           >
             {item.label}
-            {item.active && <Icon name="mdi-check" size={16} className="ml-auto text-primary" />}
+            {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { notify } from '../../../contexts/NotificationContext.js';
 import { formatDateShortMonth } from '../../../lib/formatDate.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Label } from '../../../components/ui/label.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Label } from '../../../components/ui/kit/Label.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import {
   useApiKeys,
@@ -84,7 +84,7 @@ export function ApiKeysSection() {
             className="h-12"
           />
         </div>
-        <Button type="submit" loading={createMutation.isPending} className="shrink-0">
+        <Button type="submit" isPending={createMutation.isPending} className="shrink-0">
           Create API key
         </Button>
       </form>
@@ -103,10 +103,10 @@ export function ApiKeysSection() {
             {createdKey.apiKey}
           </code>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="ghost" onClick={() => void handleCopy()}>
+            <Button type="button" variant="ghost" onPress={() => void handleCopy()}>
               {copied ? 'Copied' : 'Copy key'}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setCreatedKey(null)}>
+            <Button type="button" variant="ghost" onPress={() => setCreatedKey(null)}>
               Dismiss
             </Button>
           </div>
@@ -145,7 +145,7 @@ export function ApiKeysSection() {
                   <Button
                     type="button"
                     variant="danger"
-                    onClick={() => setRevokeTarget(key)}
+                    onPress={() => setRevokeTarget(key)}
                     aria-label={`Revoke ${displayName}`}
                     className="self-start @md:self-auto"
                   >

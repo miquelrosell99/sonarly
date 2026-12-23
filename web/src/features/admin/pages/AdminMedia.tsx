@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User, DuplicateStrategy } from '../../../types';
 import { DUPLICATE_STRATEGY_LABELS } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import { AdminShell } from '../components/AdminShell.js';
 import { SettingsCard } from '../../settings/index.js';
 import { StatCard } from '../components/StatCard.js';
 import { RenameProgressModal } from '../../settings/index.js';
-import { useSaveBar } from '../../../components/ui/SaveBar.js';
+import { useSaveBar } from '../../../components/ui/kit/SaveBar.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
 
@@ -198,38 +198,38 @@ function AdminMediaBody({
   return (
     <div className="w-full max-w-4xl space-y-6">
       {counts && (
-        <SettingsCard icon="mdi-chart-bar" title="Library overview" description="What this server currently holds.">
+        <SettingsCard icon="chart-bar" title="Library overview" description="What this server currently holds.">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard icon="mdi-music" label="Songs" value={counts.songs} />
-            <StatCard icon="mdi-album" label="Albums" value={counts.albums} />
-            <StatCard icon="mdi-account-music" label="Artists" value={counts.artists} />
-            <StatCard icon="mdi-account-group" label="Users" value={counts.users} />
+            <StatCard icon="music" label="Songs" value={counts.songs} />
+            <StatCard icon="album" label="Albums" value={counts.albums} />
+            <StatCard icon="account-music" label="Artists" value={counts.artists} />
+            <StatCard icon="account-group" label="Users" value={counts.users} />
           </div>
         </SettingsCard>
       )}
 
       <SettingsCard
-        icon="mdi-wrench-outline"
+        icon="wrench-outline"
         title="Maintenance"
         description="Jobs that scan, organize and enrich the library."
         actions={
-          <Button onClick={onForceRename} disabled={renaming} variant="ghost">
+          <Button onPress={onForceRename} isDisabled={renaming} variant="ghost">
             {renaming ? 'Renaming...' : 'Force rename'}
           </Button>
         }
       >
         <div className="flex flex-wrap gap-2">
-          <Button onClick={onTriggerIngest} disabled={triggeringIngest}>
+          <Button onPress={onTriggerIngest} isDisabled={triggeringIngest}>
             {triggeringIngest ? 'Triggering...' : 'Trigger ingest'}
           </Button>
-          <Button onClick={onRefetchArtists} disabled={refetchingArtists} variant="ghost">
+          <Button onPress={onRefetchArtists} isDisabled={refetchingArtists} variant="ghost">
             {refetchingArtists ? 'Refetching...' : 'Refetch artist images & data'}
           </Button>
         </div>
       </SettingsCard>
 
       <SettingsCard
-        icon="mdi-cog"
+        icon="cog"
         title="Ingest settings"
         description="Applied to new uploads and scans. The organization pattern is configured per library — edit a library to change how files are named."
       >

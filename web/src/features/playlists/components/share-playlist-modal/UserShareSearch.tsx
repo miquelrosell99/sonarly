@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { api } from '../../../../lib/api.js';
 import { cn } from '../../../../lib/cn.js';
-import { Input } from '../../../../components/ui/input.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import type { LookupUser } from './types.js';
 
 export function UserShareSearch({
@@ -142,7 +142,7 @@ export function UserShareSearch({
       )}
       {loading && (
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-          <Icon name="mdi-loading" size={16} className="animate-spin motion-reduce:animate-none" />
+          <Icon name="loading" size={16} className="animate-spin motion-reduce:animate-none" />
         </span>
       )}
     </div>

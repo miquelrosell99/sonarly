@@ -6,9 +6,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../../components/ui/select.js';
-import { Button } from '../../../../components/ui/button.js';
-import { Checkbox } from '../../../../components/ui/checkbox.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
+import { Checkbox } from '../../../../components/ui/kit/Checkbox.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import { Avatar } from '../../../entities/Avatar.js';
 import { PageState } from '../../../shell/PageState.js';
 import { UserShareSearch } from './UserShareSearch.js';
@@ -56,16 +56,16 @@ export function MembersPanel({
           id="share-playlist-public"
           label="Public"
           description="Anyone with an account can view this playlist."
-          checked={isPublic}
-          disabled={busy}
-          onCheckedChange={(checked) => onTogglePublic(checked)}
+          isSelected={isPublic}
+          isDisabled={busy}
+          onChange={(checked) => onTogglePublic(checked)}
         />
       </div>
 
       <PageState
         isEmpty={shares.length === 0}
         emptyMessage="Not shared with anyone yet."
-        emptyIcon="mdi-account-multiple-outline"
+        emptyIcon="account-multiple-outline"
       >
         <ul className="space-y-2">
           {shares.map((share) => {
@@ -105,7 +105,7 @@ export function MembersPanel({
                   aria-label={`Remove ${share.username}`}
                   className="flex h-12 w-12 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Icon name="mdi-close" size={18} />
+                  <Icon name="close" size={18} />
                 </button>
               </li>
             );
@@ -137,19 +137,19 @@ export function MembersPanel({
           <div className="flex justify-end gap-2">
             <Button
               variant="ghost"
-              onClick={onCancelAdd}
-              disabled={busy}
+              onPress={onCancelAdd}
+              isDisabled={busy}
             >
               Cancel
             </Button>
-            <Button onClick={onAdd} disabled={!selectedUser || busy}>
+            <Button onPress={onAdd} isDisabled={!selectedUser || busy}>
               Add
             </Button>
           </div>
         </div>
       ) : (
-        <Button variant="ghost" onClick={onOpenAdd} className="min-h-12 w-full">
-          <Icon name="mdi-account-plus-outline" size={18} className="mr-1.5" />
+        <Button variant="ghost" onPress={onOpenAdd} className="min-h-12 w-full">
+          <Icon name="account-plus-outline" size={18} className="mr-1.5" />
           Add user
         </Button>
       )}

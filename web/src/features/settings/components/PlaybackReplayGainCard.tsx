@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { notify } from '../../../contexts/NotificationContext.js';
 import type { ReplayGainMode } from '../../../types';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Label } from '../../../components/ui/label.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Label } from '../../../components/ui/kit/Label.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select.js';
 import { SettingsCard } from './SettingsCard.js';
 
@@ -44,7 +44,7 @@ export function PlaybackReplayGainCard() {
 
   return (
     <SettingsCard
-      icon="mdi-volume-high"
+      icon="volume-high"
       title="ReplayGain"
       description="Even out loudness differences between tracks and albums."
     >
@@ -107,7 +107,7 @@ export function PlaybackReplayGainCard() {
         {formError && <p className="text-sm text-error" role="alert">{formError}</p>}
         {saved && <p className="text-sm text-on-surface" role="status">ReplayGain settings saved.</p>}
 
-        <Button type="submit" loading={updatePreferences.isPending} disabled={isLoading}>
+        <Button type="submit" isPending={updatePreferences.isPending} isDisabled={isLoading}>
           Save ReplayGain settings
         </Button>
       </form>

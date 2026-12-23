@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { User } from '../../../types';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { FavoriteRatingGroup } from '../../entities/FavoriteRatingGroup.js';
 import { QueuePanelSkeleton } from '../../shell/Skeletons.js';
@@ -51,7 +51,7 @@ function TabButton({
   active: boolean;
   onClick: () => void;
   label: string;
-  icon: string;
+  icon: IconName;
   id: string;
   ariaControls: string;
 }) {
@@ -230,7 +230,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
         aria-label="Close Now Playing"
         className="absolute left-6 top-6 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <Icon name="mdi-chevron-down" size={24} />
+        <Icon name="chevron-down" size={24} />
       </button>
 
       {/* Content: stacked and scrollable on narrow screens, two-column hero on wide */}
@@ -335,7 +335,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
                   active={activeTab === 'queue'}
                   onClick={() => setActiveTab('queue')}
                   label="Queue"
-                  icon="mdi-playlist-music"
+                  icon="playlist-music"
                   ariaControls="now-playing-panel-queue"
                 />
                 <TabButton
@@ -343,7 +343,7 @@ export function NowPlaying({ user }: NowPlayingProps) {
                   active={activeTab === 'lyrics'}
                   onClick={() => setActiveTab('lyrics')}
                   label="Lyrics"
-                  icon="mdi-text"
+                  icon="text"
                   ariaControls="now-playing-panel-lyrics"
                 />
               </div>

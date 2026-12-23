@@ -39,15 +39,15 @@ describe('ColumnConfigModal', () => {
     expect(screen.getByRole('checkbox', { name: 'Title column' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Move Artist up' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Move Artist down' })).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: 'Duration column' }).getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByRole('checkbox', { name: 'Title column' }).getAttribute('aria-checked')).toBe('true');
+    expect((screen.getByRole('checkbox', { name: 'Duration column' }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole('checkbox', { name: 'Title column' }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
 
     expect(screen.getByRole('checkbox', { name: 'Title column' })).toHaveProperty('disabled', true);
     expect(screen.getByText('Title', { exact: true }).closest('label')?.className).toContain('opacity-100');
     expect(screen.getByText('Duration', { exact: true }).closest('label')?.className).toContain('opacity-60');
-    expect(screen.getByRole('dialog', { name: 'Configure columns' }).querySelectorAll('use[href*="mdi-lock"]')).toHaveLength(0);
+    expect(screen.getByRole('dialog', { name: 'Configure columns' }).querySelectorAll('use[href*="lock"]')).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Move Title up' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Move Title down' })).toHaveProperty('disabled', false);
     expect(screen.queryByRole('checkbox', { name: 'Row actions column' })).toBeNull();
@@ -82,7 +82,7 @@ describe('ColumnConfigModal', () => {
     expect(onSave).not.toHaveBeenCalled();
 
     openModal();
-    expect(screen.getByRole('checkbox', { name: 'Duration column' }).getAttribute('aria-checked')).toBe('false');
+    expect((screen.getByRole('checkbox', { name: 'Duration column' }) as HTMLInputElement).checked).toBe(false);
   });
 
   it('disables reorder buttons at the edges of the list', () => {

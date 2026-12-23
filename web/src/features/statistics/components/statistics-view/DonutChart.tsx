@@ -73,7 +73,7 @@ export function DonutChart({ distribution, stagger }: { distribution: Statistics
     .join(', ')}`;
 
   return (
-    <SectionCard icon="mdi-star" title="Rating Distribution" stagger={stagger}>
+    <SectionCard icon="star" title="Rating Distribution" stagger={stagger}>
       <div className="flex items-center justify-center">
         <div className="relative h-48 w-48" role="img" aria-label={chartSummary}>
           <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">

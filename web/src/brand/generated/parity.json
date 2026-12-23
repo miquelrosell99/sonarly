@@ -1,0 +1,161 @@
+{
+  "adapterVersion": "1.0.0",
+  "modes": {
+    "light": {
+      "copper": {
+        "primary": "26 69% 36%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 4.878,
+        "background": "45 19% 92%",
+        "surface": "0 0% 100%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "45 19% 92%"
+      },
+      "monochrome": {
+        "primary": "var(--md-sys-color-on-surface)",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 14.634,
+        "background": "45 19% 92%",
+        "surface": "0 0% 100%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "45 19% 92%"
+      },
+      "green": {
+        "primary": "142 71% 27%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 4.874,
+        "background": "45 19% 92%",
+        "surface": "0 0% 100%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "45 19% 92%"
+      },
+      "purple": {
+        "primary": "270 60% 52%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 5.087,
+        "background": "45 19% 92%",
+        "surface": "0 0% 100%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "45 19% 92%"
+      },
+      "blue": {
+        "primary": "217 100% 47%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 4.724,
+        "background": "45 19% 92%",
+        "surface": "0 0% 100%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "45 19% 92%"
+      }
+    },
+    "dark": {
+      "copper": {
+        "primary": "25 68% 56%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 6.358,
+        "background": "30 10% 8%",
+        "surface": "30 7% 14%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "30 10% 8%"
+      },
+      "monochrome": {
+        "primary": "var(--md-sys-color-on-surface)",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 16.475,
+        "background": "30 10% 8%",
+        "surface": "30 7% 14%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "30 10% 8%"
+      },
+      "green": {
+        "primary": "142 71% 47%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 8.693,
+        "background": "30 10% 8%",
+        "surface": "30 7% 14%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "30 10% 8%"
+      },
+      "purple": {
+        "primary": "270 60% 72%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 6.911,
+        "background": "30 10% 8%",
+        "surface": "30 7% 14%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "30 10% 8%"
+      },
+      "blue": {
+        "primary": "217 100% 67%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 6.353,
+        "background": "30 10% 8%",
+        "surface": "30 7% 14%",
+        "untintedSurfaceAliases": false,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "30 10% 8%"
+      }
+    },
+    "oled": {
+      "copper": {
+        "primary": "25 68% 56%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 7.292,
+        "background": "0 0% 0%",
+        "surface": "30 6% 7%",
+        "untintedSurfaceAliases": true,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "0 0% 0%"
+      },
+      "monochrome": {
+        "primary": "var(--md-sys-color-on-surface)",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 19.717,
+        "background": "0 0% 0%",
+        "surface": "30 6% 7%",
+        "untintedSurfaceAliases": true,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "0 0% 0%"
+      },
+      "green": {
+        "primary": "142 71% 47%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 9.971,
+        "background": "0 0% 0%",
+        "surface": "30 6% 7%",
+        "untintedSurfaceAliases": true,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "0 0% 0%"
+      },
+      "purple": {
+        "primary": "270 60% 72%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 7.927,
+        "background": "0 0% 0%",
+        "surface": "30 6% 7%",
+        "untintedSurfaceAliases": true,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "0 0% 0%"
+      },
+      "blue": {
+        "primary": "217 100% 67%",
+        "onPrimary": "var(--md-sys-color-background)",
+        "contrastOnPrimary": 7.287,
+        "background": "0 0% 0%",
+        "surface": "30 6% 7%",
+        "untintedSurfaceAliases": true,
+        "seedGroundRelation": "on-primary bound to background role",
+        "backgroundTriplet": "0 0% 0%"
+      }
+    }
+  }
+}

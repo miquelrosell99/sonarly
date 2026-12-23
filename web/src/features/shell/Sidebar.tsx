@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import type { Playlist, User, UserPreferences, SidebarItem } from '../../types';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 import { usePreferences, useUpdatePreferences } from '../../hooks/usePreferences.js';
 import { useCreatePlaylistModal } from '../../hooks/useCreatePlaylistModal.js';
 import { useLibraryStore } from '../../stores/libraryStore.js';
@@ -21,16 +21,16 @@ interface SidebarProps {
   rail?: boolean;
 }
 
-const LIBRARY_LINKS = [
-  { id: 'home', href: '/home', label: 'Home', icon: 'mdi-home' },
-  { id: 'albums', href: '/albums', label: 'Albums', icon: 'mdi-album' },
-  { id: 'tracks', href: '/tracks', label: 'Tracks', icon: 'mdi-music' },
-  { id: 'album-artists', href: '/album-artists', label: 'Album Artists', icon: 'mdi-account-music' },
-  { id: 'artists', href: '/artists', label: 'Artists', icon: 'mdi-account-group' },
-  { id: 'genres', href: '/genres', label: 'Genres', icon: 'mdi-tag' },
-  { id: 'years', href: '/years', label: 'Years', icon: 'mdi-calendar-clock' },
-  { id: 'composers', href: '/composers', label: 'Composers', icon: 'mdi-music-clef-treble' },
-  { id: 'labels', href: '/labels', label: 'Labels', icon: 'mdi-tag-multiple' },
+const LIBRARY_LINKS: { id: string; href: string; label: string; icon: IconName }[] = [
+  { id: 'home', href: '/home', label: 'Home', icon: 'home' },
+  { id: 'albums', href: '/albums', label: 'Albums', icon: 'album' },
+  { id: 'tracks', href: '/tracks', label: 'Tracks', icon: 'music' },
+  { id: 'album-artists', href: '/album-artists', label: 'Album Artists', icon: 'account-music' },
+  { id: 'artists', href: '/artists', label: 'Artists', icon: 'account-group' },
+  { id: 'genres', href: '/genres', label: 'Genres', icon: 'tag' },
+  { id: 'years', href: '/years', label: 'Years', icon: 'calendar-clock' },
+  { id: 'composers', href: '/composers', label: 'Composers', icon: 'music-clef-treble' },
+  { id: 'labels', href: '/labels', label: 'Labels', icon: 'tag-multiple' },
 ];
 
 function isActive(location: string, href: string): boolean {
@@ -47,7 +47,7 @@ function SidebarNavLink({
 }: {
   href: string;
   label: string;
-  icon: string;
+  icon: IconName;
   active: boolean;
 }) {
   return (
@@ -205,7 +205,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
               className="-m-2.5 flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Icon
-                name="mdi-chevron-down"
+                name="chevron-down"
                 size={16}
                 className={cn('transition-transform', collapsed && '-rotate-90')}
               />
@@ -231,7 +231,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
                   : 'text-on-surface-variant hover:text-on-surface',
               )}
             >
-              <Icon name="mdi-playlist-music" size={18} />
+              <Icon name="playlist-music" size={18} />
             </Link>
             <button
               type="button"
@@ -240,7 +240,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
               onClick={openCreatePlaylist}
               className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:min-h-12 [@media(pointer:coarse)]:min-w-12"
             >
-              <Icon name="mdi-playlist-plus" size={18} />
+              <Icon name="playlist-plus" size={18} />
             </button>
           </div>
         </div>
@@ -312,7 +312,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
             )}
           >
-            <Icon name="mdi-playlist-music" size={22} />
+            <Icon name="playlist-music" size={22} />
           </Link>
           <button
             type="button"
@@ -321,7 +321,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
             onClick={openCreatePlaylist}
             className="flex h-12 w-12 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Icon name="mdi-playlist-plus" size={22} />
+            <Icon name="playlist-plus" size={22} />
           </button>
         </div>
       )}
@@ -368,7 +368,7 @@ export function Sidebar({ config, playlists, user, mobileOpen = false, onMobileC
                 onClick={onMobileClose}
                 className="flex h-12 w-12 items-center justify-center rounded-item text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Icon name="mdi-close" size={20} />
+                <Icon name="close" size={20} />
               </button>
             </div>
             {body}

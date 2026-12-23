@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import type { AutoDjMode, User } from '../../types';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
 import { CoverArt } from '../../features/entities/CoverArt.js';
 import { FavoriteButton, StarRating } from '../../features/entities/ActionButtons.js';
 import { ItemContextMenu } from '../../features/entities/ItemContextMenu.js';
@@ -99,7 +99,7 @@ const TrackInfo = memo(function TrackInfo({ song, blur }: TrackInfoProps) {
               </ExplicitTitle>
               {song.addedByAutoDj && (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary/70">
-                  <Icon name="mdi-robot" size={12} />
+                  <Icon name="robot" size={12} />
                   Auto DJ
                 </span>
               )}
@@ -162,7 +162,7 @@ const TrackInfo = memo(function TrackInfo({ song, blur }: TrackInfoProps) {
       ) : (
         <>
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-item bg-surface-container-high">
-            <Icon name="mdi-music" size={20} className="text-on-surface-variant" />
+            <Icon name="music" size={20} className="text-on-surface-variant" />
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-on-surface">Not playing</div>
@@ -254,10 +254,10 @@ export function PlayerBar({ user }: PlayerBarProps) {
     updatePreferences.mutate({ autoDjEnabled: !autoDjEnabled });
   };
 
-  const djModeItems: { id: AutoDjMode; label: string; icon: string }[] = [
-    { id: 'similar', label: 'Similar', icon: 'mdi-account-music' },
-    { id: 'random', label: 'Random', icon: 'mdi-shuffle' },
-    { id: 'smart', label: 'Smart', icon: 'mdi-brain' },
+  const djModeItems: { id: AutoDjMode; label: string; icon: IconName }[] = [
+    { id: 'similar', label: 'Similar', icon: 'account-music' },
+    { id: 'random', label: 'Random', icon: 'shuffle' },
+    { id: 'smart', label: 'Smart', icon: 'brain' },
   ];
 
   const [autoDjTuneOpen, setAutoDjTuneOpen] = useState(false);
@@ -285,21 +285,21 @@ export function PlayerBar({ user }: PlayerBarProps) {
         <div className="flex w-full min-w-0 flex-col items-center gap-1 md:w-auto">
           <div className="flex flex-wrap items-center justify-center gap-1">
             <ControlButton onClick={toggleShuffle} label="Shuffle" active={shuffle}>
-              <Icon name="mdi-shuffle" size={18} />
+              <Icon name="shuffle" size={18} />
             </ControlButton>
 
             <ControlButton onClick={previous} label="Previous" disabled={!hasTrack}>
-              <Icon name="mdi-skip-previous" size={22} />
+              <Icon name="skip-previous" size={22} />
             </ControlButton>
 
             <PlayPauseButton isPlaying={isPlaying} disabled={!hasTrack} onClick={togglePlay} />
 
             <ControlButton onClick={next} label="Next" disabled={!hasTrack}>
-              <Icon name="mdi-skip-next" size={22} />
+              <Icon name="skip-next" size={22} />
             </ControlButton>
 
             <ControlButton onClick={cycleRepeat} label={`Repeat: ${repeat}`} active={repeat !== 'off'}>
-              <Icon name={repeat === 'one' ? 'mdi-repeat-once' : 'mdi-repeat'} size={18} />
+              <Icon name={repeat === 'one' ? 'repeat-once' : 'repeat'} size={18} />
             </ControlButton>
           </div>
 
@@ -337,7 +337,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
                     {
                       id: 'tune',
                       label: 'Tune Auto DJ…',
-                      icon: 'mdi-cog',
+                      icon: 'cog',
                       onClick: () => setAutoDjTuneOpen(true),
                     },
                   ],
@@ -352,7 +352,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
                 label={`Auto DJ: ${autoDjEnabled ? 'on' : 'off'}`}
                 active={autoDjEnabled}
               >
-                <Icon name="mdi-record-player" size={18} />
+                <Icon name="record-player" size={18} />
               </ControlButton>
             </ItemContextMenu>
             <AutoDjTunePopover
@@ -372,7 +372,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
               onClick={() => setVolume(volume > 0 ? 0 : 1)}
               label={volume > 0 ? 'Mute' : 'Unmute'}
             >
-              <Icon name={volume > 0 ? 'mdi-volume-high' : 'mdi-volume-mute'} size={18} />
+              <Icon name={volume > 0 ? 'volume-high' : 'volume-mute'} size={18} />
             </ControlButton>
             <Slider
               min={0}

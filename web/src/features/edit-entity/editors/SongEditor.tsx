@@ -1,5 +1,5 @@
-import { Button } from '../../../components/ui/button.js';
-import { Textarea } from '../../../components/ui/textarea.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Textarea } from '../../../components/ui/kit/Textarea.js';
 import { CoverArtSection } from './CoverArtSection.js';
 import { EditorSection } from './EditorSection.js';
 import { Field } from './Field.js';
@@ -95,7 +95,7 @@ export function SongEditor({
               {syncedLinesCount} synced lines
             </span>
             {!readOnly && !isMulti && (
-              <Button variant="ghost" onClick={onEditSyncedLyrics}>
+              <Button variant="ghost" onPress={onEditSyncedLyrics}>
                 Edit Synced Lyrics
               </Button>
             )}

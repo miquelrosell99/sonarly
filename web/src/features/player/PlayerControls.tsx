@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { cn } from '../../lib/cn.js';
 
 export const ControlButton = forwardRef<HTMLButtonElement, {
@@ -73,7 +73,7 @@ export function PlayPauseButton({
         className,
       )}
     >
-      <Icon name={isPlaying ? 'mdi-pause' : 'mdi-play'} size={iconSize} />
+      <Icon name={isPlaying ? 'pause' : 'play'} size={iconSize} />
     </button>
   );
 }

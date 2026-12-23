@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 
 type ActionVariant = 'default' | 'overlay';
 
@@ -35,7 +35,7 @@ export function FavoriteButton({ starred, onClick, label, className, variant = '
         className,
       )}
     >
-      <Icon name={starred ? 'mdi-heart' : 'mdi-heart-outline'} size={18} />
+      <Icon name={starred ? 'heart' : 'heart-outline'} size={18} />
     </button>
   );
 }
@@ -92,7 +92,7 @@ export function StarRating({ rating = 0, onRate, className, variant = 'default' 
       {[1, 2, 3, 4, 5].map((value) => {
         const filled = display >= value;
         const half = !filled && display >= value - 0.5;
-        const icon = filled ? 'mdi-star' : half ? 'mdi-star-half-full' : 'mdi-star-outline';
+        const icon = filled ? 'star' : half ? 'star-half-full' : 'star-outline';
         const label = half ? `Rate ${value - 0.5} stars` : `Rate ${value} stars`;
         return (
           <button

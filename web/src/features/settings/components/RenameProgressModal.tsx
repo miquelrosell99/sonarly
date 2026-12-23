@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api.js';
-import { ProgressBar } from '../../../components/ui/ProgressBar.js';
-import { Button } from '../../../components/ui/button.js';
+import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { Modal } from '../../../components/ui/Modal.js';
 
 interface OrganizeStatus {
@@ -104,7 +104,7 @@ export function RenameProgressModal({ jobId, onClose, onComplete }: RenameProgre
         <div className="space-y-4">
           <p className="text-sm text-error" role="alert">{error}</p>
           <div className="flex justify-end">
-            <Button onClick={onClose}>Close</Button>
+            <Button onPress={onClose}>Close</Button>
           </div>
         </div>
       ) : (
@@ -146,7 +146,7 @@ export function RenameProgressModal({ jobId, onClose, onComplete }: RenameProgre
           )}
           {(showFailures || isFailed) && (
             <div className="flex justify-end">
-              <Button onClick={onClose}>Close</Button>
+              <Button onPress={onClose}>Close</Button>
             </div>
           )}
         </div>

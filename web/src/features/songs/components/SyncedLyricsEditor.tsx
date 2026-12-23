@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
-import { Button } from '../../../components/ui/button.js';
-import { Icon } from '../../../components/ui/Icon.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { PageState } from '../../shell/PageState.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
@@ -56,7 +56,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
               className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <Icon
-                name={fetching ? 'mdi-loading' : 'mdi-cloud-download-outline'}
+                name={fetching ? 'loading' : 'cloud-download-outline'}
                 size={20}
                 className={fetching ? 'animate-spin motion-reduce:animate-none' : undefined}
               />
@@ -67,7 +67,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
               aria-label="Close"
               className="flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Icon name="mdi-close" size={20} />
+              <Icon name="close" size={20} />
             </button>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
                   role="status"
                   className="pointer-events-none absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-outline bg-surface px-3 py-1 text-xs text-on-surface-variant"
                 >
-                  <Icon name="mdi-loading" size={14} className="animate-spin motion-reduce:animate-none" />
+                  <Icon name="loading" size={14} className="animate-spin motion-reduce:animate-none" />
                   Analyzing waveform…
                 </div>
               )}
@@ -170,17 +170,17 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
                 aria-label={isPlaying ? 'Pause' : 'Play'}
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
-                <Icon name={isPlaying ? 'mdi-pause' : 'mdi-play'} size={22} />
+                <Icon name={isPlaying ? 'pause' : 'play'} size={22} />
               </button>
-              <Button onClick={addLineAtCenter} className="flex-1 justify-center gap-2 py-3">
-                <Icon name="mdi-plus" size={18} />
+              <Button onPress={addLineAtCenter} className="flex-1 justify-center gap-2 py-3">
+                <Icon name="plus" size={18} />
                 Add line at current position
               </Button>
             </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-outline px-4 py-4 sm:px-6">
-              <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
-              <Button onClick={handleSave} loading={saving}>Save</Button>
+              <Button variant="ghost" onPress={onClose} isDisabled={saving}>Cancel</Button>
+              <Button onPress={handleSave} isPending={saving}>Save</Button>
             </div>
           </div>
         </PageState>
@@ -192,9 +192,9 @@ export function SyncedLyricsEditor({ songId, title, artistName, duration, onClos
         title={editLine ? `Edit line at ${formatTime(editLine.time)}` : 'Edit line'}
         footer={
           <div className="flex items-center gap-2">
-            <Button variant="danger" onClick={deleteEdit} className="mr-auto">Delete</Button>
-            <Button variant="ghost" onClick={closeEdit}>Cancel</Button>
-            <Button onClick={saveEdit}>Save</Button>
+            <Button variant="danger" onPress={deleteEdit} className="mr-auto">Delete</Button>
+            <Button variant="ghost" onPress={closeEdit}>Cancel</Button>
+            <Button onPress={saveEdit}>Save</Button>
           </div>
         }
       >

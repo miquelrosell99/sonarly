@@ -51,10 +51,10 @@ describe('TransportControls', () => {
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song' } as any], 0);
     render(<TransportControls />);
     const repeatButton = screen.getByRole('button', { name: /Repeat:/i });
-    const repeatUse = repeatButton.querySelector('use');
+    const repeatUse = repeatButton.querySelector('svg.lucide-repeat');
     expect(repeatButton.className).not.toContain('text-primary');
     expect(repeatButton.className).not.toContain('bg-primary-container');
-    expect(repeatUse?.getAttribute('href')).toBe('/mdi-sprite.svg?v=2#mdi-repeat');
+    expect(repeatUse).not.toBeNull();
 
     fireEvent.click(repeatButton);
     expect(usePlayer.getState().repeat).toBe('all');
@@ -62,10 +62,10 @@ describe('TransportControls', () => {
     cleanup();
     render(<TransportControls />);
     const allRepeatButton = screen.getByRole('button', { name: /Repeat: all/i });
-    const allRepeatUse = allRepeatButton.querySelector('use');
+    const allRepeatUse = allRepeatButton.querySelector('svg.lucide-repeat');
     expect(allRepeatButton.className).toContain('text-on-primary-container');
     expect(allRepeatButton.className).toContain('bg-primary-container');
-    expect(allRepeatUse?.getAttribute('href')).toBe('/mdi-sprite.svg?v=2#mdi-repeat');
+    expect(allRepeatUse).not.toBeNull();
 
     fireEvent.click(allRepeatButton);
     expect(usePlayer.getState().repeat).toBe('one');
@@ -73,9 +73,9 @@ describe('TransportControls', () => {
     cleanup();
     render(<TransportControls />);
     const oneRepeatButton = screen.getByRole('button', { name: /Repeat: one/i });
-    const oneRepeatUse = oneRepeatButton.querySelector('use');
+    const oneRepeatUse = oneRepeatButton.querySelector('svg.lucide-repeat-1');
     expect(oneRepeatButton.className).toContain('text-on-primary-container');
     expect(oneRepeatButton.className).toContain('bg-primary-container');
-    expect(oneRepeatUse?.getAttribute('href')).toBe('/mdi-sprite.svg?v=2#mdi-repeat-once');
+    expect(oneRepeatUse).not.toBeNull();
   });
 });

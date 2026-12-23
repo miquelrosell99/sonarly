@@ -50,7 +50,7 @@ function AlbumContextMenu({
 }) {
   const sections = useAlbumContextMenu(album);
   return (
-    <ItemContextMenu sections={[...sections, { items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: onEdit }] }]}>
+    <ItemContextMenu sections={[...sections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit }] }]}>
       {children}
     </ItemContextMenu>
   );

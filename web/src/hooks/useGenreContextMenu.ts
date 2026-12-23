@@ -57,9 +57,9 @@ export function useGenreContextMenu(genre: string, tracks?: Song[]): ContextMenu
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'mdi-play', disabled, loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', disabled, loading: loadingId === 'play', onClick: handlePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
       ],
     },
   ];
@@ -70,7 +70,7 @@ export function useGenreContextMenu(genre: string, tracks?: Song[]): ContextMenu
         {
           id: 'download',
           label: 'Download',
-          icon: 'mdi-download',
+          icon: 'download',
           disabled,
           loading: loadingId === 'download',
           onClick: handleDownload,

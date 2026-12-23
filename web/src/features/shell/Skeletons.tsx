@@ -1,4 +1,4 @@
-import { Skeleton } from '../../components/ui/skeleton.js';
+import { Skeleton } from '../../components/ui/kit/Skeleton.js';
 
 // Suspense fallbacks for lazy routes. Each mirrors the shape of the real
 // page it stands in for (same spacing rhythm as LibraryView / EntityDetail)

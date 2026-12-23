@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -88,8 +88,8 @@ export function ConflictsModal({ open, onClose }: ConflictsModalProps) {
             {!loading && conflicts.length > 0 && (
               <Button
                 variant="danger"
-                onClick={() => setConfirmDeleteAll(true)}
-                disabled={deletingAll}
+                onPress={() => setConfirmDeleteAll(true)}
+                isDisabled={deletingAll}
               >
                 {deletingAll ? 'Deleting...' : 'Delete all'}
               </Button>
@@ -123,8 +123,8 @@ export function ConflictsModal({ open, onClose }: ConflictsModalProps) {
                       <td className="px-4 py-2 text-on-surface-variant">{conflict.albumName ?? '—'}</td>
                       <td className="px-4 py-2">
                         <Button
-                          onClick={() => setConflictToDelete(conflict.id)}
-                          disabled={deleting === conflict.id || deletingAll}
+                          onPress={() => setConflictToDelete(conflict.id)}
+                          isDisabled={deleting === conflict.id || deletingAll}
                           variant="danger"
                         >
                           {deleting === conflict.id ? 'Deleting...' : 'Delete'}

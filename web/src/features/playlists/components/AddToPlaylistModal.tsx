@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../../../components/ui/Modal.js';
-import { Button } from '../../../components/ui/button.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
-import { EmptyState } from '../../../components/ui/EmptyState.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
+import { EmptyState } from '../../../components/ui/kit/EmptyState.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { usePlaylists } from '../../../hooks/usePlaylists.js';
 import { useAddSongsToPlaylist } from '../../../hooks/useAddSongsToPlaylist.js';
 import { useCreatePlaylistModal } from '../../../hooks/useCreatePlaylistModal.js';
@@ -109,7 +109,7 @@ export function AddToPlaylistModal() {
             </p>
           ) : staticPlaylists.length === 0 ? (
             <EmptyState
-              icon="mdi-playlist-music"
+              icon="playlist-music"
               title="No playlists yet"
               description="Create a playlist to start collecting songs."
               actionLabel="Create playlist"
@@ -130,19 +130,19 @@ export function AddToPlaylistModal() {
                       ? `${playlist.songCount} track${playlist.songCount === 1 ? '' : 's'}`
                       : undefined
                   }
-                  checked={selected.has(playlist.id)}
-                  onCheckedChange={() => toggle(playlist.id)}
-                  disabled={submitting}
+                  isSelected={selected.has(playlist.id)}
+                  onChange={() => toggle(playlist.id)}
+                  isDisabled={submitting}
                 />
               ))}
             </div>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={close} disabled={submitting}>
+            <Button variant="ghost" onPress={close} isDisabled={submitting}>
               Cancel
             </Button>
-            <Button onClick={() => void handleAdd()} disabled={selected.size === 0} loading={submitting}>
+            <Button onPress={() => void handleAdd()} isDisabled={selected.size === 0} isPending={submitting}>
               {addLabel}
             </Button>
           </div>

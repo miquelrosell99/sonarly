@@ -82,7 +82,7 @@ function AppearanceSettings() {
   return (
     <div className="w-full space-y-6">
       <SettingsCard
-        icon="mdi-weather-night"
+        icon="weather-night"
         title="Theme"
         description="Choose how Sonarly looks on this device. Auto follows your system."
       >
@@ -112,7 +112,7 @@ function AppearanceSettings() {
       </SettingsCard>
 
       <SettingsCard
-        icon="mdi-palette"
+        icon="palette"
         title="Accent color"
         description="Tint highlights and controls across the app."
       >

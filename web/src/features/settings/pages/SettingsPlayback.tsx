@@ -4,9 +4,9 @@ import { SettingsCard } from '../components/SettingsCard.js';
 import { PlaybackTranscodeCard } from '../components/PlaybackTranscodeCard.js';
 import { PlaybackReplayGainCard } from '../components/PlaybackReplayGainCard.js';
 import { useSettingsDraft, useSettingsSaveBar } from '../hooks/useSettingsDraft.js';
-import { Input } from '../../../components/ui/input.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types';
 import type { AutoDjMode, AutoDjExcludeWindow } from '../../../types';
 
@@ -14,25 +14,25 @@ const modeOptions: {
   value: AutoDjMode;
   label: string;
   description: string;
-  icon: string;
+  icon: IconName;
 }[] = [
   {
     value: 'similar',
     label: 'Similar',
     description: 'Stays in the neighborhood: artist, album, and genre of what\'s playing.',
-    icon: 'mdi-account-music',
+    icon: 'account-music',
   },
   {
     value: 'random',
     label: 'Random',
     description: 'Anything from your library, skipping what you heard recently.',
-    icon: 'mdi-shuffle',
+    icon: 'shuffle',
   },
   {
     value: 'smart',
     label: 'Smart',
     description: 'Ranks your library by mood, tempo, ratings, and taste.',
-    icon: 'mdi-brain',
+    icon: 'brain',
   },
 ];
 
@@ -112,20 +112,20 @@ function PlaybackSettings() {
       <PlaybackTranscodeCard />
       <PlaybackReplayGainCard />
     <SettingsCard
-      icon="mdi-robot"
+      icon="robot"
       title="Auto DJ"
       description="Keeps the queue going by adding songs when it runs low."
     >
         <Checkbox
           id="auto-dj-enabled"
-          checked={enabled}
-          onCheckedChange={(checked) => update({ autoDjEnabled: checked })}
+          isSelected={enabled}
+          onChange={(checked) => update({ autoDjEnabled: checked })}
           label="Automatically add songs when the queue runs low"
         />
       </SettingsCard>
 
       <SettingsCard
-        icon="mdi-brain"
+        icon="brain"
         title="DJ mode"
         description="Decides what Auto DJ reaches for next."
       >
@@ -156,7 +156,7 @@ function PlaybackSettings() {
       </SettingsCard>
 
       <SettingsCard
-        icon="mdi-tune"
+        icon="tune"
         title="Taste"
         description="How Auto DJ balances the familiar against the unexpected."
       >
@@ -196,8 +196,8 @@ function PlaybackSettings() {
 
           <Checkbox
             id="auto-dj-prefer-favorites"
-            checked={preferFavorites}
-            onCheckedChange={(checked) => update({ autoDjPreferFavorites: checked })}
+            isSelected={preferFavorites}
+            onChange={(checked) => update({ autoDjPreferFavorites: checked })}
             label="Prefer favorites"
             description="Starred tracks are ranked ahead of everything else."
           />
@@ -231,7 +231,7 @@ function PlaybackSettings() {
       </SettingsCard>
 
       <SettingsCard
-        icon="mdi-playlist-plus"
+        icon="playlist-plus"
         title="Top-up"
         description="When and how much Auto DJ fetches ahead."
       >

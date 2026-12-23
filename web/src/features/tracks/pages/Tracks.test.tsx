@@ -107,9 +107,12 @@ describe('Tracks', () => {
       'MusicBrainz Work ID column',
       'MusicBrainz Disc ID column',
     ]);
-    expect(screen.getByRole('checkbox', { name: 'Genre column' }).getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByRole('checkbox', { name: 'Bit Depth column' }).getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByRole('checkbox', { name: 'Favorite column' }).getAttribute('aria-checked')).toBe('true');
+    const cb1 = screen.getByRole('checkbox', { name: 'Genre column' }) as HTMLInputElement;
+    expect(cb1.checked).toBe(false);
+    const cb2 = screen.getByRole('checkbox', { name: 'Bit Depth column' }) as HTMLInputElement;
+    expect(cb2.checked).toBe(false);
+    const cb3 = screen.getByRole('checkbox', { name: 'Favorite column' }) as HTMLInputElement;
+    expect(cb3.checked).toBe(true);
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Genre column' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));

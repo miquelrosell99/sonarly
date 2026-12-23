@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { User } from '../../../types';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { ControlButton } from '../../player/PlayerControls.js';
 import { QueueList } from './QueueList.js';
 
@@ -94,7 +94,7 @@ export function QueueModal({ user }: QueueModalProps) {
         label="Queue"
         active={open}
       >
-        <Icon name="mdi-playlist-music" size={18} />
+        <Icon name="playlist-music" size={18} />
       </ControlButton>
       {open &&
         createPortal(
@@ -115,7 +115,7 @@ export function QueueModal({ user }: QueueModalProps) {
                 aria-label="Close queue"
                 className="-m-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Icon name="mdi-close" size={18} />
+                <Icon name="close" size={18} />
               </button>
             </div>
             <div className="flex-1 min-h-0 p-2">

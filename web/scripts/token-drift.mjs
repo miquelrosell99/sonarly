@@ -205,7 +205,6 @@ export const EXPECTED_SHADOWS = {
 // (law/spec.md §5 owner ruling: M3 level-1 on static cards/rails, never
 // growing on hover — hover growth is already banned by tsx/hover-shadow).
 export const STATIC_CARD_OWNERS = [
-  'src/components/ui/card.tsx',
   'src/features/entities/Card.tsx',
   'src/features/settings/components/SettingsCard.tsx',
   'src/features/admin/components/StatCard.tsx',
@@ -220,7 +219,6 @@ export const COARSE_44_RE =
 export const APPEARANCE_WRITER_FILE = 'src/stores/themeStore.ts';
 
 const COLOR_FN_RE = /^(?:color-mix|hsl|rgb|oklch|oklab|lab|lch)\(/i;
-const HSL_TRIPLET_RE = /^[\d.]+\s+[\d.]+%\s+[\d.]+%$/;
 
 
 // Extract raw <button ...> opening tags (quote- and brace-aware so className
@@ -293,38 +291,15 @@ export function resolveVarValues(defs, name, seen = new Set()) {
   return out;
 }
 
-function tailwindColorViolations(configSource, defs, relConfig) {
-  const violations = [];
-  const colorsBlock = /colors:\s*\{([\s\S]*?)\n\s*\}/.exec(configSource)?.[1] ?? '';
-  for (const m of colorsBlock.matchAll(/['"]?([\w-]+)['"]?\s*:\s*['"]([^'"]+)['"]/g)) {
-    const [, key, expr] = m;
-    const fromMatch = /^rgb\(from\s+var\((--[\w-]+)\)/i.exec(expr);
-    const hslMatch = /^hsl\(var\((--[\w-]+)\)/i.exec(expr);
-    const target = fromMatch?.[1] ?? hslMatch?.[1];
-    if (!target) continue;
-    const resolved = [...resolveVarValues(defs, target)];
-    if (resolved.length === 0) {
-      violations.push({
-        rule: 'css/tailwind-color-type',
-        file: relConfig,
-        line: 0,
-        snippet: `${key}: ${expr} — ${target} is never defined in CSS`,
-      });
-      continue;
-    }
-    const bad = fromMatch
-      ? resolved.filter((v) => !isColorValue(v))
-      : resolved.filter((v) => !HSL_TRIPLET_RE.test(v));
-    if (bad.length > 0) {
-      violations.push({
-        rule: 'css/tailwind-color-type',
-        file: relConfig,
-        line: 0,
-        snippet: `${key}: ${expr} expects ${fromMatch ? 'a full <color>' : 'an HSL triplet'}, got ${bad.join(' | ')}`,
-      });
-    }
+function expandVarChain(value, defs) {
+  let current = value;
+  for (let depth = 0; depth < 10 && current.includes('var('); depth++) {
+    current = current.replace(/var\((--[\w-]+)\)/g, (_, name) => {
+      const vals = [...resolveVarValues(defs, name)];
+      return vals[0] ?? '';
+    });
   }
-  return violations;
+  return current;
 }
 
 const GENERATED_DIRS = new Set(['contract']);
@@ -507,46 +482,55 @@ export function collectDrift(webRoot, options = {}) {
     });
   }
 
-  const tailwindConfigPath = join(root, 'tailwind.config.js');
-  if (existsSync(tailwindConfigPath)) {
-    const twSource = readFileSync(tailwindConfigPath, 'utf8');
-    for (const v of tailwindColorViolations(twSource, defs, 'tailwind.config.js')) {
-      violations.push(v);
-    }
-    const radiiBlock = /borderRadius:\s*\{([\s\S]*?)\}/.exec(twSource)?.[1] ?? '';
+  const themePath = join(root, 'src/styles/generated/tailwind-theme.css');
+  if (existsSync(themePath)) {
+    const themeCss = readFileSync(themePath, 'utf8').replace(CSS_COMMENT_RE, '');
+    const themeBlock = /@theme\s*\{([\s\S]*?)\n\}/.exec(themeCss)?.[1] ?? '';
+    const decls = [...themeBlock.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
     const radii = Object.fromEntries(
-      [...radiiBlock.matchAll(/(\w+)\s*:\s*['"]([^'"]+)['"]/g)].map((m) => [m[1], m[2]]),
+      decls.filter(([k]) => k.startsWith('--radius-')).map(([k, v]) => [k.slice('--radius-'.length), v]),
     );
     for (const [key, expected] of Object.entries(EXPECTED_RADII)) {
       if (radii[key] !== expected) {
         violations.push({
           rule: 'tailwind/radius-token',
-          file: 'tailwind.config.js',
+          file: 'src/styles/generated/tailwind-theme.css',
           line: 0,
-          snippet: `borderRadius.${key} must be '${expected}' (got ${radii[key] ?? 'missing'})`,
+          snippet: `--radius-${key} must be '${expected}' (got ${radii[key] ?? 'missing'})`,
         });
       }
     }
-    const shadowBlock = /boxShadow:\s*\{([\s\S]*?)\}/.exec(twSource)?.[1] ?? '';
     const shadows = Object.fromEntries(
-      [...shadowBlock.matchAll(/(\w+)\s*:\s*['"]([^'"]+)['"]/g)].map((m) => [m[1], m[2]]),
+      decls.filter(([k]) => k.startsWith('--shadow-')).map(([k, v]) => [k.slice('--shadow-'.length), v]),
     );
     for (const [key, expected] of Object.entries(EXPECTED_SHADOWS)) {
       if (shadows[key] !== expected) {
         violations.push({
           rule: 'tailwind/elevation-mapping',
-          file: 'tailwind.config.js',
+          file: 'src/styles/generated/tailwind-theme.css',
           line: 0,
-          snippet: `boxShadow.${key} must be '${expected}' (got ${shadows[key] ?? 'missing'})`,
+          snippet: `--shadow-${key} must be '${expected}' (got ${shadows[key] ?? 'missing'})`,
+        });
+      }
+    }
+    for (const [name, expr] of decls) {
+      if (!name.startsWith('--color-')) continue;
+      const expanded = expandVarChain(expr, defs);
+      if (!expanded || expanded.includes('var(') || expr.includes('<alpha-value>') || !isColorValue(expanded)) {
+        violations.push({
+          rule: 'css/tailwind-color-type',
+          file: 'src/styles/generated/tailwind-theme.css',
+          line: 0,
+          snippet: `${name}: ${expr} did not resolve to a full <color> (got ${expanded})`,
         });
       }
     }
   } else {
     violations.push({
-      rule: 'tailwind/config-missing',
-      file: 'tailwind.config.js',
+      rule: 'tailwind/theme-missing',
+      file: 'src/styles/generated/tailwind-theme.css',
       line: 0,
-      snippet: 'tailwind.config.js missing — token mapping cannot be verified',
+      snippet: 'generated Tailwind v4 @theme file missing — run pnpm brand:gen',
     });
   }
 
@@ -631,6 +615,14 @@ export function collectDrift(webRoot, options = {}) {
       for (const match of source.matchAll(new RegExp(BARE_DIALOG_RE.source, 'g'))) {
         violations.push({ rule: 'tsx/bare-dialog', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
       }
+      if (!fileRel.split('\\').join('/').startsWith('src/components/ui/kit/')) {
+        for (const m of source.matchAll(/(?:from|import)\s*\(?\s*['"](react-aria-components|lucide-react)['"]/g)) {
+          violations.push({ rule: 'tsx/kit-foundation-import', file: fileRel, line: lineNumberAt(source, m.index), snippet: m[1] });
+        }
+      }
+      for (const m of source.matchAll(/['"]mdi-[a-z0-9-]+['"]/g)) {
+        violations.push({ rule: 'tsx/legacy-mdi-icon', file: fileRel, line: lineNumberAt(source, m.index), snippet: m[0] });
+      }
       for (const match of source.matchAll(new RegExp(BANNED_UI_IMPORT_RE.source, 'g'))) {
         violations.push({ rule: 'tsx/banned-ui-lib', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
       }
@@ -662,11 +654,11 @@ export function collectDrift(webRoot, options = {}) {
   }
 
   // Catalog Button keeps its invisible 48px touch overlay (after:h-12 w-12).
-  const catalogButton = tsFiles.find((f) => rel(f) === 'src/components/ui/button.tsx');
+  const catalogButton = tsFiles.find((f) => rel(f) === 'src/components/ui/kit/buttonVariants.ts');
   if (!catalogButton || !sources.get(catalogButton).includes('after:h-12') || !sources.get(catalogButton).includes('after:w-12')) {
     violations.push({
       rule: 'catalog/button-touch-overlay',
-      file: 'src/components/ui/button.tsx',
+      file: 'src/components/ui/kit/buttonVariants.ts',
       line: 0,
       snippet: 'catalog Button lost its after:h-12 after:w-12 (48px) touch overlay',
     });

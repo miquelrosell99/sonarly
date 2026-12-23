@@ -1,5 +1,6 @@
+import type { IconName } from '../../components/ui/kit/Icon.js';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +35,7 @@ export function EntityActionsMenu({ sections, label = 'More actions' }: EntityAc
           title={label}
           className="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background touch-48"
         >
-          <Icon name="mdi-dots-horizontal" size={18} />
+          <Icon name="dots-horizontal" size={18} />
         </button>
       </DropdownMenuTrigger>
       {visibleSections.length > 0 && (
@@ -53,12 +54,12 @@ export function EntityActionsMenu({ sections, label = 'More actions' }: EntityAc
                   )}
                 >
                   {item.loading ? (
-                    <Icon name="mdi-loading" size={18} className="animate-spin motion-reduce:animate-none" />
+                    <Icon name="loading" size={18} className="animate-spin motion-reduce:animate-none" />
                   ) : (
-                    item.icon && <Icon name={item.icon} size={18} />
+                    item.icon && <Icon name={item.icon as IconName} size={18} />
                   )}
                   {item.label}
-                  {item.active && <Icon name="mdi-check" size={16} className="ml-auto text-primary" />}
+                  {item.active && <Icon name="check" size={16} className="ml-auto text-primary" />}
                 </DropdownMenuItem>
               ))}
               {sIdx < visibleSections.length - 1 && <DropdownMenuSeparator />}

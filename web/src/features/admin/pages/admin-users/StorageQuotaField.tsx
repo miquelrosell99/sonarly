@@ -1,4 +1,4 @@
-import { Input } from '../../../../components/ui/input.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
 import { estimateQuotaSongs, parseStorageQuota } from './userForms.js';
 
 interface StorageQuotaFieldProps {

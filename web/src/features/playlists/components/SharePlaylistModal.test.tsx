@@ -61,8 +61,8 @@ describe('SharePlaylistModal allow-download switch', () => {
     renderModal(makePlaylist({ shareDownload: true }));
     await openLinksTab();
 
-    const toggle = screen.getByRole('checkbox', { name: /allow download/i });
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    const toggle = screen.getByRole('switch', { name: /allow download/i });
+    expect((toggle as HTMLInputElement).checked).toBe(true);
   });
 
   it('PATCHes the flag without rotating the token and refreshes', async () => {
@@ -71,7 +71,7 @@ describe('SharePlaylistModal allow-download switch', () => {
     mockedApi.mockResolvedValue({ shareDownload: true });
     await openLinksTab();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /allow download/i }));
+    fireEvent.click(screen.getByRole('switch', { name: /allow download/i }));
 
     await waitFor(() =>
       expect(mockedApi).toHaveBeenCalledWith('/playlists/playlist-1/share-link', {
@@ -88,7 +88,7 @@ describe('SharePlaylistModal allow-download switch', () => {
     mockedApi.mockResolvedValue({ shareDownload: false });
     await openLinksTab();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /allow download/i }));
+    fireEvent.click(screen.getByRole('switch', { name: /allow download/i }));
 
     await waitFor(() =>
       expect(mockedApi).toHaveBeenCalledWith('/playlists/playlist-1/share-link', {
@@ -104,7 +104,7 @@ describe('SharePlaylistModal allow-download switch', () => {
     mockedApi.mockRejectedValue(new Error('server boom'));
     await openLinksTab();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /allow download/i }));
+    fireEvent.click(screen.getByRole('switch', { name: /allow download/i }));
 
     await waitFor(() =>
       expect(mockNotify.notify).toHaveBeenCalledWith('server boom', 'error'),

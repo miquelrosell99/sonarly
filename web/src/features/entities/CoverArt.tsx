@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cn } from '../../lib/cn.js';
 import { withShareToken } from '../../lib/shareToken.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 
 interface CoverArtProps {
   coverArt?: string;
@@ -22,7 +22,7 @@ export function CoverArt({ coverArt, alt, iconSize = 32, className }: CoverArtPr
           className,
         )}
       >
-        <Icon name="mdi-album" size={iconSize} className="text-on-surface-variant" />
+        <Icon name="album" size={iconSize} className="text-on-surface-variant" />
       </div>
     );
   }

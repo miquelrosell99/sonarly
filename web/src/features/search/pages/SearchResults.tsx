@@ -34,7 +34,7 @@ export function SearchResults({ user }: { user: User }) {
     return (
       <>
         {searchField}
-        <PageState isEmpty emptyMessage="Type to search" emptyIcon="mdi-magnify">
+        <PageState isEmpty emptyMessage="Type to search" emptyIcon="magnify">
           {null}
         </PageState>
       </>

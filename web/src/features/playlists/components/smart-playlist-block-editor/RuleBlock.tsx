@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../../components/ui/select.js';
-import { Input } from '../../../../components/ui/input.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import { AutocompleteInput } from '../../../../components/ui/AutocompleteInput.js';
 import { getFieldType, isAutocompleteField, operatorsForType } from './smartPlaylistModel.js';
 
@@ -84,7 +84,7 @@ export function RuleBlock({
           title="Move rule up"
           className="rounded-full aspect-square p-1 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-chevron-up" size={18} />
+          <Icon name="chevron-up" size={18} />
         </button>
         <button
           type="button"
@@ -94,7 +94,7 @@ export function RuleBlock({
           title="Move rule down"
           className="rounded-full aspect-square p-1 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-chevron-down" size={18} />
+          <Icon name="chevron-down" size={18} />
         </button>
         <button
           type="button"
@@ -103,7 +103,7 @@ export function RuleBlock({
           title="Remove rule"
           className="rounded-full aspect-square p-1 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-delete" size={18} />
+          <Icon name="delete" size={18} />
         </button>
       </div>
     </div>

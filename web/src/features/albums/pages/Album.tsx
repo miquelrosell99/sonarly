@@ -331,7 +331,7 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
             </PlayButton>
             <EntityActionsMenu
               sections={[
-                { items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: () => setAlbumEditing(detail.album) }] },
+                { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setAlbumEditing(detail.album) }] },
                 ...albumMenuSections,
               ]}
             />

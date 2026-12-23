@@ -1,8 +1,8 @@
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { PageState } from '../shell/PageState.js';
 import { GridPageSkeleton, ListPageSkeleton } from '../shell/Skeletons.js';
 import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
-import { useScrollParent } from '../../components/ui/useScrollParent.js';
+import { useScrollParent } from '../../components/ui/kit/ScrollArea.js';
 import { usePersistentViewMode } from '../../hooks/usePersistentViewMode.js';
 import {
   useColumnConfig,
@@ -186,7 +186,7 @@ export function LibraryView<T>({
                 disabled={data.length === 0}
                 className="hit-area inline-flex items-center rounded-item border border-outline bg-surface p-2 text-on-surface transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               >
-                <Icon name="mdi-shuffle" size={20} />
+                <Icon name="shuffle" size={20} />
               </button>
             )}
             {availableViews.length > 1 && (
@@ -201,7 +201,7 @@ export function LibraryView<T>({
                       viewMode === 'list' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >
-                    <Icon name="mdi-format-list-bulleted" size={20} />
+                    <Icon name="format-list-bulleted" size={20} />
                   </button>
                 )}
                 {availableViews.includes('grid') && (
@@ -214,7 +214,7 @@ export function LibraryView<T>({
                       viewMode === 'grid' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >
-                    <Icon name="mdi-view-grid-outline" size={20} />
+                    <Icon name="view-grid-outline" size={20} />
                   </button>
                 )}
               </div>

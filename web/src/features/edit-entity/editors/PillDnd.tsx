@@ -15,7 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import {
   CHIP_BUTTON_CLASS,
   ChipMoveButtons,
@@ -114,7 +114,7 @@ function SortableChip({
           {...attributes}
           {...listeners}
         >
-          <Icon name="mdi-drag-vertical" size={13} />
+          <Icon name="drag-vertical" size={13} />
         </button>
       )}
       <span className="max-w-44 truncate">{value}</span>

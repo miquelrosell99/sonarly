@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { OverallStatistics, User, UserStatistics } from '../../../../types';
 import { api } from '../../../../lib/api.js';
-import { Button } from '../../../../components/ui/button.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
 import { type TableColumn } from '../../../../components/ui/Table.js';
 import { useNotification } from '../../../../contexts/NotificationContext.js';
 import { useStatistics } from '../../../statistics/index.js';
@@ -270,16 +270,16 @@ export function useAdminUsers(user: User): AdminUsersState {
         const isSelf = u.id === user.id;
         return (
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => setStatsUser(u)}>
+            <Button variant="ghost" onPress={() => setStatsUser(u)}>
               Stats
             </Button>
-            <Button variant="ghost" onClick={() => startEdit(u)}>
+            <Button variant="ghost" onPress={() => startEdit(u)}>
               Edit
             </Button>
             <Button
               variant="danger"
-              onClick={() => promptDelete(u.id)}
-              disabled={deletingId === u.id || isSelf || (u.isAdmin && !canDemoteOrDeleteAdmin)}
+              onPress={() => promptDelete(u.id)}
+              isDisabled={deletingId === u.id || isSelf || (u.isAdmin && !canDemoteOrDeleteAdmin)}
             >
               Delete
             </Button>

@@ -19,8 +19,8 @@ export function usePlayShuffleMenuSections(songs: Song[]): ContextMenuSection[] 
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play all', icon: 'mdi-play', disabled, onClick: () => playSongs(songs) },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'mdi-shuffle', disabled, onClick: () => shufflePlay(songs) },
+        { id: 'play', label: 'Play all', icon: 'play', disabled, onClick: () => playSongs(songs) },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', disabled, onClick: () => shufflePlay(songs) },
       ],
     },
   ];
@@ -31,7 +31,7 @@ export function usePlayShuffleMenuSections(songs: Song[]): ContextMenuSection[] 
         {
           id: 'download',
           label: 'Download',
-          icon: 'mdi-download',
+          icon: 'download',
           disabled,
           onClick: () => void downloadSongs(songs.map((song) => song.id)),
         },

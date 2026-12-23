@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { Button } from '../../components/ui/button.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Checkbox } from '../../components/ui/kit/Checkbox.js';
+import { RadioGroup, RadioField } from '../../components/ui/kit/RadioGroup.js';
+import { Switch } from '../../components/ui/kit/Switch.js';
+import { ScrollArea } from '../../components/ui/kit/ScrollArea.js';
+import { Separator } from '../../components/ui/kit/Separator.js';
+import { Tooltip, TooltipTrigger } from '../../components/ui/kit/Tooltip.js';
 import {
   Dialog,
   DialogContent,
@@ -9,15 +15,11 @@ import {
   DialogTitle,
 } from '../../components/ui/dialog.js';
 
-// Design-bridge fixture (design-system components/shadcn-bridge.md
-// "CI fixture"): mounts the NORMALIZED catalog components with data-fix hooks
-// so the Playwright spec (e2e/bridge-fixture.spec.ts) can assert computed
-// behavior — token resolution, contrast, interaction states, the accent seam
-// — across themes WITHOUT credentials or any app data. The route is wired
-// before the boot/auth gates in App.tsx on purpose: it must render even when
-// the API is unreachable.
 export default function DesignBridgeFixture() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [radioValue, setRadioValue] = React.useState('one');
+  const [checkSelected, setCheckSelected] = React.useState(false);
+  const [switchOn, setSwitchOn] = React.useState(false);
 
   return (
     <main className="min-h-screen bg-background p-8 text-on-surface">
@@ -32,15 +34,42 @@ export default function DesignBridgeFixture() {
         <Button data-fix="btn-destructive" variant="destructive">
           Delete
         </Button>
-        <Button data-fix="btn-disabled" disabled>
+        <Button data-fix="btn-disabled" isDisabled>
           Disabled
         </Button>
-        <Button data-fix="btn-loading" loading>
+        <Button data-fix="btn-loading" isPending>
           Saving…
         </Button>
-        <Button data-fix="dialog-open" variant="ghost" onClick={() => setDialogOpen(true)}>
+        <Button data-fix="dialog-open" variant="ghost" onPress={() => setDialogOpen(true)}>
           Open dialog
         </Button>
+      </div>
+
+      <Separator className="my-6" />
+
+      <div className="flex flex-wrap items-start gap-8">
+        <Checkbox
+          data-fix="checkbox"
+          label="Bridge checkbox"
+          isSelected={checkSelected}
+          onChange={setCheckSelected}
+        />
+        <Switch
+          isSelected={switchOn}
+          onChange={setSwitchOn}
+          label="Bridge switch"
+        />
+        <RadioGroup aria-label="Bridge radio" value={radioValue} onChange={setRadioValue}>
+          <RadioField value="one" label="First option" />
+          <RadioField value="two" label="Second option" />
+        </RadioGroup>
+        <TooltipTrigger>
+          <Button variant="ghost">Info</Button>
+          <Tooltip>Supplemental tooltip</Tooltip>
+        </TooltipTrigger>
+        <ScrollArea className="h-24 w-40 overflow-y-auto border border-outline p-2" data-fix="scroll-area">
+          <div className="h-48">Scrollable content</div>
+        </ScrollArea>
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -53,7 +82,7 @@ export default function DesignBridgeFixture() {
           </DialogHeader>
           <p className="text-sm text-on-surface-variant">Dialog body.</p>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialogOpen(false)}>
+            <Button variant="ghost" onPress={() => setDialogOpen(false)}>
               Close
             </Button>
           </DialogFooter>

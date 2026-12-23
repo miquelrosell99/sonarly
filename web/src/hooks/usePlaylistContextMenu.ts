@@ -99,17 +99,17 @@ export function usePlaylistContextMenu(
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'mdi-play', loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'mdi-shuffle', loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
-        { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', loading: loadingId === 'play', onClick: handlePlay },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', loading: loadingId === 'play-next', onClick: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
       ],
     },
     {
       items: [
-        { id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: onEdit },
+        { id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit },
         ...(options?.onShare
-          ? [{ id: 'share', label: 'Share…', icon: 'mdi-share-variant', onClick: options.onShare }]
+          ? [{ id: 'share', label: 'Share…', icon: 'share-variant', onClick: options.onShare }]
           : []),
       ],
     },
@@ -121,7 +121,7 @@ export function usePlaylistContextMenu(
         {
           id: 'download',
           label: 'Download',
-          icon: 'mdi-download',
+          icon: 'download',
           loading: loadingId === 'download',
           onClick: handleDownload,
         },
@@ -135,7 +135,7 @@ export function usePlaylistContextMenu(
         {
           id: 'convert',
           label: 'Convert to normal playlist',
-          icon: 'mdi-playlist-music',
+          icon: 'playlist-music',
           loading: loadingId === 'convert',
           onClick: handleConvert,
         },
@@ -149,7 +149,7 @@ export function usePlaylistContextMenu(
         {
           id: 'delete',
           label: 'Delete',
-          icon: 'mdi-delete',
+          icon: 'delete',
           variant: 'danger',
           onClick: options.onDelete,
         },

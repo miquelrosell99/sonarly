@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useParams, useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
-import { Button } from '../../../components/ui/button.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { CoverArt } from '../../entities/CoverArt.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
@@ -62,7 +62,7 @@ export function Track({ user }: { user: User }) {
   // sections. The hook's own trailing Edit section is dropped: it would
   // duplicate ours for admins and its Delete lands before Edit.
   const trackMenuSections = [
-    { items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: () => setEditing(true) }] },
+    { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setEditing(true) }] },
     ...useSongContextMenu(
       track ?? ({ id: '' } as Song),
       () => setEditing(true),
@@ -160,8 +160,8 @@ export function Track({ user }: { user: User }) {
         actions={
           track && (
             <>
-              <Button onClick={() => playSong(track)} className="gap-2">
-                <Icon name="mdi-play" size={18} />
+              <Button onPress={() => playSong(track)} className="gap-2">
+                <Icon name="play" size={18} />
                 Play
               </Button>
               <EntityActionsMenu sections={trackMenuSections} />

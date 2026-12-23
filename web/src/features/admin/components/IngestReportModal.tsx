@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { StatusPill } from './StatusPill.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { formatDateTime } from '../../../lib/formatDate.js';
 
 interface IngestJob {
@@ -119,7 +119,7 @@ export function IngestReportModal({ runId, open, onClose }: IngestReportModalPro
             {run.error && (
               <div className="rounded-item border border-error/30 bg-error/5 p-4">
                 <div className="flex items-start gap-2">
-                  <Icon name="mdi-alert-circle-outline" size={18} className="mt-0.5 shrink-0 text-error" />
+                  <Icon name="alert-circle-outline" size={18} className="mt-0.5 shrink-0 text-error" />
                   <div>
                     <p className="text-sm font-medium text-error">Run failed</p>
                     <p className="mt-1 whitespace-pre-wrap text-sm text-on-surface">{run.error}</p>

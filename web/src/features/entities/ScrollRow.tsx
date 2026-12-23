@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 
 interface ScrollRowProps {
   title: string;
@@ -43,7 +43,7 @@ export function ScrollRow({ title, children }: ScrollRowProps) {
             aria-label={`Scroll ${title} left`}
             className="-my-1.5 flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
           >
-            <Icon name="mdi-chevron-left" size={24} />
+            <Icon name="chevron-left" size={24} />
           </button>
           <button
             type="button"
@@ -52,7 +52,7 @@ export function ScrollRow({ title, children }: ScrollRowProps) {
             aria-label={`Scroll ${title} right`}
             className="-my-1.5 flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
           >
-            <Icon name="mdi-chevron-right" size={24} />
+            <Icon name="chevron-right" size={24} />
           </button>
         </div>
       </div>

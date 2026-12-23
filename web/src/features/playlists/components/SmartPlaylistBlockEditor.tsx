@@ -1,8 +1,8 @@
 import type { SmartPlaylistRules } from '../../../types';
 import { cn } from '../../../lib/cn.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { RuleBlock } from './smart-playlist-block-editor/RuleBlock.js';
 import { SortBlock } from './smart-playlist-block-editor/SortBlock.js';
 import { useSmartPlaylistRules } from './smart-playlist-block-editor/useSmartPlaylistRules.js';
@@ -71,8 +71,8 @@ export function SmartPlaylistBlockEditor({ initialRules, onChange }: SmartPlayli
           ))}
         </div>
 
-        <Button variant="ghost" onClick={addRule} className="mt-3 text-sm">
-          <Icon name="mdi-plus" size={16} className="mr-1" />
+        <Button variant="ghost" onPress={addRule} className="mt-3 text-sm">
+          <Icon name="plus" size={16} className="mr-1" />
           Add rule
         </Button>
       </div>
@@ -80,8 +80,8 @@ export function SmartPlaylistBlockEditor({ initialRules, onChange }: SmartPlayli
       <div className="rounded-card border border-outline bg-surface p-4">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-medium text-on-surface">Sort</span>
-          <Button variant="ghost" onClick={addSort} className="text-sm">
-            <Icon name="mdi-plus" size={16} className="mr-1" />
+          <Button variant="ghost" onPress={addSort} className="text-sm">
+            <Icon name="plus" size={16} className="mr-1" />
             Add sort
           </Button>
         </div>

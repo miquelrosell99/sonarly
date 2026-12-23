@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'wouter';
 
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
 import { ItemContextMenu } from '../../entities/ItemContextMenu.js';
 import { PlayButton } from '../../player/PlayButton.js';
@@ -43,7 +43,7 @@ export function Composer({ underlay }: { underlay?: UnderlayParams }) {
       <PlayButton variant="default" onPlay={() => playSongs(tracks, undefined, undefined, { type: 'composer', id: composer })}>
         Play all
       </PlayButton>
-      <Button variant="ghost" onClick={() => shufflePlay(tracks, { type: 'composer', id: composer })}>
+      <Button variant="ghost" onPress={() => shufflePlay(tracks, { type: 'composer', id: composer })}>
         Shuffle
       </Button>
     </>

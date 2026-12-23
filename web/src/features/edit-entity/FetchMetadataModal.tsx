@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { MusicBrainzMatch, MusicBrainzSearchResult, SongTags } from '../../types';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
-import { Button } from '../../components/ui/button.js';
-import { Input } from '../../components/ui/input.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Input } from '../../components/ui/kit/Input.js';
 import {
   Select,
   SelectContent,
@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from '../../components/ui/select.js';
 import { Modal } from '../../components/ui/Modal.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { CoverArt } from '../../features/entities/CoverArt.js';
 
 type EntityType = 'song' | 'album' | 'artist';
@@ -291,10 +291,10 @@ export function FetchMetadataModal({
 
   const footer = (
     <div className="flex justify-end gap-2">
-      <Button variant="ghost" onClick={onClose} disabled={loading || applyingCoverArt}>
+      <Button variant="ghost" onPress={onClose} isDisabled={loading || applyingCoverArt}>
         Cancel
       </Button>
-      <Button onClick={handleApply} disabled={loading || applyingCoverArt || Object.keys(pendingPatch).length === 0}>
+      <Button onPress={handleApply} isDisabled={loading || applyingCoverArt || Object.keys(pendingPatch).length === 0}>
         Apply
       </Button>
     </div>
@@ -311,7 +311,7 @@ export function FetchMetadataModal({
       <div className="space-y-4">
         {loading && matches.length === 0 && (
           <div className="flex items-center gap-2 text-on-surface-variant">
-            <Icon name="mdi-loading" className="animate-spin" size={20} />
+            <Icon name="loading" className="animate-spin" size={20} />
             Searching MusicBrainz...
           </div>
         )}
@@ -332,8 +332,8 @@ export function FetchMetadataModal({
             }}
             disabled={loading}
           />
-          <Button onClick={handleManualSearch} disabled={loading || !manualQuery.trim()}>
-            <Icon name="mdi-magnify" size={18} />
+          <Button onPress={handleManualSearch} isDisabled={loading || !manualQuery.trim()}>
+            <Icon name="magnify" size={18} />
           </Button>
         </div>
 
@@ -433,9 +433,9 @@ export function FetchMetadataModal({
                         className="flex h-8 w-8 items-center justify-center rounded-full touch-48 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {applyingCoverArt ? (
-                          <Icon name="mdi-loading" className="animate-spin" size={16} />
+                          <Icon name="loading" className="animate-spin" size={16} />
                         ) : (
-                          <Icon name="mdi-check" size={16} />
+                          <Icon name="check" size={16} />
                         )}
                       </button>
                     ) : (
@@ -447,7 +447,7 @@ export function FetchMetadataModal({
                         aria-label="Transfer value"
                         className="flex h-8 w-8 items-center justify-center rounded-full touch-48 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <Icon name="mdi-arrow-right" size={16} />
+                        <Icon name="arrow-right" size={16} />
                       </button>
                     )}
                     {!isCoverArt && transferred && (
@@ -458,7 +458,7 @@ export function FetchMetadataModal({
                         aria-label="Revert"
                         className="flex h-8 w-8 items-center justify-center rounded-full touch-48 bg-surface text-on-surface transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <Icon name="mdi-undo" size={16} />
+                        <Icon name="undo" size={16} />
                       </button>
                     )}
                   </div>

@@ -7,7 +7,7 @@ import type { UnderlayParams } from '../../../lib/types.js';
 import { songFromPlaylistEntry } from '../../../lib/entityMappers.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { EntityDetail } from '../../entities/EntityDetail.js';
-import { EmptyState } from '../../../components/ui/EmptyState.js';
+import { EmptyState } from '../../../components/ui/kit/EmptyState.js';
 import { PlayButton } from '../../player/PlayButton.js';
 import { PlaylistCoverGrid } from '../components/PlaylistCoverGrid.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
@@ -301,9 +301,9 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
                 sections={[
                   {
                     items: [
-                      { id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: () => openForEdit(playlist.id) },
-                      ...(isOwner ? [{ id: 'share', label: 'Share', icon: 'mdi-share-variant', onClick: () => setShareOpen(true) }] : []),
-                      ...(isOwner ? [{ id: 'delete', label: 'Delete', icon: 'mdi-delete', variant: 'danger' as const, onClick: () => setDeleteOpen(true) }] : []),
+                      { id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => openForEdit(playlist.id) },
+                      ...(isOwner ? [{ id: 'share', label: 'Share', icon: 'share-variant', onClick: () => setShareOpen(true) }] : []),
+                      ...(isOwner ? [{ id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger' as const, onClick: () => setDeleteOpen(true) }] : []),
                     ],
                   },
                 ]}
@@ -371,7 +371,7 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
         empty={
           <EmptyState
             className="py-2"
-            icon="mdi-playlist-music"
+            icon="playlist-music"
             title="This playlist is empty"
             description="Add songs from any track, album, artist, or search page using the context menu."
             actionLabel="Browse tracks"

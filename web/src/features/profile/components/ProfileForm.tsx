@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import type { User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { Avatar } from '../../entities/Avatar.js';
 
 interface ProfileFormProps {
@@ -99,8 +99,8 @@ export function ProfileForm({ user, onUserChange }: ProfileFormProps) {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading}
+            onPress={() => fileRef.current?.click()}
+            isDisabled={uploading}
           >
             {uploading ? 'Uploading…' : 'Change avatar'}
           </Button>
@@ -138,7 +138,7 @@ export function ProfileForm({ user, onUserChange }: ProfileFormProps) {
       {error && <p className="text-sm text-error" role="alert">{error}</p>}
       {success && <p className="text-sm text-on-surface">Profile saved.</p>}
 
-      <Button type="submit" disabled={saving}>
+      <Button type="submit" isDisabled={saving}>
         {saving ? 'Saving…' : 'Save profile'}
       </Button>
     </form>

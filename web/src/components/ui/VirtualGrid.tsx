@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useScrollParent } from './useScrollParent.js';
+import { useScrollParent } from './kit/ScrollArea.js';
 
 // Matches the responsive column classes used by the app's card grids
 // (grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5). Keep in sync

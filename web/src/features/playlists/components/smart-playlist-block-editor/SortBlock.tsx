@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../../components/ui/select.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 
 export function SortBlock({
   sort,
@@ -72,7 +72,7 @@ export function SortBlock({
           title="Move sort up"
           className="rounded-item p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-chevron-up" size={18} />
+          <Icon name="chevron-up" size={18} />
         </button>
         <button
           type="button"
@@ -82,7 +82,7 @@ export function SortBlock({
           title="Move sort down"
           className="rounded-item p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-chevron-down" size={18} />
+          <Icon name="chevron-down" size={18} />
         </button>
         <button
           type="button"
@@ -91,7 +91,7 @@ export function SortBlock({
           title="Remove sort"
           className="rounded-item p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-delete" size={18} />
+          <Icon name="delete" size={18} />
         </button>
       </div>
     </div>

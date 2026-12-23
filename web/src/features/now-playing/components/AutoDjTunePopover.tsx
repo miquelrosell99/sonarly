@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
-import { Input } from '../../../components/ui/input.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
 import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types/index.js';
 import type { AutoDjExcludeWindow, AutoDjMode } from '../../../types/index.js';
@@ -14,10 +14,10 @@ interface AutoDjTunePopoverProps {
   onClose: () => void;
 }
 
-const modeOptions: { value: AutoDjMode; label: string; icon: string }[] = [
-  { value: 'similar', label: 'Similar', icon: 'mdi-account-music' },
-  { value: 'random', label: 'Random', icon: 'mdi-shuffle' },
-  { value: 'smart', label: 'Smart', icon: 'mdi-brain' },
+const modeOptions: { value: AutoDjMode; label: string; icon: IconName }[] = [
+  { value: 'similar', label: 'Similar', icon: 'account-music' },
+  { value: 'random', label: 'Random', icon: 'shuffle' },
+  { value: 'smart', label: 'Smart', icon: 'brain' },
 ];
 
 const excludeWindowLabels: Record<AutoDjExcludeWindow, string> = {
@@ -139,7 +139,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
     >
       <div className="flex items-center justify-between border-b border-outline px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface">
-          <Icon name="mdi-record-player" size={14} className="text-primary" />
+          <Icon name="record-player" size={14} className="text-primary" />
           Auto DJ
         </span>
         <button
@@ -148,7 +148,7 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
           aria-label="Close Auto DJ settings"
           className="-m-2 inline-flex h-12 w-12 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-close" size={18} />
+          <Icon name="close" size={18} />
         </button>
       </div>
 
@@ -229,8 +229,8 @@ export function AutoDjTunePopover({ anchorRef, open, onClose }: AutoDjTunePopove
 
         <Checkbox
           id="autodj-tune-favorites"
-          checked={preferFavorites}
-          onCheckedChange={(checked) => updatePreferences.mutate({ autoDjPreferFavorites: checked })}
+          isSelected={preferFavorites}
+          onChange={(checked) => updatePreferences.mutate({ autoDjPreferFavorites: checked })}
           label="Prefer favorites"
         />
 

@@ -10,7 +10,7 @@ import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
 
 import { cn } from "@/lib/cn"
-import { Icon } from "@/components/ui/Icon"
+import { Icon } from "@/components/ui/kit/Icon.js"
 
 const Select = SelectPrimitive.Root
 
@@ -45,7 +45,7 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <Icon name="mdi-chevron-down" size={16} className="opacity-50" />
+      <Icon name="chevron-down" size={16} className="opacity-50" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ))
@@ -63,7 +63,7 @@ const SelectScrollUpButton = React.forwardRef<
     )}
     {...props}
   >
-    <Icon name="mdi-chevron-up" size={16} />
+    <Icon name="chevron-up" size={16} />
   </SelectPrimitive.ScrollUpButton>
 ))
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName
@@ -80,7 +80,7 @@ const SelectScrollDownButton = React.forwardRef<
     )}
     {...props}
   >
-    <Icon name="mdi-chevron-down" size={16} />
+    <Icon name="chevron-down" size={16} />
   </SelectPrimitive.ScrollDownButton>
 ))
 SelectScrollDownButton.displayName =
@@ -145,7 +145,7 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Icon name="mdi-check" size={16} />
+        <Icon name="check" size={16} />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

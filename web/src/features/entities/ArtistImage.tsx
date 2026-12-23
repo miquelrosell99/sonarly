@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 
 interface ArtistImageProps {
   artistId: string;
@@ -29,7 +29,7 @@ export function ArtistImage({
           className,
         )}
       >
-        <Icon name="mdi-account-music" size={iconSize} className="text-on-surface-variant" />
+        <Icon name="account-music" size={iconSize} className="text-on-surface-variant" />
       </div>
     );
   }

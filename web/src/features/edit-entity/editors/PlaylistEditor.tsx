@@ -1,5 +1,5 @@
 import type { SmartPlaylistRules } from '../../../types';
-import { Input } from '../../../components/ui/input.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { Field } from './Field.js';
 import { SmartPlaylistBlockEditor } from '../../../features/playlists/index.js';
 

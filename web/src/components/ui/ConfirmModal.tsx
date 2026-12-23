@@ -1,5 +1,5 @@
 import { Modal } from './Modal.js';
-import { Button } from './button.js';
+import { Button } from './kit/Button.js';
 
 // Confirm dialog composed on the app Modal — NOT the Radix alert-dialog.
 // The overlay-authority register (.agents/design-overrides.md) keeps the app
@@ -37,10 +37,10 @@ export function ConfirmModal({
       className="max-w-md"
       footer={
         <div className="flex justify-end gap-3">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onPress={onClose}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
+          <Button variant={danger ? 'danger' : 'primary'} onPress={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

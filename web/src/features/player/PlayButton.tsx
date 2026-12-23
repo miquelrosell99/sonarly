@@ -1,7 +1,7 @@
 import { type PointerEvent, type MouseEvent } from 'react';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
-import { Button } from '../../components/ui/button.js';
+import { buttonVariants } from '../../components/ui/kit/buttonVariants.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { useClickAndHold } from '../../hooks/useClickAndHold.js';
 
 export interface PlayButtonProps {
@@ -123,7 +123,7 @@ function PlayButtonContent({
         {...(handlers ? pointerHandlers(handlers) : {})}
       >
         <ProgressRing isHolding={isHolding} size={44} />
-        <Icon name="mdi-play" size={22} className="relative z-10" />
+        <Icon name="play" size={22} className="relative z-10" />
         {handlers && (
           <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-item bg-background px-2 py-1 text-xs text-on-surface opacity-0 shadow ring-1 ring-outline transition-opacity delay-700 duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
             Hold to shuffle
@@ -145,7 +145,7 @@ function PlayButtonContent({
         {...(handlers ? pointerHandlers(handlers) : {})}
       >
         <ProgressRing isHolding={isHolding} size={24} />
-        <Icon name="mdi-play" size={16} className="relative z-10" />
+        <Icon name="play" size={16} className="relative z-10" />
         {handlers && (
           <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-item bg-background px-2 py-1 text-xs text-on-surface opacity-0 shadow ring-1 ring-outline transition-opacity delay-700 duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
             Hold to shuffle
@@ -156,15 +156,15 @@ function PlayButtonContent({
   }
 
   return (
-    <Button
+    <button
       {...baseProps}
-      className={cn('group relative', className)}
+      className={cn(buttonVariants({ variant: 'default', size: 'default' }), 'group relative', className)}
       onClick={handleClick}
       {...(handlers ? pointerHandlers(handlers) : {})}
     >
       <span className="relative flex h-5 w-5 items-center justify-center">
         <ProgressRing isHolding={isHolding} size={20} />
-        <Icon name="mdi-play" size={16} className="relative z-10" />
+        <Icon name="play" size={16} className="relative z-10" />
       </span>
       {children}
       {handlers && (
@@ -172,7 +172,7 @@ function PlayButtonContent({
           Hold to shuffle
         </span>
       )}
-    </Button>
+    </button>
   );
 }
 

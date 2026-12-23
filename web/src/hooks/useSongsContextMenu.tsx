@@ -66,17 +66,17 @@ export function useSongsContextMenu(
       sections.push({
         title: 'Playback',
         items: [
-          { id: 'play', label: 'Play', icon: 'mdi-play', onClick: () => playSong(song) },
-          { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', onClick: () => playNext(song) },
-          { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', onClick: () => addToQueue([song]) },
+          { id: 'play', label: 'Play', icon: 'play', onClick: () => playSong(song) },
+          { id: 'play-next', label: 'Play next', icon: 'playlist-plus', onClick: () => playNext(song) },
+          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', onClick: () => addToQueue([song]) },
         ],
       });
       const navigateItems = [
         ...(song.albumId
-          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'mdi-album', onClick: () => navigate(`/albums/${song.albumId}`) }]
+          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'album', onClick: () => navigate(`/albums/${song.albumId}`) }]
           : []),
         ...(song.artistId
-          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'mdi-account-music', onClick: () => navigate(`/artists/${song.artistId}`) }]
+          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onClick: () => navigate(`/artists/${song.artistId}`) }]
           : []),
       ];
       if (navigateItems.length > 0) {
@@ -86,9 +86,9 @@ export function useSongsContextMenu(
       sections.push({
         title: 'Playback',
         items: [
-          { id: 'play', label: 'Play', icon: 'mdi-play', onClick: () => playSongs(songs) },
-          { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', onClick: () => playNext(songs) },
-          { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', onClick: () => addToQueue(songs) },
+          { id: 'play', label: 'Play', icon: 'play', onClick: () => playSongs(songs) },
+          { id: 'play-next', label: 'Play next', icon: 'playlist-plus', onClick: () => playNext(songs) },
+          { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', onClick: () => addToQueue(songs) },
         ],
       });
     }
@@ -99,14 +99,14 @@ export function useSongsContextMenu(
           {
             id: 'add-to-playlist',
             label: count === 1 ? 'Add to playlist' : `Add ${count} tracks to playlist`,
-            icon: 'mdi-playlist-music',
+            icon: 'playlist-music',
             onClick: () => openAddToPlaylist(songs),
           },
           ...(options?.onRemoveFromPlaylist
             ? [{
                 id: 'remove-from-playlist',
                 label: count === 1 ? 'Remove from playlist' : `Remove ${count} tracks from playlist`,
-                icon: 'mdi-playlist-remove',
+                icon: 'playlist-remove',
                 onClick: options.onRemoveFromPlaylist,
               }]
             : []),
@@ -120,7 +120,7 @@ export function useSongsContextMenu(
           {
             id: 'download',
             label: count === 1 ? 'Download' : `Download ${count} tracks`,
-            icon: 'mdi-download',
+            icon: 'download',
             onClick: () => void downloadSongs(songs.map((song) => song.id)),
           },
         ],
@@ -130,7 +130,7 @@ export function useSongsContextMenu(
     if ((isAdmin ?? true) && (options?.allowDelete ?? true)) {
       const label = count === 1 ? 'Edit' : `Edit ${count} songs`;
       sections.push({
-        items: [{ id: 'edit', label, icon: 'mdi-pencil', onClick: onEdit }],
+        items: [{ id: 'edit', label, icon: 'pencil', onClick: onEdit }],
       });
 
       // The album-view gap: row selections had no delete. The hook owns the
@@ -141,7 +141,7 @@ export function useSongsContextMenu(
           {
             id: 'delete',
             label: `Delete ${count} ${trackLabel}`,
-            icon: 'mdi-delete',
+            icon: 'delete',
             variant: 'danger',
             onClick: () => setPendingDelete({ count, trackLabel }),
           },

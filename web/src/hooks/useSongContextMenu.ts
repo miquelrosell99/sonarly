@@ -33,18 +33,18 @@ export function useSongContextMenu(
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'mdi-play', onClick: () => playSong(song) },
-        { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', onClick: () => playNext(song) },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', onClick: () => addToQueue([song]) },
+        { id: 'play', label: 'Play', icon: 'play', onClick: () => playSong(song) },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', onClick: () => playNext(song) },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', onClick: () => addToQueue([song]) },
       ],
     },
     {
       items: [
         ...(song.albumId
-          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'mdi-album', onClick: () => navigate(`/albums/${song.albumId}`) }]
+          ? [{ id: 'go-to-album', label: 'Go to album', icon: 'album', onClick: () => navigate(`/albums/${song.albumId}`) }]
           : []),
         ...(song.artistId
-          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'mdi-account-music', onClick: () => navigate(`/artists/${song.artistId}`) }]
+          ? [{ id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onClick: () => navigate(`/artists/${song.artistId}`) }]
           : []),
       ],
     },
@@ -53,7 +53,7 @@ export function useSongContextMenu(
   if (getShareToken() === undefined) {
     sections.push({
       items: [
-        { id: 'add-to-playlist', label: 'Add to playlist', icon: 'mdi-playlist-music', onClick: () => openAddToPlaylist([song]) },
+        { id: 'add-to-playlist', label: 'Add to playlist', icon: 'playlist-music', onClick: () => openAddToPlaylist([song]) },
       ],
     });
   }
@@ -61,7 +61,7 @@ export function useSongContextMenu(
   if (allowDownload) {
     sections.push({
       items: [
-        { id: 'download', label: 'Download', icon: 'mdi-download', onClick: () => saveUrl(downloadTrackUrl(song.id)) },
+        { id: 'download', label: 'Download', icon: 'download', onClick: () => saveUrl(downloadTrackUrl(song.id)) },
       ],
     });
   }
@@ -69,13 +69,13 @@ export function useSongContextMenu(
   if (options?.onDelete && (isAdmin ?? true)) {
     sections.push({
       items: [
-        { id: 'delete', label: 'Delete', icon: 'mdi-delete', variant: 'danger', onClick: options.onDelete },
+        { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onClick: options.onDelete },
       ],
     });
   }
 
   sections.push({
-    items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: onEdit }],
+    items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit }],
   });
 
   return useAdminContextMenu(sections, isAdmin ?? true);

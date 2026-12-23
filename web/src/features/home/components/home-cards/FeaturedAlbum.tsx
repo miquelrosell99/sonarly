@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
+import { useEffect, useState } from 'react';
+import { LinkButton } from '../../../../components/ui/kit/LinkButton.js';
 import type { Album } from '../../../../types';
 import { api } from '../../../../lib/api.js';
-import { Icon } from '../../../../components/ui/Icon.js';
-import { Button } from '../../../../components/ui/button.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
 import { CoverArt } from '../../../entities/CoverArt.js';
 import { usePlayActions } from '../../../../hooks/usePlayActions.js';
 import { useDominantColor } from '../../../../hooks/useDominantColor.js';
@@ -32,7 +33,7 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
 
   return (
     <div
-      ref={(el) => el?.toggleAttribute('inert', !active)}
+      ref={(el) => { el?.toggleAttribute('inert', !active); }}
       aria-hidden={!active || undefined}
       className="relative z-10 flex w-full min-w-0 shrink-0 flex-col gap-4 md:flex-row md:items-start md:gap-6"
     >
@@ -79,13 +80,13 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
           )}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={handlePlay} disabled={loading} size="lg">
-            <Icon name="mdi-play" size={22} />
+          <Button type="button" onPress={handlePlay} isDisabled={loading} size="lg">
+            <Icon name="play" size={22} />
             {loading ? 'Loading…' : 'Play'}
           </Button>
-          <Button variant="ghost" size="lg" asChild>
-            <Link href={`/albums/${album.id}`}>View album</Link>
-          </Button>
+          <LinkButton variant="ghost" size="lg" href={`/albums/${album.id}`}>
+            View album
+          </LinkButton>
         </div>
       </div>
     </div>

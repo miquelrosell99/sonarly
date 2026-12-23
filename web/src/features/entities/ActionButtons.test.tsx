@@ -23,12 +23,12 @@ describe('FavoriteButton', () => {
 describe('StarRating', () => {
   it('renders a half-star icon for half ratings', () => {
     render(<StarRating rating={3.5} onRate={vi.fn()} />);
-    const useElements = screen.getAllByRole('button').map((b) => b.querySelector('use'));
-    expect(useElements[0]?.getAttribute('href')).toContain('mdi-star');
-    expect(useElements[1]?.getAttribute('href')).toContain('mdi-star');
-    expect(useElements[2]?.getAttribute('href')).toContain('mdi-star');
-    expect(useElements[3]?.getAttribute('href')).toContain('mdi-star-half-full');
-    expect(useElements[4]?.getAttribute('href')).toContain('mdi-star-outline');
+    const icons = screen.getAllByRole('button').map((b) => b.querySelector('svg'));
+    expect(icons[0]?.classList.contains('lucide-star')).toBe(true);
+    expect(icons[1]?.classList.contains('lucide-star')).toBe(true);
+    expect(icons[2]?.classList.contains('lucide-star')).toBe(true);
+    expect(icons[3]?.classList.contains('lucide-star-half')).toBe(true);
+    expect(icons[4]?.classList.contains('lucide-star')).toBe(true);
   });
 
   it('selects a full star when clicked on the right half', () => {

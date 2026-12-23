@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/SaveBar.js';
+import { SaveBar, SaveBarProvider, useSaveBarHost } from '../../../components/ui/kit/SaveBar.js';
 import { TabNav } from './TabNav.js';
 import { cn } from '../../../lib/cn.js';
 

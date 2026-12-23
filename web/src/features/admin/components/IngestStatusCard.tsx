@@ -1,4 +1,4 @@
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { StatusPill } from './StatusPill.js';
 import { formatDateTime } from '../../../lib/formatDate.js';
 
@@ -112,7 +112,7 @@ export function IngestStatusCard({
               onClick={onOpenReport}
               className="inline-flex items-center gap-1.5 rounded-item border border-outline px-3 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Icon name="mdi-information-outline" size={14} />
+              <Icon name="information-outline" size={14} />
               View report
             </button>
           )}
@@ -121,7 +121,7 @@ export function IngestStatusCard({
             onClick={() => onOpenHistory?.()}
             className="inline-flex items-center gap-1.5 rounded-item border border-outline px-3 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Icon name="mdi-history" size={14} />
+            <Icon name="history" size={14} />
             History
           </button>
         </div>
@@ -129,7 +129,7 @@ export function IngestStatusCard({
 
       {timestamp && (
         <div className="mt-3 flex items-center gap-2 text-sm text-on-surface-variant">
-          <Icon name="mdi-clock-check-outline" size={16} />
+          <Icon name="clock-check-outline" size={16} />
           <span>{ingest.finishedAt ? 'Finished' : 'Started'}:</span>
           <span className="font-mono text-on-surface">{formatDateTime(timestamp)}</span>
         </div>

@@ -184,9 +184,10 @@ async function runAssertions(page, label: string) {
   const backdropEl = await page.$('[data-fix="dialog"] >> xpath=preceding-sibling::*[1]');
   expect(backdropEl, `${label}: dialog backdrop renders`).toBeTruthy();
   const backdrop = await backdropEl!.evaluate((el) => getComputedStyle(el).backgroundColor);
-  const backdropRgb = backdrop.replace(/rgba?\(([^,]+),([^,]+),([^,]+).*/, 'rgb($1,$2,$3)');
-  const backdropAlpha = Number(backdrop.match(/\/\s*([\d.]+)\)|,\s*([\d.]+)\)$/)?.[1] ?? backdrop.match(/,\s*([\d.]+)\)$/)?.[1] ?? 1);
-  expect(normalize(backdropRgb), `${label}: backdrop resolves to the scrim hue (black)`).toBe('0,0,0');
+  const backdropChannels = await toRgb(page, backdrop);
+  const alphaMatch = backdrop.match(/\/\s*([\d.]+)\s*\)/) ?? backdrop.match(/,\s*([\d.]+)\s*\)$/);
+  const backdropAlpha = alphaMatch ? Number(alphaMatch[1]) : 1;
+  expect(backdropChannels, `${label}: backdrop resolves to the scrim hue (black)`).toEqual([0, 0, 0]);
   expect(backdropAlpha, `${label}: backdrop is a translucent scrim (~60%)`).toBeGreaterThan(0.4);
   expect(backdropAlpha, `${label}: backdrop is a translucent scrim (~60%)`).toBeLessThan(0.8);
 

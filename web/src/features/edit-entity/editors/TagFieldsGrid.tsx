@@ -1,5 +1,5 @@
 import { cn } from '../../../lib/cn.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { Field } from './Field.js';
 import { EditorSection } from './EditorSection.js';
 import { TagInput } from './TagInput.js';
@@ -61,10 +61,10 @@ export function TagFieldsGrid({
                 <Checkbox
                   id="edit-explicit"
                   label="Explicit"
-                  checked={explicit ?? false}
-                  indeterminate={explicit === null}
-                  onCheckedChange={(checked) => onExplicitChange(checked)}
-                  disabled={readOnly}
+                  isSelected={explicit ?? false}
+                  isIndeterminate={explicit === null}
+                  onChange={(checked) => onExplicitChange(checked)}
+                  isDisabled={readOnly}
                 />
               </div>
             ) : multi ? (

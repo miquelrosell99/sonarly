@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Playlist } from '../../types';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { ItemContextMenu } from '../../features/entities/ItemContextMenu.js';
 import { ConfirmModal } from '../../components/ui/ConfirmModal.js';
 import { SharePlaylistModal } from '../../features/playlists/index.js';
@@ -116,7 +116,7 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
             <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary" />
           )}
           <Icon
-            name="mdi-playlist-play"
+            name="playlist-play"
             size={20}
             className={cn(
               'transition',

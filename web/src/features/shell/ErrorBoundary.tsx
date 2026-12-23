@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { Button } from '../../components/ui/button.js';
+import { Button } from '../../components/ui/kit/Button.js';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <div className="flex flex-col items-center gap-3 text-center">
             <span className="text-base font-medium text-on-surface">Something went wrong</span>
             <span className="text-sm">This view crashed unexpectedly.</span>
-            <Button type="button" onClick={() => window.location.reload()}>
+            <Button type="button" onPress={() => window.location.reload()}>
               Reload
             </Button>
           </div>

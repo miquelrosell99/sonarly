@@ -27,7 +27,7 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
   const selectedLibraryId = useLibraryStore((state) => state.selectedLibraryId);
   const baseSections = useAlbumContextMenu(album);
   const contextMenuSections = user.isAdmin
-    ? [...baseSections, { items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: () => setEditing(true) }] }]
+    ? [...baseSections, { items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: () => setEditing(true) }] }]
     : baseSections;
 
   const handlePlay = async () => {

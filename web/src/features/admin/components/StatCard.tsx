@@ -1,7 +1,7 @@
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 
 interface StatCardProps {
-  icon: string;
+  icon: IconName;
   label: string;
   value: number;
 }

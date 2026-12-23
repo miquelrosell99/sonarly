@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../../../lib/api.js';
 import { notify } from '../../../contexts/NotificationContext.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Label } from '../../../components/ui/label.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Label } from '../../../components/ui/kit/Label.js';
 
 export function PasswordForm() {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -104,7 +104,7 @@ export function PasswordForm() {
         <p className="text-sm text-on-surface" role="status">Password updated.</p>
       )}
 
-      <Button type="submit" loading={changeMutation.isPending}>
+      <Button type="submit" isPending={changeMutation.isPending}>
         Change password
       </Button>
     </form>

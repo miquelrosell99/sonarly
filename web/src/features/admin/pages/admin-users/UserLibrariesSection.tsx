@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Library } from '../../../../types';
 import { api } from '../../../../lib/api.js';
-import { Checkbox } from '../../../../components/ui/checkbox.js';
+import { Checkbox } from '../../../../components/ui/kit/Checkbox.js';
 import { useNotification } from '../../../../contexts/NotificationContext.js';
 
 export function UserLibrariesSection({ userId }: { userId: string }) {
@@ -65,9 +65,9 @@ export function UserLibrariesSection({ userId }: { userId: string }) {
                 id={`edit-user-library-${userId}-${library.id}`}
                 label={library.name}
                 description={library.path}
-                checked={assignedSet.has(library.id)}
-                onCheckedChange={(checked) => toggle(library.id, checked)}
-                disabled={busy}
+                isSelected={assignedSet.has(library.id)}
+                onChange={(checked) => toggle(library.id, checked)}
+                isDisabled={busy}
               />
             </li>
           ))}

@@ -1,7 +1,7 @@
 import { useFilterParams } from '../../hooks/useFilterParams.js';
 import { cn } from '../../lib/cn.js';
-import { Checkbox } from '../../components/ui/checkbox.js';
-import { Input } from '../../components/ui/input.js';
+import { Checkbox } from '../../components/ui/kit/Checkbox.js';
+import { Input } from '../../components/ui/kit/Input.js';
 import {
   Select,
   SelectContent,
@@ -86,8 +86,8 @@ export function FilterPanel({ filters, className }: FilterPanelProps) {
                 <Checkbox
                   id={`filter-${filter.key}`}
                   label={filter.label}
-                  checked={value === 'true'}
-                  onCheckedChange={(checked) => set(filter.key, checked ? 'true' : null)}
+                  isSelected={value === 'true'}
+                  onChange={(checked) => set(filter.key, checked ? 'true' : null)}
                 />
               )}
             </div>

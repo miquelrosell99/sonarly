@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Library, User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import {
   Select,
   SelectContent,
@@ -12,9 +12,9 @@ import {
   SelectValue,
 } from '../../../components/ui/select.js';
 import { Modal } from '../../../components/ui/Modal.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { Table, TableColumn } from '../../../components/ui/Table.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { AdminShell } from '../components/AdminShell.js';
@@ -231,7 +231,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
       header: 'Name',
       render: (library) => (
         <span className="inline-flex items-center gap-1.5 font-medium text-on-surface">
-          {library.ownerUserId && <Icon name="mdi-lock" size={14} className="shrink-0 text-on-surface-variant" />}
+          {library.ownerUserId && <Icon name="lock" size={14} className="shrink-0 text-on-surface-variant" />}
           {library.name}
         </span>
       ),
@@ -256,13 +256,13 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
       header: 'Actions',
       render: (library) => (
         <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={() => openEdit(library)}>
+          <Button variant="ghost" onPress={() => openEdit(library)}>
             Edit
           </Button>
           <Button
             variant="danger"
-            onClick={() => setLibraryToDelete(library.id)}
-            disabled={deletingId === library.id}
+            onPress={() => setLibraryToDelete(library.id)}
+            isDisabled={deletingId === library.id}
           >
             Delete
           </Button>
@@ -273,10 +273,10 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
 
   const createFooter = (
     <div className="flex justify-end gap-2">
-      <Button variant="ghost" onClick={closeCreate} disabled={creating}>
+      <Button variant="ghost" onPress={closeCreate} isDisabled={creating}>
         Cancel
       </Button>
-      <Button onClick={create} disabled={creating || !form.name.trim() || !form.path.trim()}>
+      <Button onPress={create} isDisabled={creating || !form.name.trim() || !form.path.trim()}>
         Create Library
       </Button>
     </div>
@@ -284,10 +284,10 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
 
   const editFooter = (
     <div className="flex justify-end gap-2">
-      <Button variant="ghost" onClick={closeEdit} disabled={saving}>
+      <Button variant="ghost" onPress={closeEdit} isDisabled={saving}>
         Cancel
       </Button>
-      <Button onClick={saveEdit} disabled={saving || !editForm.name.trim() || !editForm.path.trim()}>
+      <Button onPress={saveEdit} isDisabled={saving || !editForm.name.trim() || !editForm.path.trim()}>
         {saving ? 'Saving…' : 'Save'}
       </Button>
     </div>
@@ -302,7 +302,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
           <h2 className="text-sm font-medium text-on-surface-variant">
             {libraries.length} library{libraries.length === 1 ? '' : 'ies'}
           </h2>
-          <Button onClick={openCreate}>Add Library</Button>
+          <Button onPress={openCreate}>Add Library</Button>
         </div>
 
         <Modal open={createOpen} onClose={closeCreate} title="Add Library" footer={createFooter}>
@@ -328,8 +328,8 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
             </div>
             <Checkbox
               id="lib-is-default"
-              checked={form.isDefault}
-              onCheckedChange={(checked) => updateForm({ isDefault: checked })}
+              isSelected={form.isDefault}
+              onChange={(checked) => updateForm({ isDefault: checked })}
               label="Default library"
               description="Used when no library is selected for ingest or upload."
             />
@@ -409,9 +409,9 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
             </div>
             <Checkbox
               id="edit-lib-is-default"
-              checked={editForm.isDefault}
-              onCheckedChange={(checked) => setEditForm((prev) => ({ ...prev, isDefault: checked }))}
-              disabled={Boolean(editingLibrary?.ownerUserId)}
+              isSelected={editForm.isDefault}
+              onChange={(checked) => setEditForm((prev) => ({ ...prev, isDefault: checked }))}
+              isDisabled={Boolean(editingLibrary?.ownerUserId)}
               label="Default library"
               description="Used when no library is selected for ingest or upload."
             />
@@ -503,9 +503,9 @@ function LibraryUsersSection({ libraryId }: { libraryId: string }) {
                 id={`edit-library-user-${libraryId}-${u.id}`}
                 label={u.username}
                 description={u.isAdmin ? 'Administrator' : 'User'}
-                checked={assignedSet.has(u.id)}
-                onCheckedChange={(checked) => toggle(u.id, checked)}
-                disabled={busy}
+                isSelected={assignedSet.has(u.id)}
+                onChange={(checked) => toggle(u.id, checked)}
+                isDisabled={busy}
               />
             </li>
           ))}

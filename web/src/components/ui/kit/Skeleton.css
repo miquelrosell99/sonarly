@@ -1,0 +1,26 @@
+.kit-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--md-sys-color-on-surface) / 0.08) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-position: 200% 0;
+  animation: kit-skeleton-shimmer var(--duration-skeleton) var(--ease-signal) infinite;
+}
+
+@keyframes kit-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-skeleton {
+    animation: none;
+  }
+}

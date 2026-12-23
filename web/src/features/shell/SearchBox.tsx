@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, useMemo } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { cn } from '../../lib/cn.js';
-import { Icon } from '../../components/ui/Icon.js';
-import { Input } from '../../components/ui/input.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
+import { Input } from '../../components/ui/kit/Input.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useLibraryStore } from '../../stores/libraryStore.js';
 import { useSearchPreview } from '../../hooks/useLibraryLists.js';
@@ -228,7 +228,7 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters, autoF
   return (
     <div ref={containerRef} className="relative w-full">
       <div className="relative">
-        <Icon name="mdi-magnify" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+        <Icon name="magnify" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
         <Input
           ref={inputRef}
           type="text"
@@ -264,7 +264,7 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters, autoF
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
             )}
           >
-            <Icon name="mdi-filter-variant" size={18} />
+            <Icon name="filter-variant" size={18} />
           </button>
         )}
         {!hasFilters && showShortcutHint && (

@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { PageState } from '../../shell/PageState.js';
 import { Table } from '../../../components/ui/Table.js';
 import type { TableColumn } from '../../../components/ui/Table.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 import { StatusPill } from '../components/StatusPill.js';
 import { AdminShell } from '../components/AdminShell.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
@@ -216,8 +216,8 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
                     </p>
                   </div>
                   <Button
-                    onClick={() => runTask(task.id)}
-                    disabled={running[task.id] || task.status === 'running'}
+                    onPress={() => runTask(task.id)}
+                    isDisabled={running[task.id] || task.status === 'running'}
                     variant="ghost"
                   >
                     {running[task.id] ? 'Queueing...' : task.status === 'running' ? 'Running' : 'Run now'}
@@ -239,7 +239,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
               <p className="text-sm text-on-surface-variant">Recent system task runs.</p>
             </div>
             <Icon
-              name={historyOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'}
+              name={historyOpen ? 'chevron-up' : 'chevron-down'}
               size={24}
               className="text-on-surface-variant"
             />
@@ -265,8 +265,8 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
               {!historyLoading && totalPages > 1 && (
                 <div className="flex items-center justify-between">
                   <Button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1}
+                    onPress={() => setPage((p) => Math.max(1, p - 1))}
+                    isDisabled={page <= 1}
                     variant="ghost"
                     aria-label="Previous page"
                   >
@@ -276,8 +276,8 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
                     Page {page} of {totalPages}
                   </span>
                   <Button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages}
+                    onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    isDisabled={page >= totalPages}
                     variant="ghost"
                     aria-label="Next page"
                   >

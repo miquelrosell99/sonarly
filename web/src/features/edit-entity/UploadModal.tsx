@@ -3,7 +3,7 @@ import type { DuplicateStrategy, Library } from '../../types';
 import { DUPLICATE_STRATEGY_LABELS } from '../../types';
 import { cn } from '../../lib/cn.js';
 import { api } from '../../lib/api.js';
-import { Button } from '../../components/ui/button.js';
+import { Button } from '../../components/ui/kit/Button.js';
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { Modal } from '../../components/ui/Modal.js';
 import { Table, type TableColumn } from '../../components/ui/Table.js';
 import { useUpload, type UploadFile } from '../../hooks/useUpload.js';
@@ -255,7 +255,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
               aria-label="Remove file"
               className="shrink-0 rounded-full aspect-square p-1 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-error disabled:opacity-50"
             >
-              <Icon name="mdi-close" size={16} />
+              <Icon name="close" size={16} />
             </button>
           </div>
         ),
@@ -281,11 +281,11 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
       </div>
       <div className="flex items-center gap-2">
         {isUploading ? (
-          <Button variant="ghost" onClick={abort}>Cancel</Button>
+          <Button variant="ghost" onPress={abort}>Cancel</Button>
         ) : (
           <>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button onClick={handleUpload} disabled={!canUpload}>
+            <Button variant="ghost" onPress={onClose}>Cancel</Button>
+            <Button onPress={handleUpload} isDisabled={!canUpload}>
               Upload
             </Button>
           </>
@@ -302,7 +302,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
         {isUploading ? (
           <div className="flex flex-col items-center justify-center gap-5 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon name="mdi-cloud-upload-outline" size={28} className="animate-pulse" />
+              <Icon name="cloud-upload-outline" size={28} className="animate-pulse" />
             </div>
             <div className="w-full max-w-md space-y-1">
               <div className="flex justify-between gap-2 text-xs text-on-surface-variant">
@@ -402,7 +402,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
           )}
         >
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-primary">
-            <Icon name="mdi-cloud-upload-outline" size={24} />
+            <Icon name="cloud-upload-outline" size={24} />
           </div>
           <div>
             <p className="text-sm font-medium text-on-surface">Drop files or folders here</p>
@@ -413,9 +413,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
             type="file"
             accept={MUSIC_UPLOAD_ACCEPT}
             multiple
-            // @ts-expect-error webkitdirectory is non-standard but widely supported
             webkitdirectory=""
-            directory=""
             onChange={handleFileInput}
             className="absolute inset-0 cursor-pointer opacity-0"
           />
@@ -430,7 +428,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
               <h4 className="text-sm font-medium text-on-surface">
                 Files to upload <span className="text-on-surface-variant">({files.length})</span>
               </h4>
-              <Button variant="ghost" onClick={clearFiles} disabled={isUploading} className="h-auto px-2 py-1 text-xs">
+              <Button variant="ghost" onPress={clearFiles} isDisabled={isUploading} className="h-auto px-2 py-1 text-xs">
                 Clear
               </Button>
             </div>
@@ -461,7 +459,7 @@ interface UploadResultsModalProps {
 export function UploadResultsModal({ open, onClose, summary }: UploadResultsModalProps) {
   const footer = (
     <div className="flex justify-end">
-      <Button onClick={onClose}>Close</Button>
+      <Button onPress={onClose}>Close</Button>
     </div>
   );
 
@@ -469,7 +467,7 @@ export function UploadResultsModal({ open, onClose, summary }: UploadResultsModa
     <Modal open={open} onClose={onClose} title="Upload complete" footer={footer} className="max-w-md">
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-success">
-          <Icon name="mdi-check-circle-outline" size={20} />
+          <Icon name="check-circle-outline" size={20} />
           <span className="font-medium">Upload successful</span>
         </div>
         {summary && (

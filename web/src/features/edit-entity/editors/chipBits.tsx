@@ -1,5 +1,5 @@
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
 
 export const CHIP_BUTTON_CLASS =
   'rounded-input p-0.5 text-on-surface-variant transition hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-primary';
@@ -40,7 +40,7 @@ export function ChipMoveButtons({
         }}
         className={CHIP_BUTTON_CLASS}
       >
-        <Icon name="mdi-chevron-left" size={13} />
+        <Icon name="chevron-left" size={13} />
       </button>
       <button
         type="button"
@@ -53,7 +53,7 @@ export function ChipMoveButtons({
         }}
         className={CHIP_BUTTON_CLASS}
       >
-        <Icon name="mdi-chevron-right" size={13} />
+        <Icon name="chevron-right" size={13} />
       </button>
     </span>
   );
@@ -77,7 +77,7 @@ export function ChipRemoveButton({
       title={`Remove ${value}`}
       className={CHIP_BUTTON_CLASS}
     >
-      <Icon name="mdi-close" size={14} />
+      <Icon name="close" size={14} />
     </button>
   );
 }

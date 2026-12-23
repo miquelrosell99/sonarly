@@ -158,7 +158,7 @@ describe('token-drift on a fixture tree', () => {
     const standIns = {
       'stores/themeStore.ts': "export function apply(html: { dataset: Record<string, string> }) { html.dataset.theme = 'dark'; }\n",
       'appearance-bootstrap-parity.test.ts': 'export const parity = true;\n',
-      'components/ui/button.tsx': "export const base = 'after:h-12 after:w-12';\n",
+      'components/ui/kit/buttonVariants.ts': "export const base = 'after:h-12 after:w-12';\n",
       'MonthlyActivityChart.tsx': "const k = '--stagger'; export default k;\n",
       'format.ts': "const k = '--stagger'; export default k;\n",
       'Layout.tsx': "const k = '--now-playing-color'; export default k;\n",
@@ -176,22 +176,12 @@ describe('token-drift on a fixture tree', () => {
       writeFileSync(target, content);
     }
 
-    const radiiEntries = Object.entries(EXPECTED_RADII).map(([k, v]) => `        ${k}: '${v}',`).join('\n');
-    const shadowEntries = Object.entries(EXPECTED_SHADOWS).map(([k, v]) => `        ${k}: '${v}',`).join('\n');
+    const radiiEntries = Object.entries(EXPECTED_RADII).map(([k, v]) => `  --radius-${k}: ${v};`).join('\n');
+    const shadowEntries = Object.entries(EXPECTED_SHADOWS).map(([k, v]) => `  --shadow-${k}: ${v};`).join('\n');
+    mkdirSync(join(dir, 'src', 'styles', 'generated'), { recursive: true });
     writeFileSync(
-      join(dir, 'tailwind.config.js'),
-      tailwind ??
-        `export default { theme: { extend: {
-      colors: {
-        primary: 'hsl(var(--primary) / <alpha-value>)',
-      },
-      borderRadius: {
-${radiiEntries}
-      },
-      boxShadow: {
-${shadowEntries}
-      },
-} } };\n`,
+      join(dir, 'src', 'styles', 'generated', 'tailwind-theme.css'),
+      `@theme {\n${radiiEntries}\n${shadowEntries}\n  --color-primary: hsl(var(--primary));\n${tailwind ?? ''}\n}\n`,
     );
     writeFileSync(join(dir, 'components.json'), '{}\n');
     writeFileSync(join(dir, 'package.json'), (packageJson ?? '{}') + '\n');
@@ -337,21 +327,21 @@ ${shadowEntries}
   it('rejects Tailwind color expressions whose CSS variable resolves to the wrong format', () => {
     const root = fixture({
       css: ':root { --primary-foreground: var(--md-sys-color-on-primary); }\n:root { --md-sys-color-on-primary: 30 10% 8%; }\n',
-      tailwind: "export default { theme: { extend: {\n      colors: {\n        'primary-foreground': 'rgb(from var(--primary-foreground) r g b / <alpha-value>)',\n      },\n      borderRadius: { card: '20px' },\n} } };\n",
+      tailwind: '  --color-primary-foreground: var(--primary-foreground);',
     });
     const result = collectDrift(root, opts());
     expect(result.violations.some((v) => v.rule === 'css/tailwind-color-type')).toBe(true);
     // A proper full-color wrapper passes the color-type check.
     const okRoot = fixture({
       css: ':root { --primary-foreground: hsl(var(--md-sys-color-on-primary)); }\n:root { --md-sys-color-on-primary: 30 10% 8%; }\n',
-      tailwind: "export default { theme: { extend: {\n      colors: {\n        'primary-foreground': 'rgb(from var(--primary-foreground) r g b / <alpha-value>)',\n      },\n      borderRadius: { card: '20px' },\n} } };\n",
+      tailwind: '  --color-primary-foreground: var(--primary-foreground);',
     });
     expect(collectDrift(okRoot, opts()).violations.some((v) => v.rule === 'css/tailwind-color-type')).toBe(false);
   });
 
   it('flags drifted radius tokens and static cards missing level-1 shadow-card', () => {
     const root = fixture({
-      tailwind: "export default { theme: { extend: {\n      colors: {},\n      borderRadius: { card: '16px' },\n} } };\n",
+      tailwind: '  --radius-card: 16px;\n  --shadow-card: var(--elevation-0);',
       tsx: { 'features/entities/Card.tsx': "export const Card = () => <div className=\"rounded-card\" />;\n" },
     });
     const rules = collectDrift(root, opts()).violations.map((v) => v.rule);

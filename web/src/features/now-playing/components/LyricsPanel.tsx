@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { User } from '../../../types';
 import { cn } from '../../../lib/cn.js';
-import { Icon } from '../../../components/ui/Icon.js';
-import { Button } from '../../../components/ui/button.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { api } from '../../../lib/api.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { FetchLyricsModal } from '../../edit-entity/FetchLyricsModal.js';
@@ -150,7 +150,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center text-on-surface-variant">
-        <Icon name="mdi-loading" size={24} className="animate-spin motion-reduce:animate-none" />
+        <Icon name="loading" size={24} className="animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
@@ -159,7 +159,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 text-on-surface-variant">
         <p className="text-sm">Could not load lyrics.</p>
-        <Button variant="ghost" className="text-xs" onClick={() => refetch()}>
+        <Button variant="ghost" className="text-xs" onPress={() => refetch()}>
           Retry
         </Button>
       </div>
@@ -171,7 +171,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
   if (!hasLyrics) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-on-surface-variant">
-        <Icon name="mdi-text" size={48} />
+        <Icon name="text" size={48} />
         <p className="text-sm">No lyrics for this track.</p>
         <p className="max-w-xs text-xs text-on-surface-variant/70">
           Once added, synced lyrics highlight in time with the music.
@@ -204,7 +204,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
                 aria-label="Edit lyrics"
                 className="inline-flex h-12 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
               >
-                <Icon name="mdi-pencil" size={14} />
+                <Icon name="pencil" size={14} />
                 Edit lyrics
               </button>
               <button
@@ -213,7 +213,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
                 aria-label="Fetch lyrics"
                 className="inline-flex h-12 items-center gap-1 rounded-full px-3 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high"
               >
-                <Icon name="mdi-cloud-download-outline" size={14} />
+                <Icon name="cloud-download-outline" size={14} />
                 Fetch lyrics
               </button>
             </>
@@ -232,7 +232,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
                   : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
               )}
             >
-              <Icon name="mdi-arrow-collapse-vertical" size={14} />
+              <Icon name="arrow-collapse-vertical" size={14} />
             </button>
           )}
         </div>
@@ -248,7 +248,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
               mode === 'dynamic' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
             )}
           >
-            <Icon name="mdi-sync" size={14} />
+            <Icon name="sync" size={14} />
             Dynamic
           </button>
           <button
@@ -262,7 +262,7 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
               mode === 'static' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
             )}
           >
-            <Icon name="mdi-text" size={14} />
+            <Icon name="text" size={14} />
             Static
           </button>
         </div>

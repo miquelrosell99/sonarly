@@ -1,6 +1,6 @@
-import { Button } from '../../../../components/ui/button.js';
-import { Input } from '../../../../components/ui/input.js';
-import { Checkbox } from '../../../../components/ui/checkbox.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
+import { Checkbox } from '../../../../components/ui/kit/Checkbox.js';
 import { Modal } from '../../../../components/ui/Modal.js';
 import type { User } from '../../../../types';
 import { type EditForm } from './userForms.js';
@@ -33,10 +33,10 @@ export function EditUserModal({
 }: EditUserModalProps) {
   const footer = (
     <div className="flex justify-end gap-2">
-      <Button variant="ghost" onClick={onClose} disabled={saving}>
+      <Button variant="ghost" onPress={onClose} isDisabled={saving}>
         Cancel
       </Button>
-      <Button onClick={onSave} disabled={saving}>
+      <Button onPress={onSave} isDisabled={saving}>
         Save Changes
       </Button>
     </div>
@@ -85,18 +85,18 @@ export function EditUserModal({
         <div className="flex flex-wrap items-center gap-4">
           <Checkbox
             label="Hide explicit"
-            checked={editForm.hideExplicit}
-            onCheckedChange={(checked) => onChange((prev) => ({ ...prev, hideExplicit: checked }))}
+            isSelected={editForm.hideExplicit}
+            onChange={(checked) => onChange((prev) => ({ ...prev, hideExplicit: checked }))}
           />
           <Checkbox
             label="Blur titles"
-            checked={editForm.blurExplicitTitles}
-            onCheckedChange={(checked) => onChange((prev) => ({ ...prev, blurExplicitTitles: checked }))}
+            isSelected={editForm.blurExplicitTitles}
+            onChange={(checked) => onChange((prev) => ({ ...prev, blurExplicitTitles: checked }))}
           />
           <Checkbox
             label="Blur covers"
-            checked={editForm.blurExplicitCovers}
-            onCheckedChange={(checked) => onChange((prev) => ({ ...prev, blurExplicitCovers: checked }))}
+            isSelected={editForm.blurExplicitCovers}
+            onChange={(checked) => onChange((prev) => ({ ...prev, blurExplicitCovers: checked }))}
           />
         </div>
 

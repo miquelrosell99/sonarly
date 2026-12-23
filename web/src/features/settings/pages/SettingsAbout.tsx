@@ -9,7 +9,7 @@ export function SettingsAbout() {
   const year = new Date().getFullYear();
   return (
     <Settings>
-      <SettingsCard icon="mdi-information-outline" title="About">
+      <SettingsCard icon="information-outline" title="About">
         <div className="flex items-center gap-4">
           <BrandMark className="h-12 w-12 shrink-0" />
           <div className="min-w-0">

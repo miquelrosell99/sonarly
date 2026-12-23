@@ -5,9 +5,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../../components/ui/select.js';
-import { Button } from '../../../../components/ui/button.js';
-import { Input } from '../../../../components/ui/input.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Button } from '../../../../components/ui/kit/Button.js';
+import { Input } from '../../../../components/ui/kit/Input.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import type { GenreFlat, GenreNode, InlineAdd, InlineEdit } from './genreTreeModel.js';
 
 export interface GenreTreeItemProps {
@@ -81,21 +81,21 @@ export function GenreTreeItem({
                 aria-label={`Rename ${node.name}`}
               />
               <Button
-                onClick={() => onRename(node.id)}
-                disabled={isBusyNode || !inlineEdit.name.trim()}
+                onPress={() => onRename(node.id)}
+                isDisabled={isBusyNode || !inlineEdit.name.trim()}
                 className="px-3"
                 aria-label={`Save rename of ${node.name}`}
               >
-                <Icon name="mdi-check" size={18} />
+                <Icon name="check" size={18} />
               </Button>
               <Button
                 variant="ghost"
-                onClick={onCancelInline}
-                disabled={isBusyNode}
+                onPress={onCancelInline}
+                isDisabled={isBusyNode}
                 className="px-3"
                 aria-label={`Cancel rename of ${node.name}`}
               >
-                <Icon name="mdi-close" size={18} />
+                <Icon name="close" size={18} />
               </Button>
             </div>
           ) : (
@@ -132,20 +132,20 @@ export function GenreTreeItem({
               </Select>
               <Button
                 variant="ghost"
-                onClick={() => onMove(node.id, node.parentId ?? null)}
-                disabled={isBusyNode}
+                onPress={() => onMove(node.id, node.parentId ?? null)}
+                isDisabled={isBusyNode}
                 className="px-3"
                 aria-label={`Cancel move of ${node.name}`}
               >
-                <Icon name="mdi-close" size={18} />
+                <Icon name="close" size={18} />
               </Button>
             </>
           ) : (
             <>
               <Button
                 variant="ghost"
-                onClick={() => onStartRename(node)}
-                disabled={isBusyNode}
+                onPress={() => onStartRename(node)}
+                isDisabled={isBusyNode}
                 className="h-10 px-3 text-xs"
                 aria-label={`Rename ${node.name}`}
               >
@@ -153,8 +153,8 @@ export function GenreTreeItem({
               </Button>
               <Button
                 variant="ghost"
-                onClick={() => onStartAddChild(node.id)}
-                disabled={isBusyNode}
+                onPress={() => onStartAddChild(node.id)}
+                isDisabled={isBusyNode}
                 className="h-10 px-3 text-xs"
                 aria-label={`Add child to ${node.name}`}
               >
@@ -162,8 +162,8 @@ export function GenreTreeItem({
               </Button>
               <Button
                 variant="ghost"
-                onClick={() => onStartMove(node.id)}
-                disabled={isBusyNode}
+                onPress={() => onStartMove(node.id)}
+                isDisabled={isBusyNode}
                 className="h-10 px-3 text-xs"
                 aria-label={`Move ${node.name}`}
               >
@@ -171,10 +171,9 @@ export function GenreTreeItem({
               </Button>
               <Button
                 variant="danger"
-                onClick={() => onDelete(node.id)}
-                disabled={isBusyNode || hasChildren}
-                className="h-10 px-3 text-xs disabled:opacity-40"
-                title={hasChildren ? 'Cannot delete a genre with children' : 'Delete genre'}
+                onPress={() => onDelete(node.id)}
+                isDisabled={isBusyNode || hasChildren}
+                className="h-10 px-3 text-xs"
                 aria-label={`Delete ${node.name}`}
               >
                 Delete
@@ -200,21 +199,21 @@ export function GenreTreeItem({
             aria-label={`Child genre name for ${node.name}`}
           />
           <Button
-            onClick={() => onCreateChild(node.id)}
-            disabled={isBusyNode || !inlineAdd.name.trim()}
+            onPress={() => onCreateChild(node.id)}
+            isDisabled={isBusyNode || !inlineAdd.name.trim()}
             className="px-3"
             aria-label={`Create child genre for ${node.name}`}
           >
-            <Icon name="mdi-check" size={18} />
+            <Icon name="check" size={18} />
           </Button>
           <Button
             variant="ghost"
-            onClick={onCancelAdd}
-            disabled={isBusyNode}
+            onPress={onCancelAdd}
+            isDisabled={isBusyNode}
             className="px-3"
             aria-label={`Cancel adding child to ${node.name}`}
           >
-            <Icon name="mdi-close" size={18} />
+            <Icon name="close" size={18} />
           </Button>
         </div>
       )}

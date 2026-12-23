@@ -7,10 +7,9 @@ import { resolve } from 'node:path';
 // on, in all three themes. The audit's figures were computed from these same
 // token HSL values; this test recomputes the ratios from index.css so the
 // tokens cannot silently regress. Tokens are canonical Material You roles
-// (--md-sys-color-*, law/spec.md §2) since the 2026-10-19 single-track
-// migration.
+// (--md-sys-color-*) generated from brand kit B via the Signal Archive adapter.
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+const css = readFileSync(resolve(process.cwd(), 'src/styles/generated/signal-archive.css'), 'utf8');
 
 type Hsl = [number, number, number];
 

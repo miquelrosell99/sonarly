@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Icon } from '../components/ui/Icon.js';
+import { Icon } from '../components/ui/kit/Icon.js';
 
 export type NotificationType = 'success' | 'error' | 'info';
 
@@ -117,10 +117,10 @@ function NotificationItem({
 
   const iconName =
     notification.type === 'error'
-      ? 'mdi-alert-circle-outline'
+      ? 'alert-circle-outline'
       : notification.type === 'success'
-        ? 'mdi-check-circle-outline'
-        : 'mdi-information-outline';
+        ? 'check-circle-outline'
+        : 'information-outline';
 
   return (
     <div
@@ -143,7 +143,7 @@ function NotificationItem({
           aria-label="Dismiss"
           className="hit-area inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name="mdi-close" size={14} />
+          <Icon name="close" size={14} />
         </button>
       </div>
     </div>

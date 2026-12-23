@@ -13,7 +13,7 @@ export function SettingsProfile({ user, onUserChange }: SettingsProfileProps) {
     <Settings>
       <div className="w-full space-y-6">
         <SettingsCard
-          icon="mdi-account"
+          icon="account"
           title="Profile"
           description="Your name, email address and avatar."
         >
@@ -21,7 +21,7 @@ export function SettingsProfile({ user, onUserChange }: SettingsProfileProps) {
         </SettingsCard>
 
         <SettingsCard
-          icon="mdi-lock"
+          icon="lock"
           title="Password"
           description="Change your account password and manage signed-in sessions."
         >
@@ -29,7 +29,7 @@ export function SettingsProfile({ user, onUserChange }: SettingsProfileProps) {
         </SettingsCard>
 
         <SettingsCard
-          icon="mdi-lock"
+          icon="lock"
           title="API keys"
           description="Tokens for API and OpenSubsonic clients that authenticate with X-API-Key."
         >

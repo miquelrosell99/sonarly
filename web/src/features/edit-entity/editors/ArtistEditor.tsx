@@ -1,5 +1,5 @@
 import { ArtistImage } from '../../../features/entities/ArtistImage.js';
-import { Input } from '../../../components/ui/input.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { Field, ReadOnlyValue } from './Field.js';
 
 interface ArtistEditorProps {

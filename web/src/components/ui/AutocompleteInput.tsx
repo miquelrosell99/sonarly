@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useCallback, useId, forwardRef } from 'react';
 import { api } from '../../lib/api.js';
 import { cn } from '../../lib/cn.js';
-import { Icon } from './Icon.js';
-import { Input } from './input.js';
+import { Icon } from './kit/Icon.js';
+import { Input } from './kit/Input.js';
 
 export type AutocompleteField = 'artist' | 'album' | 'albumArtist' | 'genre' | 'releaseType';
 
@@ -195,7 +195,7 @@ export const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputP
       )}
       {loading && (
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-          <Icon name="mdi-loading" size={16} className="animate-spin motion-reduce:animate-none" />
+          <Icon name="loading" size={16} className="animate-spin motion-reduce:animate-none" />
         </span>
       )}
     </div>

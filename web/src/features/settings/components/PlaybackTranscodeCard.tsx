@@ -3,9 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../../lib/api.js';
 import { notify } from '../../../contexts/NotificationContext.js';
 import type { User } from '../../../types';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
-import { Label } from '../../../components/ui/label.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
+import { Label } from '../../../components/ui/kit/Label.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select.js';
 import { SettingsCard } from './SettingsCard.js';
 
@@ -69,7 +69,7 @@ export function PlaybackTranscodeCard() {
 
   return (
     <SettingsCard
-      icon="mdi-tune"
+      icon="tune"
       title="Streaming quality"
       description="Transcode format and maximum bitrate for your streams."
     >
@@ -133,7 +133,7 @@ export function PlaybackTranscodeCard() {
         {formError && <p className="text-sm text-error" role="alert">{formError}</p>}
         {saved && <p className="text-sm text-on-surface" role="status">Playback settings saved.</p>}
 
-        <Button type="submit" loading={patchMutation.isPending} disabled={isLoading}>
+        <Button type="submit" isPending={patchMutation.isPending} isDisabled={isLoading}>
           Save streaming quality
         </Button>
       </form>

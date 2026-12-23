@@ -15,7 +15,7 @@ import {
 import { AdminRefreshProvider } from './features/admin/contexts/AdminRefreshContext.js';
 import { useServerEvents } from './hooks/useServerEvents.js';
 import { ErrorBoundary, reportClientError } from './features/shell/ErrorBoundary.js';
-import { Button } from './components/ui/button.js';
+import { Button } from './components/ui/kit/Button.js';
 import { useDelayedVisible } from './hooks/useDelayedVisible.js';
 import { AddToPlaylistModal } from './features/playlists/index.js';
 import { api } from './lib/api.js';
@@ -344,7 +344,7 @@ function AppInner() {
         <div className="flex flex-col items-center gap-3">
           <span className="font-display text-xl font-semibold text-on-surface">Sonarly</span>
           <span className="text-sm">Could not reach the server.</span>
-          <Button type="button" onClick={() => setBootAttempt((n) => n + 1)}>
+          <Button type="button" onPress={() => setBootAttempt((n) => n + 1)}>
             Try again
           </Button>
         </div>

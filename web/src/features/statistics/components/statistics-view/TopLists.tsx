@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { StatisticsTopLists, TopYearItem } from '../../../../types';
 import { cn } from '../../../../lib/cn.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon } from '../../../../components/ui/kit/Icon.js';
 import { CoverArt } from '../../../entities/CoverArt.js';
 import { ArtistImage } from '../../../entities/ArtistImage.js';
 import { SectionCard, ShowMoreButton } from './SectionCard.js';
@@ -76,7 +76,7 @@ export function ArtistAvatar({ artistId, artistName }: { artistId?: string; arti
   }
   return (
     <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-container-high">
-      <Icon name="mdi-account-music" size={20} className="text-on-surface-variant" />
+      <Icon name="account-music" size={20} className="text-on-surface-variant" />
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function TopSongs({ songs, stagger }: { songs: StatisticsTopLists['topSon
   if (songs.length === 0) return null;
   const max = Math.max(...songs.map((s) => s.plays));
   return (
-    <SectionCard icon="mdi-fire" title="Top Songs" stagger={stagger}>
+    <SectionCard icon="fire" title="Top Songs" stagger={stagger}>
       <div className="space-y-1">
         {songs.slice(0, limit).map((song, index) => (
           <TopListRow
@@ -118,7 +118,7 @@ export function TopArtists({ artists, stagger }: { artists: StatisticsTopLists['
   if (artists.length === 0) return null;
   const max = Math.max(...artists.map((a) => a.plays));
   return (
-    <SectionCard icon="mdi-trophy" title="Top Artists" stagger={stagger}>
+    <SectionCard icon="trophy" title="Top Artists" stagger={stagger}>
       <div className="space-y-1">
         {artists.slice(0, limit).map((artist, index) => (
           <TopListRow
@@ -142,7 +142,7 @@ export function TopAlbums({ albums, stagger }: { albums: StatisticsTopLists['top
   if (albums.length === 0) return null;
   const max = Math.max(...albums.map((a) => a.plays));
   return (
-    <SectionCard icon="mdi-album" title="Top Albums" stagger={stagger}>
+    <SectionCard icon="album" title="Top Albums" stagger={stagger}>
       <div className="space-y-1">
         {albums.slice(0, limit).map((album, index) => (
           <TopListRow
@@ -174,7 +174,7 @@ export function GenreChart({ genres, stagger }: { genres: StatisticsTopLists['to
   if (genres.length === 0) return null;
   const max = Math.max(...genres.map((g) => g.plays));
   return (
-    <SectionCard icon="mdi-chart-pie" title="Top Genres" stagger={stagger}>
+    <SectionCard icon="chart-pie" title="Top Genres" stagger={stagger}>
       <div className="space-y-1">
         {genres.slice(0, limit).map((genre, index) => (
           <div key={genre.genre} className="group -mx-2 space-y-1.5 rounded-item px-2 py-2 transition hover:bg-surface-container-high">
@@ -207,7 +207,7 @@ export function TopPlayedYears({ years, stagger }: { years: TopYearItem[]; stagg
   if (years.length === 0) return null;
   const max = Math.max(...years.map((y) => y.plays));
   return (
-    <SectionCard icon="mdi-calendar-clock" title="Top Years" stagger={stagger}>
+    <SectionCard icon="calendar-clock" title="Top Years" stagger={stagger}>
       <div className="space-y-1">
         {years.slice(0, limit).map((year, index) => (
           <Link

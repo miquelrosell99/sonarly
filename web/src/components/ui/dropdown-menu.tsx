@@ -8,7 +8,7 @@ import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 
 import { cn } from "@/lib/cn"
-import { Icon } from "@/components/ui/Icon"
+import { Icon } from "@/components/ui/kit/Icon.js"
 
 const DropdownMenu = DropdownMenuPrimitive.Root
 
@@ -54,7 +54,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <Icon name="mdi-chevron-right" size={16} className="ml-auto" />
+    <Icon name="chevron-right" size={16} className="ml-auto" />
   </DropdownMenuPrimitive.SubTrigger>
 ))
 DropdownMenuSubTrigger.displayName =
@@ -130,7 +130,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <Icon name="mdi-check" size={16} />
+        <Icon name="check" size={16} />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

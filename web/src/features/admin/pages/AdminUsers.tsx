@@ -1,4 +1,4 @@
-import { Button } from '../../../components/ui/button.js';
+import { Button } from '../../../components/ui/kit/Button.js';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal.js';
 import { Modal } from '../../../components/ui/Modal.js';
 import { Table } from '../../../components/ui/Table.js';
@@ -30,7 +30,7 @@ export function AdminUsers({ user }: { user: User }) {
           <h2 className="text-sm font-medium text-on-surface-variant">
             {users.length} user{users.length === 1 ? '' : 's'}
           </h2>
-          <Button onClick={create.openCreate}>Add User</Button>
+          <Button onPress={create.openCreate}>Add User</Button>
         </div>
 
         <CreateUserModal

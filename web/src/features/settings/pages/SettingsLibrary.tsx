@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Settings } from '../components/Settings.js';
 import { SettingsCard } from '../components/SettingsCard.js';
-import { useSaveBar } from '../../../components/ui/SaveBar.js';
+import { useSaveBar } from '../../../components/ui/kit/SaveBar.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import {
   readDefaultViewModes,
@@ -77,7 +77,7 @@ function LibrarySettings() {
   return (
     <div className="w-full">
       <SettingsCard
-        icon="mdi-view-grid-outline"
+        icon="view-grid-outline"
         title="Default views"
         description="How each library page opens by default. Picking a view with the list/grid toggle on a page still overrides its default."
       >

@@ -1,4 +1,4 @@
-import { Icon } from '../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 
 interface StatusPillProps {
   status: string;
@@ -6,23 +6,23 @@ interface StatusPillProps {
 
 const config: Record<
   string,
-  { label: string; icon: string; className: string }
+  { label: string; icon: IconName; className: string }
 > = {
   // Worker job statuses
-  pending: { label: 'Pending', icon: 'mdi-clock-outline', className: 'bg-warning/10 text-warning' },
-  running: { label: 'Running', icon: 'mdi-refresh', className: 'bg-info/10 text-info' },
-  completed: { label: 'Completed', icon: 'mdi-check-circle-outline', className: 'bg-success/10 text-success' },
-  failed: { label: 'Failed', icon: 'mdi-alert-circle-outline', className: 'bg-error/10 text-error' },
+  pending: { label: 'Pending', icon: 'clock-outline', className: 'bg-warning/10 text-warning' },
+  running: { label: 'Running', icon: 'refresh', className: 'bg-info/10 text-info' },
+  completed: { label: 'Completed', icon: 'check-circle-outline', className: 'bg-success/10 text-success' },
+  failed: { label: 'Failed', icon: 'alert-circle-outline', className: 'bg-error/10 text-error' },
   // Ingest job statuses
-  imported: { label: 'Imported', icon: 'mdi-check-circle-outline', className: 'bg-success/10 text-success' },
-  skipped: { label: 'Skipped', icon: 'mdi-skip-next', className: 'bg-surface text-on-surface-variant' },
-  needs_review: { label: 'Needs review', icon: 'mdi-alert-circle-outline', className: 'bg-warning/10 text-warning' },
+  imported: { label: 'Imported', icon: 'check-circle-outline', className: 'bg-success/10 text-success' },
+  skipped: { label: 'Skipped', icon: 'skip-next', className: 'bg-surface text-on-surface-variant' },
+  needs_review: { label: 'Needs review', icon: 'alert-circle-outline', className: 'bg-warning/10 text-warning' },
 };
 
 export function StatusPill({ status }: StatusPillProps) {
   const resolved = config[status] ?? {
     label: status,
-    icon: 'mdi-help-circle-outline',
+    icon: 'help-circle-outline',
     className: 'bg-surface text-on-surface-variant',
   };
 

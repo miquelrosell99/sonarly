@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useScrollParent } from './useScrollParent.js';
+import { useScrollParent } from './kit/ScrollArea.js';
 
 export interface VirtualListProps<T> {
   items: T[];

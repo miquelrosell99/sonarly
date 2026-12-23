@@ -13,7 +13,7 @@ const mockUser = { id: 'u1', username: 'test', isAdmin: false } as User;
 const mockLocation = (search: string) => {
   Object.defineProperty(window, 'location', {
     writable: true,
-    value: { search },
+    value: { pathname: '/search', search, hash: '', href: `http://localhost/search${search}` },
   });
 };
 

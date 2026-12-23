@@ -70,10 +70,10 @@ export function useArtistContextMenu(artist: Artist, onEdit: () => void): Contex
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'mdi-play', loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'mdi-shuffle', loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
-        { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', loading: loadingId === 'play', onClick: handlePlay },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', loading: loadingId === 'play-next', onClick: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
       ],
     },
   ];
@@ -84,7 +84,7 @@ export function useArtistContextMenu(artist: Artist, onEdit: () => void): Contex
         {
           id: 'add-to-playlist',
           label: 'Add to playlist',
-          icon: 'mdi-playlist-music',
+          icon: 'playlist-music',
           loading: loadingId === 'add-to-playlist',
           onClick: handleAddToPlaylist,
         },
@@ -98,7 +98,7 @@ export function useArtistContextMenu(artist: Artist, onEdit: () => void): Contex
         {
           id: 'download',
           label: 'Download',
-          icon: 'mdi-download',
+          icon: 'download',
           loading: loadingId === 'download',
           onClick: handleDownload,
         },
@@ -107,7 +107,7 @@ export function useArtistContextMenu(artist: Artist, onEdit: () => void): Contex
   }
 
   sections.push({
-    items: [{ id: 'edit', label: 'Edit', icon: 'mdi-pencil', onClick: onEdit }],
+    items: [{ id: 'edit', label: 'Edit', icon: 'pencil', onClick: onEdit }],
   });
 
   return sections;

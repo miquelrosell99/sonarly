@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SmartPlaylistRules } from '../../types';
 import { api } from '../../lib/api.js';
-import { Button } from '../../components/ui/button.js';
+import { Button } from '../../components/ui/kit/Button.js';
 import { Modal } from '../../components/ui/Modal.js';
 import { ConfirmModal } from '../../components/ui/ConfirmModal.js';
-import { Icon } from '../../components/ui/Icon.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
 import { normalizeSyncedLyrics } from '../../lib/syncedLyrics.js';
 import { buildSongTagsPatch } from '../../lib/songEditPatch.js';
 import { SONG_FIELDS, ALBUM_FIELDS } from './editors/fields.js';
@@ -187,29 +187,29 @@ export function EditEntityModal({
     <div className="flex justify-between gap-4">
       <div className="flex gap-2">
         {!readOnly && !isMulti && entityType !== 'artist' && (
-          <Button variant="danger" onClick={handleDelete} disabled={deleting || saving}>
+          <Button variant="danger" onPress={handleDelete} isDisabled={deleting || saving}>
             Delete
           </Button>
         )}
         {!readOnly && !isMulti && (entityType === 'song' || entityType === 'album' || entityType === 'artist') && (
-          <Button variant="ghost" onClick={() => setFetchOpen(true)} disabled={saving || deleting}>
-            <Icon name="mdi-music-box-outline" size={18} className="mr-1.5" />
+          <Button variant="ghost" onPress={() => setFetchOpen(true)} isDisabled={saving || deleting}>
+            <Icon name="music-box-outline" size={18} className="mr-1.5" />
             MusicBrainz
           </Button>
         )}
         {!readOnly && !isMulti && entityType === 'song' && (
-          <Button variant="ghost" onClick={() => setFetchLyricsOpen(true)} disabled={saving || deleting}>
-            <Icon name="mdi-cloud-download-outline" size={18} className="mr-1.5" />
+          <Button variant="ghost" onPress={() => setFetchLyricsOpen(true)} isDisabled={saving || deleting}>
+            <Icon name="cloud-download-outline" size={18} className="mr-1.5" />
             Fetch lyrics
           </Button>
         )}
       </div>
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" onClick={onClose} disabled={saving || deleting}>
+        <Button variant="ghost" onPress={onClose} isDisabled={saving || deleting}>
           {readOnly ? 'Close' : 'Cancel'}
         </Button>
         {!readOnly && (
-          <Button onClick={handleSave} disabled={saving || deleting}>
+          <Button onPress={handleSave} isDisabled={saving || deleting}>
             Save
           </Button>
         )}

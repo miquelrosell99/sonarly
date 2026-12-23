@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../../../lib/cn.js';
-import { Icon } from '../../../../components/ui/Icon.js';
+import { Icon, type IconName } from '../../../../components/ui/kit/Icon.js';
 import { staggerStyle } from './format.js';
 
 export function ShowMoreButton({ expanded, onClick, count }: { expanded: boolean; onClick: () => void; count: number }) {
@@ -23,7 +23,7 @@ export function SectionCard({
   children,
   className,
 }: {
-  icon: string;
+  icon: IconName;
   title: string;
   stagger: number;
   children: ReactNode;

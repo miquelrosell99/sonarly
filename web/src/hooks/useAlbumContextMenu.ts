@@ -100,10 +100,10 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
     {
       title: 'Playback',
       items: [
-        { id: 'play', label: 'Play', icon: 'mdi-play', disabled, loading: loadingId === 'play', onClick: handlePlay },
-        { id: 'shuffle-play', label: 'Shuffle play', icon: 'mdi-shuffle', disabled, loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
-        { id: 'play-next', label: 'Play next', icon: 'mdi-playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
-        { id: 'add-to-queue', label: 'Add to queue', icon: 'mdi-playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
+        { id: 'play', label: 'Play', icon: 'play', disabled, loading: loadingId === 'play', onClick: handlePlay },
+        { id: 'shuffle-play', label: 'Shuffle play', icon: 'shuffle', disabled, loading: loadingId === 'shuffle-play', onClick: handleShufflePlay },
+        { id: 'play-next', label: 'Play next', icon: 'playlist-plus', disabled, loading: loadingId === 'play-next', onClick: handlePlayNext },
+        { id: 'add-to-queue', label: 'Add to queue', icon: 'playlist-play', disabled, loading: loadingId === 'add-to-queue', onClick: handleAddToQueue },
       ],
     },
   ];
@@ -114,7 +114,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
         {
           id: 'add-to-playlist',
           label: 'Add to playlist',
-          icon: 'mdi-playlist-music',
+          icon: 'playlist-music',
           disabled,
           loading: loadingId === 'add-to-playlist',
           onClick: handleAddToPlaylist,
@@ -129,7 +129,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
         {
           id: 'download',
           label: 'Download',
-          icon: 'mdi-download',
+          icon: 'download',
           disabled,
           loading: loadingId === 'download',
           onClick: handleDownload,
@@ -141,7 +141,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
   if (album.artistId) {
     sections.push({
       items: [
-        { id: 'go-to-artist', label: 'Go to artist', icon: 'mdi-account-music', onClick: () => navigate(`/artists/${album.artistId}`) },
+        { id: 'go-to-artist', label: 'Go to artist', icon: 'account-music', onClick: () => navigate(`/artists/${album.artistId}`) },
       ],
     });
   }
@@ -149,7 +149,7 @@ export function useAlbumContextMenu(album: AlbumMenuTarget, options?: AlbumConte
   if (options?.onDelete && (options.isAdmin ?? true)) {
     sections.push({
       items: [
-        { id: 'delete', label: 'Delete', icon: 'mdi-delete', variant: 'danger', onClick: options.onDelete },
+        { id: 'delete', label: 'Delete', icon: 'delete', variant: 'danger', onClick: options.onDelete },
       ],
     });
   }

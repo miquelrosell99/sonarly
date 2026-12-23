@@ -2,8 +2,8 @@ import type { UserPreferences } from '../../../types';
 import { useSettingsDraft, useSettingsSaveBar } from '../hooks/useSettingsDraft.js';
 import { Settings } from '../components/Settings.js';
 import { SettingsCard } from '../components/SettingsCard.js';
-import { Icon } from '../../../components/ui/Icon.js';
-import { Checkbox } from '../../../components/ui/checkbox.js';
+import { Icon } from '../../../components/ui/kit/Icon.js';
+import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { DEFAULT_SIDEBAR_ITEMS, SIDEBAR_LABELS } from '../../../lib/sidebar.js';
 import { cn } from '../../../lib/cn.js';
 
@@ -55,7 +55,7 @@ function SidebarSettings() {
   return (
     <div className="w-full">
       <SettingsCard
-        icon="mdi-menu"
+        icon="menu"
         title="Sidebar layout"
         description="Choose which sections appear in the sidebar and use the arrow buttons to reorder them."
       >
@@ -70,8 +70,8 @@ function SidebarSettings() {
             >
               <Checkbox
                 id={`sidebar-item-${item.id}`}
-                checked={item.visible}
-                onCheckedChange={() => toggleVisible(index)}
+                isSelected={item.visible}
+                onChange={() => toggleVisible(index)}
                 label={itemLabel(item)}
               />
 
@@ -83,7 +83,7 @@ function SidebarSettings() {
                     aria-label={item.collapsed ? 'Expand playlists by default' : 'Collapse playlists by default'}
                     title={item.collapsed ? 'Expand by default' : 'Collapse by default'}
                   >
-                    <Icon name={item.collapsed ? 'mdi-chevron-up' : 'mdi-chevron-down'} size={18} />
+                    <Icon name={item.collapsed ? 'chevron-up' : 'chevron-down'} size={18} />
                   </button>
                 )}
                 <button
@@ -93,7 +93,7 @@ function SidebarSettings() {
                   className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 touch-48"
                   aria-label="Move up"
                 >
-                  <Icon name="mdi-chevron-up" size={18} />
+                  <Icon name="chevron-up" size={18} />
                 </button>
                 <button
                   type="button"
@@ -102,7 +102,7 @@ function SidebarSettings() {
                   className="rounded-full aspect-square p-1.5 leading-none text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 touch-48"
                   aria-label="Move down"
                 >
-                  <Icon name="mdi-chevron-down" size={18} />
+                  <Icon name="chevron-down" size={18} />
                 </button>
               </div>
             </li>

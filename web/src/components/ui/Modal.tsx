@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn.js';
-import { Icon } from './Icon.js';
+import { Icon } from './kit/Icon.js';
 
 export interface ModalProps {
   open: boolean;
@@ -133,7 +133,7 @@ export function Modal({ open, onClose, title, children, footer, className, close
             aria-label="Close"
             className="rounded-full aspect-square p-1 leading-none text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Icon name="mdi-close" size={20} />
+            <Icon name="close" size={20} />
           </button>
         </div>
 

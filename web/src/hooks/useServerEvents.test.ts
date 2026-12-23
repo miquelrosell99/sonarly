@@ -64,7 +64,7 @@ describe('useServerEvents', () => {
     eventSourceInstances = [];
     vi.stubGlobal(
       'EventSource',
-      vi.fn((url: string, options?: EventSourceInit) => {
+      vi.fn(function (url: string, options?: EventSourceInit) {
         const instance = new MockEventSource(url, options);
         eventSourceInstances.push(instance);
         return instance;

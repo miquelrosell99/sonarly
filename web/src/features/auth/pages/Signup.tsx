@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import type { User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { Button } from '../../../components/ui/button.js';
-import { Input } from '../../../components/ui/input.js';
+import { Button } from '../../../components/ui/kit/Button.js';
+import { Input } from '../../../components/ui/kit/Input.js';
 import { BrandMark } from '../../shell/BrandMark.js';
 
 const MIN_PASSWORD = 8;
@@ -101,7 +101,7 @@ export function Signup({ onSignup }: { onSignup: (user: User) => void }) {
             required
           />
         </div>
-        <Button type="submit" className="w-full" disabled={submitting}>
+        <Button type="submit" className="w-full" isDisabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
         </Button>
         <p className="text-center text-sm text-on-surface-variant">
