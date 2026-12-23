@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.46] - 2026-12-23
+
 ### Fixed
 
 - **fix(web): make detail Play a real catalog pill and make search work end-to-end (including phones).** `PlayButton`'s default variant and the sponsor link now compose the catalog `Button` instead of the deleted `.btn` class, so detail-page `Play` is an accent pill with hover/press/focus/loading states. `/search` renders its own search field (auto-focused when empty), URL `?q=` sync with the top bar, `Enter` to full results with no highlighted suggestion, result-type tabs with counts, and 50-per-category result lists (up from 5).
