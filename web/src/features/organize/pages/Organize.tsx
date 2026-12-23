@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { PageState } from '../../shell/PageState.js';
-import { RenameProgressModal } from '../../settings/index.js';
+import { RenameProgressModal } from '../../settings/components/RenameProgressModal.js';
 import { StatCard } from '../../admin/components/StatCard.js';
 
 interface OrganizeSummary {

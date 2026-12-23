@@ -1,7 +1,9 @@
 import type { Song } from '../../../../types';
 import { ExplicitTitle } from '../../../entities/ExplicitTitle.js';
-import { LibraryView, type LibraryViewCardField } from '../../../library-view/index.js';
-import { createSongColumns, SONG_COLUMN_CONFIG_KEY } from '../../../songs/index.js';
+import { LibraryView } from '../../../library-view/LibraryView.js';
+import { type LibraryViewCardField } from '../../../library-view/types.js';
+import { createSongColumns } from '../../../songs/components/songColumns.js';
+import { SONG_COLUMN_CONFIG_KEY } from '../../../songs/components/SongTable.js';
 import { SongContextMenu } from './contextMenus.js';
 import type { SearchPageState } from './useSearchPage.js';
 

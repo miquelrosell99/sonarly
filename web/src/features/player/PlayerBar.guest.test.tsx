@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerBar } from './PlayerBar.js';
 import { usePlayer, resetPlayer } from '../../stores/playerStore.js';
-import { resetNowPlaying } from '../../features/now-playing/index.js';
+import { resetNowPlaying } from '../now-playing/stores/nowPlayingStore.js';
 import { NotificationProvider } from '../../contexts/NotificationContext.js';
 
 vi.mock('../../hooks/useSongInteraction.js', () => ({

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { AutoDjMode, User } from '../../../types';
-import { LibraryView, type LibraryViewColumn } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn } from '../../library-view/types.js';
 import { Icon, type IconName } from '../../../components/ui/kit/Icon.js';
 import { TrackCover } from '../../entities/TrackCover.js';
 import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
@@ -148,7 +149,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
 
   const columns: LibraryViewColumn<QueueDisplayItem>[] = [
     {
-      key: 'title',
+      id: 'title',
       header: 'Title',
       className: 'w-2/5 md:w-1/2',
       render: (item) => (
@@ -177,12 +178,12 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
       ),
     },
     {
-      key: 'artist',
+      id: 'artist',
       header: 'Artist',
       render: (item) => <span className="truncate text-on-surface-variant">{item.song.artistName || 'Unknown artist'}</span>,
     },
     {
-      key: 'duration',
+      id: 'duration',
       header: '',
       className: 'w-16 text-right',
       render: (item) => <span className="font-mono tabular-nums text-on-surface-variant">{formatTime(item.song.duration ?? 0)}</span>,
@@ -319,7 +320,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
       },
     ];
     return (
-      <ContextMenu key={item.id} sections={menuSections}>
+      <ContextMenu sections={menuSections}>
         {children as React.ReactElement}
       </ContextMenu>
     );

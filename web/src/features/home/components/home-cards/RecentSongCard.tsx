@@ -13,7 +13,7 @@ import { ExplicitTitle } from '../../../entities/ExplicitTitle.js';
 import { ContextMenu } from '../../../../components/ui/kit/ContextMenu.js';
 import { EditEntityModal } from '../../../edit-entity/EditEntityModal.js';
 import { useSongContextMenu } from '../../../../hooks/useSongContextMenu.js';
-import { SyncedLyricsEditor } from '../../../songs/index.js';
+import { SyncedLyricsEditor } from '../../../songs/components/SyncedLyricsEditor.js';
 import { patchToPlayerSong } from '../../../../lib/songPatch.js';
 
 /**

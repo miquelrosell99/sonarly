@@ -1,7 +1,8 @@
 import { type ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { Song } from '../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useGenreContextMenu } from '../../../hooks/useGenreContextMenu.js';
 import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
@@ -63,7 +64,7 @@ export function Genres() {
 
   const columns: LibraryViewColumn<GenreItem>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Genre',
       render: (genre) => (
         <Link href={`/genres/${encodeURIComponent(genre.name)}`} className="hover:text-primary">

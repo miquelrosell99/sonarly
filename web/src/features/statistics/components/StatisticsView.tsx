@@ -1,20 +1,12 @@
 import type { StatisticsTimeRange, UserStatistics, OverallStatistics } from '../../../types';
 import { MonthlyActivityChart } from './MonthlyActivityChart.js';
 import type { StatisticsMode } from '../hooks/useStatistics.js';
-import {
-  DonutChart,
-  GenreChart,
-  HeroStats,
-  RangeSelector,
-  TopAlbums,
-  TopArtists,
-  TopPlayedYears,
-  TopRatedArtists,
-  TopRatedGenres,
-  TopRatedYears,
-  TopSongs,
-  staggerStyle,
-} from './statistics-view/index.js';
+import { DonutChart } from './statistics-view/DonutChart.js';
+import { GenreChart, TopAlbums, TopArtists, TopPlayedYears, TopSongs } from './statistics-view/TopLists.js';
+import { HeroStats } from './statistics-view/HeroStats.js';
+import { RangeSelector } from './statistics-view/RangeSelector.js';
+import { TopRatedArtists, TopRatedGenres, TopRatedYears } from './statistics-view/RatedLists.js';
+import { staggerStyle } from './statistics-view/format.js';
 import '../statistics.css';
 
 export interface StatisticsViewProps {

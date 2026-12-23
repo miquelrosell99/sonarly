@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { SyncedLyricLine } from '../../../types';
-import { Table, type TableColumn } from '../../../components/ui/Table.js';
+import { DataTable, type DataTableColumn } from '../../../components/ui/kit/DataTable.js';
+import { PlayButton } from '../../player/PlayButton.js';
+import { PlayingIndicator } from '../../player/PlayingIndicator.js';
+import { useLibrarySelection } from '../../library-view/useLibrarySelection.js';
+import { getSongDragItems } from '../songDragAdapter.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { TrackCover } from '../../entities/TrackCover.js';
 import { ColumnConfigModal } from '../../library-view/ColumnConfigModal.js';
@@ -54,7 +58,8 @@ interface SongTableProps<T extends SongListItem> {
   onPlay?: (song: T) => void;
   onShufflePlay?: (song: T) => void;
   onPlaySelection?: (songs: T[], startIndex: number) => void;
-  renderRow?: (song: T, row: React.ReactNode, selectedRows: T[]) => React.ReactNode;
+  renderContextMenu?: (song: T, row: React.ReactNode, selectedRows: T[]) => React.ReactNode;
+  getDragSongIds?: (song: T, selectedRows: T[]) => string[] | undefined;
   empty?: React.ReactNode;
   /** Override the # column label for a song. Returning undefined falls back to the 1-based row index. */
   getIndexLabel?: (song: T, index: number) => ReactNode;
@@ -81,16 +86,17 @@ export function SongTable<T extends SongListItem>({
   onPlay,
   onShufflePlay,
   onPlaySelection,
-  renderRow,
+  renderContextMenu,
+  getDragSongIds,
   empty,
   getIndexLabel,
   groupBy,
   renderGroupHeader,
   columnConfigKey = SONG_COLUMN_CONFIG_KEY,
 }: SongTableProps<T>) {
-  const columns: TableColumn<T>[] = [
+  const columns: DataTableColumn<T>[] = [
     {
-      key: 'title',
+      id: 'title',
       header: 'Title',
       render: (s) => (
         <span className="flex min-w-0 items-center gap-3">
@@ -108,7 +114,7 @@ export function SongTable<T extends SongListItem>({
 
   if (showArtist) {
     columns.push({
-      key: 'artist',
+      id: 'artist',
       header: 'Artist',
       render: (s) => {
         const entries =
@@ -140,7 +146,7 @@ export function SongTable<T extends SongListItem>({
 
   if (showAlbum) {
     columns.push({
-      key: 'album',
+      id: 'album',
       header: 'Album',
       render: (s) =>
         s.albumName ? (
@@ -158,7 +164,7 @@ export function SongTable<T extends SongListItem>({
   }
 
   columns.push({
-    key: 'duration',
+    id: 'duration',
     header: 'Duration',
     className: 'w-24 text-right',
     render: (s) => (
@@ -166,19 +172,57 @@ export function SongTable<T extends SongListItem>({
     ),
   });
 
-  // Track and row numbers render unpadded (mono) — 3-digit zero-padded
-  // indices read like database IDs rather than a music catalog.
-  const indexPad = 0;
+  const selection = useLibrarySelection(songs, (s) => s.id, onPlaySelection);
 
   const columnConfig = useColumnConfig(
     columnConfigKey,
     columns.map((column) => ({
-      key: column.key,
-      label: typeof column.header === 'string' ? column.header : column.key,
+      key: column.id,
+      label: typeof column.header === 'string' ? column.header : column.id,
     })),
     DEFAULT_LOCKED_COLUMN_KEYS,
   );
   const visibleColumns = resolveColumns(columns, columnConfig.visibleKeys);
+
+  const allColumns: DataTableColumn<T>[] = [];
+  if (onPlay) {
+    allColumns.push({
+      id: '__index',
+      header: '#',
+      ariaLabel: 'Track number',
+      width: 48,
+      minWidth: 40,
+      maxWidth: 72,
+      resizable: false,
+      className: 'w-12 py-2 px-2 text-center',
+      render: (song, index) => {
+        const isPlaying = playingId !== undefined && playingId === song.id;
+        const indexLabel = getIndexLabel?.(song, index);
+        return (
+          <span className="group/play relative inline-flex h-5 w-6 items-center justify-center text-on-surface-variant">
+            <span className="transition group-hover/play:opacity-0">
+              {isPlaying ? <PlayingIndicator size={14} /> : indexLabel !== undefined && indexLabel !== null ? indexLabel : index + 1}
+            </span>
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-hover/play:opacity-100">
+              <span className="pointer-events-auto">
+                <PlayButton
+                  variant="inline"
+                  onPlay={() => onPlay(song)}
+                  onShufflePlay={onShufflePlay ? () => onShufflePlay(song) : undefined}
+                />
+              </span>
+            </span>
+          </span>
+        );
+      },
+    });
+  }
+  for (const col of visibleColumns) {
+    allColumns.push({
+      ...col,
+      width: columnConfig.widths[col.id] ?? col.width,
+    });
+  }
 
   return (
     <div>
@@ -193,26 +237,36 @@ export function SongTable<T extends SongListItem>({
           />
         </div>
       )}
-      <Table
-        className="table-fixed"
-        columns={visibleColumns}
+      <DataTable<T>
+        tableClassName="table-fixed"
+        columns={allColumns}
         rows={songs}
-        rowKey={(s) => s.id}
+        getRowId={(s) => s.id}
         empty={empty}
-        onPlay={onPlay}
-        onShufflePlay={onShufflePlay}
-        onPlaySelection={onPlaySelection}
         playingId={playingId}
-        renderRow={renderRow}
-        indexPad={indexPad}
-        getIndexLabel={getIndexLabel}
+        selectable={selection.selectable}
+        selectedKeys={selection.selectedIds}
+        onSelectionChange={(_keys, row, event) => {
+          if (row && event) selection.handleRowSelect(row, event as unknown as React.MouseEvent);
+        }}
+        onRowAction={(song) => selection.handleRowActivate(song)}
+        onEscapeClear={selection.clearSelection}
+        renderContextMenu={renderContextMenu}
         groupBy={groupBy}
         renderGroupHeader={renderGroupHeader}
-        getDragSongIds={(song, selectedRows) =>
-          selectedRows.some((selected) => selected.id === song.id)
-            ? selectedRows.map((selected) => selected.id)
-            : [song.id]
-        }
+        resizable={columnConfigKey !== undefined}
+        onColumnWidthsChange={columnConfig.saveWidths}
+        dragPointerSource="item"
+        getDragItems={(keys) => {
+          const firstId = [...keys][0];
+          const anchor = songs.find((s) => s.id === firstId);
+          if (!anchor) return [];
+          const selectedRows = songs.filter((s) => keys.has(s.id));
+          const ids = getDragSongIds
+            ? getDragSongIds(anchor, selectedRows.length > 0 ? selectedRows : [anchor])
+            : selectedRows.length > 0 ? selectedRows.map((s) => s.id) : [anchor.id];
+          return ids && ids.length > 0 ? getSongDragItems(ids) : [];
+        }}
       />
     </div>
   );

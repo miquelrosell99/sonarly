@@ -9,7 +9,7 @@ import { Dialog } from '../../../components/ui/kit/Dialog.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
 import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
-import { Table, TableColumn } from '../../../components/ui/Table.js';
+import { DataTable, type DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { AdminShell } from '../components/AdminShell.js';
 
@@ -219,9 +219,9 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
   const previewPath = useMemo(() => buildPreviewPath(editForm.organizePattern), [editForm.organizePattern]);
   const selectedTemplate = templates.find((t) => t.value === editForm.organizePattern)?.value ?? '';
 
-  const columns: TableColumn<Library>[] = [
+  const columns: DataTableColumn<Library>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (library) => (
         <span className="inline-flex items-center gap-1.5 font-medium text-on-surface">
@@ -231,12 +231,12 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
       ),
     },
     {
-      key: 'path',
+      id: 'path',
       header: 'Path',
       render: (library) => <span className="font-mono text-xs text-on-surface-variant">{library.path}</span>,
     },
     {
-      key: 'default',
+      id: 'default',
       header: 'Default',
       render: (library) =>
         library.isDefault ? (
@@ -246,7 +246,7 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
         ) : null,
     },
     {
-      key: 'actions',
+      id: 'actions',
       header: 'Actions',
       render: (library) => (
         <div className="flex items-center gap-2">
@@ -408,12 +408,13 @@ export function AdminLibraries({ user }: AdminLibrariesProps) {
         </Dialog>
 
         <div className="rounded-item border border-outline">
-          <Table
+          <DataTable
             columns={columns}
             rows={libraries}
-            rowKey={(library) => library.id}
+            getRowId={(library) => library.id}
             empty="No libraries configured yet."
-          />
+  resizable={false}
+/>
         </div>
       </div>
 

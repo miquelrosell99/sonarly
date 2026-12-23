@@ -1,19 +1,13 @@
-import { Fragment, type ReactNode } from 'react';
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  type DragEndEvent,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import type { ReactNode, MouseEvent as ReactMouseEvent } from 'react';
 import { cn } from '../../lib/cn.js';
-import { ListRow } from '../entities/ListRow.js';
-import { startSongsDrag } from '../../lib/dragSongs.js';
-import { VirtualList } from '../../components/ui/VirtualList.js';
-import { SortableLibraryRow } from './SortableLibraryRow.js';
+import { DataTable, type DataTableColumn } from '../../components/ui/kit/DataTable.js';
+import { reorderItems } from '../../components/ui/kit/SortableCollection.js';
+import { Button } from '../../components/ui/kit/Button.js';
+import { Icon } from '../../components/ui/kit/Icon.js';
+import { PlayButton } from '../player/PlayButton.js';
+import { PlayingIndicator } from '../player/PlayingIndicator.js';
+import { FavoriteButton, StarRating } from '../entities/ActionButtons.js';
+import { getSongDragItems } from '../songs/songDragAdapter.js';
 import type { LibrarySelection } from './useLibrarySelection.js';
 import type { LibraryViewColumn } from './types.js';
 
@@ -22,6 +16,8 @@ export interface LibraryListProps<T> {
   getId: (item: T) => string;
   getHref: (item: T) => string;
   columns: LibraryViewColumn<T>[];
+  columnWidths?: Record<string, number>;
+  onColumnWidthsChange?: (widths: Record<string, number>) => void;
   onPlay?: (item: T) => void;
   onShufflePlay?: (data: T[]) => void;
   disableRowShuffle?: boolean;
@@ -30,7 +26,6 @@ export interface LibraryListProps<T> {
   getFavorite?: (item: T) => boolean | undefined;
   getRating?: (item: T) => number | undefined;
   renderContextMenu?: (item: T, children: ReactNode, selectedItems: T[]) => ReactNode;
-  /** Trailing overflow action per row (e.g. a "..." dropdown for touch/discovery). */
   renderRowActions?: (item: T) => ReactNode;
   getRowClassName?: (item: T) => string;
   getIndexLabel?: (item: T, index: number) => ReactNode;
@@ -48,8 +43,9 @@ export interface LibraryListProps<T> {
 export function LibraryList<T>({
   data,
   getId,
-  getHref,
   columns,
+  columnWidths,
+  onColumnWidthsChange,
   onPlay,
   onShufflePlay,
   disableRowShuffle,
@@ -71,198 +67,196 @@ export function LibraryList<T>({
   selection,
   renderRowActions,
 }: LibraryListProps<T>) {
-  const { selectable, selectedIds, handleRowSelect, handleRowActivate, handleContainerKeyDown } = selection;
+  const tableColumns: DataTableColumn<T>[] = [];
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  );
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    if (!onReorder) return;
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = data.findIndex((item) => getId(item) === active.id);
-    const newIndex = data.findIndex((item) => getId(item) === over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-    const next = [...data];
-    const [moved] = next.splice(oldIndex, 1);
-    next.splice(newIndex, 0, moved);
-    onReorder(next);
-  };
-
-  // Unpadded mono row numbers (no 3-digit zero-padded ledger IDs).
-  const indexPad = 0;
-
-  const rowIndexMap = new Map<T, number>();
-  data.forEach((item, idx) => rowIndexMap.set(item, idx));
-
-  const selectedItems = selectable ? data.filter((d) => selectedIds.has(getId(d))) : [];
-
-  const groups: { key?: string; items: T[] }[] = [];
-  if (!groupBy) {
-    groups.push({ items: data });
-  } else {
-    for (const item of data) {
-      const key = groupBy(item);
-      const last = groups[groups.length - 1];
-      if (!last || last.key !== key) {
-        groups.push({ key, items: [] });
-      }
-      groups[groups.length - 1].items.push(item);
-    }
+  if (sortable) {
+    tableColumns.push({
+      id: '__reorder',
+      header: '',
+      ariaLabel: 'Reorder',
+      width: 40,
+      minWidth: 36,
+      maxWidth: 56,
+      resizable: false,
+      className: 'w-10 py-2 pl-2 pr-1',
+      render: () => (
+        <Button
+          slot="drag"
+          variant="ghost"
+          size="icon"
+          aria-label="Drag to reorder"
+          className="h-6 w-6 cursor-grab items-center justify-center p-0 text-on-surface-variant hover:text-on-surface active:cursor-grabbing touch-48"
+        >
+          <Icon name="drag-vertical" size={18} />
+        </Button>
+      ),
+    });
   }
 
-  const groupHeaderColSpan =
-    (sortable ? 1 : 0) + 1 + columns.length + (onFavorite ? 1 : 0) + (onRate ? 1 : 0) + (renderRowActions ? 1 : 0);
-
-  // The dnd-sortable list (queue editor) and grouped lists keep the
-  // unwindowed renderer: dnd and group headers do not survive windowing.
-  // Large plain lists window unconditionally — VirtualList renders a
-  // cheap fixed window until the scroll parent resolves (first commit),
-  // so this must not depend on scrollParent being non-null: gating on it
-  // rendered every row on section opens (seconds-long stalls, see
-  // VirtualList's FALLBACK_ROWS note).
-  const useVirtualRows =
-    !sortable && !groupBy && data.length > virtualizeThreshold;
-
-  const renderItemRow = (item: T) => {
-    const index = rowIndexMap.get(item) ?? 0;
-    const id = getId(item);
-    const href = getHref(item);
-    const starred = getFavorite?.(item);
-    const rating = getRating?.(item);
-    const isSelected = selectable && selectedIds.has(id);
-    const isPlaying = playingId !== undefined && playingId === id;
-    const indexLabel = getIndexLabel?.(item, index);
-
-    if (sortable) {
+  tableColumns.push({
+    id: '__index',
+    header: '#',
+    ariaLabel: 'Track number',
+    width: 48,
+    minWidth: 40,
+    maxWidth: 72,
+    resizable: false,
+    className: 'relative w-12 whitespace-nowrap px-2 text-center',
+    render: (item, index) => {
+      const isPlaying = playingId !== undefined && playingId === getId(item);
+      const indexLabel = getIndexLabel?.(item, index);
       return (
-        <SortableLibraryRow
-          key={id}
-          item={item}
-          getId={getId}
-          index={index}
-          columns={columns}
-          isSelected={isSelected}
-          isPlaying={isPlaying}
-          onSelect={(e) => handleRowSelect(item, e)}
-          onActivate={() => handleRowActivate(item)}
-          onPlay={onPlay ? () => onPlay(item) : undefined}
-          onShufflePlay={onShufflePlay && !disableRowShuffle ? () => onShufflePlay(data) : undefined}
-          favorite={onFavorite ? { starred, onClick: () => onFavorite(item, !starred) } : undefined}
-          rating={onRate ? { value: rating, onRate: (value) => onRate(item, value || undefined) } : undefined}
-          renderContextMenu={
-            renderContextMenu
-              ? (children, selectedItems) => {
-                  const menuSelection = selectedItems.length > 0 ? selectedItems : [item];
-                  return renderContextMenu(item, children, menuSelection);
-                }
-              : undefined
-          }
-          selectedItems={selectedItems}
-          rowClassName={getRowClassName?.(item)}
-          indexPad={indexPad}
-          indexLabel={indexLabel}
-        />
-      );
-    }
-
-    const menuSelection = selectedItems.length > 0 ? selectedItems : [item];
-    const dragIds = getDragSongIds?.(item, menuSelection);
-    const row = (
-      <ListRow
-        href={href}
-        index={index}
-        isSelected={isSelected}
-        isPlaying={isPlaying}
-        onSelect={(e) => handleRowSelect(item, e)}
-        onActivate={() => handleRowActivate(item)}
-        onPlay={onPlay ? () => onPlay(item) : undefined}
-        onShufflePlay={onShufflePlay && !disableRowShuffle ? () => onShufflePlay(data) : undefined}
-        favorite={onFavorite ? { starred, onClick: () => onFavorite(item, !starred) } : undefined}
-        rating={onRate ? { value: rating, onRate: (value) => onRate(item, value || undefined) } : undefined}
-        draggable={dragIds !== undefined && dragIds.length > 0}
-        onDragStart={dragIds && dragIds.length > 0 ? (e) => startSongsDrag(e, dragIds) : undefined}
-        className={getRowClassName?.(item)}
-        indexPad={indexPad}
-        indexLabel={indexLabel}
-        rowActions={renderRowActions?.(item)}
-      >
-        {columns.map((col) => (
-          <td key={col.key} className={cn('truncate py-2 pr-4 sm:pr-6', col.className)}>
-            {col.render(item, index)}
-          </td>
-        ))}
-      </ListRow>
-    );
-    return renderContextMenu ? renderContextMenu(item, row, menuSelection) : row;
-  };
-
-  const table = (
-    <table className="w-full min-w-[640px] table-fixed text-left text-sm">
-      <thead className="border-b border-outline text-xs text-on-surface-variant sm:text-sm">
-        <tr>
-          {sortable && <th className="w-8 py-2 pr-2 font-medium" aria-label="Reorder" />}
-          <th className="w-12 py-2 px-2 text-center font-medium">#</th>
-          {columns.map((col) => (
-            <th
-              key={col.key}
-              className={cn('truncate py-2 pr-3 font-medium sm:pr-6', col.className)}
-              title={typeof col.header === 'string' ? col.header : undefined}
-            >
-              {col.header}
-            </th>
-          ))}
-          {onFavorite && <th className="hidden w-10 py-2 pr-4 font-medium lg:table-cell" aria-label="Favorite" />}
-          {onRate && <th className="hidden w-32 py-2 pr-4 font-medium lg:table-cell" aria-label="Rating" />}
-          {renderRowActions && <th className="w-12 py-2 pr-2 font-medium" aria-label="Actions" />}
-        </tr>
-      </thead>
-      {useVirtualRows ? (
-        <VirtualList
-          items={data}
-          getId={getId}
-          scrollElement={scrollParent}
-          spacerColSpan={groupHeaderColSpan}
-          renderItem={renderItemRow}
-        />
-      ) : (
-        <tbody className="divide-y divide-outline">
-          {groups.map((group, groupIndex) => (
-            <Fragment key={group.key ?? `group-${groupIndex}`}>
-              {group.key !== undefined && group.key !== '' && (
-                <tr className="border-t border-outline first:border-t-0">
-                  <th
-                    colSpan={groupHeaderColSpan}
-                    className="py-2 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant"
-                    scope="rowgroup"
-                  >
-                    {renderGroupHeader ? renderGroupHeader(group.key, group.items) : group.key}
-                  </th>
-                </tr>
+        <>
+          {isPlaying && (
+            <span className="absolute left-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary" />
+          )}
+          <span className="group/play relative inline-flex h-6 w-6 items-center justify-center text-on-surface-variant">
+            <span className="transition group-hover/play:opacity-0">
+              {isPlaying ? (
+                <PlayingIndicator size={14} />
+              ) : indexLabel !== undefined && indexLabel !== null ? (
+                indexLabel
+              ) : (
+                index + 1
               )}
-              {group.items.map((item) => (
-                <Fragment key={getId(item)}>{renderItemRow(item)}</Fragment>
-              ))}
-            </Fragment>
-          ))}
-        </tbody>
-      )}
-    </table>
-  );
+            </span>
+            {onPlay && (
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-focus-within/play:opacity-100 group-hover/play:opacity-100">
+                <span className="pointer-events-auto">
+                  <PlayButton
+                    variant="inline"
+                    onPlay={() => onPlay(item)}
+                    onShufflePlay={onShufflePlay && !disableRowShuffle ? () => onShufflePlay(data) : undefined}
+                  />
+                </span>
+              </span>
+            )}
+          </span>
+        </>
+      );
+    },
+  });
+
+  for (const column of columns) {
+    tableColumns.push({
+      id: column.id,
+      header: column.header,
+      width: columnWidths?.[column.id] ?? column.width,
+      minWidth: column.minWidth,
+      maxWidth: column.maxWidth,
+      isRowHeader: column.isRowHeader,
+      className: column.className,
+      render: (row, index) => column.render(row, index),
+    });
+  }
+
+  if (onFavorite) {
+    tableColumns.push({
+      id: '__favorite',
+      header: '',
+      ariaLabel: 'Favorite',
+      width: 40,
+      minWidth: 36,
+      maxWidth: 64,
+      resizable: false,
+      className: 'hidden w-10 py-2 pr-4 lg:table-cell',
+      render: (item) => {
+        const starred = getFavorite?.(item);
+        return (
+          <span
+            className={cn(
+              'inline-flex transition-opacity',
+              !starred && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
+            )}
+          >
+            <FavoriteButton starred={starred} onClick={() => onFavorite(item, !starred)} />
+          </span>
+        );
+      },
+    });
+  }
+
+  if (onRate) {
+    tableColumns.push({
+      id: '__rating',
+      header: '',
+      ariaLabel: 'Rating',
+      width: 128,
+      minWidth: 96,
+      maxWidth: 200,
+      resizable: false,
+      className: 'hidden w-32 py-2 pr-4 lg:table-cell',
+      render: (item) => {
+        const rating = getRating?.(item);
+        return (
+          <span
+            className={cn(
+              'inline-flex transition-opacity',
+              !rating && 'opacity-0 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100',
+            )}
+          >
+            <StarRating rating={rating} onRate={(value) => onRate(item, value || undefined)} />
+          </span>
+        );
+      },
+    });
+  }
+
+  if (renderRowActions) {
+    tableColumns.push({
+      id: '__actions',
+      header: '',
+      ariaLabel: 'Actions',
+      width: 48,
+      minWidth: 44,
+      maxWidth: 72,
+      resizable: false,
+      className: 'w-12 py-2 pr-2 text-right',
+      render: (item) => renderRowActions(item),
+    });
+  }
+
+  const getDragItems = getDragSongIds
+    ? (keys: Set<string>) => {
+        const firstKey = [...keys][0];
+        const anchor = data.find((item) => getId(item) === firstKey);
+        if (!anchor) return [];
+        const selectedRows = data.filter((item) => keys.has(getId(item)));
+        const dragIds = getDragSongIds(anchor, selectedRows.length > 0 ? selectedRows : [anchor]);
+        return dragIds && dragIds.length > 0 ? getSongDragItems(dragIds) : [];
+      }
+    : undefined;
 
   return (
-    <div className="overflow-x-auto" onKeyDown={selectable ? handleContainerKeyDown : undefined}>
-      {sortable ? (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={data.map((item) => getId(item))} strategy={verticalListSortingStrategy}>
-            {table}
-          </SortableContext>
-        </DndContext>
-      ) : (
-        table
-      )}
-    </div>
+    <DataTable<T>
+      rows={data}
+      columns={tableColumns}
+      getRowId={getId}
+      ariaLabel="Library items"
+      tableClassName="table-fixed"
+      selectable={selection.selectable}
+      selectedKeys={selection.selectedIds}
+      onSelectionChange={(_keys, row, event) => {
+        if (row && event) selection.handleRowSelect(row, event as unknown as ReactMouseEvent);
+      }}
+      onRowAction={(item) => selection.handleRowActivate(item)}
+      onEscapeClear={selection.clearSelection}
+      virtualize={!sortable && !groupBy && data.length > virtualizeThreshold}
+      scrollElement={scrollParent}
+      groupBy={groupBy}
+      renderGroupHeader={renderGroupHeader}
+      playingId={playingId}
+      getRowClassName={getRowClassName}
+      resizable={Boolean(onColumnWidthsChange)}
+      onColumnWidthsChange={onColumnWidthsChange}
+      renderContextMenu={renderContextMenu}
+      onReorder={
+        sortable && onReorder
+          ? (keys, targetKey, dropPosition) => onReorder(reorderItems(data, keys, getId, targetKey, dropPosition))
+          : undefined
+      }
+      getDragItems={getDragItems}
+      dragPointerSource={sortable || !getDragSongIds ? 'handle' : 'item'}
+    />
   );
 }

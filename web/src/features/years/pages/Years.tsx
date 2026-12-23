@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { Song } from '../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useSongsList, useYearsList, type YearCount } from '../../../hooks/useLibraryLists.js';
@@ -36,7 +37,7 @@ export function Years() {
 
   const columns: LibraryViewColumn<YearCount>[] = [
     {
-      key: 'year',
+      id: 'year',
       header: 'Year',
       render: (entry) => (
         <Link href={`/years/${entry.year}`} className="hover:text-primary">

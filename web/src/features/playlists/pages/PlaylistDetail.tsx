@@ -26,7 +26,7 @@ import { useCreatePlaylistModal } from '../../../hooks/useCreatePlaylistModal.js
 import { SongTable } from '../../songs/components/SongTable.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
 import { SharePlaylistModal } from '../components/SharePlaylistModal.js';
-import { SyncedLyricsEditor } from '../../songs/index.js';
+import { SyncedLyricsEditor } from '../../songs/components/SyncedLyricsEditor.js';
 
 function PlaylistHeaderContextMenu({
   playlist,
@@ -351,7 +351,7 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
         onPlay={handlePlay}
         onShufflePlay={handleShufflePlay}
         onPlaySelection={handlePlaySelection}
-        renderRow={(_song, row, selectedRows) => (
+        renderContextMenu={(_song, children, selectedRows) => (
           // Session users always get Download (scope-based); share-link
           // guests get it only when the link opted in (shareDownload on the
           // detail DTO). Guests see no Edit/Delete (isAdmin=false).
@@ -366,7 +366,7 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
                 : undefined
             }
           >
-            {row}
+            {children}
           </PlaylistSongContextMenu>
         )}
         empty={

@@ -8,7 +8,8 @@ import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { usePlaylists } from '../../../hooks/usePlaylists.js';
 import { useCreatePlaylistModal } from '../../../hooks/useCreatePlaylistModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { usePlaylistContextMenu } from '../../../hooks/usePlaylistContextMenu.js';
 import { ContextMenu } from '../../../components/ui/kit/ContextMenu.js';
 import { PlaylistCoverGrid } from '../components/PlaylistCoverGrid.js';
@@ -70,7 +71,7 @@ export function Playlists() {
 
   const columns: LibraryViewColumn<Playlist>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (playlist) => (
         <Link href={`/playlists/${playlist.id}`} className="hover:text-primary">
@@ -79,17 +80,17 @@ export function Playlists() {
       ),
     },
     {
-      key: 'owner',
+      id: 'owner',
       header: 'Owner',
       render: (playlist) => playlist.ownerUsername,
     },
     {
-      key: 'visibility',
+      id: 'visibility',
       header: 'Visibility',
       render: (playlist) => playlist.visibility,
     },
     {
-      key: 'songs',
+      id: 'songs',
       header: 'Songs',
       render: (playlist) => (
         <span className="font-mono tabular-nums">{playlist.songCount ?? 0}</span>

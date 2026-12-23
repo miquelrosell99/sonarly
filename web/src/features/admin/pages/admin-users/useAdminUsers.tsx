@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { OverallStatistics, User, UserStatistics } from '../../../../types';
 import { api } from '../../../../lib/api.js';
 import { Button } from '../../../../components/ui/kit/Button.js';
-import { type TableColumn } from '../../../../components/ui/Table.js';
+import { type DataTableColumn } from '../../../../components/ui/kit/DataTable.js';
 import { useNotification } from '../../../../contexts/NotificationContext.js';
-import { useStatistics } from '../../../statistics/index.js';
+import { useStatistics } from '../../../statistics/hooks/useStatistics.js';
 import {
   emptyCreateForm,
   emptyEditForm,
@@ -21,7 +21,7 @@ export interface AdminUsersState {
   user: User;
   users: User[];
   error: string | null;
-  columns: TableColumn<User>[];
+  columns: DataTableColumn<User>[];
   canDemoteOrDeleteAdmin: boolean;
   create: {
     open: boolean;
@@ -248,23 +248,23 @@ export function useAdminUsers(user: User): AdminUsersState {
     return users.filter((u) => u.isAdmin).length > 1;
   }, [users]);
 
-  const columns: TableColumn<User>[] = [
-    { key: 'username', header: 'Username', render: (u) => u.username },
-    { key: 'name', header: 'Name', render: (u) => [u.name, u.surname].filter(Boolean).join(' ') || '-' },
-    { key: 'role', header: 'Role', render: (u) => formatRole(u.isAdmin) },
-    { key: 'format', header: 'Format', render: (u) => formatLabel(u.transcodeFormat) },
+  const columns: DataTableColumn<User>[] = [
+    { id: 'username', header: 'Username', render: (u) => u.username },
+    { id: 'name', header: 'Name', render: (u) => [u.name, u.surname].filter(Boolean).join(' ') || '-' },
+    { id: 'role', header: 'Role', render: (u) => formatRole(u.isAdmin) },
+    { id: 'format', header: 'Format', render: (u) => formatLabel(u.transcodeFormat) },
     {
-      key: 'bitrate',
+      id: 'bitrate',
       header: 'Max bitrate',
       render: (u) => (u.maxBitrateKbps ? `${u.maxBitrateKbps} kbps` : 'Unlimited'),
     },
     {
-      key: 'storageQuota',
+      id: 'storageQuota',
       header: 'Library quota',
       render: (u) => (u.storageQuotaGb ? `${u.storageQuotaGb} GB` : 'Disabled'),
     },
     {
-      key: 'actions',
+      id: 'actions',
       header: 'Actions',
       render: (u) => {
         const isSelf = u.id === user.id;

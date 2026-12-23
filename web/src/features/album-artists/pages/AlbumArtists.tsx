@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'wouter';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useAlbumsList } from '../../../hooks/useLibraryLists.js';
 
@@ -26,7 +27,7 @@ export function AlbumArtists() {
 
   const columns: LibraryViewColumn<AlbumArtist>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (artist) => (
         <Link href={`/album-artists/${artist.id}`} className="hover:text-primary">

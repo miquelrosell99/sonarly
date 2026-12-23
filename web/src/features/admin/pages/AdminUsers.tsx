@@ -1,9 +1,9 @@
 import { Button } from '../../../components/ui/kit/Button.js';
 import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Dialog } from '../../../components/ui/kit/Dialog.js';
-import { Table } from '../../../components/ui/Table.js';
+import { DataTable } from '../../../components/ui/kit/DataTable.js';
 import { AdminShell } from '../components/AdminShell.js';
-import { StatisticsView } from '../../statistics/index.js';
+import { StatisticsView } from '../../statistics/components/StatisticsView.js';
 import type { User } from '../../../types';
 import { useAdminUsers } from './admin-users/useAdminUsers.js';
 import { CreateUserModal } from './admin-users/CreateUserModal.js';
@@ -70,7 +70,9 @@ export function AdminUsers({ user }: { user: User }) {
         </Dialog>
 
         <div className="rounded-item border border-outline">
-          <Table columns={columns} rows={users} rowKey={(u) => u.id} empty="No users found." />
+          <DataTable columns={columns} rows={users} getRowId={(u) => u.id} empty="No users found."
+  resizable={false}
+/>
         </div>
       </div>
 

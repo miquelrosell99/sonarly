@@ -8,8 +8,8 @@
 // value means changing a parameter back to its saved state clears the dirty
 // flag without any request.
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { UserPreferences } from '../../../types/index.js';
-import { DEFAULT_USER_PREFERENCES } from '../../../types/index.js';
+import type { UserPreferences } from '../../../types';
+import { DEFAULT_USER_PREFERENCES } from '../../../types';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useSaveBar } from '../../../components/ui/kit/SaveBar.js';

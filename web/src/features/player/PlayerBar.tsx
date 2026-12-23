@@ -16,12 +16,9 @@ import { getShareToken } from '../../lib/shareToken.js';
 import { PLAYER_BAR_HEIGHT } from '../../lib/playerBarHeight.js';
 import { AutoDjTunePopover } from '../../features/now-playing/components/AutoDjTunePopover.js';
 
-// Audit F19 (plan P8): importing QueueModal through the now-playing barrel
-// drags QueueList → LibraryView → @dnd-kit into the entry chunk (first paint,
-// /login included). The lazy import keeps dnd-kit behind a dynamic import
-// that only fires when the footer renders for a signed-in user; the
-// chunk-graph check in scripts/bundle-budget.mjs fails the build if the
-// eager edge ever comes back.
+// Lazy-load QueueModal through its concrete module so the queue collection
+// tree stays out of the initial entry graph; the chunk-graph check in
+// scripts/bundle-budget.mjs guards eager route imports.
 const QueueModal = lazy(() =>
   import('../now-playing/components/QueueModal.js').then((m) => ({ default: m.QueueModal })),
 );

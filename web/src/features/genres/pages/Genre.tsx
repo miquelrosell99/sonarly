@@ -16,8 +16,8 @@ import { usePlayShuffleMenuSections } from '../../../hooks/usePlayShuffleMenuSec
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useAlbumsList, useGenresList, useSongsList } from '../../../hooks/useLibraryLists.js';
-import { TrackList } from '../../songs/index.js';
-import { AlbumList } from '../../albums/index.js';
+import { TrackList } from '../../songs/components/TrackList.js';
+import { AlbumList } from '../../albums/components/AlbumList.js';
 import type { SongWithNames, UnderlayParams } from '../../../lib/types.js';
 
 interface AlbumWithArtist extends Album {

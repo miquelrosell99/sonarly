@@ -5,6 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Playlist } from '../../types';
 import { api } from '../../lib/api.js';
 import { SidebarPlaylistItem } from './SidebarPlaylistItem.js';
+import { SONG_DRAG_TYPE } from '../songs/songDragAdapter.js';
+import { createDataTransfer } from '../../test/dndTestUtils.js';
+
+const mockAddSongs = vi.hoisted(() => vi.fn());
+vi.mock('../../hooks/useAddSongsToPlaylist.js', () => ({
+  useAddSongsToPlaylist: () => mockAddSongs,
+}));
 
 const playActions = vi.hoisted(() => ({
   playSong: vi.fn(),
@@ -69,6 +76,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   window.history.pushState({}, '', '/');
+  mockAddSongs.mockClear();
 });
 
 describe('SidebarPlaylistItem', () => {
@@ -161,5 +169,35 @@ describe('SidebarPlaylistItem', () => {
     await waitFor(() =>
       expect(mockNotify.notify).toHaveBeenCalledWith('Server error', 'error'),
     );
+  });
+});
+
+describe('SidebarPlaylistItem song drop target', () => {
+  it('appends dropped song ids to non-smart playlists', async () => {
+    renderItem();
+    const link = screen.getByText('Test Playlist').closest('a') as HTMLElement;
+    const dt = createDataTransfer({ [SONG_DRAG_TYPE]: JSON.stringify(['s1', 's2']) });
+    fireEvent.dragEnter(link, { dataTransfer: dt });
+    fireEvent.dragOver(link, { dataTransfer: dt });
+    fireEvent.drop(link, { dataTransfer: dt });
+    await waitFor(() => expect(mockAddSongs).toHaveBeenCalledTimes(1));
+    expect(mockAddSongs).toHaveBeenCalledWith([playlist], ['s1', 's2']);
+  });
+
+  it('rejects song drops on smart playlists', async () => {
+    const smart = { ...playlist, isSmart: true };
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SidebarPlaylistItem playlist={smart} href="/playlists/smart" active={false} isOwner />
+      </QueryClientProvider>,
+    );
+    const link = screen.getByText('Test Playlist').closest('a') as HTMLElement;
+    const dt = createDataTransfer({ [SONG_DRAG_TYPE]: JSON.stringify(['s1']) });
+    fireEvent.dragEnter(link, { dataTransfer: dt });
+    fireEvent.dragOver(link, { dataTransfer: dt });
+    fireEvent.drop(link, { dataTransfer: dt });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(mockAddSongs).not.toHaveBeenCalled();
   });
 });

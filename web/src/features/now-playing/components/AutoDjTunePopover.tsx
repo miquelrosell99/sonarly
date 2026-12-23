@@ -5,8 +5,8 @@ import { Checkbox } from '../../../components/ui/kit/Checkbox.js';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Popover } from '../../../components/ui/kit/Popover.js';
 import { usePreferences, useUpdatePreferences } from '../../../hooks/usePreferences.js';
-import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types/index.js';
-import type { AutoDjExcludeWindow, AutoDjMode } from '../../../types/index.js';
+import { AUTO_DJ_EXCLUDE_WINDOWS } from '../../../types';
+import type { AutoDjExcludeWindow, AutoDjMode } from '../../../types';
 
 interface AutoDjTunePopoverProps {
   anchorRef: React.RefObject<HTMLElement | null>;

@@ -1,8 +1,8 @@
-import { useEffect, useState, cloneElement, type ReactElement } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Dialog } from '../../../components/ui/kit/Dialog.js';
-import { Table } from '../../../components/ui/Table.js';
+import { DataTable } from '../../../components/ui/kit/DataTable.js';
 import { StatusPill } from './StatusPill.js';
 import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
@@ -120,34 +120,34 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
             {runsLoading ? (
               <p className="text-sm text-on-surface-variant">Loading...</p>
             ) : (
-              <Table<IngestRun>
+              <DataTable<IngestRun>
                 columns={[
-                  { key: 'status', header: 'Status', className: 'w-32', render: (r) => <StatusPill status={r.status} /> },
+                  { id: 'status', header: 'Status', className: 'w-32', render: (r) => <StatusPill status={r.status} /> },
                   {
-                    key: 'started',
+                    id: 'started',
                     header: 'Started',
                     className: 'w-48',
                     render: (r) => <span className="font-mono">{formatRunDate(r.startedAt)}</span>,
                   },
                   {
-                    key: 'finished',
+                    id: 'finished',
                     header: 'Finished',
                     className: 'w-48',
                     render: (r) => <span className="font-mono">{formatRunDate(r.finishedAt)}</span>,
                   },
                   {
-                    key: 'duration',
+                    id: 'duration',
                     header: 'Duration',
                     className: 'w-28',
                     render: (r) => <span className="font-mono">{formatDuration(r.startedAt, r.finishedAt)}</span>,
                   },
                   {
-                    key: 'summary',
+                    id: 'summary',
                     header: 'Summary',
                     render: (r) => <span className="font-mono text-on-surface-variant">{formatRunStats(r.stats)}</span>,
                   },
                   {
-                    key: 'actions',
+                    id: 'actions',
                     header: '',
                     className: 'w-16',
                     render: (r) => (
@@ -167,22 +167,13 @@ export function IngestModal({ open, onClose, onSelectRun }: IngestModalProps) {
                   },
                 ]}
                 rows={runs}
-                rowKey={(r) => r.id}
+                getRowId={(r) => r.id}
                 empty="No ingest runs."
-                renderRow={(run, element) =>
-                  cloneElement(element as ReactElement<Record<string, unknown>>, {
-                    onClick: () => onSelectRun?.(run.id),
-                    tabIndex: 0,
-                    onKeyDown: (e: React.KeyboardEvent) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectRun?.(run.id);
-                      }
-                    },
-                    className: `${(element as ReactElement<{ className?: string }>).props.className ?? ''} cursor-pointer hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary`,
-                  })
-                }
-              />
+                onRowClick={(run) => onSelectRun?.(run.id)}
+                onRowAction={(run) => onSelectRun?.(run.id)}
+                getRowClassName={() => 'cursor-pointer hover:bg-surface-container-high'}
+                resizable={false}
+/>
             )}
           </section>
 

@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { Playlist } from '../../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../../library-view/index.js';
+import { LibraryView } from '../../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../../library-view/types.js';
 import { PlaylistContextMenu } from './contextMenus.js';
 import type { SearchPageState } from './useSearchPage.js';
 
@@ -8,7 +9,7 @@ export function PlaylistsSection({ page, playlists }: { page: SearchPageState; p
   const { query, isLoading, error } = page;
   const columns: LibraryViewColumn<Playlist>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (playlist) => (
         <Link href={`/playlists/${playlist.id}`} className="hover:text-primary">
@@ -16,8 +17,8 @@ export function PlaylistsSection({ page, playlists }: { page: SearchPageState; p
         </Link>
       ),
     },
-    { key: 'owner', header: 'Owner', render: (playlist) => playlist.ownerUsername ?? '-' },
-    { key: 'visibility', header: 'Visibility', render: (playlist) => playlist.visibility },
+    { id: 'owner', header: 'Owner', render: (playlist) => playlist.ownerUsername ?? '-' },
+    { id: 'visibility', header: 'Visibility', render: (playlist) => playlist.visibility },
   ];
   const cardFields: LibraryViewCardField<Playlist>[] = [
     { key: 'name', render: (playlist) => playlist.name },

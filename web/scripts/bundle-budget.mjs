@@ -1,62 +1,29 @@
 #!/usr/bin/env node
-// Post-build bundle budget gate (FF2). Wired as the final step of
-// `pnpm build` — fails the build with a readable report when a limit is
-// exceeded so bundle growth can never ship silently.
-//
-// Limits (raw bytes, KiB = 1024 bytes):
+// Post-build bundle budget gate. Runs as the final step of `pnpm build`.
+// Limits are raw bytes (KiB = 1024 bytes):
 //   entry      — the chunk index.html loads first (app shell + chrome)
 //   lazyChunk  — any single non-vendor route/shared chunk
 //   total      — every .js asset in dist/assets together
-// The vendor chunks (react-*, tanstack-*, dnd-kit-*, wouter-*, zustand-*)
-// are excluded from the per-chunk rule: they are bounded by the total.
+// Vendor chunks (react-*, tanstack-*, wouter-*, zustand-*) are excluded from
+// the per-chunk limit and bounded by the total. The drag-source chunk
+// (dnd-sort-*) must never be statically imported by the entry chunk.
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const LIMITS = {
-  // 250 → 260 KiB (2026-10-19, shadcn catalog adoption): the normalized
-  // catalog Button now serves the shell (AddToPlaylistModal via App, the
-  // SponsorButton in the TopBar, the boot-error retry), bringing
-  // @radix-ui/react-slot + cva into the entry. Deliberate, ~4 KiB; revisit
-  // by lazy-loading the playlist modal, not by de-cataloging the shell.
-  // 260 → 380 KiB (2026-10-19, menu/select catalog migration): the Radix
-  // dropdown-menu (TopBar user menu, player-bar track/sleep menus) and the
-  // Radix select (UploadModal via the TopBar) are shell chrome now — the
-  // runtime cost of retiring usePopoverMenu and the native selects, ordered
-  // by the owner. ~+100 KiB is the radix menu/select/popover runtime plus
-  // the migrated call sites; revisit by lazy-loading the upload flow, not
-  // by de-cataloging the shell.
   entry: 380 * 1024,
   lazyChunk: 350 * 1024,
-  // 900 → 940 KiB (same migration): the catalog runtime lands in both the
-  // entry and the lazy route chunks that host the migrated modals/pages.
-  // 940 → 960 KiB (account self-service): baseline sat at 939.3 KiB (0.7 KiB
-  // headroom). Self-service API key list/create/reveal/copy/revoke + confirm
-  // modal and password form on profile settings plus the playback transcode
-  // card add ~10 KiB of lazy route JS (entry and lazyChunk limits unchanged).
-  // 960 → 970 KiB (ReplayGain slice 5.1): Web Audio GainNode math/graph in the
-  // entry player controller + lazy ReplayGain settings card push baseline
-  // 960.5 KiB over the 960 KiB ceiling by 0.5 KiB. Entry/lazy limits unchanged.
-  // 970 → 990 KiB (Web Audio sample-exact clock engine): scheduler/cache engine
-  // ships as its own lazy async chunk (~16.6 KiB) and controller glue adds
-  // ~4.8 KiB to entry (377.7 KiB < 380 KiB entry limit), taking total JS from
-  // 962.7 KiB to 984.1 KiB. Entry (380) and lazyChunk (350) limits unchanged.
   total: 990 * 1024,
 };
 
-const VENDOR_RE = /^(react|tanstack|dnd-kit|wouter|zustand)-.+\.js$/;
-const DND_VENDOR_RE = /^dnd-kit-.+\.js$/;
-// Static import specifiers in a built chunk (`from"./x.js"`, `import"./x.js"`).
-// Dynamic `import("./x.js")` has no `from` and is intentionally not matched —
-// lazy chunks load through it.
+const VENDOR_RE = /^(react|tanstack|wouter|zustand)-.+\.js$/;
+const DND_CHUNK_RE = /^dnd-sort-.+\.js$/;
 const STATIC_IMPORT_RE = /(?:\bfrom\s*|\bimport\s*)(["'])(\.\/[^"']+)\1/g;
 const KIB = 1024;
 
 const fmt = (bytes) => `${(bytes / KIB).toFixed(1)} KiB`;
 
-// The entry chunk is the script index.html executes; Rollup names every
-// unnamed chunk `index-*.js`, so the HTML reference is the only reliable
-// way to tell the entry apart from the other index chunks.
 function findEntryChunk(assetsDir) {
   const htmlPath = join(assetsDir, '..', 'index.html');
   if (!existsSync(htmlPath)) return null;
@@ -85,15 +52,12 @@ export function checkBudget(assetsDir, limits = LIMITS) {
     offenders.push({ ...entry, limit: limits.entry });
   }
 
-  // Audit F19 (plan P8): QueueModal/QueuePanel are lazy, so the entry chunk
-  // must never *statically* import the dnd-kit vendor chunk. A static edge
-  // means drag-and-drop shipped on first paint again (e.g. /login).
   let entryImports = [];
   if (entryName) {
     const entrySource = readFileSync(join(dir, entryName), 'utf8');
     entryImports = [...entrySource.matchAll(STATIC_IMPORT_RE)].map((m) => m[2].slice(2));
   }
-  const forbiddenImports = entryImports.filter((name) => DND_VENDOR_RE.test(name));
+  const forbiddenImports = entryImports.filter((name) => DND_CHUNK_RE.test(name));
 
   let total = 0;
   for (const chunk of chunks) {
@@ -140,7 +104,7 @@ export function formatReport(result) {
     lines.push('');
     lines.push('Chunk-graph violation:');
     for (const name of result.forbiddenImports) {
-      lines.push(`  ✗ entry chunk statically imports ${name} — dnd-kit must stay out of the entry chunk (QueueModal/QueuePanel are lazy, audit F19)`);
+      lines.push(`  ✗ entry chunk statically imports ${name} — drag-source modules must load lazily`);
     }
   }
   return lines.join('\n');

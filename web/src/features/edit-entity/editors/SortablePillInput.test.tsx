@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('SortablePillInput', () => {
-  it('renders each value as a chip with move and remove controls; drag handles arrive with the lazy dnd wrapper', async () => {
+  it('renders each value as a chip synchronously with move and remove controls', () => {
     renderInput();
 
     for (const value of ['Alpha', 'Beta', 'Gamma']) {
@@ -32,9 +32,8 @@ describe('SortablePillInput', () => {
     expect(screen.getByRole('button', { name: 'Move Gamma left' })).toHaveProperty('disabled', false);
     expect(screen.getByRole('button', { name: 'Move Gamma right' })).toHaveProperty('disabled', true);
 
-    // The dnd-kit wrapper lazy-loads and adds the drag/keyboard handles.
-    expect(await screen.findByRole('button', { name: 'Reorder Alpha' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Reorder Gamma' })).toBeTruthy();
+    // Chips render synchronously as draggable elements, with no lazy fallback swap.
+    expect(document.querySelectorAll('[draggable="true"]')).toHaveLength(3);
   });
 
   it('moves a chip via the move buttons and reports the reordered array', () => {
@@ -84,7 +83,7 @@ describe('SortablePillInput', () => {
   it('renders chips without controls when disabled', () => {
     renderInput({ disabled: true });
 
-    expect(screen.queryByRole('button', { name: 'Reorder Alpha' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove Alpha' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove Alpha' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Move Beta left' })).toBeNull();
     expect(screen.getByText('Beta')).toBeTruthy();

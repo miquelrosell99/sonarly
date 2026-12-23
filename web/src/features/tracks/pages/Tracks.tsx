@@ -1,6 +1,7 @@
 import { useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
-import { LibraryView, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewCardField } from '../../library-view/types.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { SongContextMenu } from '../../search/pages/search-results/contextMenus.js';
 import { TrackActionsMenu } from '../../entities/TrackActionsMenu.js';
@@ -10,7 +11,8 @@ import { useFilterParams } from '../../../hooks/useFilterParams.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useSongsList } from '../../../hooks/useLibraryLists.js';
-import { createSongColumns, SONG_COLUMN_CONFIG_KEY } from '../../songs/index.js';
+import { createSongColumns } from '../../songs/components/songColumns.js';
+import { SONG_COLUMN_CONFIG_KEY } from '../../songs/components/SongTable.js';
 
 interface TracksProps {
   user: User;

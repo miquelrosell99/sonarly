@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import type { Artist } from '../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { ArtistImage } from '../../entities/ArtistImage.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
@@ -75,7 +76,7 @@ export function Artists() {
 
   const columns: LibraryViewColumn<Artist>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (artist) => (
         <Link href={`/artists/${artist.id}`} className="hover:text-primary">

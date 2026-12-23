@@ -20,7 +20,7 @@ import { useSongContextMenu } from '../../../hooks/useSongContextMenu.js';
 import { useSongDetail } from '../../../hooks/useEntityDetails.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
-import { SyncedLyricsEditor } from '../../songs/index.js';
+import { SyncedLyricsEditor } from '../../songs/components/SyncedLyricsEditor.js';
 import type { SongWithNames } from '../../../lib/types.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { patchToPlayerSong } from '../../../lib/songPatch.js';

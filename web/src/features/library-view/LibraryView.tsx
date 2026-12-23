@@ -66,7 +66,7 @@ export function LibraryView<T>({
   const interactionColumns: LibraryViewColumn<T>[] = [];
   if (columnConfigKey !== undefined && onFavorite) {
     interactionColumns.push({
-      key: 'favorite',
+      id: 'favorite',
       header: 'Favorite',
       className: 'hidden w-20 lg:table-cell',
       render: (item) => {
@@ -86,7 +86,7 @@ export function LibraryView<T>({
   }
   if (columnConfigKey !== undefined && onRate) {
     interactionColumns.push({
-      key: 'rating',
+      id: 'rating',
       header: 'Rating',
       className: 'hidden w-32 lg:table-cell',
       render: (item) => {
@@ -110,8 +110,8 @@ export function LibraryView<T>({
     ...columns.filter((column) => column.defaultVisible === false),
   ];
   const availableColumns: ColumnConfigColumn[] = configurableColumns.map((column) => ({
-    key: column.key,
-    label: typeof column.header === 'string' ? column.header : column.key,
+    key: column.id,
+    label: typeof column.header === 'string' ? column.header : column.id,
     defaultVisible: column.defaultVisible,
   }));
   const columnConfig = useColumnConfig(columnConfigKey, availableColumns, DEFAULT_LOCKED_COLUMN_KEYS);
@@ -234,6 +234,8 @@ export function LibraryView<T>({
           onFavorite={columnConfigKey === undefined ? onFavorite : undefined}
           onRate={columnConfigKey === undefined ? onRate : undefined}
           columns={visibleColumns}
+          columnWidths={columnConfig.widths}
+          onColumnWidthsChange={columnConfigKey !== undefined ? columnConfig.saveWidths : undefined}
           sortable={sortable}
           onReorder={onReorder}
           getRowClassName={getRowClassName}

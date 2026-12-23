@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { Song } from '../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useSongsList } from '../../../hooks/useLibraryLists.js';
@@ -35,7 +36,7 @@ export function Composers() {
 
   const columns: LibraryViewColumn<string>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Composer',
       render: (composer) => (
         <Link href={`/composers/${encodeURIComponent(composer)}`} className="hover:text-primary">

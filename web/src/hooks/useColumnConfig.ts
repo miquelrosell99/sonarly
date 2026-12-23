@@ -1,30 +1,16 @@
-// Persistent per-view column configuration for list views (tracks, search
-// songs, album/playlist entries, artist tracks). One storage key holds every
-// view, same discipline as the view-mode store (audit F28): validated JSON,
-// corrupt-safe reads, graceful degradation when storage is unavailable.
-//
-//   sonarly-columns → { "version": 1, "views": { "songs": { "order": [...], "hidden": [...] } } }
-//
-// `order` lists every available column key in display order (hidden columns
-// keep their slot so re-showing them lands where the user left them); `hidden`
-// lists the keys the user turned off. Locked keys (track title, row actions)
-// may be reordered but are never hidden — hand-edited storage that lists a
-// locked key in `hidden` is treated as corrupt-for-that-key and ignored.
 import { useState } from 'react';
 
-export const COLUMN_CONFIG_STORAGE_KEY = 'sonarly-columns';
+export const COLUMN_CONFIG_STORAGE_KEY = 'sonarly-table-layout';
 export const COLUMN_CONFIG_VERSION = 1;
 
-/** Legacy pseudo-key for fixed non-data row chrome (play/index/actions). */
-export const ACTIONS_COLUMN_KEY = '__actions';
+const LEGACY_STORAGE_KEY = 'sonarly-columns';
 
-/** Columns that can be reordered but never hidden. */
+export const ACTIONS_COLUMN_KEY = '__actions';
 export const DEFAULT_LOCKED_COLUMN_KEYS = ['title', ACTIONS_COLUMN_KEY];
 
 export interface ColumnConfigColumn {
   key: string;
   label: string;
-  /** Opt-in columns stay hidden until the user enables them. Defaults to visible. */
   defaultVisible?: boolean;
 }
 
@@ -38,6 +24,7 @@ export interface ColumnConfigEntry {
 interface StoredViewConfig {
   order: string[];
   hidden: string[];
+  widths: Record<string, number>;
 }
 
 interface StoredConfig {
@@ -49,24 +36,82 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
-// Read one view's config. Anything unrecognized — corrupt JSON, a version
-// the client doesn't speak, non-array fields — yields undefined so the view
-// falls back to its natural column set.
+function isPositiveNumberMap(value: unknown): Record<string, number> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.round(v);
+  }
+  return out;
+}
+
+function parseStoredView(value: unknown): StoredViewConfig | undefined {
+  if (value === null || typeof value !== 'object') return undefined;
+  const rec = value as Record<string, unknown>;
+  return {
+    order: isStringArray(rec.order) ? rec.order : [],
+    hidden: isStringArray(rec.hidden) ? rec.hidden : [],
+    widths: isPositiveNumberMap(rec.widths),
+  };
+}
+
+function readNewViews(storage: Pick<Storage, 'getItem'>): Record<string, StoredViewConfig> {
+  const raw = storage.getItem(COLUMN_CONFIG_STORAGE_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as StoredConfig;
+    if (parsed === null || typeof parsed !== 'object' || parsed.version !== COLUMN_CONFIG_VERSION || !parsed.views) return {};
+    const views: Record<string, StoredViewConfig> = {};
+    for (const [viewKey, val] of Object.entries(parsed.views)) {
+      const parsedView = parseStoredView(val);
+      if (parsedView) views[viewKey] = parsedView;
+    }
+    return views;
+  } catch {
+    return {};
+  }
+}
+
+export function upgradeColumnStorage(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>): boolean {
+  const legacyRaw = storage.getItem(LEGACY_STORAGE_KEY);
+  if (legacyRaw === null) return false;
+  const mergedViews = readNewViews(storage);
+  try {
+    const parsed = JSON.parse(legacyRaw) as StoredConfig;
+    if (parsed && typeof parsed === 'object' && parsed.version === 1 && parsed.views && typeof parsed.views === 'object') {
+      const legacyViews: Record<string, StoredViewConfig> = {};
+      for (const [viewKey, val] of Object.entries(parsed.views)) {
+        const view = parseStoredView(val);
+        if (view) legacyViews[viewKey] = view;
+      }
+      const combined = { ...legacyViews, ...mergedViews };
+      storage.setItem(
+        COLUMN_CONFIG_STORAGE_KEY,
+        JSON.stringify({ version: COLUMN_CONFIG_VERSION, views: combined }),
+      );
+    }
+  } catch {
+    // Corrupt legacy payload is discarded and removed below.
+  } finally {
+    storage.removeItem(LEGACY_STORAGE_KEY);
+  }
+  return true;
+}
+
+function ensureUpgraded(): void {
+  try {
+    if (window.localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
+      upgradeColumnStorage(window.localStorage);
+    }
+  } catch {
+    // Storage unavailable: read/write helpers fall back gracefully.
+  }
+}
+
 export function readStoredColumnConfig(viewKey: string): StoredViewConfig | undefined {
   try {
-    const raw = window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY);
-    if (!raw) return undefined;
-    const parsed = JSON.parse(raw) as StoredConfig;
-    if (parsed === null || typeof parsed !== 'object' || parsed.version !== COLUMN_CONFIG_VERSION) {
-      return undefined;
-    }
-    const view = parsed.views?.[viewKey];
-    if (view === null || typeof view !== 'object') return undefined;
-    const { order, hidden } = view as Record<string, unknown>;
-    return {
-      order: isStringArray(order) ? order : [],
-      hidden: isStringArray(hidden) ? hidden : [],
-    };
+    ensureUpgraded();
+    return readNewViews(window.localStorage)[viewKey];
   } catch {
     return undefined;
   }
@@ -74,30 +119,18 @@ export function readStoredColumnConfig(viewKey: string): StoredViewConfig | unde
 
 function writeStoredColumnConfig(viewKey: string, config: StoredViewConfig): void {
   try {
-    const raw = window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY);
-    let views: Record<string, unknown> = {};
-    if (raw) {
-      const parsed = JSON.parse(raw) as StoredConfig;
-      if (parsed !== null && typeof parsed === 'object' && parsed.version === COLUMN_CONFIG_VERSION) {
-        if (parsed.views !== null && typeof parsed.views === 'object') views = { ...parsed.views };
-      }
-    }
+    ensureUpgraded();
+    const views = readNewViews(window.localStorage);
     views[viewKey] = config;
     window.localStorage.setItem(
       COLUMN_CONFIG_STORAGE_KEY,
       JSON.stringify({ version: COLUMN_CONFIG_VERSION, views }),
     );
   } catch {
-    // Storage unavailable (private mode, quota): the configurator still
-    // works, it just doesn't persist — same graceful degradation as the
-    // theme store.
+    // Storage unavailable: configurator still works for the session.
   }
 }
 
-// Merge stored config with the columns the view currently offers: stored
-// order first (unknown keys dropped), columns added since the config was
-// written keep their natural position at the end, locked keys are never
-// hidden even if storage says otherwise.
 export function resolveColumnState(
   available: ColumnConfigColumn[],
   lockedKeys: string[],
@@ -117,19 +150,17 @@ export function resolveColumnState(
 }
 
 export interface ColumnConfig {
-  /** Every data column in display order, including hidden ones. */
   entries: ColumnConfigEntry[];
-  /** Keys of the columns to render, in display order. */
   visibleKeys: string[];
-  /** Validate and persist a completed modal draft. */
+  widths: Record<string, number>;
   save: (entries: ColumnConfigEntry[]) => void;
+  saveWidths: (widths: Record<string, number>) => void;
 }
 
-/** Map the resolved visible keys back onto the caller's column definitions. */
-export function resolveColumns<T extends { key: string }>(columns: T[], visibleKeys: string[]): T[] {
-  const byKey = new Map(columns.map((column) => [column.key, column]));
+export function resolveColumns<T extends { id: string }>(columns: T[], visibleKeys: string[]): T[] {
+  const byId = new Map(columns.map((column) => [column.id, column]));
   return visibleKeys
-    .map((key) => byKey.get(key))
+    .map((id) => byId.get(id))
     .filter((column): column is T => column !== undefined);
 }
 
@@ -143,8 +174,6 @@ export function useColumnConfig(
     config: configKey ? readStoredColumnConfig(configKey) : undefined,
   }));
 
-  // The view key is stable per mounted view, but adjust eagerly (render-time
-  // derived-state reset) if a caller ever swaps it.
   if (state.key !== configKey) {
     setState({ key: configKey, config: configKey ? readStoredColumnConfig(configKey) : undefined });
   }
@@ -152,13 +181,32 @@ export function useColumnConfig(
   const locked = new Set(lockedKeys);
   const resolved = resolveColumnState(available, lockedKeys, state.config);
   const hiddenSet = new Set(resolved.hidden);
+  const availableKeys = new Set(available.map((c) => c.key));
+  const widths: Record<string, number> = {};
+  for (const [k, v] of Object.entries(state.config?.widths ?? {})) {
+    if (availableKeys.has(k)) widths[k] = v;
+  }
 
   const save = (entries: ColumnConfigEntry[]) => {
     if (!configKey) return;
-    const next = resolveColumnState(available, lockedKeys, {
+    const layout = resolveColumnState(available, lockedKeys, {
       order: entries.map((entry) => entry.key),
       hidden: entries.filter((entry) => !entry.visible).map((entry) => entry.key),
+      widths: state.config?.widths ?? {},
     });
+    const next: StoredViewConfig = { ...layout, widths: state.config?.widths ?? {} };
+    writeStoredColumnConfig(configKey, next);
+    setState((prev) => ({ ...prev, config: next }));
+  };
+
+  const saveWidths = (nextWidths: Record<string, number>) => {
+    if (!configKey) return;
+    const mergedWidths = { ...(state.config?.widths ?? {}), ...nextWidths };
+    const next: StoredViewConfig = {
+      order: resolved.order,
+      hidden: resolved.hidden,
+      widths: mergedWidths,
+    };
     writeStoredColumnConfig(configKey, next);
     setState((prev) => ({ ...prev, config: next }));
   };
@@ -171,6 +219,8 @@ export function useColumnConfig(
       locked: locked.has(key),
     })),
     visibleKeys: resolved.order.filter((key) => !hiddenSet.has(key)),
+    widths,
     save,
+    saveWidths,
   };
 }

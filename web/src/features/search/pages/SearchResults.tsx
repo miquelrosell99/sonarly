@@ -2,7 +2,7 @@ import { PageState } from '../../shell/PageState.js';
 import { SearchBox } from '../../shell/SearchBox.js';
 import { Link } from 'wouter';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
-import { SyncedLyricsEditor } from '../../songs/index.js';
+import { SyncedLyricsEditor } from '../../songs/components/SyncedLyricsEditor.js';
 import { invalidateLibraryEntity } from '../../../hooks/useLibraryMutation.js';
 import { songFromSearchSong, playlistFromSearchPlaylist } from '../../../lib/entityMappers.js';
 import type { User } from '../../../types';

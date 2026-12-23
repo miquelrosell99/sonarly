@@ -3,8 +3,8 @@ import type { User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { PageState } from '../../shell/PageState.js';
-import { Table } from '../../../components/ui/Table.js';
-import type { TableColumn } from '../../../components/ui/Table.js';
+import { DataTable } from '../../../components/ui/kit/DataTable.js';
+import type { DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
 import { StatusPill } from '../components/StatusPill.js';
 import { AdminShell } from '../components/AdminShell.js';
@@ -176,17 +176,17 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
     }
   };
 
-  const historyColumns: TableColumn<SystemTaskHistoryItem>[] = [
-    { key: 'task', header: 'Task', render: (row) => row.task },
+  const historyColumns: DataTableColumn<SystemTaskHistoryItem>[] = [
+    { id: 'task', header: 'Task', render: (row) => row.task },
     {
-      key: 'status',
+      id: 'status',
       header: 'Status',
       render: (row) => <StatusPill status={row.status} />,
     },
-    { key: 'started', header: 'Started', render: (row) => <span className="font-mono">{formatLastRun(row.startedAt)}</span> },
-    { key: 'finished', header: 'Finished', render: (row) => <span className="font-mono">{formatLastRun(row.finishedAt)}</span> },
-    { key: 'duration', header: 'Duration', render: (row) => <span className="font-mono">{formatDuration(row.startedAt, row.finishedAt)}</span> },
-    { key: 'details', header: 'Details', render: (row) => <span className="text-on-surface-variant">{formatStats(row.stats)}</span> },
+    { id: 'started', header: 'Started', render: (row) => <span className="font-mono">{formatLastRun(row.startedAt)}</span> },
+    { id: 'finished', header: 'Finished', render: (row) => <span className="font-mono">{formatLastRun(row.finishedAt)}</span> },
+    { id: 'duration', header: 'Duration', render: (row) => <span className="font-mono">{formatDuration(row.startedAt, row.finishedAt)}</span> },
+    { id: 'details', header: 'Details', render: (row) => <span className="text-on-surface-variant">{formatStats(row.stats)}</span> },
   ];
 
   return (
@@ -253,12 +253,13 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
                 emptyMessage="No task history yet."
               >
                 <div className="rounded-item border border-outline">
-                  <Table
+                  <DataTable
                     columns={historyColumns}
                     rows={history}
-                    rowKey={(row) => row.id}
+                    getRowId={(row) => row.id}
                     empty={<p className="text-sm text-on-surface-variant">No task history yet.</p>}
-                  />
+  resizable={false}
+/>
                 </div>
               </PageState>
 

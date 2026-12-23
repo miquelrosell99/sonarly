@@ -1,7 +1,9 @@
 import type { User } from '../../../types';
 import { Settings } from '../components/Settings.js';
 import { SettingsCard } from '../components/SettingsCard.js';
-import { ApiKeysSection, PasswordForm, ProfileForm } from '../../profile/index.js';
+import { ApiKeysSection } from '../../profile/components/ApiKeysSection.js';
+import { PasswordForm } from '../../profile/components/PasswordForm.js';
+import { ProfileForm } from '../../profile/components/ProfileForm.js';
 
 interface SettingsProfileProps {
   user: User;

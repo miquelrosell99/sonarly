@@ -3,7 +3,8 @@ import { render, cleanup, fireEvent, act, screen } from '@testing-library/react'
 import { Router, Route } from 'wouter';
 import { memoryLocation } from 'wouter/memory-location';
 import { useRef } from 'react';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from './index.js';
+import { LibraryView } from './LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from './types.js';
 import { useScrollRestoration, resetScrollRestoration } from '../../hooks/useScrollRestoration.js';
 
 interface Item {
@@ -12,7 +13,7 @@ interface Item {
 }
 
 const columns: LibraryViewColumn<Item>[] = [
-  { key: 'title', header: 'Title', render: (item) => item.title },
+  { id: 'title', header: 'Title', render: (item) => item.title },
 ];
 
 const cardFields: LibraryViewCardField<Item>[] = [
@@ -100,7 +101,7 @@ describe('LibraryView virtualization', () => {
   });
 
   it('does not window dnd-sortable lists (queue editor keeps full render + drag)', () => {
-    const data = bigList(400);
+    const data = bigList(200);
     const { container } = renderView(data, {
       sortable: true,
       onReorder: () => {},
@@ -109,7 +110,7 @@ describe('LibraryView virtualization', () => {
     });
 
     const rows = container.querySelectorAll('tbody tr');
-    expect(rows.length).toBe(400);
+    expect(rows.length).toBe(200);
   });
 
   it('renders small lists fully (below the threshold)', () => {

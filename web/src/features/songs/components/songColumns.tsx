@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import type { Song } from '../../../types';
 import { TrackCover } from '../../entities/TrackCover.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
-import type { LibraryViewColumn } from '../../library-view/index.js';
+import type { LibraryViewColumn } from '../../library-view/types.js';
 import { formatDuration } from '../../../lib/format.js';
 import { formatDate } from '../../../lib/formatDate.js';
 
@@ -34,7 +34,7 @@ export function createSongColumns<T extends Song>({
     render: (song: T, index: number) => React.ReactNode,
     className?: string,
   ): LibraryViewColumn<T> => ({
-    key,
+    id: key,
     header,
     render,
     className,

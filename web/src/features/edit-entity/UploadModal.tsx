@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DuplicateStrategy, Library } from '../../types';
 import { DUPLICATE_STRATEGY_LABELS } from '../../types';
 import { cn } from '../../lib/cn.js';
+import { formatBytes } from '../../lib/format.js';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/kit/Button.js';
 import { Select } from '../../components/ui/kit/Select.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
 import { Dialog } from '../../components/ui/kit/Dialog.js';
-import { Table, type TableColumn } from '../../components/ui/Table.js';
+import { DataTable, type DataTableColumn } from '../../components/ui/kit/DataTable.js';
 import { useUpload, type UploadFile } from '../../hooks/useUpload.js';
 import { useNotification } from '../../contexts/NotificationContext.js';
 
@@ -35,13 +36,6 @@ export function isMusicUploadPath(relativePath: string): boolean {
   if (segments.some((s) => !s || s === '.' || s === '..' || s.startsWith('.'))) return false;
   const lower = relativePath.toLowerCase();
   return MUSIC_UPLOAD_EXTENSIONS.some((ext) => lower.endsWith(ext));
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return `${(bytes / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
 function getRelativePath(file: File): string {
@@ -224,10 +218,10 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
       ? ((progress.completedFiles + progress.currentFileProgress / 100) / progress.totalFiles) * 100
       : 0;
 
-  const fileColumns: TableColumn<UploadFile>[] = useMemo(
+  const fileColumns: DataTableColumn<UploadFile>[] = useMemo(
     () => [
       {
-        key: 'name',
+        id: 'name',
         header: 'File name',
         render: ({ relativePath }) => (
           <span className="truncate text-on-surface" title={relativePath}>
@@ -236,7 +230,7 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
         ),
       },
       {
-        key: 'size',
+        id: 'size',
         header: 'Size',
         className: 'w-24 text-right',
         render: ({ file, relativePath }) => (
@@ -413,58 +407,19 @@ export function UploadModal({ open, onClose, libraries, currentLibraryId, isAdmi
               </Button>
             </div>
             <div className="max-h-48 overflow-y-auto rounded-item border border-outline">
-              <Table
+              <DataTable
                 columns={fileColumns}
                 rows={files}
-                rowKey={(f) => f.relativePath}
-                className="table-fixed"
-              />
+                getRowId={(f) => f.relativePath}
+                tableClassName="table-fixed"
+  resizable={false}
+/>
             </div>
           </div>
         )}
 
         </>
         )}
-      </div>
-    </Dialog>
-  );
-}
-
-interface UploadResultsModalProps {
-  open: boolean;
-  onClose: () => void;
-  summary: UploadSummary | null;
-}
-
-export function UploadResultsModal({ open, onClose, summary }: UploadResultsModalProps) {
-  const footer = (
-    <div className="flex justify-end">
-      <Button onPress={onClose}>Close</Button>
-    </div>
-  );
-
-  return (
-    <Dialog   title="Upload complete" footer={footer} className="max-w-md" isOpen={open} onOpenChange={(nextOpen) => { if (!nextOpen) { (onClose)(); } }} >
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 text-success">
-          <Icon name="check-circle-outline" size={20} />
-          <span className="font-medium">Upload successful</span>
-        </div>
-        {summary && (
-          <div className="rounded-item border border-outline bg-surface p-3 text-sm">
-            <p className="text-on-surface">
-              <span className="font-medium">{summary.fileCount}</span> file
-              {summary.fileCount === 1 ? '' : 's'} uploaded
-              {summary.libraryName && (
-                <span> to <span className="font-medium">{summary.libraryName}</span></span>
-              )}
-            </p>
-            <p className="text-on-surface-variant">Total size: {formatBytes(summary.totalSize)}</p>
-          </div>
-        )}
-        <p className="text-sm text-on-surface-variant">
-          Files will be processed and appear in the library shortly. Duplicates will be handled according to the selected strategy.
-        </p>
       </div>
     </Dialog>
   );

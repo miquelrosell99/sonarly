@@ -4,7 +4,10 @@ import { api } from '../../../lib/api.js';
 import { PageState } from '../../shell/PageState.js';
 import { useLibraryStore, buildLibraryQuery } from '../../../stores/libraryStore.js';
 import { ScrollRow } from '../../entities/ScrollRow.js';
-import { AlbumCard, FeaturedAlbum, RecentSongCard, type HomeData } from '../components/home-cards/index.js';
+import { AlbumCard } from '../components/home-cards/AlbumCard.js';
+import { FeaturedAlbum } from '../components/home-cards/FeaturedAlbum.js';
+import { RecentSongCard } from '../components/home-cards/RecentSongCard.js';
+import { type HomeData } from '../components/home-cards/types.js';
 
 export function HomePage({ user }: { user: User }) {
   const [data, setData] = useState<HomeData | null>(null);

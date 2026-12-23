@@ -15,10 +15,8 @@ import { NowPlayingCover } from './NowPlayingCover.js';
 import { TransportControls } from './TransportControls.js';
 import { LyricsPanel } from './LyricsPanel.js';
 
-// Audit F19 (plan P8): QueuePanel → QueueList → LibraryView → @dnd-kit, and
-// this overlay is always mounted — so the static import put drag-and-drop in
-// the entry chunk. Lazy-loading the panel keeps dnd-kit (and the whole queue
-// list) out of first paint; it only loads when the queue tab is shown.
+// Lazy-load the queue panel so its collection tree loads only when the
+// queue tab is opened, keeping the always-mounted Now Playing shell lean.
 const QueuePanel = lazy(() =>
   import('./QueuePanel.js').then((m) => ({ default: m.QueuePanel })),
 );

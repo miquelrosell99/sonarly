@@ -3,7 +3,8 @@ import { Link, useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Album, Song, User } from '../../../types';
 import { api } from '../../../lib/api.js';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
@@ -207,7 +208,7 @@ export function Albums({ user }: { user: User }) {
 
   const columns: LibraryViewColumn<Album>[] = [
     {
-      key: 'title',
+      id: 'title',
       header: 'Title',
       render: (album) => (
         <ExplicitTitle explicit={album.explicit} blur={blurExplicitTitles}>
@@ -217,9 +218,9 @@ export function Albums({ user }: { user: User }) {
         </ExplicitTitle>
       ),
     },
-    { key: 'artist', header: 'Artist', render: (album) => album.artistName ?? '-' },
-    { key: 'year', header: 'Year', className: 'w-20', render: (album) => album.year ?? '-' },
-    { key: 'genre', header: 'Genre', render: (album) => album.genre ?? '-' },
+    { id: 'artist', header: 'Artist', render: (album) => album.artistName ?? '-' },
+    { id: 'year', header: 'Year', className: 'w-20', render: (album) => album.year ?? '-' },
+    { id: 'genre', header: 'Genre', render: (album) => album.genre ?? '-' },
   ];
 
   const cardFields: LibraryViewCardField<Album>[] = [

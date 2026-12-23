@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Router } from 'wouter';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from './index.js';
+import { LibraryView } from './LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from './types.js';
 import { COLUMN_CONFIG_STORAGE_KEY } from '../../hooks/useColumnConfig.js';
 
 interface Item {
@@ -19,9 +20,9 @@ const items: Item[] = [
 ];
 
 const columns: LibraryViewColumn<Item>[] = [
-  { key: 'title', header: 'Title', render: (item) => item.title },
-  { key: 'artist', header: 'Artist', render: (item) => item.artist },
-  { key: 'duration', header: 'Duration', render: (item) => item.duration },
+  { id: 'title', header: 'Title', render: (item) => item.title },
+  { id: 'artist', header: 'Artist', render: (item) => item.artist },
+  { id: 'duration', header: 'Duration', render: (item) => item.duration },
 ];
 
 const cardFields: LibraryViewCardField<Item>[] = [
@@ -170,8 +171,8 @@ describe('LibraryView column configurator', () => {
     });
 
     expect(headerTexts(container)).toEqual(['#', 'Title', 'Artist', 'Duration', 'Favorite', 'Rating']);
-    expect(screen.getByText('Favorite').className).toContain('lg:table-cell');
-    expect(screen.getByText('Rating').className).toContain('lg:table-cell');
+    expect(screen.getByText('Favorite').closest('th')?.className).toContain('lg:table-cell');
+    expect(screen.getByText('Rating').closest('th')?.className).toContain('lg:table-cell');
     expect(container.querySelector('tbody tr td:nth-last-child(2)')?.className).toContain('lg:table-cell');
     expect(container.querySelector('tbody tr td:last-child')?.className).toContain('lg:table-cell');
     fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));

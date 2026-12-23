@@ -12,9 +12,7 @@ export function chipShellClass(padded: boolean, isDragging?: boolean): string {
 }
 
 /**
- * Move-left/move-right controls shared by the plain and the drag-sortable
- * chip renderers — the keyboard-accessible reorder path that works with or
- * without the dnd-kit chunk loaded.
+ * Move-left/move-right controls for each chip — the explicit button reorder path alongside drag-and-drop.
  */
 export function ChipMoveButtons({
   value,
@@ -28,12 +26,14 @@ export function ChipMoveButtons({
   onMove: (delta: -1 | 1) => void;
 }) {
   return (
-    <span className="inline-flex items-center opacity-0 transition group-hover/chip:opacity-100 group-focus-within/chip:opacity-100">
+    <span className="hover-reveal inline-flex items-center opacity-0 transition group-hover/chip:opacity-100 group-focus-within/chip:opacity-100">
       <button
         type="button"
         aria-label={`Move ${value} left`}
         title={`Move ${value} left`}
         disabled={index === 0}
+        onPointerDownCapture={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {
           e.stopPropagation();
           onMove(-1);
@@ -47,6 +47,8 @@ export function ChipMoveButtons({
         aria-label={`Move ${value} right`}
         title={`Move ${value} right`}
         disabled={index === total - 1}
+        onPointerDownCapture={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {
           e.stopPropagation();
           onMove(1);
@@ -69,6 +71,8 @@ export function ChipRemoveButton({
   return (
     <button
       type="button"
+      onPointerDownCapture={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         e.stopPropagation();
         onRemove();

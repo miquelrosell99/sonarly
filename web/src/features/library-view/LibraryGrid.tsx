@@ -1,7 +1,7 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Card } from '../entities/Card.js';
 import { CoverArt } from '../entities/CoverArt.js';
-import { VirtualGrid } from '../../components/ui/VirtualGrid.js';
+import { CollectionGrid } from '../../components/ui/kit/CollectionGrid.js';
 import type { LibraryViewCardField } from './types.js';
 
 export interface LibraryGridProps<T> {
@@ -45,8 +45,7 @@ export function LibraryGrid<T>({
   scrollParent,
   virtualizeThreshold,
 }: LibraryGridProps<T>) {
-  const renderCardItem = (item: T) => {
-    const href = getHref(item);
+  const renderCard = (item: T) => {
     const starred = getFavorite?.(item);
     const rating = getRating?.(item);
     const coverId = getCover?.(item);
@@ -60,8 +59,8 @@ export function LibraryGrid<T>({
       ) : undefined);
     const card = (
       <Card
-        href={href}
-        title={titleField.render(item)}
+        href={getHref(item)}
+        title={titleField ? titleField.render(item) : ''}
         fields={extraFields.map((field) => ({
           content: field.render(item),
           href: field.getHref?.(item),
@@ -76,31 +75,19 @@ export function LibraryGrid<T>({
     return renderContextMenu ? renderContextMenu(item, card, [item]) : card;
   };
 
-  // Virtualize large grids from the first commit — VirtualGrid renders a
-  // cheap fixed window until the scroll parent resolves (see its
-  // FALLBACK_CARDS note); gating on scrollParent rendered every card on
-  // section opens.
-  const useVirtualGrid = data.length > virtualizeThreshold;
-
-  if (useVirtualGrid) {
-    // className carries the grid marker + column config for styling hooks;
-    // VirtualGrid owns layout (absolute positioning inside a sized box).
-    return (
-      <VirtualGrid
+  return (
+    <div className="library-view-grid">
+      <CollectionGrid
         items={data}
         getId={getId}
+        ariaLabel="Library cards"
+        virtualize={data.length > virtualizeThreshold}
         scrollElement={scrollParent}
-        className="library-view-grid"
-        renderItem={renderCardItem}
+        className={data.length > virtualizeThreshold ? '' : 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'}
+        itemClassName="rounded-item outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        columns={(width) => (width >= 1024 ? 5 : width >= 768 ? 4 : width >= 640 ? 3 : 2)}
+        renderItem={(item) => renderCard(item)}
       />
-    );
-  }
-
-  return (
-    <div className="library-view-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-      {data.map((item) => (
-        <Fragment key={getId(item)}>{renderCardItem(item)}</Fragment>
-      ))}
     </div>
   );
 }

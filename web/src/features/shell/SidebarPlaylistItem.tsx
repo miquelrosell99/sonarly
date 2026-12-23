@@ -7,13 +7,14 @@ import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/kit/Icon.js';
 import { ContextMenu } from '../../components/ui/kit/ContextMenu.js';
 import { ConfirmationModal } from '../../components/ui/kit/ConfirmationModal.js';
-import { SharePlaylistModal } from '../../features/playlists/index.js';
+import { SharePlaylistModal } from '../playlists/components/SharePlaylistModal.js';
 import { usePlaylistContextMenu } from '../../hooks/usePlaylistContextMenu.js';
 import { useCreatePlaylistModal } from '../../hooks/useCreatePlaylistModal.js';
 import { usePlaylist } from '../../hooks/usePlaylist.js';
 import { useNotification } from '../../contexts/NotificationContext.js';
 import { useAddSongsToPlaylist } from '../../hooks/useAddSongsToPlaylist.js';
-import { hasSongsDragData, readSongsDragData } from '../../lib/dragSongs.js';
+import { useDropTarget } from '../../components/ui/kit/DropTarget.js';
+import { SONG_DRAG_TYPE, parseSongDragValue } from '../songs/songDragAdapter.js';
 
 interface SidebarPlaylistItemProps {
   playlist: Playlist;
@@ -37,28 +38,16 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [dropActive, setDropActive] = useState(false);
   const addSongs = useAddSongsToPlaylist();
 
-  // Drop target for drags from song lists. Smart playlists reject manual
-  // membership edits, so they don't accept the drop at all.
-  const acceptsSongsDrop = !playlist.isSmart;
-
-  const handleDragOver = (e: React.DragEvent) => {
-    if (!acceptsSongsDrop || !hasSongsDragData(e.dataTransfer)) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-    setDropActive(true);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    setDropActive(false);
-    if (!acceptsSongsDrop) return;
-    const songIds = readSongsDragData(e.dataTransfer);
-    if (!songIds) return;
-    e.preventDefault();
-    void addSongs([playlist], songIds);
-  };
+  const { ref: dropRef, dropTargetProps, isDropTarget: dropActive } = useDropTarget({
+    acceptType: SONG_DRAG_TYPE,
+    isDisabled: playlist.isSmart,
+    onDropItems: (values) => {
+      const ids = values.flatMap(parseSongDragValue);
+      if (ids.length > 0 && !playlist.isSmart) void addSongs([playlist], ids);
+    },
+  });
 
   const sections = usePlaylistContextMenu(
     playlist,
@@ -92,11 +81,9 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
   return (
     <>
       <ContextMenu sections={sections} openOnLongPress>
+        <div ref={dropRef} {...dropTargetProps} className="contents">
         <Link
           href={href}
-          onDragOver={handleDragOver}
-          onDragLeave={() => setDropActive(false)}
-          onDrop={handleDrop}
           aria-describedby={playlist.isSmart ? undefined : `drop-desc-${playlist.id}`}
           className={cn(
             'group relative flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition [@media(pointer:coarse)]:min-h-12',
@@ -125,6 +112,7 @@ export function SidebarPlaylistItem({ playlist, href, active, isOwner }: Sidebar
           />
           <span className="truncate">{playlist.name}</span>
         </Link>
+        </div>
       </ContextMenu>
       <ConfirmationModal
         

@@ -2,9 +2,13 @@ import type { ReactNode } from 'react';
 import type { ViewMode } from '../../hooks/usePersistentViewMode.js';
 
 export interface LibraryViewColumn<T> {
-  key: string;
+  id: string;
   header: ReactNode;
   render: (row: T, index: number) => ReactNode;
+  width?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  isRowHeader?: boolean;
   className?: string;
   /** Optional columns are unchecked until explicitly enabled in configurable views. */
   defaultVisible?: boolean;

@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import optimizeLocales from '@react-aria/optimize-locales-plugin';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig(({ mode }) => {
@@ -11,7 +12,7 @@ export default defineConfig(({ mode }) => {
     : [];
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [optimizeLocales.vite({ locales: ['en-US'] }), react(), tailwindcss()],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
@@ -26,18 +27,14 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
+
       rolldownOptions: {
-        treeshake: {
-          moduleSideEffects(id: string) {
-            return !id.includes('@dnd-kit');
-          },
-        },
         output: {
           advancedChunks: {
             groups: [
               { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'tanstack', test: /[\\/]node_modules[\\/]@tanstack[\\/]/ },
-              { name: 'dnd-kit', test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/ },
+              { name: 'dnd-sort', test: /[\\/]node_modules[\\/]react-aria[\\/]dist[\\/](?:private|esm)[\\/]dnd[\\/](?:useDrag|useDraggableCollection|useDraggableItem|useDragAndDrop)/ },
               { name: 'wouter', test: /[\\/]node_modules[\\/]wouter[\\/]/ },
               { name: 'zustand', test: /[\\/]node_modules[\\/]zustand[\\/]/ },
             ],

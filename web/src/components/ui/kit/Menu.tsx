@@ -1,4 +1,4 @@
-import { Fragment, useContext, type ReactNode, type KeyboardEvent } from 'react';
+import { Fragment, createContext, useContext, type ReactNode, type KeyboardEvent } from 'react';
 import type { Placement } from 'react-aria-components';
 import {
   Menu as RACMenu,
@@ -16,6 +16,8 @@ import { Separator } from './Separator.js';
 import { KitPopoverCloseContext } from './Popover.js';
 
 export { RACMenuTrigger as MenuTrigger, RACSubmenuTrigger as SubmenuTrigger };
+
+export const MenuOverlayCloseContext = createContext<(() => void) | null>(null);
 
 export interface MenuActionItem {
   id: string;
@@ -46,6 +48,7 @@ export interface MenuProps {
 
 export function Menu({ children, sections, onAction, className, selectionMode, selectedKeys, autoFocus, 'aria-label': ariaLabel }: MenuProps) {
   const overlayState = useContext(OverlayTriggerStateContext);
+  const menuOverlayClose = useContext(MenuOverlayCloseContext);
   const kitClose = useContext(KitPopoverCloseContext);
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey) {
@@ -79,7 +82,10 @@ export function Menu({ children, sections, onAction, className, selectionMode, s
                     id={item.id}
                     textValue={typeof item.label === 'string' ? item.label : item.id}
                     isDisabled={item.isDisabled || item.isPending}
-                    onAction={() => void item.onAction()}
+                    onAction={() => {
+                      menuOverlayClose?.();
+                      return item.onAction();
+                    }}
                     className={cn(
                       'flex min-h-9 cursor-pointer select-none items-center gap-2 rounded-item px-2.5 py-1.5 text-sm text-on-surface outline-none data-[focused]:bg-surface-container-high data-[disabled]:cursor-default data-[disabled]:opacity-50 [&_svg]:shrink-0',
                       item.variant === 'danger' && 'text-error',

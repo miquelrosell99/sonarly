@@ -3,7 +3,7 @@ import type { Library } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Select } from '../../../components/ui/kit/Select.js';
-import { Table, TableColumn } from '../../../components/ui/Table.js';
+import { DataTable, type DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { PageState } from '../../shell/PageState.js';
 import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
 import { StatusPill } from '../../admin/components/StatusPill.js';
@@ -91,10 +91,10 @@ export function Ingest() {
     }
   };
 
-  const columns: TableColumn<IngestJob>[] = [
-    { key: 'path', header: 'Path', render: (j) => j.source_path },
+  const columns: DataTableColumn<IngestJob>[] = [
+    { id: 'path', header: 'Path', render: (j) => j.source_path },
     {
-      key: 'duplicate',
+      id: 'duplicate',
       header: '',
       className: 'w-24',
       render: (j) =>
@@ -104,14 +104,14 @@ export function Ingest() {
           </span>
         ) : null,
     },
-    { key: 'status', header: 'Status', className: 'w-32', render: (j) => <StatusPill status={j.status} /> },
+    { id: 'status', header: 'Status', className: 'w-32', render: (j) => <StatusPill status={j.status} /> },
     {
-      key: 'error',
+      id: 'error',
       header: 'Error',
       render: (j) => <span className={j.error ? 'text-error' : ''}>{j.error || '-'}</span>,
     },
     {
-      key: 'created',
+      id: 'created',
       header: 'Created',
       className: 'w-40',
       render: (j) => formatDateTime(j.created_at),
@@ -148,7 +148,9 @@ export function Ingest() {
         </div>
       )}
       <PageState loading={loading}>
-        <Table columns={columns} rows={jobs} rowKey={(j) => j.id} empty="No ingest jobs." />
+        <DataTable columns={columns} rows={jobs} getRowId={(j) => j.id} empty="No ingest jobs."
+  resizable={false}
+/>
       </PageState>
     </div>
   );

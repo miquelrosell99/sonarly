@@ -13,7 +13,11 @@ import { SearchBox } from './SearchBox.js';
 import { BrandMark } from './BrandMark.js';
 import { LibrarySelector } from '../../features/entities/LibrarySelector.js';
 import { SponsorButton } from './SponsorButton.js';
-import { UploadModal, UploadResultsModal, type UploadSummary } from '../edit-entity/UploadModal.js';
+import { lazy, Suspense } from 'react';
+import { UploadResultsModal } from '../edit-entity/UploadResultsModal.js';
+import type { UploadSummary } from '../edit-entity/UploadModal.js';
+
+const UploadModal = lazy(() => import('../edit-entity/UploadModal.js').then((m) => ({ default: m.UploadModal })));
 import { useLibraryStore } from '../../stores/libraryStore.js';
 import { usePlaylists } from '../../hooks/usePlaylists.js';
 import { useAlbumsList, useLibraries, useSongsList } from '../../hooks/useLibraryLists.js';
@@ -296,17 +300,21 @@ export function TopBar({ user, onLogout, onMenuClick }: TopBarProps) {
         />
       </div>
 
-      <UploadModal
-        open={uploadOpen}
-        onClose={() => setUploadOpen(false)}
-        libraries={libraries}
-        isAdmin={user.isAdmin}
-        currentLibraryId={selectedLibraryId}
-        onComplete={(summary) => {
-          setUploadSummary(summary);
-          setResultsOpen(true);
-        }}
-      />
+      {uploadOpen && (
+        <Suspense fallback={null}>
+          <UploadModal
+            open
+            onClose={() => setUploadOpen(false)}
+            libraries={libraries}
+            isAdmin={user.isAdmin}
+            currentLibraryId={selectedLibraryId}
+            onComplete={(summary) => {
+              setUploadSummary(summary);
+              setResultsOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
       <UploadResultsModal
         open={resultsOpen}
         onClose={() => setResultsOpen(false)}

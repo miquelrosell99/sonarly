@@ -9,7 +9,7 @@ import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { usePlayShuffleMenuSections } from '../../../hooks/usePlayShuffleMenuSections.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useSongsList } from '../../../hooks/useLibraryLists.js';
-import { TrackList } from '../../songs/index.js';
+import { TrackList } from '../../songs/components/TrackList.js';
 import type { SongWithNames, UnderlayParams } from '../../../lib/types.js';
 
 function ComposerHeaderContextMenu({

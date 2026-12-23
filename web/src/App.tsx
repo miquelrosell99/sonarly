@@ -1,11 +1,12 @@
 import { Router, Route, Switch, useLocation } from 'wouter';
 import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAddToPlaylistStore } from './stores/addToPlaylistStore.js';
 import type { User } from './types';
 import { Layout } from './features/shell/Layout.js';
-import { Login } from './features/auth/index.js';
+import { Login } from './features/auth/pages/Login.js';
 import { Signup } from './features/auth/pages/Signup.js';
-import { Setup } from './features/setup/index.js';
+import { Setup } from './features/setup/pages/Setup.js';
 import {
   EntityDetailSkeleton,
   GridPageSkeleton,
@@ -17,7 +18,7 @@ import { useServerEvents } from './hooks/useServerEvents.js';
 import { ErrorBoundary, reportClientError } from './features/shell/ErrorBoundary.js';
 import { Button } from './components/ui/kit/Button.js';
 import { useDelayedVisible } from './hooks/useDelayedVisible.js';
-import { AddToPlaylistModal } from './features/playlists/index.js';
+const AddToPlaylistModal = lazy(() => import('./features/playlists/components/AddToPlaylistModal.js').then((m) => ({ default: m.AddToPlaylistModal })));
 import { api } from './lib/api.js';
 import { getShareToken } from './lib/shareToken.js';
 // Lazy so the design bridge fixture stays out of the entry
@@ -53,143 +54,143 @@ function DelayedFallback({ children }: { children: ReactNode }) {
 }
 
 const HomePage = lazyRoute<{ user: User }>(
-  () => import('./features/home/index.js').then((m) => ({ default: m.HomePage })),
+  () => import('./features/home/pages/HomePage.js').then((m) => ({ default: m.HomePage })),
   <PageSkeleton />,
 );
 const Tracks = lazyRoute<{ user: User }>(
-  () => import('./features/tracks/index.js').then((m) => ({ default: m.Tracks })),
+  () => import('./features/tracks/pages/Tracks.js').then((m) => ({ default: m.Tracks })),
   <ListPageSkeleton />,
 );
 const Track = lazyRoute<{ user: User }>(
-  () => import('./features/tracks/index.js').then((m) => ({ default: m.Track })),
+  () => import('./features/tracks/pages/Track.js').then((m) => ({ default: m.Track })),
   <EntityDetailSkeleton />,
 );
 const SearchResults = lazyRoute<{ user: User }>(
-  () => import('./features/search/index.js').then((m) => ({ default: m.SearchResults })),
+  () => import('./features/search/pages/SearchResults.js').then((m) => ({ default: m.SearchResults })),
   <ListPageSkeleton />,
 );
 const Playlists = lazyRoute<{}>(
-  () => import('./features/playlists/index.js').then((m) => ({ default: m.Playlists })),
+  () => import('./features/playlists/pages/Playlists.js').then((m) => ({ default: m.Playlists })),
   <GridPageSkeleton />,
 );
 const PlaylistDetail = lazyRoute<{ user: User }>(
-  () => import('./features/playlists/index.js').then((m) => ({ default: m.PlaylistDetail })),
+  () => import('./features/playlists/pages/PlaylistDetail.js').then((m) => ({ default: m.PlaylistDetail })),
   <EntityDetailSkeleton />,
 );
 const GuestPlaylist = lazyRoute<{}>(
-  () => import('./features/playlists/index.js').then((m) => ({ default: m.GuestPlaylist })),
+  () => import('./features/playlists/pages/GuestPlaylist.js').then((m) => ({ default: m.GuestPlaylist })),
   <EntityDetailSkeleton />,
 );
 const NowPlayingRoute = lazyRoute<{ user: User | null }>(
-  () => import('./features/now-playing/index.js').then((m) => ({ default: m.NowPlayingRoute })),
+  () => import('./features/now-playing/pages/NowPlayingRoute.js').then((m) => ({ default: m.NowPlayingRoute })),
   <EntityDetailSkeleton />,
 );
 const Organize = lazyRoute<{}>(
-  () => import('./features/organize/index.js').then((m) => ({ default: m.Organize })),
+  () => import('./features/organize/pages/Organize.js').then((m) => ({ default: m.Organize })),
   <PageSkeleton />,
 );
 const AdminStatus = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminStatus })),
+  () => import('./features/admin/pages/AdminStatus.js').then((m) => ({ default: m.AdminStatus })),
   <PageSkeleton />,
 );
 const AdminMedia = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminMedia })),
+  () => import('./features/admin/pages/AdminMedia.js').then((m) => ({ default: m.AdminMedia })),
   <PageSkeleton />,
 );
 const AdminUsers = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminUsers })),
+  () => import('./features/admin/pages/AdminUsers.js').then((m) => ({ default: m.AdminUsers })),
   <PageSkeleton />,
 );
 const AdminSystemTasks = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminSystemTasks })),
+  () => import('./features/admin/pages/AdminSystemTasks.js').then((m) => ({ default: m.AdminSystemTasks })),
   <PageSkeleton />,
 );
 const AdminGenres = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminGenres })),
+  () => import('./features/admin/pages/AdminGenres.js').then((m) => ({ default: m.AdminGenres })),
   <PageSkeleton />,
 );
 const AdminLibraries = lazyRoute<{ user: User }>(
-  () => import('./features/admin/index.js').then((m) => ({ default: m.AdminLibraries })),
+  () => import('./features/admin/pages/AdminLibraries.js').then((m) => ({ default: m.AdminLibraries })),
   <PageSkeleton />,
 );
 const SettingsProfile = lazyRoute<{ user: User; onUserChange: (user: User) => void }>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsProfile })),
+  () => import('./features/settings/pages/SettingsProfile.js').then((m) => ({ default: m.SettingsProfile })),
   <PageSkeleton />,
 );
 const SettingsAppearance = lazyRoute<{}>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsAppearance })),
+  () => import('./features/settings/pages/SettingsAppearance.js').then((m) => ({ default: m.SettingsAppearance })),
   <PageSkeleton />,
 );
 const SettingsLibrary = lazyRoute<{}>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsLibrary })),
+  () => import('./features/settings/pages/SettingsLibrary.js').then((m) => ({ default: m.SettingsLibrary })),
   <PageSkeleton />,
 );
 const SettingsPlayback = lazyRoute<{}>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsPlayback })),
+  () => import('./features/settings/pages/SettingsPlayback.js').then((m) => ({ default: m.SettingsPlayback })),
   <PageSkeleton />,
 );
 const SettingsSidebar = lazyRoute<{}>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsSidebar })),
+  () => import('./features/settings/pages/SettingsSidebar.js').then((m) => ({ default: m.SettingsSidebar })),
   <PageSkeleton />,
 );
 const SettingsAbout = lazyRoute<{}>(
-  () => import('./features/settings/index.js').then((m) => ({ default: m.SettingsAbout })),
+  () => import('./features/settings/pages/SettingsAbout.js').then((m) => ({ default: m.SettingsAbout })),
   <PageSkeleton />,
 );
 const Artists = lazyRoute<{}>(
-  () => import('./features/artists/index.js').then((m) => ({ default: m.Artists })),
+  () => import('./features/artists/pages/Artists.js').then((m) => ({ default: m.Artists })),
   <GridPageSkeleton />,
 );
 const Artist = lazyRoute<{ user: User }>(
-  () => import('./features/artists/index.js').then((m) => ({ default: m.Artist })),
+  () => import('./features/artists/pages/Artist.js').then((m) => ({ default: m.Artist })),
   <EntityDetailSkeleton />,
 );
 const Albums = lazyRoute<{ user: User }>(
-  () => import('./features/albums/index.js').then((m) => ({ default: m.Albums })),
+  () => import('./features/albums/pages/Albums.js').then((m) => ({ default: m.Albums })),
   <GridPageSkeleton />,
 );
 const Album = lazyRoute<{ user: User }>(
-  () => import('./features/albums/index.js').then((m) => ({ default: m.Album })),
+  () => import('./features/albums/pages/Album.js').then((m) => ({ default: m.Album })),
   <EntityDetailSkeleton />,
 );
 const AlbumArtists = lazyRoute<{}>(
-  () => import('./features/album-artists/index.js').then((m) => ({ default: m.AlbumArtists })),
+  () => import('./features/album-artists/pages/AlbumArtists.js').then((m) => ({ default: m.AlbumArtists })),
   <GridPageSkeleton />,
 );
 const Genres = lazyRoute<{}>(
-  () => import('./features/genres/index.js').then((m) => ({ default: m.Genres })),
+  () => import('./features/genres/pages/Genres.js').then((m) => ({ default: m.Genres })),
   <GridPageSkeleton />,
 );
 const Genre = lazyRoute<{ user: User }>(
-  () => import('./features/genres/index.js').then((m) => ({ default: m.Genre })),
+  () => import('./features/genres/pages/Genre.js').then((m) => ({ default: m.Genre })),
   <EntityDetailSkeleton />,
 );
 const Years = lazyRoute<{}>(
-  () => import('./features/years/index.js').then((m) => ({ default: m.Years })),
+  () => import('./features/years/pages/Years.js').then((m) => ({ default: m.Years })),
   <GridPageSkeleton />,
 );
 const Year = lazyRoute<{}>(
-  () => import('./features/years/index.js').then((m) => ({ default: m.Year })),
+  () => import('./features/years/pages/Year.js').then((m) => ({ default: m.Year })),
   <EntityDetailSkeleton />,
 );
 const Composers = lazyRoute<{}>(
-  () => import('./features/composers/index.js').then((m) => ({ default: m.Composers })),
+  () => import('./features/composers/pages/Composers.js').then((m) => ({ default: m.Composers })),
   <ListPageSkeleton />,
 );
 const Composer = lazyRoute<{}>(
-  () => import('./features/composers/index.js').then((m) => ({ default: m.Composer })),
+  () => import('./features/composers/pages/Composer.js').then((m) => ({ default: m.Composer })),
   <EntityDetailSkeleton />,
 );
 const Labels = lazyRoute<{}>(
-  () => import('./features/labels/index.js').then((m) => ({ default: m.Labels })),
+  () => import('./features/labels/pages/Labels.js').then((m) => ({ default: m.Labels })),
   <ListPageSkeleton />,
 );
 const Label = lazyRoute<{}>(
-  () => import('./features/labels/index.js').then((m) => ({ default: m.Label })),
+  () => import('./features/labels/pages/Label.js').then((m) => ({ default: m.Label })),
   <EntityDetailSkeleton />,
 );
 const StatisticsPage = lazyRoute<{}>(
-  () => import('./features/statistics/index.js').then((m) => ({ default: m.StatisticsPage })),
+  () => import('./features/statistics/pages/StatisticsPage.js').then((m) => ({ default: m.StatisticsPage })),
   <PageSkeleton />,
 );
 
@@ -206,6 +207,16 @@ function Redirect({ to }: { to: string }) {
 // without credentials — and without the API, since an unreachable backend
 // otherwise parks the app on the boot-error screen. The branch lives in this
 // wrapper so the full app's hooks never run conditionally.
+function LazyAddToPlaylistModal() {
+  const hasTarget = useAddToPlaylistStore((s) => s.target !== null);
+  if (!hasTarget) return null;
+  return (
+    <Suspense fallback={null}>
+      <AddToPlaylistModal />
+    </Suspense>
+  );
+}
+
 export default function App() {
   if (typeof window !== 'undefined' && window.location.pathname === '/__design-bridge-fixture') {
     return (
@@ -453,7 +464,7 @@ function AppInner() {
           </Switch>
         </ErrorBoundary>
       </Layout>
-      <AddToPlaylistModal />
+      <LazyAddToPlaylistModal />
     </Router>
   );
 }

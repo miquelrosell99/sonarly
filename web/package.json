@@ -14,25 +14,23 @@
     "brand:check": "node scripts/generate-brand.mjs --check"
   },
   "dependencies": {
-    "@dnd-kit/core": "6.3.1",
-    "@dnd-kit/sortable": "10.0.0",
-    "@dnd-kit/utilities": "3.2.2",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-virtual": "3.15.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
+    "react-aria": "3.54.0",
     "react-aria-components": "1.23.0",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3",
     "tw-animate-css": "1.5.0",
     "wouter": "3.13.0",
-    "zustand": "5.1.1",
-    "react-aria": "3.54.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@react-aria/optimize-locales-plugin": "2.1.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",

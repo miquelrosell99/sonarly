@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { Artist } from '../../../../types';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../../library-view/index.js';
+import { LibraryView } from '../../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../../library-view/types.js';
 import { ArtistContextMenu } from './contextMenus.js';
 import type { SearchPageState } from './useSearchPage.js';
 
@@ -8,7 +9,7 @@ export function ArtistsSection({ page, artists }: { page: SearchPageState; artis
   const { query, isLoading, error } = page;
   const columns: LibraryViewColumn<Artist>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Name',
       render: (artist) => (
         <Link href={`/artists/${artist.id}`} className="hover:text-primary">

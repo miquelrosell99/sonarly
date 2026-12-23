@@ -4,6 +4,7 @@ import {
   useColumnConfig,
   resolveColumns,
   readStoredColumnConfig,
+  upgradeColumnStorage,
   COLUMN_CONFIG_STORAGE_KEY,
 } from './useColumnConfig.js';
 
@@ -64,7 +65,7 @@ describe('useColumnConfig', () => {
 
     const stored = JSON.parse(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)!);
     expect(stored.version).toBe(1);
-    expect(stored.views.songs).toEqual({ order: naturalKeys, hidden: ['duration'] });
+    expect(stored.views.songs).toEqual({ order: naturalKeys, hidden: ['duration'], widths: {} });
 
     const second = renderHook(() => useColumnConfig('songs', AVAILABLE));
     expect(second.result.current.visibleKeys).toEqual(['title', 'artist', 'album']);
@@ -168,11 +169,62 @@ describe('useColumnConfig', () => {
 describe('resolveColumns', () => {
   it('maps visible keys back onto the caller column definitions in order', () => {
     const columns = [
-      { key: 'title', render: () => 't' },
-      { key: 'artist', render: () => 'a' },
-      { key: 'duration', render: () => 'd' },
+      { id: 'title', render: () => 't' },
+      { id: 'artist', render: () => 'a' },
+      { id: 'duration', render: () => 'd' },
     ];
-    expect(resolveColumns(columns, ['duration', 'title']).map((column) => column.key)).toEqual(['duration', 'title']);
+    expect(resolveColumns(columns, ['duration', 'title']).map((column) => column.id)).toEqual(['duration', 'title']);
+  });
+});
+
+describe('table layout storage upgrade and widths', () => {
+  it('migrates legacy sonarly-columns once, removes the legacy key, and preserves order/hidden', () => {
+    window.localStorage.setItem('sonarly-columns', JSON.stringify({
+      version: 1,
+      views: { songs: { order: ['artist', 'title', 'duration', 'album'], hidden: ['album'] } },
+    }));
+    const { result } = renderHook(() => useColumnConfig('songs', AVAILABLE));
+
+    expect(window.localStorage.getItem('sonarly-columns')).toBeNull();
+    expect(result.current.visibleKeys).toEqual(['artist', 'title', 'duration']);
+    expect(result.current.entries.map((entry) => entry.key)).toEqual(['artist', 'title', 'duration', 'album']);
+
+    const nextStore = JSON.parse(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)!);
+    expect(nextStore.version).toBe(1);
+    expect(nextStore.views.songs.widths).toEqual({});
+  });
+
+  it('merges legacy views without overwriting already saved new-layout views and drops corrupt legacy data', () => {
+    window.localStorage.setItem(COLUMN_CONFIG_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      views: { songs: { order: ['title', 'duration', 'artist', 'album'], hidden: [], widths: { title: 240 } } },
+    }));
+    window.localStorage.setItem('sonarly-columns', JSON.stringify({
+      version: 1,
+      views: {
+        songs: { order: ['album', 'title', 'artist', 'duration'], hidden: ['album'] },
+        legacyOnly: { order: ['title', 'album'], hidden: ['album'] },
+      },
+    }));
+    upgradeColumnStorage(window.localStorage);
+    expect(window.localStorage.getItem('sonarly-columns')).toBeNull();
+    const stored = JSON.parse(window.localStorage.getItem(COLUMN_CONFIG_STORAGE_KEY)!);
+    expect(stored.views.songs.order).toEqual(['title', 'duration', 'artist', 'album']);
+    expect(stored.views.songs.widths).toEqual({ title: 240 });
+    expect(stored.views.legacyOnly.order).toEqual(['title', 'album']);
+
+    window.localStorage.setItem('sonarly-columns', '{bad json');
+    expect(upgradeColumnStorage(window.localStorage)).toBe(true);
+    expect(window.localStorage.getItem('sonarly-columns')).toBeNull();
+  });
+
+  it('persists column widths via saveWidths and filters widths to available columns', () => {
+    const first = renderHook(() => useColumnConfig('songs', AVAILABLE));
+    act(() => first.result.current.saveWidths({ title: 280, artist: 160, unknown: 100, bad: -5 }));
+    first.unmount();
+
+    const second = renderHook(() => useColumnConfig('songs', AVAILABLE));
+    expect(second.result.current.widths).toEqual({ title: 280, artist: 160 });
   });
 });
 
@@ -180,7 +232,7 @@ describe('readStoredColumnConfig', () => {
   it('returns undefined for missing or malformed views', () => {
     expect(readStoredColumnConfig('songs')).toBeUndefined();
     window.localStorage.setItem(COLUMN_CONFIG_STORAGE_KEY, JSON.stringify({ version: 1, views: { songs: { order: 'nope' } } }));
-    expect(readStoredColumnConfig('songs')).toEqual({ order: [], hidden: [] });
+    expect(readStoredColumnConfig('songs')).toEqual({ order: [], hidden: [], widths: {} });
     expect(readStoredColumnConfig('other')).toBeUndefined();
   });
 });

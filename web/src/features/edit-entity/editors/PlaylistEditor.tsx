@@ -1,7 +1,7 @@
 import type { SmartPlaylistRules } from '../../../types';
 import { Input } from '../../../components/ui/kit/Input.js';
 import { Field } from './Field.js';
-import { SmartPlaylistBlockEditor } from '../../../features/playlists/index.js';
+import { SmartPlaylistBlockEditor } from '../../playlists/components/SmartPlaylistBlockEditor.js';
 
 interface PlaylistEditorProps {
   readOnly?: boolean;

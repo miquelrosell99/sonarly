@@ -21,8 +21,8 @@ import { useAlbumDetail } from '../../../hooks/useEntityDetails.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { usePlayer } from '../../../stores/playerStore.js';
 import { patchToPlayerSong } from '../../../lib/songPatch.js';
-import { SyncedLyricsEditor } from '../../songs/index.js';
-import { SongTable } from '../../songs/index.js';
+import { SyncedLyricsEditor } from '../../songs/components/SyncedLyricsEditor.js';
+import { SongTable } from '../../songs/components/SongTable.js';
 import type { SongListItem } from '../../songs/components/SongTable.js';
 import type { SongWithNames, UnderlayParams } from '../../../lib/types.js';
 
@@ -372,9 +372,9 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
         getIndexLabel={(song) => song.trackNumber}
         groupBy={hasMultipleDiscs ? (song) => (song.discNumber ? String(song.discNumber) : undefined) : undefined}
         renderGroupHeader={hasMultipleDiscs ? (key) => `Disc ${Number(key).toString().padStart(2, '0')}` : undefined}
-        renderRow={(_song, row, selectedRows) => (
+        renderContextMenu={(_song, children, selectedRows) => (
           <SongContextMenu songs={selectedRows} onEdit={() => setSongEditing(selectedRows as SongWithNames[])} isAdmin={user.isAdmin}>
-            {row}
+            {children}
           </SongContextMenu>
         )}
         empty="No songs."

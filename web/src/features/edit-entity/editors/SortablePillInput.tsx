@@ -1,8 +1,8 @@
-import { createElement, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { cn } from '../../../lib/cn.js';
 import { SuggestionField, type AutocompleteField } from './SuggestionField.js';
+import { SortableCollection } from '../../../components/ui/kit/SortableCollection.js';
 import { chipShellClass, ChipMoveButtons, ChipRemoveButton } from './chipBits.js';
-import type { DndChipRowProps } from './PillDnd.js';
 
 export interface SortablePillInputProps {
   id?: string;
@@ -20,17 +20,9 @@ export interface SortablePillInputProps {
  * (the server writes junction `position` from the slice order).
  *
  * Reorder paths, all reporting through onChange:
- * - pointer: drag a chip by its handle (available once the lazy dnd-kit
- *   wrapper has loaded);
- * - keyboard: focus a handle, press Enter/Space to lift, arrow keys to move,
- *   Enter/Space to drop (dnd-kit KeyboardSensor) — or the chips' always
- *   present move-left/move-right buttons, which work even before the wrapper
- *   loads.
- *
- * The dnd-kit wrapper (`PillDnd`) dynamic-imports when the editor renders,
- * keeping @dnd-kit out of the edit chunk's static graph. Chips and the text
- * input render synchronously and never remount when the wrapper arrives, so
- * in-progress typing and focus survive the upgrade.
+ * - pointer/touch drag by the chip's handle;
+ * - keyboard/screen-reader drag mode on the handle;
+ * - explicit move-left/move-right buttons for every chip.
  */
 export function SortablePillInput({
   id,
@@ -43,21 +35,7 @@ export function SortablePillInput({
 }: SortablePillInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [rawInput, setRawInput] = useState('');
-  const [dndRow, setDndRow] = useState<ComponentType<DndChipRowProps> | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    import('./PillDnd.js')
-      .then((module) => {
-        if (alive) setDndRow(() => module.DndChipRow);
-      })
-      .catch(() => {
-        // dnd-kit failed to load: the move buttons remain fully usable.
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const focusInput = useCallback(() => {
     inputRef.current?.focus();
@@ -102,16 +80,6 @@ export function SortablePillInput({
     [values, onChange],
   );
 
-  const dragReorder = useCallback(
-    (from: number, to: number) => {
-      if (from === to) return;
-      const next = [...values];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      onChange(next);
-    },
-    [values, onChange],
-  );
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -140,16 +108,17 @@ export function SortablePillInput({
       role="group"
       aria-label={placeholder ?? 'Values'}
     >
-      {dndRow
-        ? createElement(dndRow, {
-            values,
-            disabled,
-            onMove: moveValue,
-            onRemove: removeValue,
-            onDragReorder: dragReorder,
-          })
-        : values.map((value, index) => (
-          <span key={value} className={chipShellClass(Boolean(disabled))}>
+      <SortableCollection<string>
+        items={values}
+        getId={(value) => value}
+        getTextValue={(value) => value}
+        ariaLabel={`${placeholder ?? 'Values'} order`}
+        direction="horizontal"
+        isDisabled={Boolean(disabled)}
+        onReorder={(next) => onChange(next)}
+        itemClassName={chipShellClass(!disabled)}
+        renderItem={(value, index) => (
+          <>
             <span className="max-w-44 truncate">{value}</span>
             {!disabled && (
               <>
@@ -157,8 +126,9 @@ export function SortablePillInput({
                 <ChipRemoveButton value={value} onRemove={() => removeValue(index)} />
               </>
             )}
-          </span>
-        ))}
+          </>
+        )}
+      />
       {autocomplete ? (
         <SuggestionField
           id={id}

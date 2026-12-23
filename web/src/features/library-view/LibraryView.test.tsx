@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { Router, Link, useLocation } from 'wouter';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from './index.js';
+import { LibraryView } from './LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from './types.js';
 
 interface Item {
   id: string;
@@ -17,8 +18,8 @@ const items: Item[] = [
 ];
 
 const columns: LibraryViewColumn<Item>[] = [
-  { key: 'title', header: 'Title', render: (item) => item.title },
-  { key: 'artist', header: 'Artist', render: (item) => item.artist },
+  { id: 'title', header: 'Title', render: (item) => item.title },
+  { id: 'artist', header: 'Artist', render: (item) => item.artist },
 ];
 
 const cardFields: LibraryViewCardField<Item>[] = [
@@ -125,8 +126,8 @@ describe('LibraryView', () => {
 
   it('does not select when clicking the title link, allowing navigation', () => {
     const linkedColumns: LibraryViewColumn<Item>[] = [
-      { key: 'title', header: 'Title', render: (item) => <Link href={`/items/${item.id}`}>{item.title}</Link> },
-      { key: 'artist', header: 'Artist', render: (item) => item.artist },
+      { id: 'title', header: 'Title', render: (item) => <Link href={`/items/${item.id}`}>{item.title}</Link> },
+      { id: 'artist', header: 'Artist', render: (item) => item.artist },
     ];
     renderView({ columns: linkedColumns, onPlaySelection: vi.fn() });
     const alphaTitle = screen.getByText('Alpha');
@@ -203,7 +204,7 @@ describe('LibraryView', () => {
   it('clears selection on Escape', () => {
     renderView({ onPlaySelection: vi.fn() });
     const alphaRow = getRowByText('Alpha');
-    const container = screen.getByRole('table');
+    const container = screen.getByRole('grid');
 
     fireEvent.click(alphaRow);
     expect(alphaRow.getAttribute('aria-selected')).toBe('true');
@@ -217,10 +218,10 @@ describe('LibraryView', () => {
     const alphaRow = getRowByText('Alpha');
 
     fireEvent.click(alphaRow);
-    expect(alphaRow.getAttribute('aria-selected')).toBe('false');
+    expect(alphaRow.getAttribute('aria-selected')).toBeNull();
 
     fireEvent.click(alphaRow, { ctrlKey: true });
-    expect(alphaRow.getAttribute('aria-selected')).toBe('false');
+    expect(alphaRow.getAttribute('aria-selected')).toBeNull();
   });
 
   it('highlights the title cell of the currently playing item', () => {

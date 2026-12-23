@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
-import { LibraryView, type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/index.js';
+import { LibraryView } from '../../library-view/LibraryView.js';
+import { type LibraryViewColumn, type LibraryViewCardField } from '../../library-view/types.js';
 import { useLibraryStore } from '../../../stores/libraryStore.js';
 import { useAlbumsList } from '../../../hooks/useLibraryLists.js';
 
@@ -16,7 +17,7 @@ export function Labels() {
 
   const columns: LibraryViewColumn<string>[] = [
     {
-      key: 'name',
+      id: 'name',
       header: 'Label',
       render: (label) => (
         <Link href={`/labels/${encodeURIComponent(label)}`} className="hover:text-primary">

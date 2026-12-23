@@ -3,7 +3,7 @@ import type { components } from '../../../contract/schema.js';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Dialog } from '../../../components/ui/kit/Dialog.js';
-import { Table, TableColumn } from '../../../components/ui/Table.js';
+import { DataTable, type DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { ConfirmationModal } from '../../../components/ui/kit/ConfirmationModal.js';
 import { useNotification } from '../../../contexts/NotificationContext.js';
 import { useAdminRefresh } from '../contexts/AdminRefreshContext.js';
@@ -87,13 +87,13 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
     }
   };
 
-  const songColumns: TableColumn<MissingSong>[] = [
-    { key: 'title', header: 'Title', render: (s) => s.title },
-    { key: 'artist', header: 'Artist', render: (s) => s.artistName || '-' },
-    { key: 'album', header: 'Album', render: (s) => s.albumName || '-' },
-    { key: 'path', header: 'Last known path', render: (s) => <code className="text-xs break-all">{s.filePath}</code> },
+  const songColumns: DataTableColumn<MissingSong>[] = [
+    { id: 'title', header: 'Title', render: (s) => s.title },
+    { id: 'artist', header: 'Artist', render: (s) => s.artistName || '-' },
+    { id: 'album', header: 'Album', render: (s) => s.albumName || '-' },
+    { id: 'path', header: 'Last known path', render: (s) => <code className="text-xs break-all">{s.filePath}</code> },
     {
-      key: 'actions',
+      id: 'actions',
       header: '',
       className: 'w-24 text-right',
       render: (s) => (
@@ -109,11 +109,11 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
     },
   ];
 
-  const albumColumns: TableColumn<MissingAlbum>[] = [
-    { key: 'name', header: 'Name', render: (a) => a.name },
-    { key: 'artist', header: 'Artist', render: (a) => a.artistName || '-' },
+  const albumColumns: DataTableColumn<MissingAlbum>[] = [
+    { id: 'name', header: 'Name', render: (a) => a.name },
+    { id: 'artist', header: 'Artist', render: (a) => a.artistName || '-' },
     {
-      key: 'actions',
+      id: 'actions',
       header: '',
       className: 'w-24 text-right',
       render: (a) => (
@@ -129,10 +129,10 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
     },
   ];
 
-  const artistColumns: TableColumn<MissingArtist>[] = [
-    { key: 'name', header: 'Name', render: (a) => a.name },
+  const artistColumns: DataTableColumn<MissingArtist>[] = [
+    { id: 'name', header: 'Name', render: (a) => a.name },
     {
-      key: 'actions',
+      id: 'actions',
       header: '',
       className: 'w-24 text-right',
       render: (a) => (
@@ -194,28 +194,31 @@ export function MissingModal({ open, onClose }: MissingModalProps) {
               <TabPanel id={tab}>
 
               {tab === 'songs' && (
-                <Table<MissingSong>
+                <DataTable<MissingSong>
                   columns={songColumns}
                   rows={data.songs}
-                  rowKey={(s) => s.id}
+                  getRowId={(s) => s.id}
                   empty="No missing songs."
-                />
+  resizable={false}
+/>
               )}
               {tab === 'albums' && (
-                <Table<MissingAlbum>
+                <DataTable<MissingAlbum>
                   columns={albumColumns}
                   rows={data.albums}
-                  rowKey={(a) => a.id}
+                  getRowId={(a) => a.id}
                   empty="No missing albums."
-                />
+  resizable={false}
+/>
               )}
               {tab === 'artists' && (
-                <Table<MissingArtist>
+                <DataTable<MissingArtist>
                   columns={artistColumns}
                   rows={data.artists}
-                  rowKey={(a) => a.id}
+                  getRowId={(a) => a.id}
                   empty="No missing artists."
-                />
+  resizable={false}
+/>
               )}
                 </TabPanel>
               </Tabs>

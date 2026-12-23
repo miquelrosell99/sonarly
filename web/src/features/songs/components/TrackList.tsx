@@ -3,6 +3,7 @@ import type { Song } from '../../../types';
 import { formatDuration } from '../../../lib/format.js';
 import type { SongWithNames } from '../../../lib/types.js';
 import { TrackCover } from '../../entities/TrackCover.js';
+import { CollectionGrid } from '../../../components/ui/kit/CollectionGrid.js';
 
 type Track = SongWithNames | Song;
 
@@ -28,8 +29,14 @@ export function TrackList({
   }
 
   return (
-    <ul className="divide-y divide-outline">
-      {tracks.map((track) => {
+    <CollectionGrid
+      items={tracks}
+      getId={(track) => track.id}
+      ariaLabel="Tracks"
+      columns={() => 1}
+      className="divide-y divide-outline"
+      itemClassName="outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      renderItem={(track) => {
         const artistName = 'artistName' in track ? track.artistName : undefined;
         const albumName = 'albumName' in track ? track.albumName : undefined;
         const details: string[] = [];
@@ -56,27 +63,23 @@ export function TrackList({
           </span>
         );
 
-        return (
-          <li key={track.id}>
-            {onItemClick ? (
-              <button
-                type="button"
-                onClick={() => onItemClick(track)}
-                className="flex min-h-14 w-full items-center justify-between rounded-item px-2 py-2 text-left text-sm hover:bg-surface-container-high"
-              >
-                {content}
-              </button>
-            ) : (
-              <Link
-                href={`/tracks/${track.id}`}
-                className="flex min-h-14 items-center justify-between rounded-item px-2 py-2 text-sm hover:bg-surface-container-high"
-              >
-                {content}
-              </Link>
-            )}
-          </li>
+        return onItemClick ? (
+          <button
+            type="button"
+            onClick={() => onItemClick(track)}
+            className="flex min-h-14 w-full items-center justify-between rounded-item px-2 py-2 text-left text-sm hover:bg-surface-container-high"
+          >
+            {content}
+          </button>
+        ) : (
+          <Link
+            href={`/tracks/${track.id}`}
+            className="flex min-h-14 items-center justify-between rounded-item px-2 py-2 text-sm hover:bg-surface-container-high"
+          >
+            {content}
+          </Link>
         );
-      })}
-    </ul>
+      }}
+    />
   );
 }

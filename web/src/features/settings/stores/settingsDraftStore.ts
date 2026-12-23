@@ -5,7 +5,7 @@
 // the hook layer merges it over them for display and prunes keys that revert
 // to the server value.
 import { create } from 'zustand';
-import type { UserPreferences } from '../../../types/index.js';
+import type { UserPreferences } from '../../../types';
 
 interface SettingsDraftState {
   draft: Partial<UserPreferences>;

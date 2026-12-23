@@ -317,3 +317,17 @@ describe('QueuePanel Auto-DJ section', () => {
     expect(screen.getByRole('button', { name: 'Auto DJ: off' }).getAttribute('aria-pressed')).toBe('false');
   });
 });
+
+describe('QueuePanel large queue windowing', () => {
+  it('windows a 600-row queue instead of mounting all rows or drag handles', () => {
+    const songs = Array.from({ length: 600 }, (_, i) => ({ id: `q-${i}`, title: `Queue Track ${i}` })) as any;
+    usePlayer.getState().playQueue(songs, 0);
+    const { container } = render(<QueuePanel user={mockUser} />, { wrapper: Wrapper });
+
+    const rendered = container.querySelectorAll('tbody tr:not([aria-hidden="true"])');
+    expect(rendered.length).toBeGreaterThan(0);
+    expect(rendered.length).toBeLessThan(80);
+    expect(screen.queryByText('Queue Track 599')).toBeNull();
+    expect(screen.queryAllByRole('button', { name: 'Drag to reorder' })).toHaveLength(0);
+  });
+});
