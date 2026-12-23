@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.38] - 2026-12-23
+
 ### Added
 
 - **feat(opensubsonic): add legacy `getMusicDirectory` and `search2` `/rest` endpoints.** `getMusicDirectory.view` returns `directory` for active in-scope album ids (full `Song` children ordered by disc/track with `parent` = artist id), artist ids (`Album` children with `isDir:true`), and scoped `getMusicFolders` library-folder ids; missing/empty `id` answers code 10 and unknown/inactive/out-of-scope ids answer enveloped code 70. `search2.view` returns `searchResult2` with the exact `search3` DTOs, LIKE escaping/quote stripping, default count 20 clamped to 500, and empty-key omission; absent `query` answers code 10 while a present-empty `query=` keeps the `search3` browse semantics. Both enforce `user_libraries` scope and `active = 1` (`library_id IS NULL` admin-only).
