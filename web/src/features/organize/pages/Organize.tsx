@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { PageState } from '../../shell/PageState.js';
+import { PageSkeleton } from '../../shell/Skeletons.js';
 import { RenameProgressModal } from '../../settings/components/RenameProgressModal.js';
 import { StatCard } from '../../admin/components/StatCard.js';
 
@@ -46,7 +47,7 @@ export function Organize() {
   return (
     <div>
       <h1 className="mb-4 text-lg font-semibold">Organize Library</h1>
-      <PageState loading={loading}>
+      <PageState loading={loading} loadingSkeleton={<PageSkeleton sections={2} />}>
         <p className="mb-4 text-sm text-on-surface-variant">
           Current pattern: <code className="rounded-item bg-surface px-1 py-0.5 font-mono">{pattern}</code>
         </p>

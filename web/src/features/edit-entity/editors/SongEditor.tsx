@@ -12,7 +12,7 @@ export interface SongEditorProps {
   isMulti: boolean;
   readOnly?: boolean;
   values: Record<string, string | string[]>;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
   explicit: boolean | null;
   onExplicitChange: (checked: boolean) => void;
   albumStats: { tracks: number; discs: number } | null;
@@ -29,7 +29,7 @@ export function SongEditor({
   isMulti,
   readOnly,
   values,
-  onValueChange,
+  onFieldChange,
   explicit,
   onExplicitChange,
   albumStats,
@@ -46,7 +46,7 @@ export function SongEditor({
   const sharedProps = {
     entityType: 'song' as const,
     values,
-    onValueChange,
+    onFieldChange,
     explicit,
     onExplicitChange,
     isMulti,
@@ -82,7 +82,7 @@ export function SongEditor({
             <Textarea
               id="edit-lyrics"
               value={String(values.lyrics ?? '')}
-              onChange={(e) => onValueChange('lyrics', e.target.value)}
+              onChange={(e) => onFieldChange('lyrics', e.target.value)}
               placeholder="Add lyrics..."
               rows={5}
               disabled={readOnly}

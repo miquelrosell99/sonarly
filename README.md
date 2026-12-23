@@ -110,7 +110,7 @@ See [docs/feature-status.md](docs/feature-status.md) for Today vs Designed label
 ## Repository layout
 
 - `server/` — Go server module: `internal/modules/` domain packages, `opensubsonic/` adapter, SQLite migrations in `internal/db/migrations/`, OpenAPI spec in `api/openapi.yaml`.
-- `web/` — React 18 + Vite 6 + TypeScript client (`src/features/` grouped into `playback`, `curation`, `system` boundary contexts).
+- `web/` — React 19 + Vite 8 + TypeScript 7 client (`src/features/` grouped into `playback`, `curation`, `system` boundary contexts).
 - `docker/` — all-in-one Dockerfile, entrypoint, and compose examples.
 - `scripts/` — dependency-free repo gates (module boundaries, docs links, Keep a Changelog format) and screenshot capture.
 - `docs/` — person-facing documentation (the changelog lives at root `CHANGELOG.md`); `agents/` and `AGENTS.md` — agent/maintainer conventions.

@@ -1,5 +1,5 @@
 import { cn } from '../../lib/cn.js';
-import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
+import { DelayedSkeleton, PageSkeleton } from './Skeletons.js';
 import { Button } from '../../components/ui/kit/Button.js';
 import { EmptyState } from '../../components/ui/kit/EmptyState.js';
 import { Icon, type IconName } from '../../components/ui/kit/Icon.js';
@@ -13,7 +13,7 @@ interface PageStateProps {
   emptyDescription?: string;
   /** Primary action for the empty state, when one exists (e.g. "Clear filters"). */
   emptyAction?: { label: string; onClick: () => void };
-  loadingMessage?: string;
+  loadingSkeleton?: React.ReactNode;
   emptyIcon?: IconName;
   onRetry?: () => void;
   className?: string;
@@ -27,28 +27,17 @@ export function PageState({
   emptyMessage = 'No items found.',
   emptyDescription,
   emptyAction,
-  loadingMessage = 'Loading...',
+  loadingSkeleton,
   emptyIcon = 'information-outline',
   onRetry,
   className,
   children,
 }: PageStateProps) {
-  const showSpinner = useDelayedVisible(!!loading, 300);
   if (loading) {
-    // Loading choreography: the container keeps its place from the first
-    // frame; only the spinner + message appear, and only after 300 ms.
     return (
-      <div
-        role="status"
-        className={cn('flex flex-col items-center justify-center gap-2 py-8 text-sm text-on-surface-variant', className)}
-      >
-        {showSpinner && (
-          <>
-            <Icon name="loading" size={24} className="animate-spin motion-reduce:animate-none" />
-            <p>{loadingMessage}</p>
-          </>
-        )}
-      </div>
+      <DelayedSkeleton className={className}>
+        {loadingSkeleton ?? <PageSkeleton />}
+      </DelayedSkeleton>
     );
   }
 

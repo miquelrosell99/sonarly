@@ -7,7 +7,7 @@ import { Input } from '../../../components/ui/kit/Input.js';
 import { usePlaylists } from '../../../hooks/usePlaylists.js';
 import { useAddSongsToPlaylist } from '../../../hooks/useAddSongsToPlaylist.js';
 import { useCreatePlaylistModal } from '../../../hooks/useCreatePlaylistModal.js';
-import { useDelayedVisible } from '../../../hooks/useDelayedVisible.js';
+import { DelayedSkeleton, ListPageSkeleton } from '../../shell/Skeletons.js';
 import { useAddToPlaylistStore } from '../../../stores/addToPlaylistStore.js';
 
 /**
@@ -22,7 +22,6 @@ export function AddToPlaylistModal() {
   const addSongs = useAddSongsToPlaylist();
   const { data: playlists, isLoading, isError } = usePlaylists({ enabled: target !== null });
   const { open: openCreatePlaylist } = useCreatePlaylistModal();
-  const showLoading = useDelayedVisible(isLoading, 300);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState('');
@@ -98,11 +97,9 @@ export function AddToPlaylistModal() {
           )}
 
           {isLoading ? (
-            showLoading ? (
-              <p className="py-6 text-center text-sm text-on-surface-variant">Loading playlists…</p>
-            ) : (
-              <div className="py-6" aria-hidden="true" />
-            )
+            <DelayedSkeleton>
+              <ListPageSkeleton rows={4} header={false} />
+            </DelayedSkeleton>
           ) : isError ? (
             <p className="py-6 text-center text-sm text-error" role="alert">
               Could not load playlists.

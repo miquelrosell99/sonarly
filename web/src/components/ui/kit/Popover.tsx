@@ -2,14 +2,11 @@ import { createContext, useContext, useMemo, type CSSProperties, type ReactNode,
 import {
   Popover as RACPopover,
   type PopoverProps as RACPopoverProps,
-  DialogTrigger as RACDialogTrigger,
   OverlayTriggerStateContext,
   type Placement,
 } from 'react-aria-components';
 import { cn } from '../../../lib/cn.js';
 import { OverlayLayer } from './OverlayProvider.js';
-
-export { RACDialogTrigger as PopoverTrigger };
 
 export const KitPopoverCloseContext = createContext<(() => void) | null>(null);
 

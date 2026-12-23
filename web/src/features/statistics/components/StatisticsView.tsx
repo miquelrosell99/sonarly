@@ -8,6 +8,8 @@ import { RangeSelector } from './statistics-view/RangeSelector.js';
 import { TopRatedArtists, TopRatedGenres, TopRatedYears } from './statistics-view/RatedLists.js';
 import { staggerStyle } from './statistics-view/format.js';
 import '../statistics.css';
+import { DelayedSkeleton, StatisticsSkeleton } from '../../shell/Skeletons.js';
+import { PageState } from '../../shell/PageState.js';
 
 export interface StatisticsViewProps {
   data?: UserStatistics | OverallStatistics;
@@ -34,29 +36,14 @@ export function StatisticsView({
 }: StatisticsViewProps) {
   if (isLoading) {
     return (
-      <div className="space-y-6" aria-busy="true" aria-label="Loading statistics">
-        <div className="flex items-center justify-between gap-4">
-          <div className="h-8 w-48 animate-pulse rounded-item bg-surface" />
-          <div className="h-12 w-64 animate-pulse rounded-full bg-surface" />
-        </div>
-        <div className="h-64 animate-pulse rounded-card bg-surface" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-card bg-surface" />
-          <div className="h-72 animate-pulse rounded-card bg-surface" />
-        </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 min-[1280px]:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-80 animate-pulse rounded-card bg-surface" />
-          ))}
-        </div>
-      </div>
+      <DelayedSkeleton>
+        <StatisticsSkeleton />
+      </DelayedSkeleton>
     );
   }
 
   if (error || !data) {
-    return (
-      <p className="text-sm text-error">{error?.message ?? 'Statistics could not be loaded.'}</p>
-    );
+    return <PageState error={error ?? 'Statistics could not be loaded.'}>{null}</PageState>;
   }
 
   return (

@@ -127,7 +127,7 @@ Smart playlists use the normal playlist endpoints with `isSmart: true` and a `ru
 | Resolution + caching | `server/internal/modules/playlists/repository.go`, `cache.go` |
 | API validation/routes | `server/internal/modules/playlists/routes.go`, `rules.go` |
 | Rule editor UI | `web/src/features/playlists/components/SmartPlaylistBlockEditor.tsx` |
-| Autocomplete | `web/src/components/ui/AutocompleteInput.tsx`, `server/internal/modules/suggestions/` |
+| Autocomplete | `web/src/features/edit-entity/editors/SuggestionField.tsx`, `server/internal/modules/suggestions/` |
 | Compiler tests | `server/internal/modules/playlists/compiler_test.go` |
 
 ## Renaming note: `albumType` → `releaseType`

@@ -91,24 +91,24 @@ describe('bundle-budget', () => {
   it('fails when the entry chunk statically imports the drag-source chunk', () => {
     writeHtml('index-AAAA.js');
     writeAsset('react-BBBB.js', 140 * 1024);
-    writeAsset('dnd-sort-CCCC.js', 40 * 1024);
+    writeAsset('SortableCollection-CCCC.js', 40 * 1024);
     // Entry with an eager drag-source static import.
     writeFileSync(
       join(assetsDir, 'index-AAAA.js'),
-      `import{D as t}from"./dnd-sort-CCCC.js";${'x'.repeat(100 * 1024)}`,
+      `import{D as t}from"./SortableCollection-CCCC.js";${'x'.repeat(100 * 1024)}`,
     );
 
     const result = checkBudget(assetsDir);
     expect(result.ok).toBe(false);
-    expect(result.forbiddenImports).toEqual(['dnd-sort-CCCC.js']);
+    expect(result.forbiddenImports).toEqual(['SortableCollection-CCCC.js']);
     const report = formatReport(result);
     expect(report).toContain('Chunk-graph violation');
-    expect(report).toContain('dnd-sort-CCCC.js');
+    expect(report).toContain('SortableCollection-CCCC.js');
   });
 
   it('allows the drag-source chunk when loaded only through dynamic import', () => {
     writeHtml('index-AAAA.js');
-    writeAsset('dnd-sort-CCCC.js', 40 * 1024);
+    writeAsset('SortableCollection-CCCC.js', 40 * 1024);
     writeAsset('QueueModal-DDDD.js', 30 * 1024);
     // Lazy consumers load through dynamic import — no `from` specifier.
     writeFileSync(

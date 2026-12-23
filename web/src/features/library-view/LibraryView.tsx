@@ -1,7 +1,6 @@
 import { Icon } from '../../components/ui/kit/Icon.js';
 import { PageState } from '../shell/PageState.js';
-import { GridPageSkeleton, ListPageSkeleton } from '../shell/Skeletons.js';
-import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
+import { DelayedSkeleton, GridPageSkeleton, ListPageSkeleton } from '../shell/Skeletons.js';
 import { useScrollParent } from '../../components/ui/kit/ScrollArea.js';
 import { usePersistentViewMode } from '../../hooks/usePersistentViewMode.js';
 import {
@@ -123,13 +122,14 @@ export function LibraryView<T>({
 
   // Loading choreography (design-system 2.6): nothing below 300 ms, then a
   // layout-shaped skeleton grid/list instead of a spinner in an empty page.
-  const showSkeleton = useDelayedVisible(!!isLoading, 300);
 
   if (isLoading) {
     return (
       <div>
         {title && <h1 className="mb-4 font-display text-lg font-semibold tracking-tight">{title}</h1>}
-        {showSkeleton ? (viewMode === 'grid' ? <GridPageSkeleton /> : <ListPageSkeleton />) : null}
+        <DelayedSkeleton>
+          {viewMode === 'grid' ? <GridPageSkeleton /> : <ListPageSkeleton />}
+        </DelayedSkeleton>
       </div>
     );
   }

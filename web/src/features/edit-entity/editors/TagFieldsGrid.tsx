@@ -12,7 +12,7 @@ export interface TagFieldsGridProps {
   title: string;
   fields: TagField[];
   values: Record<string, string | string[]>;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
   explicit: boolean | null;
   onExplicitChange: (checked: boolean) => void;
   isMulti: boolean;
@@ -28,7 +28,7 @@ export function TagFieldsGrid({
   title,
   fields,
   values,
-  onValueChange,
+  onFieldChange,
   explicit,
   onExplicitChange,
   readOnly,
@@ -51,10 +51,11 @@ export function TagFieldsGrid({
                 <TagInput
                   id={`edit-${key}`}
                   value={String(values[key] ?? '')}
-                  onChange={(value) => onValueChange(key, value)}
+                  onChange={(value) => onFieldChange(key, value)}
                   type={type}
                   autocomplete={autocomplete}
                   placeholder={label}
+                  aria-label={label}
                   disabled={readOnly}
                   className="flex-1"
                 />
@@ -71,7 +72,7 @@ export function TagFieldsGrid({
               <SortablePillInput
                 id={`edit-${key}`}
                 values={Array.isArray(values[key]) ? (values[key] as string[]) : []}
-                onChange={(value) => onValueChange(key, value)}
+                onChange={(value) => onFieldChange(key, value)}
                 autocomplete={autocomplete}
                 placeholder={label}
                 disabled={readOnly}
@@ -80,10 +81,11 @@ export function TagFieldsGrid({
               <TagInput
                 id={`edit-${key}`}
                 value={String(values[key] ?? '')}
-                onChange={(value) => onValueChange(key, value)}
+                onChange={(value) => onFieldChange(key, value)}
                 type={type}
                 autocomplete={autocomplete}
                 placeholder={label}
+                aria-label={label}
                 disabled={readOnly}
                 hint={
                   key === 'trackNumber' && albumStats && albumStats.tracks > 0

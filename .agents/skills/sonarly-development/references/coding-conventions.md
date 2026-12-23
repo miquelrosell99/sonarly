@@ -35,16 +35,16 @@ Canonical: `agents/development-conventions.md` (web) and the
 - Page tests compose from `web/src/lib/testing.tsx`.
 - TypeScript strict with `noUnusedLocals`/`noUnusedParameters`; Vitest
   colocated.
-- UI work invokes the `design-system` skill alongside `sonarly-development`
+- UI work invokes the `interface-design-library` (`design-system` successor) skill alongside `sonarly-development`
   and composes from the reusable inventory in `agents/ui-components.md`
-  (never raw shadcn defaults or ad-hoc clones) under the governing rules in
+  (the one owned React Aria kit in `components/ui/kit/` plus `agents/ui-components.md` feature components, never raw RAC or ad-hoc clones) under the governing rules in
   `docs/developers/design-language.md` ("Governing design system (RosellRamos)")
   and `agents/design-language.md` — keep `agents/ui-components.md` updated
   when the component inventory changes (AGENTS.md house rule). Register any
   deviation from `design-system` law in `.agents/design-overrides.md` in the
   same pass; verify with `pnpm --filter @sonarly/web token-drift` (in `pnpm
   test` and the publish thin gate), 1440/768/390 captures, and `test:e2e`
-  when catalog components change. `ui-ux-audit` always pairs with `design-system`.
+  when kit components change. `ui-ux-audit` always pairs with `design-system`.
 
 ## Commits
 

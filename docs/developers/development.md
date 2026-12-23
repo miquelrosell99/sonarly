@@ -5,7 +5,7 @@ How to set up a working environment, run the tests, and make common kinds of cha
 ## Prerequisites
 
 - Go 1.23 (`go version`; on some hosts the binary is at `/usr/local/go/bin/go`)
-- Node.js 22 + pnpm 9 (the repo pins `packageManager: pnpm@9.0.0`)
+- Node.js 26 (local Node 22.23+ supported) + pnpm 12.30.1 (pinned via `packageManager: pnpm@12.30.1`)
 - `ffmpeg` — transcoding
 - Python 3 + Mutagen (`pip3 install mutagen`) — the tag writer shells out to it
 - Docker (optional, for image work)

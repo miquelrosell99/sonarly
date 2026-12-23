@@ -61,7 +61,7 @@ export function SmartPlaylistBlockEditor({ initialRules, onChange }: SmartPlayli
               rule={rule}
               onFieldChange={(field) => updateRuleField(index, field)}
               onOperatorChange={(operator) => updateRule(index, { operator })}
-              onValueChange={(value) => updateRule(index, { value })}
+              onRuleValueChange={(value) => updateRule(index, { value })}
               onRemove={() => removeRule(index)}
               onMoveUp={() => moveRule(index, -1)}
               onMoveDown={() => moveRule(index, 1)}

@@ -7,10 +7,10 @@ interface ArtistEditorProps {
   entities?: Record<string, unknown>[];
   readOnly?: boolean;
   values: Record<string, string | string[]>;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
 }
 
-export function ArtistEditor({ entity, entities, readOnly, values, onValueChange }: ArtistEditorProps) {
+export function ArtistEditor({ entity, entities, readOnly, values, onFieldChange }: ArtistEditorProps) {
   const activeEntities = entities && entities.length > 0 ? entities : entity ? [entity] : [];
   return (
     <div className="flex items-start gap-5">
@@ -28,7 +28,7 @@ export function ArtistEditor({ entity, entities, readOnly, values, onValueChange
             <Input
               id="edit-name"
               value={String(values.name ?? '')}
-              onChange={(e) => onValueChange('name', e.target.value)}
+              onChange={(e) => onFieldChange('name', e.target.value)}
               placeholder="Name"
             />
           )}

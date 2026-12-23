@@ -13,7 +13,13 @@ pnpm test:gates
 # Design-system token + LAW static gate (also runs inside pnpm test and publish-docker thin gate)
 pnpm --filter @sonarly/web token-drift
 
-# Playwright shadcn bridge computed-behavior spec (needs Vite dev server; CI runs it in design-bridge-e2e)
+# Brand kit → generated tokens/assets freshness (no worktree writes)
+pnpm --filter @sonarly/web brand:check
+
+# Stack / architecture / latest-stable dependency audit
+node ~/.agents/skills/app-development/scripts/stack.mjs audit web
+
+# Playwright kit bridge computed-behavior spec (needs Vite dev server; CI runs it in design-bridge-e2e)
 PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm --filter @sonarly/web test:e2e
 
 # Build the web client (tsc + vite build + bundle budget)

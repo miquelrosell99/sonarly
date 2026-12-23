@@ -10,7 +10,7 @@ export function RuleBlock({
   rule,
   onFieldChange,
   onOperatorChange,
-  onValueChange,
+  onRuleValueChange,
   onRemove,
   onMoveUp,
   onMoveDown,
@@ -20,7 +20,7 @@ export function RuleBlock({
   rule: SmartPlaylistRule;
   onFieldChange: (field: string) => void;
   onOperatorChange: (operator: SmartPlaylistRule['operator']) => void;
-  onValueChange: (value: SmartPlaylistRule['value']) => void;
+  onRuleValueChange: (value: SmartPlaylistRule['value']) => void;
   onRemove: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -57,7 +57,7 @@ export function RuleBlock({
           operator={rule.operator}
           fieldType={fieldType}
           value={rule.value}
-          onChange={onValueChange}
+          onChange={onRuleValueChange}
         />
       )}
       <div className="ml-auto flex items-center gap-0.5">

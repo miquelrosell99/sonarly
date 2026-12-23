@@ -160,6 +160,7 @@ export function ComboBox({
         <RACInput
           ref={setInputRef}
           id={id}
+          aria-label={label == null ? ariaLabel : undefined}
           placeholder={placeholder}
           autoFocus={autoFocus}
           onKeyDown={handleKeyDown}

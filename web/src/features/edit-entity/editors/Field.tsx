@@ -1,23 +1,4 @@
-export function Field({
-  label,
-  htmlFor,
-  children,
-  className,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-on-surface-variant">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
+export { Field } from '../../../components/ui/kit/Field.js';
 
 export function ReadOnlyValue({ children }: { children: React.ReactNode }) {
   return (

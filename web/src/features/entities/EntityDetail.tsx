@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn.js';
 import { EntityHeader } from './EntityHeader.js';
 import { PageState } from '../shell/PageState.js';
+import { EntityDetailSkeleton } from '../shell/Skeletons.js';
 import { type MetadataItem } from './MetadataBreadcrumb.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 
@@ -52,7 +53,7 @@ export function EntityDetail({
   useDocumentTitle(documentTitle);
 
   if (isLoading) {
-    return <PageState loading>{null}</PageState>;
+    return <PageState loading loadingSkeleton={<EntityDetailSkeleton />}>{null}</PageState>;
   }
 
   if (error) {

@@ -117,7 +117,7 @@ flowchart TD
 
 ## Web app
 
-- React 18 + Vite 6 + Tailwind CSS 3, wouter router, TanStack Query for server state, Zustand for client state.
+- React 19 + Vite 8 + TypeScript 7 + Tailwind CSS 4, React Aria Components via one owned kit (`web/src/components/ui/kit/`), wouter router, TanStack Query for server state, Zustand for client state.
 - Feature-first pages under `src/features/<name>/`; shared primitives under `src/components/`.
 - API access through `src/lib/api.ts` (the canonical HTTP client; auth errors are handled centrally by dispatching `sonarly:unauthorized` on 401). `src/contract/schema.ts` holds OpenAPI-generated types only — runtime code does not import it yet (planned type-consolidation source).
 - Every route is lazy-loaded (per-route chunks); long lists render through virtualized lists/grids.

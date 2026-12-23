@@ -7,7 +7,7 @@ interface PlaylistEditorProps {
   readOnly?: boolean;
   isSmart: boolean;
   values: Record<string, string | string[]>;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
   rules: SmartPlaylistRules | undefined;
   onRulesChange: (rules: SmartPlaylistRules | undefined) => void;
 }
@@ -16,7 +16,7 @@ export function PlaylistEditor({
   readOnly,
   isSmart,
   values,
-  onValueChange,
+  onFieldChange,
   rules,
   onRulesChange,
 }: PlaylistEditorProps) {
@@ -26,7 +26,7 @@ export function PlaylistEditor({
         <Input
           id="edit-name"
           value={String(values.name ?? '')}
-          onChange={(e) => onValueChange('name', e.target.value)}
+          onChange={(e) => onFieldChange('name', e.target.value)}
           placeholder="Name"
           disabled={readOnly}
         />

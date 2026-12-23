@@ -13,7 +13,9 @@ export function TagInput({
   locked,
   hint,
   className,
+  'aria-label': ariaLabel,
 }: {
+  'aria-label'?: string;
   id?: string;
   value: string;
   onChange: (value: string) => void;
@@ -34,11 +36,13 @@ export function TagInput({
       onChangeValue={onChange}
       placeholder={placeholder}
       isDisabled={disabled}
+      aria-label={ariaLabel}
       inputClassName={cn('w-full', lockedClass)}
     />
   ) : (
     <Input
       id={id}
+      aria-label={ariaLabel}
       type={type ?? 'text'}
       variant="boxed"
       value={value}

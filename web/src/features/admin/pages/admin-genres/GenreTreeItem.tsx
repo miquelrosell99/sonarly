@@ -48,7 +48,7 @@ export function GenreTreeItem({
   onDelete,
 }: GenreTreeItemProps) {
   const descendants = descendantIds.get(node.id) ?? new Set<string>();
-  const hasChildren = node.children.length > 0;
+  const hasChildItems = node.children.length > 0;
   const isEditing = inlineEdit?.id === node.id;
   const isAdding = inlineAdd?.parentId === node.id;
   const isMoving = movingId === node.id;
@@ -159,7 +159,7 @@ export function GenreTreeItem({
               <Button
                 variant="danger"
                 onPress={() => onDelete(node.id)}
-                isDisabled={isBusyNode || hasChildren}
+                isDisabled={isBusyNode || hasChildItems}
                 className="h-10 px-3 text-xs"
                 aria-label={`Delete ${node.name}`}
               >

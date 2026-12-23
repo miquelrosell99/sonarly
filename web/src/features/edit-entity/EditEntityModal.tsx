@@ -234,14 +234,14 @@ export function EditEntityModal({
               entities={entities}
               readOnly={readOnly}
               values={values}
-              onValueChange={updateValue}
+              onFieldChange={updateValue}
             />
           ) : entityType === 'playlist' ? (
             <PlaylistEditor
               readOnly={readOnly}
               isSmart={Boolean(getCommonValue(activeEntities, 'isSmart'))}
               values={values}
-              onValueChange={updateValue}
+              onFieldChange={updateValue}
               rules={rules}
               onRulesChange={setRules}
             />
@@ -252,7 +252,7 @@ export function EditEntityModal({
               isMulti={isMulti}
               readOnly={readOnly}
               values={values}
-              onValueChange={updateValue}
+              onFieldChange={updateValue}
               explicit={explicit}
               onExplicitChange={updateExplicit}
               albumStats={albumStats}
@@ -269,7 +269,7 @@ export function EditEntityModal({
               isMulti={isMulti}
               readOnly={readOnly}
               values={values}
-              onValueChange={updateValue}
+              onFieldChange={updateValue}
               albumStats={albumStats}
               coverArtBusy={coverArtBusy}
               onEditCoverArt={onEditCoverArt}
@@ -296,7 +296,7 @@ export function EditEntityModal({
           activeEntity={activeEntities[0]}
           currentLyrics={String(values.lyrics ?? '')}
           syncedLyricsOverride={syncedLyricsOverride}
-          onValueChange={updateValue}
+          onFieldChange={updateValue}
           onSyncedLyricsOverride={setSyncedLyricsOverride}
           onClose={() => setFetchOpen(false)}
           onCloseLyrics={() => setFetchLyricsOpen(false)}

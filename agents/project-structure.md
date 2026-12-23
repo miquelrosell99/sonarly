@@ -27,10 +27,9 @@
 │       ├── main.tsx, App.tsx  # entry + route composition (all routes lazy via lazyRoute())
 │       ├── test/fixtures/ # test-only fixtures (e.g. DesignBridgeFixture.tsx)
 │       ├── features/     # domain-first modules grouped into playback / curation / system
-│       │                  #   contexts by scripts/gates/check-web-module-boundaries.mjs
-│       │                  #   with the public surface. Cross-feature imports go
-│       │                  #   through the barrel. (full
-│       │                  #   alignment): business components live here, clustered:
+│       │                  #   contexts by scripts/gates/check-web-module-boundaries.mjs.
+│       │                  #   No index.ts barrels: imports target concrete leaf files;
+│       │                  #   cross-context edges must be ALLOWED_CROSS + PUBLIC_LEAVES.
 │       │                  #   entities (card/row/cover/context-menu kit),
 │       │                  #   library-view (list/grid + column configurator),
 │       │                  #   player (PlayerBar, AudioController, transport bits),
@@ -43,8 +42,8 @@
 │       │                  #   (statistics-view, home-cards, admin-users,
 │       │                  #   admin-genres, search-results, smart-playlist-block-editor,
 │       │                  #   share-playlist-modal, synced-lyrics-editor)
-│       ├── components/   # components/ui/ ONLY — the normalized shadcn catalog
-│       │                  #   (catalog + fleet chrome; no business components)
+│       ├── components/   # components/ui/kit/ ONLY — the single owned React Aria kit
+│       │                  #   (primitives, collections, overlays, Icon; no business components)
 │       ├── contract/     # generated OpenAPI types (schema.ts, types-only)
 │       ├── types/        # domain/entity types (migrated from @sonarly/shared)
 │       ├── hooks/        # react-query hooks and interaction logic
@@ -57,7 +56,8 @@
 └── AGENTS.md               # agent instructions entry point
 ```
 
-Tree rule (full alignment): `web/src/components/` holds the
-catalog (`components/ui/`) and nothing else. New business components go under their
-feature folder (or a new `features/<name>/` with a barrel); a component used by many
-features joins the `entities`/`shell` kit only when it is genuinely feature-spanning.
+Tree rule: `web/src/components/` holds only `components/ui/kit/`. New business
+components go under their feature folder and export from concrete leaf files (never
+an `index.ts` barrel); a component used by many features joins `features/entities/`
+or `features/shell/` only when it is genuinely feature-spanning, and cross-context
+imports target `PUBLIC_LEAVES` in `scripts/gates/check-web-module-boundaries.mjs`.

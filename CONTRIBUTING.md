@@ -9,7 +9,7 @@ Sonarly has been developed with assistance from AI coding agents. Human review, 
 ### Requirements
 
 - Go 1.23 (`cd server && go build ./...` downloads Go module dependencies)
-- Node.js 22 + pnpm 9 (pinned via `packageManager: pnpm@9.0.0`)
+- Node.js 26 (local Node 22.23+ supported) + pnpm 12.30.1 (pinned via `packageManager: pnpm@12.30.1`)
 - Python 3 + Mutagen (`pip3 install mutagen`) — used by the tag writer subprocess
 - `ffmpeg` — used by transcoding (tests that exercise transcode fallback expect it on `PATH`)
 - Docker and Docker Compose (optional, for image work)

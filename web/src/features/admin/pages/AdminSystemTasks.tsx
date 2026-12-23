@@ -3,6 +3,7 @@ import type { User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { PageState } from '../../shell/PageState.js';
+import { ListPageSkeleton } from '../../shell/Skeletons.js';
 import { DataTable } from '../../../components/ui/kit/DataTable.js';
 import type { DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { Icon } from '../../../components/ui/kit/Icon.js';
@@ -198,7 +199,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
             Background maintenance tasks run automatically on a schedule. You can also queue them manually.
           </p>
 
-          <PageState loading={loading} isEmpty={tasks.length === 0} emptyMessage="No system tasks configured.">
+          <PageState loading={loading} loadingSkeleton={<ListPageSkeleton rows={4} />} isEmpty={tasks.length === 0} emptyMessage="No system tasks configured.">
             <div className="space-y-3">
               {tasks.map((task) => (
                 <div
@@ -249,6 +250,7 @@ export function AdminSystemTasks({ user }: AdminSystemTasksProps) {
             <div className="space-y-4">
               <PageState
                 loading={historyLoading}
+                loadingSkeleton={<ListPageSkeleton rows={3} header={false} />}
                 isEmpty={history.length === 0}
                 emptyMessage="No task history yet."
               >

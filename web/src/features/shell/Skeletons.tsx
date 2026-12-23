@@ -1,4 +1,21 @@
+import type { ReactNode } from 'react';
 import { Skeleton } from '../../components/ui/kit/Skeleton.js';
+import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
+import { cn } from '../../lib/cn.js';
+
+/**
+ * 0–300ms: keeps skeleton geometry in layout with `visibility: hidden` (no
+ * visible flash, no layout jump, hidden from assistive tech). After 300ms the
+ * same nodes become visible and the inner role="status" announces.
+ */
+export function DelayedSkeleton({ children, className }: { children: ReactNode; className?: string }) {
+  const show = useDelayedVisible(true, 300);
+  return (
+    <div className={cn(!show && 'invisible', className)} aria-hidden={!show ? true : undefined} aria-busy={!show ? true : undefined}>
+      {children}
+    </div>
+  );
+}
 
 // Suspense fallbacks for lazy routes. Each mirrors the shape of the real
 // page it stands in for (same spacing rhythm as LibraryView / EntityDetail)
@@ -16,10 +33,10 @@ function SkeletonHeader() {
   );
 }
 
-export function ListPageSkeleton({ rows = 12 }: { rows?: number }) {
+export function ListPageSkeleton({ rows = 12, header = true }: { rows?: number; header?: boolean }) {
   return (
     <div>
-      <SkeletonHeader />
+      {header && <SkeletonHeader />}
       <div role="status" aria-label="Loading">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="flex h-12 items-center gap-4 border-b border-outline px-2">
@@ -117,6 +134,27 @@ export function QueuePanelSkeleton({ rows = 7 }: { rows?: number }) {
           <Skeleton className="h-4 ml-auto w-16" />
         </div>
       ))}
+    </div>
+  );
+}
+
+export function StatisticsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading statistics" className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-12 w-64 rounded-full" />
+      </div>
+      <Skeleton className="h-64 rounded-card" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Skeleton className="h-72 rounded-card" />
+        <Skeleton className="h-72 rounded-card" />
+      </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Skeleton key={i} className="h-80 rounded-card" />
+        ))}
+      </div>
     </div>
   );
 }

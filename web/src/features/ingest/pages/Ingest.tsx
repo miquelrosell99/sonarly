@@ -3,6 +3,7 @@ import type { Library } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Select } from '../../../components/ui/kit/Select.js';
+import { ListPageSkeleton } from '../../shell/Skeletons.js';
 import { DataTable, type DataTableColumn } from '../../../components/ui/kit/DataTable.js';
 import { PageState } from '../../shell/PageState.js';
 import { ProgressBar } from '../../../components/ui/kit/ProgressBar.js';
@@ -147,7 +148,7 @@ export function Ingest() {
           </p>
         </div>
       )}
-      <PageState loading={loading}>
+      <PageState loading={loading} loadingSkeleton={<ListPageSkeleton rows={6} header={false} />}>
         <DataTable columns={columns} rows={jobs} getRowId={(j) => j.id} empty="No ingest jobs."
   resizable={false}
 />

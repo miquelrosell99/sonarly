@@ -61,10 +61,11 @@ user-facing `docs/developers/development.md` / `docs/developers/architecture.md`
    `sonarly-playlists`, `sonarly-user-management`. This skill covers what
    they don't: cross-cutting architecture, conventions, and workflow.
 7a. **Design-system law on every UI task:** any change to web components,
-   layouts, grids, styles, tokens, or UX flows also invokes `design-system`
-   (RosellRamos). Signal Archive is its IDENTITY layer; `design-system` LAW
-   governs component sourcing (normalized shadcn catalog + `agents/ui-components.md`,
-   no ad-hoc clones), grid/layout rules, and interaction states. Deviations
+   layouts, grids, styles, tokens, or UX flows also invokes `interface-design-library`
+   (RosellRamos `design-system` successor). Signal Archive is its IDENTITY layer; `design-system` LAW
+   governs component sourcing (the one owned React Aria kit in
+   `components/ui/kit/` + `agents/ui-components.md`, no ad-hoc clones), grid/layout
+   rules, and interaction states. Deviations
    are legal only when registered in `.agents/design-overrides.md` in the
    same pass (undocumented = audit Critical). Verify with
    `pnpm --filter @sonarly/web token-drift` (runs in `pnpm test` and the
@@ -72,9 +73,6 @@ user-facing `docs/developers/development.md` / `docs/developers/architecture.md`
    bridge changes also pass `test:e2e` (CI `design-bridge-e2e`). `ui-ux-audit` audits live UX but never adjudicates design
    law — pair it with `design-system` for audits and fixes. Canonical ruling:
    `docs/developers/design-language.md` ("Governing design system (RosellRamos)").
-8. **Known stale doc:** `agents/project-structure.md` still shows
-   `packages/web/` — the real path is `web/` (all other docs agree). Fix
-   forward in the same pass when touching it.
 
 ## Gate before declaring done
 

@@ -50,7 +50,11 @@ function lazyRoute<P extends object>(
 // fallback stays empty for the first 300 ms and only then paints.
 function DelayedFallback({ children }: { children: ReactNode }) {
   const show = useDelayedVisible(true, 300);
-  return show ? <>{children}</> : null;
+  return (
+    <div className={show ? undefined : 'invisible'} aria-hidden={!show ? true : undefined} aria-busy={!show ? true : undefined}>
+      {children}
+    </div>
+  );
 }
 
 const HomePage = lazyRoute<{ user: User }>(

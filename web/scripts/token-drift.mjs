@@ -1,47 +1,21 @@
 #!/usr/bin/env node
-// Design-token drift gate (RosellRamos DS audit 2026-10-15; namespace
-// checks recast for the canonical --md-sys-color-* architecture in the
-// 2026-10-19 single-track migration). Zero baseline — any
-// drift fails immediately, no grandfathering. The web UI is class-driven
-// (Tailwind tokens in tailwind.config.js + web/src/index.css), so the gate
-// has two halves:
+// Design-token drift gate for Sonarly's Tailwind v4 + generated Signal Archive tokens.
+// Zero baseline: any drift fails immediately.
 //
 //   CSS (web/src/**/*.css):
-//     1. every var(--token) resolves to a custom property defined in a stylesheet
-//        (plus a JS-scoped allowlist for properties set via inline style from TS,
-//        each entry self-checking that its owner file still sets it);
-//     2. no bare color literal (#hex, rgb()/rgba(), hsl() with numeric args) —
-//        comments are stripped first, so prose may mention hexes freely;
-//     3. no px font-size;
-//     4. no px border-radius except the 9999px full pill;
-//     5. no color literal inside a var() fallback (var(--x, 0%) is honest;
-//        var(--x, #fff) is a hardcoded color);
-//     6. every --md-sys-color-* definition is a canonical Material You role
-//        (law/spec.md §2 family + the registered fleet semantic trio) —
-//        namespace hygiene per law/spec.md §1;
-//     7. no legacy pre-migration token names survive (full alignment, no legacy-name aliases): the old role
-//        vars (--bg-primary, --fg-primary/--fg-secondary, --surface-hover,
-//        --rule, --danger), the old class stems (bg-bg-primary, text-muted,
-//        border-rule, bg-accent, …), and the .theme-*/.accent-* class seam.
-//        --accent/--muted themselves are canonical now (the shadcn alias
-//        layer: hover surface / container).
+//     1. every var(--token) resolves to a defined custom property (plus
+//        self-checked JS-set custom properties);
+//     2. no bare color literals (#hex, rgb/rgba, numeric hsl) outside generated tokens;
+//     3. no px font-size; no px border-radius except full pill;
+//     4. no color literal inside a var() fallback;
+//     5. canonical --md-sys-color-* role family and generated role tokens only.
 //
 //   TS/TSX (web/src/**/*.{ts,tsx}):
-//     8. no raw Tailwind radii (rounded-sm/md/lg/xl/2xl/3xl and bare rounded,
-//        directional variants included) — the rounded-* token family owns corners;
-//     9. no default Tailwind palette hues (bg-slate-900, text-red-500, …);
-//    10. no arbitrary color literals in class values (bg-[#fff]), no arbitrary
-//        px/rem/em font sizes (text-[11px]);
-//    11. no hardcoded canvas paint: fillStyle/strokeStyle assigned a plain
-//        string literal (template literals interpolating token-derived values
-//        are allowed — see SyncedLyricsEditor);
-//    12. off-grid breakpoint variants (min-[640px]:) only at registered owner
-//        files — the register entry must still exist (self-check);
-//    13. the legacy class stems and theme/accent class seam from rule 7.
-//
-// The gate enforces token/shape/elevation-token values, alias color types,
-// sourcing/hover/touch/appearance-seam rules statically. Judging composed
-// visual appearance (which surfaces carry static shadows) stays an audit duty.
+//     6. token radii and palette classes only (no raw rounded-*/default palette hues);
+//     7. no arbitrary color/px font-size classes or hardcoded canvas paint strings;
+//     8. off-grid breakpoints only at registered owners in .agents/design-overrides.md;
+//     9. foundation imports (react-aria, lucide-react) only inside components/ui/kit/;
+//    10. one runtime appearance writer + pre-paint parity test presence.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -128,7 +102,7 @@ export const ARBITRARY_FONT_SIZE_RE = /\btext-\[[\d.]+(?:px|rem|em)\]/g;
 export const CANVAS_PAINT_RE = /\b(fillStyle|strokeStyle)\s*=\s*(`[^`]*`|'[^']*'|"[^"]*")/g;
 
 // Breakpoint variants outside the spec grid (480/768/1024/1440 in
-// tailwind.config.js). Off-grid boundaries survive only at the owner files
+// the Tailwind v4 generated theme). Off-grid boundaries survive only at the owner files
 // registered in .agents/design-overrides.md (self-checked below).
 export const OFFGRID_VARIANT_RE = /(?:^|[\s"'`(])((?:min|max)-\[(\d+)px\]):/g;
 
@@ -160,7 +134,7 @@ export const ELEVATION_VALUES = {
   '--elevation-5': '0 4px 4px 0 rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%)',
 };
 
-// Shape tokens asserted in tailwind.config.js (law/spec.md §5 shape scale).
+// Shape tokens asserted in the generated Tailwind theme (law/spec.md §5).
 export const EXPECTED_RADII = {
   card: '20px',
   sheet: '28px',
@@ -616,12 +590,9 @@ export function collectDrift(webRoot, options = {}) {
         violations.push({ rule: 'tsx/bare-dialog', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
       }
       if (!fileRel.split('\\').join('/').startsWith('src/components/ui/kit/')) {
-        for (const m of source.matchAll(/(?:from|import)\s*\(?\s*['"](react-aria-components|lucide-react)['"]/g)) {
+        for (const m of source.matchAll(/(?:from|import)\s*\(?\s*['"]((?:react-aria-components|react-aria|lucide-react)(?:\/[^'"]*)?)['"]/g)) {
           violations.push({ rule: 'tsx/kit-foundation-import', file: fileRel, line: lineNumberAt(source, m.index), snippet: m[1] });
         }
-      }
-      for (const m of source.matchAll(/['"]mdi-[a-z0-9-]+['"]/g)) {
-        violations.push({ rule: 'tsx/legacy-mdi-icon', file: fileRel, line: lineNumberAt(source, m.index), snippet: m[0] });
       }
       for (const match of source.matchAll(new RegExp(BANNED_UI_IMPORT_RE.source, 'g'))) {
         violations.push({ rule: 'tsx/banned-ui-lib', file: fileRel, line: lineNumberAt(source, match.index), snippet: match[0] });
@@ -653,7 +624,7 @@ export function collectDrift(webRoot, options = {}) {
     });
   }
 
-  // Catalog Button keeps its invisible 48px touch overlay (after:h-12 w-12).
+  // Kit Button keeps its invisible 48px touch overlay (after:h-12 w-12).
   const catalogButton = tsFiles.find((f) => rel(f) === 'src/components/ui/kit/buttonVariants.ts');
   if (!catalogButton || !sources.get(catalogButton).includes('after:h-12') || !sources.get(catalogButton).includes('after:w-12')) {
     violations.push({

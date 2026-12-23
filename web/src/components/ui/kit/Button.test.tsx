@@ -33,7 +33,7 @@ describe('kit Button contract', () => {
 
 describe('kit LinkButton contract', () => {
   afterEach(cleanup);
-  it('renders a real anchor href without an asChild wrapper', () => {
+  it('renders a real anchor href', () => {
     render(<LinkButton href="/albums/1">View album</LinkButton>);
     const link = screen.getByRole('link', { name: 'View album' });
     expect(link.getAttribute('href')).toBe('/albums/1');

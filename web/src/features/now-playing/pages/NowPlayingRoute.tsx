@@ -4,6 +4,7 @@ import type { User } from '../../../types';
 import { getShareToken, withShareToken } from '../../../lib/shareToken.js';
 import { songFromPlaylistEntry } from '../../../lib/entityMappers.js';
 import { PageState } from '../../shell/PageState.js';
+import { EntityDetailSkeleton } from '../../shell/Skeletons.js';
 import { usePlaylist } from '../../../hooks/usePlaylist.js';
 import { useSongsList } from '../../../hooks/useLibraryLists.js';
 import { useAlbumDetail, useSongDetail } from '../../../hooks/useEntityDetails.js';
@@ -248,7 +249,7 @@ export function NowPlayingRoute({ user }: { user: User | null }) {
   }
 
   if (resolutionPending) {
-    return <PageState loading>{null}</PageState>;
+    return <PageState loading loadingSkeleton={<EntityDetailSkeleton />}>{null}</PageState>;
   }
 
   if (hasContext) {

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  DelayedSkeleton,
   EntityDetailSkeleton,
   GridPageSkeleton,
   ListPageSkeleton,
@@ -11,6 +12,8 @@ import {
 import { Skeleton } from '../../components/ui/kit/Skeleton.js';
 import { EmptyState } from '../../components/ui/kit/EmptyState.js';
 import { PageState } from './PageState.js';
+
+
 
 describe('skeletons (route Suspense fallbacks)', () => {
   afterEach(cleanup);
@@ -111,5 +114,66 @@ describe('PageState empty/error affordances', () => {
     expect(screen.getByRole('alert').textContent).toContain('Library scan in progress');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('delayed loading skeleton choreography', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('reserves geometry invisibly before 300ms and reveals one labelled status skeleton afterwards', () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <DelayedSkeleton>
+        <ListPageSkeleton rows={4} />
+      </DelayedSkeleton>,
+    );
+    const outer = container.firstElementChild as HTMLElement;
+    expect(outer.className).toContain('invisible');
+    expect(outer.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('status')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
+    expect(outer.className).toContain('invisible');
+
+    act(() => {
+      vi.advanceTimersByTime(2);
+    });
+    expect(outer.className).not.toContain('invisible');
+    const status = screen.getByRole('status', { name: 'Loading' });
+    expect(status).toBeTruthy();
+    expect(container.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(5);
+  });
+
+  it('PageState renders a delayed geometry skeleton rather than a spinner and replaces with content', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(
+      <PageState loading loadingSkeleton={<ListPageSkeleton rows={3} />}>
+        <div>Loaded rows</div>
+      </PageState>,
+    );
+    expect(screen.queryByText('Loading...')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(0);
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole('status')).toBeTruthy();
+
+    rerender(<PageState loading={false}>{<div>Loaded rows</div>}</PageState>);
+    expect(screen.getByText('Loaded rows')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('StatisticsSkeleton uses kit skeleton blocks and a labelled status role', async () => {
+    const { StatisticsSkeleton } = await import('./Skeletons.js');
+    render(<StatisticsSkeleton />);
+    const status = screen.getByRole('status', { name: 'Loading statistics' });
+    expect(status.querySelectorAll('.kit-skeleton').length).toBeGreaterThan(5);
   });
 });

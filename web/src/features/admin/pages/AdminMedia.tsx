@@ -4,6 +4,7 @@ import { DUPLICATE_STRATEGY_LABELS } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { Button } from '../../../components/ui/kit/Button.js';
 import { Select } from '../../../components/ui/kit/Select.js';
+import { ListPageSkeleton } from '../../shell/Skeletons.js';
 import { PageState } from '../../shell/PageState.js';
 import { AdminShell } from '../components/AdminShell.js';
 import { SettingsCard } from '../../settings/components/SettingsCard.js';
@@ -97,7 +98,7 @@ export function AdminMedia({ user }: AdminMediaProps) {
   if (loading || !initialSettings) {
     return (
       <AdminShell user={user}>
-        <PageState loading>{null}</PageState>
+        <PageState loading loadingSkeleton={<ListPageSkeleton />}>{null}</PageState>
       </AdminShell>
     );
   }

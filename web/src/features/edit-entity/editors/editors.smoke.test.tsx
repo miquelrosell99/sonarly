@@ -15,13 +15,13 @@ afterEach(() => {
 
 describe('edit-entity per-type editors (smoke)', () => {
   it('SongEditor renders song fields grouped into labelled sections and reports value changes', () => {
-    const onValueChange = vi.fn();
+    const onFieldChange = vi.fn();
     render(
       <SongEditor
         entity={{ id: '1', title: 'Track' }}
         isMulti={false}
         values={{ title: 'Track', album: '', trackNumber: '', discNumber: '', artist: [], genre: [], year: '', lyrics: '' }}
-        onValueChange={onValueChange}
+        onFieldChange={onFieldChange}
         explicit={false}
         onExplicitChange={vi.fn()}
         albumStats={null}
@@ -32,7 +32,7 @@ describe('edit-entity per-type editors (smoke)', () => {
       expect(screen.getByRole('heading', { name: section })).toBeTruthy();
     }
     fireEvent.change(screen.getByLabelText(/title/i), { target: { value: 'New Title' } });
-    expect(onValueChange).toHaveBeenCalledWith('title', 'New Title');
+    expect(onFieldChange).toHaveBeenCalledWith('title', 'New Title');
   });
 
   it('AlbumEditor renders album fields grouped into labelled sections', () => {
@@ -41,7 +41,7 @@ describe('edit-entity per-type editors (smoke)', () => {
         entity={{ id: '2', title: 'Album' }}
         isMulti={false}
         values={{ title: 'Album', albumArtist: [], year: '', releaseType: '', lyrics: '' }}
-        onValueChange={vi.fn()}
+        onFieldChange={vi.fn()}
         albumStats={null}
       />,
     );
@@ -57,7 +57,7 @@ describe('edit-entity per-type editors (smoke)', () => {
       <ArtistEditor
         entity={{ id: '3', name: 'Some Artist' }}
         values={{ name: 'Some Artist' }}
-        onValueChange={vi.fn()}
+        onFieldChange={vi.fn()}
       />,
     );
     expect(screen.getByDisplayValue('Some Artist')).toBeTruthy();
@@ -68,7 +68,7 @@ describe('edit-entity per-type editors (smoke)', () => {
       <PlaylistEditor
         isSmart={false}
         values={{ name: 'My Playlist' }}
-        onValueChange={vi.fn()}
+        onFieldChange={vi.fn()}
         rules={undefined}
         onRulesChange={vi.fn()}
       />,

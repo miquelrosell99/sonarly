@@ -5,8 +5,8 @@
 //   lazyChunk  — any single non-vendor route/shared chunk
 //   total      — every .js asset in dist/assets together
 // Vendor chunks (react-*, tanstack-*, wouter-*, zustand-*) are excluded from
-// the per-chunk limit and bounded by the total. The drag-source chunk
-// (dnd-sort-*) must never be statically imported by the entry chunk.
+// the per-chunk limit and bounded by the total. Collection DnD chunks
+// (DataTable-* / SortableCollection-*) must never be statically imported by entry.
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,7 +18,7 @@ export const LIMITS = {
 };
 
 const VENDOR_RE = /^(react|tanstack|wouter|zustand)-.+\.js$/;
-const DND_CHUNK_RE = /^dnd-sort-.+\.js$/;
+const DND_CHUNK_RE = /^(?:DataTable|SortableCollection)-.+\.js$/;
 const STATIC_IMPORT_RE = /(?:\bfrom\s*|\bimport\s*)(["'])(\.\/[^"']+)\1/g;
 const KIB = 1024;
 
@@ -104,7 +104,7 @@ export function formatReport(result) {
     lines.push('');
     lines.push('Chunk-graph violation:');
     for (const name of result.forbiddenImports) {
-      lines.push(`  ✗ entry chunk statically imports ${name} — drag-source modules must load lazily`);
+      lines.push(`  ✗ entry chunk statically imports ${name} — collection drag-and-drop modules must stay lazy`);
     }
   }
   return lines.join('\n');

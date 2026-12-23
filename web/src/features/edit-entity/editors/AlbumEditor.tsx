@@ -9,7 +9,7 @@ export interface AlbumEditorProps {
   isMulti: boolean;
   readOnly?: boolean;
   values: Record<string, string | string[]>;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
   albumStats: { tracks: number; discs: number } | null;
   coverArtBusy?: boolean;
   onEditCoverArt?: () => void;
@@ -22,7 +22,7 @@ export function AlbumEditor({
   isMulti,
   readOnly,
   values,
-  onValueChange,
+  onFieldChange,
   albumStats,
   coverArtBusy,
   onEditCoverArt,
@@ -35,7 +35,7 @@ export function AlbumEditor({
   const sharedProps = {
     entityType: 'album' as const,
     values,
-    onValueChange,
+    onFieldChange,
     explicit: null,
     onExplicitChange: () => undefined,
     isMulti,

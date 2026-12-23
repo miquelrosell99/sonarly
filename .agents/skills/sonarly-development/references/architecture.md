@@ -3,7 +3,7 @@
 Canonical: `agents/architecture.md` (+ user-facing `docs/developers/architecture.md`).
 Stack: Go 1.23 server (`server/`, module
 `github.com/miquelrosell99/sonarly/server`; chi v5 router,
-`modernc.org/sqlite` pure-Go driver, CGO off), React 18 + Vite 6 + Tailwind
+`modernc.org/sqlite` pure-Go driver, CGO off), React 19 + Vite 8 + Tailwind CSS 4
 web (`web/`), single all-in-one image (alpine 3.20 + ffmpeg + python3/mutagen
 for tag writing).
 
@@ -61,8 +61,7 @@ Version is injected at link time:
 
 ## Web side
 
-Feature-first `web/src/features/` (admin, albums, artists, ingest, …),
-shared `components/` + `components/ui/`, canonical API client
+Feature-first `web/src/features/` (admin, albums, artists, ingest, …) with concrete-leaf imports (no `index.ts` barrels) and `PUBLIC_LEAVES` cross-context allowlisting, one owned React Aria kit in `components/ui/kit/`, canonical API client
 `web/src/lib/api.ts` (~65 call sites; 401 → `sonarly:unauthorized`).
 `web/src/contract/schema.ts` is generated from openapi.yaml — committed,
 never hand-edited; the generated type wins on drift.

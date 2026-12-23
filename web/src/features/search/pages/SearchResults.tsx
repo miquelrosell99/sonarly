@@ -1,4 +1,5 @@
 import { PageState } from '../../shell/PageState.js';
+import { ListPageSkeleton } from '../../shell/Skeletons.js';
 import { SearchBox } from '../../shell/SearchBox.js';
 import { Link } from 'wouter';
 import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
@@ -68,7 +69,7 @@ export function SearchResults({ user }: { user: User }) {
     </nav>
   );
 
-  if (error) {
+  if (error && !data) {
     return (
       <>
         {searchField}
@@ -80,12 +81,12 @@ export function SearchResults({ user }: { user: User }) {
     );
   }
 
-  if (!data || isLoading) {
+  if (!data || (isLoading && !data)) {
     return (
       <>
         {searchField}
         {typeNav}
-        <PageState loading>{null}</PageState>
+        <PageState loading loadingSkeleton={<ListPageSkeleton />}>{null}</PageState>
       </>
     );
   }
@@ -111,7 +112,12 @@ export function SearchResults({ user }: { user: User }) {
     <>
       {searchField}
       {typeNav}
-      {result}
+      {error && data && (
+        <p role="alert" className="my-2 text-center text-sm text-error">
+          {error.message}
+        </p>
+      )}
+      <div aria-busy={isLoading || undefined}>{result}</div>
       {songEditEntities && songEditEntities.length > 0 && (
         <EditEntityModal
           open

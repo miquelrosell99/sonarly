@@ -12,7 +12,7 @@ interface FetchModalsHostProps {
   activeEntity: Record<string, unknown>;
   currentLyrics: string;
   syncedLyricsOverride: unknown[] | undefined;
-  onValueChange: (key: string, value: string | string[]) => void;
+  onFieldChange: (key: string, value: string | string[]) => void;
   onSyncedLyricsOverride: (lines: unknown[] | undefined) => void;
   onClose: () => void;
   onCloseLyrics: () => void;
@@ -31,7 +31,7 @@ export function FetchModalsHost({
   activeEntity,
   currentLyrics,
   syncedLyricsOverride,
-  onValueChange,
+  onFieldChange,
   onSyncedLyricsOverride,
   onClose,
   onCloseLyrics,
@@ -41,9 +41,9 @@ export function FetchModalsHost({
   const handleMetadataFetched = (patch: Record<string, string | string[]>) => {
     for (const [key, value] of Object.entries(patch)) {
       if (key === 'title' && entityType === 'artist') {
-        onValueChange('name', value);
+        onFieldChange('name', value);
       } else {
-        onValueChange(key, value);
+        onFieldChange(key, value);
       }
     }
     onClose();
@@ -82,7 +82,7 @@ export function FetchModalsHost({
             });
             queryClient.invalidateQueries({ queryKey: ['lyrics', songId] });
             if (patch.lyrics !== undefined) {
-              onValueChange('lyrics', patch.lyrics);
+              onFieldChange('lyrics', patch.lyrics);
             }
             if (patch.syncedLyrics !== undefined) {
               onSyncedLyricsOverride(patch.syncedLyrics);

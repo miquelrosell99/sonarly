@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Album, User } from '../../../types';
 import { api } from '../../../lib/api.js';
 import { PageState } from '../../shell/PageState.js';
+import { GridPageSkeleton } from '../../shell/Skeletons.js';
 import { useLibraryStore, buildLibraryQuery } from '../../../stores/libraryStore.js';
 import { ScrollRow } from '../../entities/ScrollRow.js';
 import { AlbumCard } from '../components/home-cards/AlbumCard.js';
@@ -47,10 +48,18 @@ export function HomePage({ user }: { user: User }) {
     return candidates;
   }, [data]);
 
-  if (loading || error || !data) {
+  if (loading && !data) {
+    return (
+      <div>
+        <h1 className="sr-only">Home</h1>
+        <PageState loading loadingSkeleton={<GridPageSkeleton />}>{null}</PageState>
+      </div>
+    );
+  }
+
+  if ((error || !data) && !data) {
     return (
       <PageState
-        loading={loading}
         error={error}
         isEmpty={!data}
         emptyMessage="No data available."
@@ -62,7 +71,8 @@ export function HomePage({ user }: { user: User }) {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10" aria-busy={loading || undefined}>
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
       <h1 className="sr-only">Home</h1>
       {featuredAlbums.length > 0 && <FeaturedAlbum albums={featuredAlbums} />}
 

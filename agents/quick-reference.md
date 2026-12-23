@@ -1,6 +1,6 @@
 ## Agent Quick Reference
 
-- **Technology:** Go 1.23 server (chi + modernc.org/sqlite) + React 18/Vite web client; SQLite database; single all-in-one Docker image
+- **Technology:** Go 1.23 server (chi + modernc.org/sqlite) + React 19 / Vite 8 / TypeScript 7 web client; SQLite database; single all-in-one Docker image
 - **Key directories:**
   - `server/` — Go server (the only server): `cmd/sonarly`, `internal/modules/*`, `api/openapi.yaml`
   - `web/` — React SPA management UI (`src/features`, `src/components`, `src/contract`, `src/types`)

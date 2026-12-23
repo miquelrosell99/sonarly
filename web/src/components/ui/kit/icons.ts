@@ -110,5 +110,4 @@ const ICONS = {
 
 
 export type IconName = keyof typeof ICONS;
-export const ICON_NAMES = Object.keys(ICONS) as IconName[];
 export { ICONS };

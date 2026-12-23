@@ -34,7 +34,6 @@ export default defineConfig(({ mode }) => {
             groups: [
               { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'tanstack', test: /[\\/]node_modules[\\/]@tanstack[\\/]/ },
-              { name: 'dnd-sort', test: /[\\/]node_modules[\\/]react-aria[\\/]dist[\\/](?:private|esm)[\\/]dnd[\\/](?:useDrag|useDraggableCollection|useDraggableItem|useDragAndDrop)/ },
               { name: 'wouter', test: /[\\/]node_modules[\\/]wouter[\\/]/ },
               { name: 'zustand', test: /[\\/]node_modules[\\/]zustand[\\/]/ },
             ],
