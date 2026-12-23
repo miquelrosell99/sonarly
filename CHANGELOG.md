@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.41] - 2026-12-23
+
 ### Added
 
 - **feat(playback): add ReplayGain track/album loudness normalization and album-gain persistence.** Migration `0013_replaygain_album_gain.sql` adds nullable `songs.replay_gain_album` (scan populates from `REPLAYGAIN_ALBUM_GAIN` tags, merge-preserving rescans keep stored values when tags are absent; native `Song` JSON gains `replayGainAlbum` and `/rest` `replayGain` adds optional `albumGain` alongside `trackGain`). `replayGainMode` (`off` default/`track`/`album`) and `replayGainPreampDb` (`-15..15`, strict validation) join the `/api/me/preferences` allowlist and a new ReplayGain card on Settings → Playback. The web player applies `ReplayGainLinear` (`10^(dB/20)` with total dB clamped `-30..+15`, track↔album fallback, preamp applied on missing/zero gains, `off` = 1) through one Web Audio `GainNode` downstream of `<audio>` for BOTH direct and transcoded streams while `audio.volume` stays user volume — web stream URLs omit `replayGain` so ffmpeg never volume-filters web audio (zero double gain). External `/rest` and native stream callers can opt into server-side ffmpeg `volume` filtering on transcodes via `replayGain=track|album` + `replayGainPreamp` (`X-ReplayGain-Applied` header; non-unity factor forces transcode; direct streams are never filtered).
