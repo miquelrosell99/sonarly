@@ -29,12 +29,7 @@ RosellRamos `design-system` is the governing design law for the web UI; **Signal
   - Responsive breakpoints come from `web/tailwind.config.js` (`sm` 480, `md` 768, `lg` 1024, `xl` 1440). Off-grid `min-[...]` variants are forbidden outside the finite registered set (`min-[640px]`, `min-[1280px]`, `min-[420px]` in their registered owner files, enforced by `token-drift` rule 12). Follow `design-system` window-size-class adaptability and canonical layouts (list-detail, supporting pane, feed); no horizontal scroll outside intentional data tables.
   - Library card grids compose through `LibraryView` / `VirtualGrid` and the `Card` component so hover/focus actions and link behavior stay uniform. Grid gaps and page margins come from the spacing scale (8px baseline, 4px half-step for fine in-component gaps) with consistent gutters within a surface and across sibling surfaces — no arbitrary pixel spacing or raw hex/radius values.
   - Card item anatomy follows the registered Sonarly recipe (`.agents/design-overrides.md` → "Card grid-item recipe"): `rounded-card` (20px) cover art, cover-only `scale-105` hover zoom (never the card frame, never a shadow), `bg-surface` hover fill, and 14px (`text-sm`) metadata, with the registered hover scrim over cover art.
-- **Verification before done:** `pnpm --filter @sonarly/web token-drift` must pass (zero baseline, also runs in CI). When catalog components or the shadcn bridge change, run the bridge fixture (`pnpm test:e2e` with the dev server up). Judge visual changes on real screenshots of the running app at **1440 / 768 / 390** widths (per `design-system` visual QA; both light and dark themes when the surface changes color or elevation), attaching captures to the report or stating the Limitations blocker — never claim visual verification without captures.
-
-## Brand assets in the app
-
-- **Mark:** the open sonar sweep ring with the copper echo dot (`brand-identity/sonarly/kit/B/logo/master-symbol.svg`). Shipped as `web/public/favicon.svg` (small mark), `favicon.ico`, and `app-icon.png` (copper tile, 512). Misuse rules (never close the ring's gap, never move the echo dot) are in the kit's page 05.
-- **Tokens:** the palette below is the source of truth; `brand-identity/sonarly/kit/B/tokens/tokens.css` holds the same values as design tokens (plus full colour scales).
+- **Verification before done:** `pnpm --filter @sonarly/web token-drift` must pass (zero baseline). The gate also runs automatically inside `pnpm test` (`web/scripts/token-drift.test.mjs`), in `ci.yml`, and in `publish-docker.yml`'s per-push thin gate on `main` — it enforces the token/role namespace plus LAW statics: canonical `--elevation-0..5` values and `boxShadow` token mapping, no raw Tailwind `shadow-sm..2xl`/arbitrary shadows or hover shadow growth, law radius tokens and no `rounded-[...]`, Tailwind `rgb(from var(...))` vs `hsl(var(...))` variable-format matching (prevents silent label-color fallback), `shadow-card` on canonical static cards, no self-hover `hover:scale-*` or accent `hover:bg-primary` fills, sub-48px min-size and coarse-44px touch regressions (and the 48px `.hit-area` / catalog `after:h-12` overlays), no bare `confirm/alert/prompt`, no MUI/Ant/Chakra imports or npm deps (`shadcn` is copy-in only), and one runtime appearance writer backed by the bootstrap parity test. When catalog components or the shadcn bridge change, run the bridge fixture (`pnpm --filter @sonarly/web test:e2e` with the dev server up, `PLAYWRIGHT_BASE_URL` if not :5173) — CI runs it on every pull request, nightly main head, and manual dispatch via `ci.yml`'s `design-bridge-e2e` job (computed button contrast, popover 4px radius, level-3 dialog elevation, scrim, focus ring, loading, disabled). Judge visual changes on real screenshots of the running app at **1440 / 768 / 390** widths (per `design-system` visual QA; both light and dark themes when the surface changes color or elevation), attaching captures to the report or stating the Limitations blocker — never claim visual verification without captures.
 
 ## Color tokens
 
@@ -118,7 +113,7 @@ Implementation: `web/src/hooks/useDominantColor.ts` samples cover art via an off
 
 - **Full-height shell.** Top bar, sidebar, and player bar frame a scrollable main area.
 - **Navigation recedes.** Sidebar uses muted text and a thin accent indicator for the active item.
-- **Content breathes.** Generous padding, tokenized corner radii (`rounded-card` 20px), and hairline rules — no shadows on static surfaces.
+- **Content breathes.** Generous padding, tokenized corner radii, and hairline rules. Static cards carry the M3 level-1 `shadow-card` (`--elevation-1`) at rest and never grow shadow on hover; menus/popovers ride level-2 `shadow-popover` (`--elevation-2`); dialogs, drawers, and toasts ride level-3 `shadow-modal` (`--elevation-3`). Shape tokens: card `20px`, dialog `16px`, bottom sheet `28px` (top-only), input `12px`, item `8px`, menu/popover `4px` (`rounded-popover`, M3 menu ruling), buttons `9999px`.
 - **Player bar is persistent.** Full-width progress scrubber, album thumbnail, centered transport controls, volume on the right.
 
 ## Components
@@ -130,7 +125,8 @@ Implementation: `web/src/hooks/useDominantColor.ts` samples cover art via an off
 
 ### Cards
 
-- Rounded-card (20px) cover art with a hover zoom and overlay.
+- Card frame uses `rounded-card` (20px) with `shadow-card` (M3 level-1 shadow at rest, never growing on hover).
+- Rounded-card (20px) cover art with a cover-only hover zoom (`group-hover/card:scale-105`, registered card-recipe deviation from the fleet 12px/no-scale item recipe) and overlay.
 - Play button appears on hover; favorite and rating in the top corners.
 - Title in semibold primary; artist/year in secondary.
 

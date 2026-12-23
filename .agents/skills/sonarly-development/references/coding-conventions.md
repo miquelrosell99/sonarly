@@ -42,8 +42,9 @@ Canonical: `agents/development-conventions.md` (web) and the
   and `agents/design-language.md` — keep `agents/ui-components.md` updated
   when the component inventory changes (AGENTS.md house rule). Register any
   deviation from `design-system` law in `.agents/design-overrides.md` in the
-  same pass; verify with `pnpm --filter @sonarly/web token-drift` and
-  1440/768/390 captures. `ui-ux-audit` always pairs with `design-system`.
+  same pass; verify with `pnpm --filter @sonarly/web token-drift` (in `pnpm
+  test` and the publish thin gate), 1440/768/390 captures, and `test:e2e`
+  when catalog components change. `ui-ux-audit` always pairs with `design-system`.
 
 ## Commits
 

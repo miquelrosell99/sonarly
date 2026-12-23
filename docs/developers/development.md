@@ -56,7 +56,9 @@ Web (from the repo root or `web/`):
 | `pnpm install` | Install workspace dependencies |
 | `pnpm dev` | Vite dev server |
 | `pnpm -r build` | Type-check and build the web client |
-| `pnpm test` | Vitest suite |
+| `pnpm test` | Vitest suite (includes the zero-baseline `web/scripts/token-drift.test.mjs` design-system gate and appearance-bootstrap parity) |
+| `pnpm --filter @sonarly/web token-drift` | Run the design-token and design-system LAW static gate standalone (also runs in `ci.yml` and in `publish-docker.yml`'s per-push thin gate) |
+| `pnpm --filter @sonarly/web test:e2e` | Run the Playwright design-bridge computed-behavior spec against a running Vite dev server (set `PLAYWRIGHT_BASE_URL` to override port 5173); CI runs it in `ci.yml`'s `design-bridge-e2e` job |
 | `pnpm --filter @sonarly/web contract:gen` | Regenerate `web/src/contract/schema.ts` from `server/api/openapi.yaml` |
 | `pnpm test:gates` | Run Go import-ring and web module-boundary gates plus their self-tests |
 | `pnpm docs:check` | Verify root `CHANGELOG.md` (Keep a Changelog format) and all root/docs relative Markdown links and anchors resolve |
@@ -67,7 +69,7 @@ Root `pnpm dev` (`pnpm -r --parallel dev`) runs only the `web` workspace's Vite 
 
 **Go** — `cd server && go test ./... -count=1`. Tests live next to the source (`*_test.go`) and use established harnesses: httptest servers against the chi router, file-backed SQLite via the db package helpers, temp dirs for library fixtures. Reuse each module's `helpers_test.go` / `TestMain` scaffolding. `go vet ./...` is part of the pre-merge bar.
 
-**Web** — Vitest, colocated (`*.test.ts(x)`); page tests render through `lib/testing.tsx`. `pnpm test` runs everything.
+**Web** — Vitest, colocated (`*.test.ts(x)`); page tests render through `lib/testing.tsx`. `pnpm test` runs everything, including the zero-baseline design-system static gate (`scripts/token-drift.test.mjs`). The Playwright bridge spec (`e2e/bridge-fixture.spec.ts`) verifies computed catalog behavior in Chromium and runs in CI (`ci.yml` `design-bridge-e2e`); run it locally against a dev server before changing catalog components. UI screenshot recaptures: `bash scripts/screenshots/run.sh` (canonical 1600×1000 set in `docs/img/screenshots/`).
 
 The request-parity and dual-run harnesses existed only during the 2026-09 server cutover and were removed with the retired TypeScript server; their final reports are preserved in git history under `.audits/` at the 2.0.0 tag.
 

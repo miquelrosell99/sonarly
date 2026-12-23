@@ -59,3 +59,37 @@ jobs:
         run: |
           node scripts/contract-gen.mjs /tmp/sonarly-contract-schema.ts
           diff -u src/contract/schema.ts /tmp/sonarly-contract-schema.ts
+
+  design-bridge-e2e:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for Playwright
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run design-system bridge fixture (computed behavior)
+        working-directory: web
+        run: |
+          pnpm exec vite --port 5179 --strictPort > /tmp/vite-bridge.log 2>&1 &
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5179/__design-bridge-fixture >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/vite-bridge.log; exit 1; fi
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:5179 pnpm test:e2e

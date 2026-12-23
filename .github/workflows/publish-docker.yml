@@ -21,6 +21,7 @@ on:
     paths:
       - "server/**"
       - "web/**"
+      - ".agents/design-overrides.md"
       - "docker/**"
       - "package.json"
       - "pnpm-lock.yaml"

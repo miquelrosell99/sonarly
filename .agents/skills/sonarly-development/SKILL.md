@@ -67,8 +67,9 @@ user-facing `docs/developers/development.md` / `docs/developers/architecture.md`
    no ad-hoc clones), grid/layout rules, and interaction states. Deviations
    are legal only when registered in `.agents/design-overrides.md` in the
    same pass (undocumented = audit Critical). Verify with
-   `pnpm --filter @sonarly/web token-drift` and 1440/768/390 captures of the
-   running app. `ui-ux-audit` audits live UX but never adjudicates design
+   `pnpm --filter @sonarly/web token-drift` (runs in `pnpm test` and the
+   per-push publish thin gate) and 1440/768/390 captures of the running app;
+   bridge changes also pass `test:e2e` (CI `design-bridge-e2e`). `ui-ux-audit` audits live UX but never adjudicates design
    law — pair it with `design-system` for audits and fixes. Canonical ruling:
    `docs/developers/design-language.md` ("Governing design system (RosellRamos)").
 8. **Known stale doc:** `agents/project-structure.md` still shows

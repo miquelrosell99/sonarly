@@ -1,6 +1,6 @@
 # Design Overrides Register — Sonarly
 
-Documented deviations from the [RosellRamos design system](~/.agents/skills/design-system/SKILL.md). Contract: `design-system/references/overrides.md` — an undocumented deviation is drift; a documented one is a decision. Newest first; write the entry in the same pass as the deviation it records.
+Documented deviations from the `design-system` skill (RosellRamos). Contract: `design-system/identity/procedure.md` — an undocumented deviation is drift; a documented one is a decision. Newest first; write the entry in the same pass as the deviation it records.
 
 ## Identity (adoption decisions)
 
@@ -121,11 +121,11 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 - **Ruled**: 2026-10-18 audit.
 - **Review trigger**: card redesign; introduction of a `--scrim` token (then convert).
 
-### Card grid-item recipe (cover radius, hover zoom, hover fill, metadata size)
+### Card grid-item recipe (cover radius, cover-only hover zoom, hover fill, metadata size)
 
-- **Rule**: `design-system/references/audit-checklist.md` §5 grid-item anatomy — cover radius 12px, hover raises the item border hairline→outline (no shadow, no scale above 1.02), metadata 12px muted.
-- **Decision**: Sonarly cards (`web/src/components/Card.tsx`) use `rounded-card` (20px) covers with a `scale-105` hover zoom on the cover, a `bg-surface` full-item hover fill instead of a border raise, and 14px (`text-sm`) metadata.
-- **Rationale**: Canonical project doc `docs/developers/design-language.md` documents exactly this anatomy ("Rounded-card (20px) cover art with a hover zoom"); the Signal Archive identity treats the cover as the card's visual anchor. The scale applies to the cover only, never the card frame, and no shadow is involved.
+- **Rule**: `design-system/law/patterns.md` card grid + `machinery/audit.md` §2.5 grid-item anatomy — fleet card = 12px cover radius, hover border hairline→outline without scale above 1.02, metadata 12px muted.
+- **Decision**: Sonarly cards (`web/src/features/entities/Card.tsx`) use `rounded-card` (20px) covers with a cover-only `group-hover/card:scale-105` zoom, a `bg-surface` full-item hover fill, and 14px (`text-sm`) metadata (`font-semibold` title). The card frame itself carries the fleet level-1 `shadow-card` at rest (aligned 2026-12-23; shadows never grow on hover, and the scale applies to the cover only, never the card frame).
+- **Rationale**: Canonical project doc `docs/developers/design-language.md` documents the 20px cover + hover zoom anatomy; the Signal Archive identity treats the cover as the card's visual anchor.
 - **Scope**: component — `Card.tsx` and surfaces rendered through it (all card grids).
 - **Ruled**: 2026-10-15 audit; canonical doc predates the register.
 - **Review trigger**: card redesign; grid-density work.
