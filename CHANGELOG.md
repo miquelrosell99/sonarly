@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.37] - 2026-12-23
+
 ### Added
 
 - **feat(users): self-service API keys and current-password-verified password rotation.** Authenticated users can list, create (named, SHA-256-only at rest, plaintext `snk_` token returned once on create), and revoke their own API keys under `/api/me/api-keys`; `last_used_at` stamps throttled at most once per 60s per key. `POST /api/me/password` verifies the current bcrypt hash outside the transaction, atomically updates both `password_hash` and AES-GCM `subsonic_password_encrypted`, invalidates other sessions while keeping the caller's current session, and leaves existing API keys active. Mint/revoke key and password routes require session cookie auth (`X-API-Key` callers get 403). Web profile settings expose API key management with copy-once reveal and confirmation-modal revoke, plus a password change form. Migration `0011_api_key_metadata.sql` adds `api_keys.name`, `api_keys.last_used_at`, and unique index `idx_api_keys_key_hash`.
