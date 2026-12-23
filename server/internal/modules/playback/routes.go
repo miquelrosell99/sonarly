@@ -97,8 +97,18 @@ func (h *Handler) stream(w http.ResponseWriter, r *http.Request) {
 	}
 	download, _ := strconv.ParseBool(q.Get("download"))
 
-	if err := h.svc.Stream(w, r, identity(r), chi.URLParam(r, "id"), requested, hasRequested, download, q.Get("share"),
-		PreloadParam(q.Get("preload")), TranscodeFailClosed(q.Get("transcodeFallback"))); err != nil {
+	if err := h.svc.Stream(w, r, identity(r), chi.URLParam(r, "id"), StreamOptions{
+		Requested:          requested,
+		HasRequested:       hasRequested,
+		Download:           download,
+		ShareToken:         q.Get("share"),
+		Preload:            PreloadParam(q.Get("preload")),
+		FailClosed:         TranscodeFailClosed(q.Get("transcodeFallback")),
+		Format:             q.Get("format"),
+		TimeOffsetSeconds:  ParseTimeOffset(q.Get("timeOffset")),
+		ReplayGainMode:     ParseReplayGainMode(q.Get("replayGain")),
+		ReplayGainPreampDb: ParseReplayGainPreamp(q.Get("replayGainPreamp")),
+	}); err != nil {
 		writeServiceError(w, r, err)
 	}
 }

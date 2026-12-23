@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/miquelrosell99/sonarly/server/internal/db"
@@ -96,13 +97,15 @@ func (s *Service) SetRecorder(rec Recorder) { s.recorder = rec }
 
 // playSong is the slice of the songs row playback needs.
 type playSong struct {
-	id       string
-	filePath string
-	bitRate  int // bits per second as stored; 0 = NULL (unknown)
-	title    string
-	artistID *string
-	albumID  *string
-	duration *int
+	id              string
+	filePath        string
+	bitRate         int // bits per second as stored; 0 = NULL (unknown)
+	title           string
+	artistID        *string
+	albumID         *string
+	duration        *int
+	replayGain      *float64
+	replayGainAlbum *float64
 }
 
 // loadPlayableSong resolves a song for playback: the row must exist with
@@ -169,9 +172,9 @@ func (s *Service) loadActiveSong(ctx context.Context, songID string) (*playSong,
 	// sql.NullInt64 500'd /api/stream for those rows.
 	var bitRate, duration db.NullInt64
 	err := s.db.QueryRowContext(ctx,
-		`SELECT id, file_path, bit_rate, title, artist_id, album_id, duration
+		`SELECT id, file_path, bit_rate, title, artist_id, album_id, duration, replay_gain, replay_gain_album
 		FROM songs WHERE id = ? AND active = 1`, songID).
-		Scan(&song.id, &song.filePath, &bitRate, &song.title, &song.artistID, &song.albumID, &duration)
+		Scan(&song.id, &song.filePath, &bitRate, &song.title, &song.artistID, &song.albumID, &duration, &song.replayGain, &song.replayGainAlbum)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -233,12 +236,27 @@ func (s *Service) transcodePrefs(ctx context.Context, userID string) *UserTransc
 // download/preload) → HEAD shortcut → transcode (fail-closed 503 or direct
 // fallback on startup failure), or direct. Transcode saturation answers 503
 // + Retry-After and direct streams are never capped.
-func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identity, songID string, requested int, hasRequested bool, download bool, shareToken string, preload bool, failClosed bool) error {
-	song, err := s.loadPlayableSong(r.Context(), id, songID, shareToken, download)
+// StreamOptions carries the per-request parameters for Stream.
+type StreamOptions struct {
+	Requested          int
+	HasRequested       bool
+	Download           bool
+	ShareToken         string
+	Preload            bool
+	FailClosed         bool
+	Format             string  // explicit format override ("mp3"|"aac"|"opus") or "raw"
+	TimeOffsetSeconds  float64 // seconds into source (0 = start); forces transcode unless raw/preload/download
+	ReplayGainMode     string  // "track" | "album" | anything else (off) — server-side transcode gain
+	ReplayGainPreampDb float64 // dB in [-15,15]; invalid values treated as 0
+}
+
+func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identity, songID string, opts StreamOptions) error {
+	song, err := s.loadPlayableSong(r.Context(), id, songID, opts.ShareToken, opts.Download)
 	if err != nil {
 		return err
 	}
 
+	preload := opts.Preload
 	// The recorder hook sees every authorized non-preload GET stream (Go-server
 	// counts ALL clients, not just Subsonic ones). RecordStream only updates the
 	// now-playing tracker; play counts and listening_history rows are written
@@ -253,24 +271,48 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 		})
 	}
 
+	volumeGain := 1.0
+	rgActive := false
+	if mode := ParseReplayGainMode(opts.ReplayGainMode); mode != "off" {
+		preamp := opts.ReplayGainPreampDb
+		if preamp < ReplayGainMinPreampDb || preamp > ReplayGainMaxPreampDb {
+			preamp = 0
+		}
+		volumeGain = ReplayGainLinear(song.replayGain, song.replayGainAlbum, mode, preamp)
+		rgActive = true
+	}
+
 	decision := TranscodeDecision{}
-	if !download && !preload {
-		decision = DecideTranscode(SongInfo{FilePath: song.filePath, BitRate: song.bitRate},
-			s.transcodePrefs(r.Context(), id.UserID), requested, hasRequested)
+	if !opts.Download && !preload {
+		decision = DecideTranscodeWithOptions(SongInfo{FilePath: song.filePath, BitRate: song.bitRate},
+			s.transcodePrefs(r.Context(), id.UserID), opts.Requested, opts.HasRequested, TranscodeOptions{
+				Format:            opts.Format,
+				TimeOffsetSeconds: opts.TimeOffsetSeconds,
+				VolumeGain:        volumeGain,
+			})
 	}
 
 	if decision.ShouldTranscode {
+		timeOffset := normalizeTimeOffset(opts.TimeOffsetSeconds)
+		setApplied := func() {
+			if rgActive {
+				w.Header().Set("X-ReplayGain-Applied", strconv.FormatFloat(volumeGain, 'f', 6, 64))
+			}
+		}
+		clearApplied := func() { w.Header().Del("X-ReplayGain-Applied") }
+		setApplied()
 		if r.Method == http.MethodHead {
 			// wire parity: headers only, no ffmpeg spawned.
 			HeadHeaders(w, decision.Format)
 			return nil
 		}
-		_, err := s.transcode.Stream(w, r, song.filePath, decision.Format, decision.MaxBitrateKbps)
+		_, err := s.transcode.Stream(w, r, song.filePath, decision.Format, decision.MaxBitrateKbps, timeOffset, volumeGain)
 		if err == nil {
 			return nil
 		}
 		switch {
 		case ErrSlotsFull(err):
+			clearApplied()
 			w.Header().Set("Retry-After", RetryAfter())
 			http.Error(w, "Transcode slots full", http.StatusServiceUnavailable)
 		case errors.Is(err, context.Canceled):
@@ -280,7 +322,8 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 			// errors synchronously — no the old B12 race). Fail-closed clients
 			// get 503 + Retry-After with zero original bytes; default clients
 			// keep R5 direct fallback.
-			if failClosed {
+			clearApplied()
+			if opts.FailClosed {
 				s.log.ErrorContext(r.Context(), "transcode spawn failed, answering 503 (fail-closed)",
 					"req", middleware.GetReqID(r.Context()), "file", song.filePath, "err", err.Error())
 				w.Header().Set("Retry-After", RetryAfter())
@@ -294,7 +337,7 @@ func (s *Service) Stream(w http.ResponseWriter, r *http.Request, id auth.Identit
 		return nil
 	}
 
-	s.direct.Stream(w, r, song.filePath, download)
+	s.direct.Stream(w, r, song.filePath, opts.Download)
 	return nil
 }
 

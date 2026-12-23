@@ -22,12 +22,16 @@ type licenseBody struct {
 	Valid bool `xml:"valid,attr" json:"valid"`
 }
 
+// OpenSubsonicExtension is one advertised OpenSubsonic extension entry.
+type OpenSubsonicExtension struct {
+	Name     string `xml:"name,attr" json:"name"`
+	Versions []int  `xml:"versions" json:"versions"`
+}
+
 type extensionsPayload struct {
 	XMLName xml.Name `xml:"subsonic-response" json:"-"`
 	Envelope
-	// Empty non-nil slice: JSON keeps "openSubsonicExtensions":[] while XML
-	// omits the element — exactly the old empty-array shape (quirks doc E7/S3).
-	OpenSubsonicExtensions []string `xml:"openSubsonicExtensions" json:"openSubsonicExtensions"`
+	OpenSubsonicExtensions []OpenSubsonicExtension `xml:"openSubsonicExtensions" json:"openSubsonicExtensions"`
 }
 
 type userPayload struct {
@@ -49,12 +53,14 @@ func (h *Handler) getLicense(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// getOpenSubsonicExtensions answers an empty extension list (wire parity —
-// Sonarly implements no OpenSubsonic extensions yet).
+// getOpenSubsonicExtensions advertises ONLY transcodeOffset v1 (timeOffset on
+// stream for music). songLyrics, formPost, songAnnotate remain unadvertised.
 func (h *Handler) getOpenSubsonicExtensions(w http.ResponseWriter, r *http.Request) {
 	respond(w, r, extensionsPayload{
-		Envelope:               okEnvelope(),
-		OpenSubsonicExtensions: []string{},
+		Envelope: okEnvelope(),
+		OpenSubsonicExtensions: []OpenSubsonicExtension{
+			{Name: "transcodeOffset", Versions: []int{1}},
+		},
 	})
 }
 

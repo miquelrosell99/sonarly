@@ -34,7 +34,10 @@ export const LIMITS = {
   // headroom). Self-service API key list/create/reveal/copy/revoke + confirm
   // modal and password form on profile settings plus the playback transcode
   // card add ~10 KiB of lazy route JS (entry and lazyChunk limits unchanged).
-  total: 960 * 1024,
+  // 960 → 970 KiB (ReplayGain slice 5.1): Web Audio GainNode math/graph in the
+  // entry player controller + lazy ReplayGain settings card push baseline
+  // 960.5 KiB over the 960 KiB ceiling by 0.5 KiB. Entry/lazy limits unchanged.
+  total: 970 * 1024,
 };
 
 const VENDOR_RE = /^(react|tanstack|dnd-kit|wouter|zustand)-.+\.js$/;

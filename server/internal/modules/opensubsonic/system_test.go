@@ -70,11 +70,33 @@ func TestGetOpenSubsonicExtensions(t *testing.T) {
 	app := newTestApp(t)
 	app.seedUser(t, testUserID, testUser, testPass, false)
 
-	rec := app.get(t, authedURL("/rest/getOpenSubsonicExtensions.view", ""), nil)
+	rec := app.get(t, authedURL("/rest/getOpenSubsonicExtensions.view", "&f=json"), nil)
 	env := assertOK(t, rec)
 	list, ok := env["openSubsonicExtensions"].([]any)
-	if !ok || len(list) != 0 {
-		t.Fatalf("extensions = %v", env)
+	if !ok || len(list) != 1 {
+		t.Fatalf("extensions = %v, want exactly transcodeOffset v1", env)
+	}
+	entry, ok := list[0].(map[string]any)
+	if !ok || entry["name"] != "transcodeOffset" {
+		t.Fatalf("extension entry = %v, want object with name transcodeOffset", list[0])
+	}
+	versions, ok := entry["versions"].([]any)
+	if !ok || len(versions) != 1 || versions[0] != float64(1) {
+		t.Fatalf("versions = %v, want [1]", entry["versions"])
+	}
+	for _, forbidden := range []string{"formPost", "songAnnotate", "songLyrics", "audioBook"} {
+		if strings.Contains(rec.Body.String(), forbidden) {
+			t.Fatalf("must not advertise %s: %s", forbidden, rec.Body.String())
+		}
+	}
+
+	xmlRec := app.get(t, authedURL("/rest/getOpenSubsonicExtensions.view", "&f=xml"), nil)
+	body := xmlRec.Body.String()
+	if !strings.Contains(body, "openSubsonicExtensions") || !strings.Contains(body, "transcodeOffset") || !strings.Contains(body, "<versions>1</versions>") {
+		t.Fatalf("XML must contain transcodeOffset extension with version 1: %s", body)
+	}
+	if strings.Contains(body, "formPost") || strings.Contains(body, "songLyrics") {
+		t.Fatalf("XML must not advertise unimplemented extensions: %s", body)
 	}
 }
 

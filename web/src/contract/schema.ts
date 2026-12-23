@@ -2393,6 +2393,7 @@ export interface components {
             musicBrainzWorkId?: string;
             musicBrainzDiscId?: string;
             replayGain?: number;
+            replayGainAlbum?: number;
             averageRating?: number;
             comment?: string;
             sortName?: string;
@@ -4985,6 +4986,18 @@ export interface operations {
                 download?: boolean;
                 /** @description Playlist share token (anonymous access). */
                 share?: string;
+                /** @description Cache-warming fetch: serves direct bytes, skips transcode and now-playing recording. */
+                preload?: boolean;
+                /** @description '0' fails closed with 503 + Retry-After on ffmpeg startup failure instead of falling back to direct bytes. */
+                transcodeFallback?: "0" | "1";
+                /** @description Explicit transcode target format overriding user pref; raw forces direct original bytes (no transcode, ignores timeOffset/replayGain). Unsupported values are ignored. */
+                format?: "mp3" | "aac" | "opus" | "raw";
+                /** @description Seek offset in seconds (0 to 2592000; integer or fractional). Positive values force a transcode (except format=raw, download, preload). Invalid values ignored. */
+                timeOffset?: number;
+                /** @description Server-side ReplayGain applied via ffmpeg volume filter on TRANSCODED streams only (direct streams are never filtered). Default off; web player applies gain in Web Audio instead. */
+                replayGain?: "off" | "track" | "album";
+                /** @description ReplayGain preamp in dB (-15 to 15; invalid/out-of-range ignored to 0). Used with replayGain=track|album on transcodes. */
+                replayGainPreamp?: number;
             };
             header?: never;
             path: {
@@ -4995,7 +5008,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Audio stream (Range honored for direct streams). */
+            /** @description Audio stream (Range honored for direct streams). Transcoded streams with server-side ReplayGain carry X-ReplayGain-Applied (linear factor). */
             200: {
                 headers: {
                     [name: string]: unknown;

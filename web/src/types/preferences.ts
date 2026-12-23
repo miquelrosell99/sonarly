@@ -10,6 +10,7 @@ export type AccentColor =
 export type AutoDjMode = 'similar' | 'random' | 'smart';
 
 export type AutoDjExcludeWindow = '24h' | '7d' | '30d';
+export type ReplayGainMode = 'off' | 'track' | 'album';
 
 export const AUTO_DJ_EXCLUDE_WINDOWS: AutoDjExcludeWindow[] = ['24h', '7d', '30d'];
 
@@ -52,6 +53,8 @@ export interface UserPreferences {
   autoDjPreferFavorites?: boolean;
   /** 0 = familiar (known, well-played tracks), 100 = adventurous (deep cuts). */
   autoDjDiscovery?: number;
+  replayGainMode?: ReplayGainMode;
+  replayGainPreampDb?: number;
   /** Sponsorship CTA dismissed ("Don't show again"); guests mirror the key in localStorage. */
   supportHidden?: boolean;
 }
@@ -64,6 +67,8 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   autoDjExcludeWindow: '24h',
   autoDjPreferFavorites: false,
   autoDjDiscovery: 50,
+  replayGainMode: 'off',
+  replayGainPreampDb: 0,
 };
 
 export const MAX_EXCLUDE_IDS = 500;

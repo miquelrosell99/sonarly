@@ -1713,9 +1713,15 @@ paths:
         - { name: maxBitRate, in: query, schema: { type: integer }, description: 'Requested transcode bitrate, clamped against the user''s cap.' }
         - { name: download, in: query, schema: { type: boolean }, description: Force a direct download (Content-Disposition attachment; never transcodes). }
         - { name: share, in: query, schema: { type: string }, description: Playlist share token (anonymous access). }
+        - { name: preload, in: query, schema: { type: boolean }, description: 'Cache-warming fetch: serves direct bytes, skips transcode and now-playing recording.' }
+        - { name: transcodeFallback, in: query, schema: { type: string, enum: ['0', '1'] }, description: "'0' fails closed with 503 + Retry-After on ffmpeg startup failure instead of falling back to direct bytes." }
+        - { name: format, in: query, schema: { type: string, enum: [mp3, aac, opus, raw] }, description: 'Explicit transcode target format overriding user pref; raw forces direct original bytes (no transcode, ignores timeOffset/replayGain). Unsupported values are ignored.' }
+        - { name: timeOffset, in: query, schema: { type: number }, description: 'Seek offset in seconds (0 to 2592000; integer or fractional). Positive values force a transcode (except format=raw, download, preload). Invalid values ignored.' }
+        - { name: replayGain, in: query, schema: { type: string, enum: [off, track, album] }, description: 'Server-side ReplayGain applied via ffmpeg volume filter on TRANSCODED streams only (direct streams are never filtered). Default off; web player applies gain in Web Audio instead.' }
+        - { name: replayGainPreamp, in: query, schema: { type: number }, description: 'ReplayGain preamp in dB (-15 to 15; invalid/out-of-range ignored to 0). Used with replayGain=track|album on transcodes.' }
       responses:
         '200':
-          description: Audio stream (Range honored for direct streams).
+          description: Audio stream (Range honored for direct streams). Transcoded streams with server-side ReplayGain carry X-ReplayGain-Applied (linear factor).
           content:
             audio/mpeg: {}
             audio/x-flac: {}
@@ -4183,6 +4189,7 @@ components:
         musicBrainzWorkId: { type: string }
         musicBrainzDiscId: { type: string }
         replayGain: { type: number }
+        replayGainAlbum: { type: number }
         averageRating: { type: number }
         comment: { type: string }
         sortName: { type: string }

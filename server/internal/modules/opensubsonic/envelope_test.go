@@ -198,12 +198,12 @@ func TestJSONErrorEnvelope(t *testing.T) {
 	}
 }
 
-// TestEmptyListJSONvsXML pins quirks doc E7/S3: the empty
-// openSubsonicExtensions list stays "[]" in JSON but produces no XML
-// element — exactly what the old xml-js compact mapping did with empty arrays.
+// TestEmptyListJSONvsXML pins quirks doc E7: an empty extension slice stays
+// "[]" in JSON but produces no XML element (even though the live endpoint now
+// advertises transcodeOffset, S3).
 func TestEmptyListJSONvsXML(t *testing.T) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
-		respond(w, r, extensionsPayload{Envelope: okEnvelope(), OpenSubsonicExtensions: []string{}})
+		respond(w, r, extensionsPayload{Envelope: okEnvelope(), OpenSubsonicExtensions: []OpenSubsonicExtension{}})
 	}
 
 	jsonRec := respondVia(handler, "/rest/getOpenSubsonicExtensions.view")

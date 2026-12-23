@@ -2,7 +2,7 @@
 
 Sonarly uses **SQLite** via `modernc.org/sqlite` (pure Go). The database file is `SONARLY_DB_PATH` — default `./data/sonarly.db` in bare `config.Load` and `/data/db/sonarly.db` in the image/compose (independent of `SONARLY_DATA_DIR`, which defaults to `./data` and holds avatars/artist images/upload staging). Migrations run automatically on startup from the embedded files in `server/internal/db/migrations/`.
 
-This document reflects the schema produced by migrations **0001–0012** (0010 is reserved and not present on main):
+This document reflects the schema produced by migrations **0001–0013**:
 
 | Migration | What it does |
 |---|---|
@@ -15,8 +15,10 @@ This document reflects the schema produced by migrations **0001–0012** (0010 i
 | `0007_song_codec.sql` | `songs.codec` (TEXT, NULL = not yet probed) + `songs.atmos` (INTEGER NOT NULL DEFAULT 0 — true Dolby Atmos, E-AC-3 JOC) |
 | `0008_user_library_owner.sql` | `libraries.owner_user_id` → `users(id)` `ON DELETE SET NULL` + partial UNIQUE index `idx_libraries_owner_user` (one managed library per user) |
 | `0009_user_storage_quota.sql` | `users.storage_quota_gb` (REAL NOT NULL DEFAULT 0 — personal library upload quota in decimal GB, 0 = disabled) + `upload_sessions.user_id` → `users(id)` `ON DELETE CASCADE` with index |
+| `0010_user_play_queues.sql` | `user_play_queues` (per-user cross-device play queue: ordered JSON `song_ids`, `current_song_id`, millisecond `position_ms`, `updated_at`, `changed_by`) |
 | `0011_api_key_metadata.sql` | `api_keys.name` (`TEXT NOT NULL DEFAULT ''`) + `api_keys.last_used_at` (nullable `TEXT`) + unique index `idx_api_keys_key_hash` |
 | `0012_starred_at.sql` | `starred_at` (`TEXT`, nullable) on `user_songs`, `user_albums`, `user_artists`, and `user_playlists`; backfills `starred = 1` rows to migration run time `strftime('%Y-%m-%dT%H:%M:%fZ','now')` (ISO-8601 UTC millis) and leaves `starred = 0` rows `NULL` |
+| `0013_replaygain_album_gain.sql` | `songs.replay_gain_album` (`REAL`, nullable — album ReplayGain gain in dB, `NULL` = tag absent) |
 
 ## Contents
 
@@ -113,7 +115,7 @@ The central table. Highlights:
 
 - **Files**: `file_path` (UNIQUE), `mtime` (Unix ms), `checksum` (indexed), `library_id` → `libraries` (indexed).
 - **Identity**: `title` (`COLLATE NOCASE`), `track_number`, `disc_number`, `artist_id` → `artists`, `album_id` → `albums`, `genre`/`genre_id`, `year`.
-- **Technical**: `duration`, `bit_rate`, `bits_per_sample`, `sample_rate`, `channels`, `bpm`, `replay_gain` (REAL), `media_type`, `gapless`, `codec` (TEXT, NULL = probe could not identify the stream), `atmos` (INTEGER — true Dolby Atmos: E-AC-3 with the JOC configuration, `dec3` `num_dep_sub > 0`).
+- **Technical**: `duration`, `bit_rate`, `bits_per_sample`, `sample_rate`, `channels`, `bpm`, `replay_gain` (REAL, track ReplayGain gain in dB; `NULL` = tag absent), `replay_gain_album` (REAL, added in `0013` — album ReplayGain gain in dB; `NULL` = tag absent; populated from `REPLAYGAIN_ALBUM_GAIN` tags on scan and merge-preserved on rescan when a later tag read is absent; peak tags are not stored), `media_type`, `gapless`, `codec` (TEXT, NULL = probe could not identify the stream), `atmos` (INTEGER — true Dolby Atmos: E-AC-3 with the JOC configuration, `dec3` `num_dep_sub > 0`).
 - **Display**: `display_artist`, `display_album_artist`, `sort_name`, `comment`, `mood`, `explicit`, `cover_art_missing`.
 - **MusicBrainz**: `music_brainz_id`, `musicbrainz_track_id`, `musicbrainz_work_id`, `musicbrainz_disc_id`.
 - **Dates**: `original_release_date`, `release_date`, `original_year`.

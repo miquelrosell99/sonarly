@@ -228,7 +228,7 @@ const songColumns = `s.id, s.album_id, s.artist_id, s.title, s.track_number, s.d
 	s.genre, s.year, s.duration, s.cover_art_id, s.mtime, s.file_path,
 	s.bit_rate, s.bits_per_sample, s.sample_rate, s.channels, s.bpm,
 	s.music_brainz_id, s.musicbrainz_track_id, s.musicbrainz_work_id, s.musicbrainz_disc_id,
-	s.replay_gain, s.average_rating, s.comment, s.sort_name, s.mood, s.media_type,
+	s.replay_gain, s.replay_gain_album, s.average_rating, s.comment, s.sort_name, s.mood, s.media_type,
 	s.original_release_date, s.release_date, s.remix_of, s.display_artist, s.display_album_artist,
 	s.producers, s.isrcs, s.original_year, s.original_artist, s.gapless, s.total_tracks, s.total_discs,
 	s.library_id`
@@ -247,7 +247,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 	var trackNumber, discNumber, year, duration db.NullInt64
 	var bitRate, bitsPerSample, sampleRate, channels, bpm db.NullInt64
 	var mbID, mbTrackID, mbWorkID, mbDiscID sql.NullString
-	var replayGain, averageRating sql.NullFloat64
+	var replayGain, replayGainAlbum, averageRating sql.NullFloat64
 	var comment, sortName, mood, mediaType sql.NullString
 	var originalReleaseDate, releaseDate, remixOf sql.NullString
 	var displayArtist, displayAlbumArtist sql.NullString
@@ -268,7 +268,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 		&genre, &year, &duration, &coverArtID, &mtime, &src.FilePath,
 		&bitRate, &bitsPerSample, &sampleRate, &channels, &bpm,
 		&mbID, &mbTrackID, &mbWorkID, &mbDiscID,
-		&replayGain, &averageRating, &comment, &sortName, &mood, &mediaType,
+		&replayGain, &replayGainAlbum, &averageRating, &comment, &sortName, &mood, &mediaType,
 		&originalReleaseDate, &releaseDate, &remixOf, &displayArtist, &displayAlbumArtist,
 		&producers, &isrcs, &originalYear, &originalArtist, &gapless, &totalTracks, &totalDiscs,
 		&libraryID,
@@ -297,6 +297,7 @@ func scanSongRow(s interface{ Scan(...any) error }) (SongSource, error) {
 	src.MusicBrainzWorkID = nullString(mbWorkID)
 	src.MusicBrainzDiscID = nullString(mbDiscID)
 	src.ReplayGain = nullFloat(replayGain)
+	src.ReplayGainAlbum = nullFloat(replayGainAlbum)
 	src.AverageRating = nullFloat(averageRating)
 	src.Comment = nullString(comment)
 	src.SortName = nullString(sortName)

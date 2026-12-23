@@ -7,6 +7,47 @@ import { usePlayer, getNextSong } from '../../stores/playerStore.js';
 import { useAutoDj } from '../../hooks/useAutoDj.js';
 import { useSleepTimer, SLEEP_TIMER_ENDED_MESSAGE } from '../../hooks/useSleepTimer.js';
 import { usePlaybackContinuity } from './usePlaybackContinuity.js';
+import { replayGainLinear, type ReplayGainMode } from './replayGain.js';
+
+interface AudioGainGraph {
+  ctx: AudioContext;
+  source: MediaElementAudioSourceNode;
+  gain: GainNode;
+}
+
+// One MediaElementAudioSourceNode per <audio> element per page lifetime.
+// Kept in a WeakMap so StrictMode/HMR remounts reuse the live graph instead of
+// calling createMediaElementSource twice or closing the context under playback.
+const audioGraphs = new WeakMap<HTMLMediaElement, AudioGainGraph>();
+
+function getOrCreateAudioGraph(audio: HTMLAudioElement): AudioGainGraph | null {
+  const existing = audioGraphs.get(audio);
+  if (existing) return existing;
+  const win = window as unknown as {
+    AudioContext?: typeof AudioContext;
+    webkitAudioContext?: typeof AudioContext;
+  };
+  const Ctor = win.AudioContext ?? win.webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    const ctx = new Ctor();
+    const source = ctx.createMediaElementSource(audio);
+    const gain = ctx.createGain();
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    const graph = { ctx, source, gain };
+    audioGraphs.set(audio, graph);
+    return graph;
+  } catch {
+    return null;
+  }
+}
+
+export interface AudioControllerProps {
+  userId?: string;
+  replayGainMode?: ReplayGainMode;
+  replayGainPreampDb?: number;
+}
 
 // Subsonic-style scrobble rule: 50% of the track or 4 minutes, whichever
 // comes first.
@@ -21,7 +62,7 @@ const PRELOAD_REMAINING_SECONDS = 30;
 // keeps an all-dead queue or an unreachable server from skipping forever.
 const MAX_CONSECUTIVE_PLAY_ERRORS = 5;
 
-export function AudioController({ userId }: { userId?: string } = {}) {
+export function AudioController({ userId, replayGainMode = 'off', replayGainPreampDb = 0 }: AudioControllerProps = {}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const preloadRef = useRef<HTMLAudioElement>(null);
   const preloadedUrlRef = useRef<string | null>(null);
@@ -115,12 +156,38 @@ export function AudioController({ userId }: { userId?: string } = {}) {
     }
   }, [status]);
 
+  // Single-application ReplayGain: web stream URLs NEVER pass the server's
+  // `replayGain` ffmpeg-filter param, so GainNode (applied downstream of the
+  // element decoder for BOTH direct and transcoded streams) is the only gain
+  // stage. audio.volume stays the user slider/mute multiplier; fallback to
+  // element volume scaling only when Web Audio is unavailable (e.g. jsdom).
+  const replayFactor = replayGainLinear(
+    currentSong?.replayGain,
+    currentSong?.replayGainAlbum,
+    replayGainMode,
+    replayGainPreampDb,
+  );
+
   useEffect(() => {
     const audio = audioRef.current;
-    if (audio) {
-      audio.volume = volume;
+    if (!audio) return;
+
+    const active = replayGainMode === 'track' || replayGainMode === 'album';
+    if (active || audioGraphs.has(audio)) {
+      const graph = getOrCreateAudioGraph(audio);
+      if (graph) {
+        graph.gain.gain.value = active ? replayFactor : 1;
+        audio.volume = volume;
+        if (status === 'playing' && graph.ctx.state === 'suspended') {
+          graph.ctx.resume().catch(() => {});
+        }
+        return;
+      }
     }
-  }, [volume]);
+
+    const fallbackVolume = active ? volume * replayFactor : volume;
+    audio.volume = Math.min(1, Math.max(0, fallbackVolume));
+  }, [replayFactor, replayGainMode, volume, status, currentSong?.id]);
 
   // Preload/cache warming: when the current track is almost over, buffer the
   // next queue item on a hidden second audio element with `preload=1` so the
@@ -260,15 +327,26 @@ export function AudioController({ userId }: { userId?: string } = {}) {
     }, STALLED_ERROR_DELAY_MS);
   };
 
+  const resumeAudioGraph = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const graph = audioGraphs.get(audio);
+    if (graph && graph.ctx.state === 'suspended') {
+      graph.ctx.resume().catch(() => {});
+    }
+  };
+
   const handlePlay = () => {
     clearStalledTimer();
     consecutivePlayErrorsRef.current = 0;
+    resumeAudioGraph();
     play();
   };
 
   const handlePlaying = () => {
     clearStalledTimer();
     consecutivePlayErrorsRef.current = 0;
+    resumeAudioGraph();
     play();
   };
 

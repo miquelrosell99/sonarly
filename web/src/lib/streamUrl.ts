@@ -28,6 +28,8 @@ export function tabClientId(): string {
 
 export interface StreamUrlOptions {
   preload?: boolean;
+  replayGainMode?: 'off' | 'track' | 'album';
+  replayGainPreampDb?: number;
 }
 
 // Player stream URL (main audio and hidden preloader). Every player URL
@@ -45,5 +47,13 @@ export function streamUrl(songId: string, options?: StreamUrlOptions): string {
   params.set('c', tabClientId());
   params.set('transcodeFallback', '0');
   if (options?.preload) params.set('preload', '1');
+  // Server-side ffmpeg ReplayGain is opt-in via URL for external callers; the
+  // web player leaves these omitted and applies GainNode in Web Audio instead.
+  if (options?.replayGainMode === 'track' || options?.replayGainMode === 'album') {
+    params.set('replayGain', options.replayGainMode);
+    if (typeof options.replayGainPreampDb === 'number' && Number.isFinite(options.replayGainPreampDb)) {
+      params.set('replayGainPreamp', String(options.replayGainPreampDb));
+    }
+  }
   return `${base}&${params.toString()}`;
 }

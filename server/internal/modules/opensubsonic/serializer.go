@@ -50,12 +50,13 @@ type SongSource struct {
 	MusicBrainzWorkID  *string
 	MusicBrainzDiscID  *string
 
-	ReplayGain    *float64
-	AverageRating *float64
-	Comment       *string
-	SortName      *string
-	Mood          *string
-	MediaType     *string
+	ReplayGain      *float64
+	ReplayGainAlbum *float64
+	AverageRating   *float64
+	Comment         *string
+	SortName        *string
+	Mood            *string
+	MediaType       *string
 
 	OriginalReleaseDate *string
 	ReleaseDate         *string
@@ -202,7 +203,7 @@ func MapSong(src SongSource, artistEntries, composerEntries []Entry, genreNames 
 	song.MusicBrainzWorkID = stringOr(src.MusicBrainzWorkID)
 	song.MusicBrainzDiscID = stringOr(src.MusicBrainzDiscID)
 	if src.ReplayGain != nil {
-		song.ReplayGain = &ReplayGain{TrackGain: *src.ReplayGain}
+		song.ReplayGain = &ReplayGain{TrackGain: *src.ReplayGain, AlbumGain: src.ReplayGainAlbum}
 	}
 	if src.AverageRating != nil {
 		song.AverageRating = src.AverageRating

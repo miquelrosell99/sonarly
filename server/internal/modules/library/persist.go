@@ -294,6 +294,7 @@ func persistSongTx(ctx context.Context, ex execer, in PersistInput) (string, err
 		bpm:                zeroNil(meta.BPM),
 		mbid:               emptyNil(meta.MBIDRecording),
 		replayGain:         zeroNilF(meta.ReplayGainTrack),
+		replayGainAlbum:    zeroNilF(meta.ReplayGainAlbum),
 		comment:            emptyNil(meta.Comment),
 		mediaType:          mediaTypeFor(in.Path),
 		lyrics:             emptyNil(meta.Lyrics),
@@ -396,6 +397,7 @@ func mergeSongData(next, existing songData, meta *audio.Metadata, m PersistMerge
 	next.bpm = orPtr(next.bpm, existing.bpm)
 	next.mbid = orPtr(next.mbid, existing.mbid)
 	next.replayGain = orPtr(next.replayGain, existing.replayGain)
+	next.replayGainAlbum = orPtr(next.replayGainAlbum, existing.replayGainAlbum)
 	next.comment = orPtr(next.comment, existing.comment)
 	next.mediaType = orPtr(next.mediaType, existing.mediaType)
 	next.lyrics = orPtr(next.lyrics, existing.lyrics)
@@ -558,6 +560,7 @@ type songData struct {
 	bpm                *int
 	mbid               *string
 	replayGain         *float64
+	replayGainAlbum    *float64
 	comment            *string
 	mediaType          *string
 	lyrics             *string
@@ -576,7 +579,7 @@ type songData struct {
 const songDataColumns = `id, file_path, title, track_number, disc_number, duration, artist_id, album_id,
 	genre, genre_id, library_id, year, explicit, cover_art_id, cover_art_missing, mtime, checksum,
 	bit_rate, bits_per_sample, sample_rate, channels, bpm, music_brainz_id, replay_gain,
-	comment, media_type, lyrics, synced_lyrics, producers, isrcs,
+	replay_gain_album, comment, media_type, lyrics, synced_lyrics, producers, isrcs,
 	display_artist, display_album_artist, total_tracks, total_discs, codec, atmos`
 
 func scanSongData(row interface{ Scan(...any) error }) (*songData, error) {
@@ -593,7 +596,7 @@ func scanSongData(row interface{ Scan(...any) error }) (*songData, error) {
 	if err := row.Scan(&s.id, &s.filePath, &s.title, &trackNo, &discNo, &duration, &s.artistID, &s.albumID,
 		&s.genre, &s.genreID, &s.libraryID, &year, &explicit, &s.coverArtID, &coverMissing, &mtime, &s.checksum,
 		&bitRate, &bitsPerSample, &sampleRate, &channels, &bpm, &s.mbid, &s.replayGain,
-		&s.comment, &s.mediaType, &s.lyrics, &syncedLyrics, &producers, &isrcs,
+		&s.replayGainAlbum, &s.comment, &s.mediaType, &s.lyrics, &syncedLyrics, &producers, &isrcs,
 		&s.displayArtist, &s.displayAlbumArtist, &s.totalTracks, &s.totalDiscs, &codec, &atmos); err != nil {
 		return nil, err
 	}
@@ -658,7 +661,7 @@ func upsertSong(ctx context.Context, ex execer, s songData) error {
 	if s.atmos {
 		atmos = 1
 	}
-	values := `?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?`
+	values := `?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?`
 	assignments := `file_path = excluded.file_path, title = excluded.title,
 		track_number = excluded.track_number, disc_number = excluded.disc_number, duration = excluded.duration,
 		artist_id = excluded.artist_id, album_id = excluded.album_id, genre = excluded.genre, genre_id = excluded.genre_id,
@@ -667,7 +670,8 @@ func upsertSong(ctx context.Context, ex execer, s songData) error {
 		mtime = excluded.mtime, checksum = excluded.checksum, active = 1,
 		bit_rate = excluded.bit_rate, bits_per_sample = excluded.bits_per_sample, sample_rate = excluded.sample_rate,
 		channels = excluded.channels, bpm = excluded.bpm, music_brainz_id = excluded.music_brainz_id,
-		replay_gain = excluded.replay_gain, comment = excluded.comment, media_type = excluded.media_type,
+		replay_gain = excluded.replay_gain, replay_gain_album = excluded.replay_gain_album,
+		comment = excluded.comment, media_type = excluded.media_type,
 		lyrics = excluded.lyrics, synced_lyrics = excluded.synced_lyrics, producers = excluded.producers,
 		isrcs = excluded.isrcs, display_artist = excluded.display_artist, display_album_artist = excluded.display_album_artist,
 		total_tracks = excluded.total_tracks, total_discs = excluded.total_discs,
@@ -678,7 +682,7 @@ func upsertSong(ctx context.Context, ex execer, s songData) error {
 		s.id, s.filePath, s.title, val(s.trackNo), val(s.discNo), val(s.duration), val(s.artistID), val(s.albumID),
 		val(s.genre), val(s.genreID), val(s.libraryID), val(s.year), explicit, val(s.coverArtID), coverMissing, s.mtime, s.checksum,
 		val(s.bitRate), val(s.bitsPerSample), val(s.sampleRate), val(s.channels), val(s.bpm), val(s.mbid), val(s.replayGain),
-		val(s.comment), val(s.mediaType), val(s.lyrics), marshalNil(s.syncedLyrics), marshalNil(s.producers), marshalNil(s.isrcs),
+		val(s.replayGainAlbum), val(s.comment), val(s.mediaType), val(s.lyrics), marshalNil(s.syncedLyrics), marshalNil(s.producers), marshalNil(s.isrcs),
 		val(s.displayArtist), val(s.displayAlbumArtist), val(s.totalTracks), val(s.totalDiscs), val(s.codec), atmos)
 	if err != nil {
 		return fmt.Errorf("upsert song: %w", err)

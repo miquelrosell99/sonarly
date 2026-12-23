@@ -28,6 +28,8 @@ var defaultPreferences = map[string]any{
 	"autoDjExcludeWindow":   "24h",
 	"autoDjPreferFavorites": false,
 	"autoDjDiscovery":       float64(50),
+	"replayGainMode":        "off",
+	"replayGainPreampDb":    float64(0),
 }
 
 // ErrInvalidInput marks a request-body validation failure (400); the route
@@ -70,6 +72,16 @@ func clampedNumberValidator(key string, min, max float64) preferenceValidator {
 	}}
 }
 
+func boundedNumberValidator(key string, min, max float64) preferenceValidator {
+	return preferenceValidator{func(v any) (any, error) {
+		n, ok := v.(float64)
+		if !ok || math.IsNaN(n) || math.IsInf(n, 0) || n < min || n > max {
+			return nil, fmt.Errorf("%s must be a number between %g and %g", key, min, max)
+		}
+		return n, nil
+	}}
+}
+
 func enumValidator(key string, allowed ...string) preferenceValidator {
 	set := make(map[string]bool, len(allowed))
 	for _, a := range allowed {
@@ -104,6 +116,8 @@ var preferenceAllowlist = map[string]preferenceValidator{
 	"autoDjExcludeWindow":   enumValidator("autoDjExcludeWindow", "24h", "7d", "30d"),
 	"autoDjPreferFavorites": boolValidator("autoDjPreferFavorites"),
 	"autoDjDiscovery":       clampedNumberValidator("autoDjDiscovery", 0, 100),
+	"replayGainMode":        enumValidator("replayGainMode", "off", "track", "album"),
+	"replayGainPreampDb":    boundedNumberValidator("replayGainPreampDb", -15, 15),
 	"themeMode":             enumValidator("themeMode", "light", "dark", "oled", "auto"),
 	"accentColor": enumValidator("accentColor", "auto", "copper", "monochrome", "green",
 		"purple", "blue"),

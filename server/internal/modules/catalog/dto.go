@@ -41,6 +41,7 @@ type Song struct {
 	MusicBrainzWorkID   *string  `json:"musicBrainzWorkId,omitempty"`
 	MusicBrainzDiscID   *string  `json:"musicBrainzDiscId,omitempty"`
 	ReplayGain          *float64 `json:"replayGain,omitempty"`
+	ReplayGainAlbum     *float64 `json:"replayGainAlbum,omitempty"`
 	AverageRating       *float64 `json:"averageRating,omitempty"`
 	Comment             *string  `json:"comment,omitempty"`
 	SortName            *string  `json:"sortName,omitempty"`

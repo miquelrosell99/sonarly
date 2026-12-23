@@ -47,6 +47,17 @@ describe('streamUrl', () => {
     expect(paramsOf(url).get('c')).toBeTruthy();
   });
 
+  it('omits replayGain params when off/default and includes them only for track/album', () => {
+    expect(paramsOf(streamUrl('s1')).has('replayGain')).toBe(false);
+    expect(paramsOf(streamUrl('s1', { replayGainMode: 'off', replayGainPreampDb: 3 })).has('replayGain')).toBe(false);
+    const track = paramsOf(streamUrl('s1', { replayGainMode: 'track', replayGainPreampDb: -2.5 }));
+    expect(track.get('replayGain')).toBe('track');
+    expect(track.get('replayGainPreamp')).toBe('-2.5');
+    const album = paramsOf(streamUrl('s1', { replayGainMode: 'album' }));
+    expect(album.get('replayGain')).toBe('album');
+    expect(album.has('replayGainPreamp')).toBe(false);
+  });
+
   it('round-trips URL-encoded tokens', () => {
     const token = 'tok/+=abc';
     window.history.pushState({}, '', `/?shareToken=${encodeURIComponent(token)}`);

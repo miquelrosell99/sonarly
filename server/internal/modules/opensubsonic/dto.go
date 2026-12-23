@@ -23,7 +23,8 @@ type NamedRef struct {
 // number here crashes strict clients (py-opensonic / Music Assistant), so
 // the object shape is contractual (quirks doc X4).
 type ReplayGain struct {
-	TrackGain float64 `xml:"trackGain,attr" json:"trackGain"`
+	TrackGain float64  `xml:"trackGain,attr" json:"trackGain"`
+	AlbumGain *float64 `xml:"albumGain,attr,omitempty" json:"albumGain,omitempty"`
 }
 
 // Song is the Subsonic "Child" shape for a music track (old

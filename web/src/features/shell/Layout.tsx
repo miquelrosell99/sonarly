@@ -166,7 +166,11 @@ export function Layout({ user, onUserChange, children }: LayoutProps) {
       </div>
 
       <PlayerBar user={user} />
-      <AudioController userId={user.id} />
+      <AudioController
+        userId={user.id}
+        replayGainMode={preferences?.replayGainMode ?? 'off'}
+        replayGainPreampDb={preferences?.replayGainPreampDb ?? 0}
+      />
       <NowPlaying user={user} />
 
       {isOpen && (

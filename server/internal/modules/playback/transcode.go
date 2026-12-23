@@ -99,7 +99,7 @@ func RetryAfter() string { return retryAfterSeconds }
 // including the request ID; the client sees a truncated stream (wire parity,
 // S2 decision D5). ffmpeg dying before its first output byte upgrades to a
 // 500 (accepted deviation, S2 sign-off S2).
-func (t *TranscodingStreamer) Stream(w http.ResponseWriter, r *http.Request, filePath, format string, maxKbps int) (*streamOutcome, error) {
+func (t *TranscodingStreamer) Stream(w http.ResponseWriter, r *http.Request, filePath, format string, maxKbps int, timeOffset, volumeGain float64) (*streamOutcome, error) {
 	res := &streamOutcome{}
 
 	// 1. Concurrency cap. Reject fast when full (no queue): holding a client
@@ -117,7 +117,7 @@ func (t *TranscodingStreamer) Stream(w http.ResponseWriter, r *http.Request, fil
 	// 2. Spawn ffmpeg. CommandContext wires r.Context() to process Kill
 	//    (SIGKILL on Linux) on client disconnect — wire parity via stdlib,
 	//    measured at 3.4 ms in the S2 spike.
-	cmd := exec.CommandContext(r.Context(), t.ffmpegPath, ffmpegArgs(filePath, format, maxKbps)...)
+	cmd := exec.CommandContext(r.Context(), t.ffmpegPath, ffmpegArgsWithOptions(filePath, format, maxKbps, timeOffset, volumeGain)...)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		res.Failure = "spawn"
