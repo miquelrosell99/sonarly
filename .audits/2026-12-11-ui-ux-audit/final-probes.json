@@ -1,0 +1,24 @@
+[
+  {
+    "name": "share-guest-revoke-delete",
+    "status": "pass"
+  },
+  {
+    "name": "fresh-loading-intercept",
+    "requests": [
+      "http://127.0.0.1:4535/api/albums"
+    ],
+    "text": "Albums\n\nLoading...",
+    "retry": 0
+  },
+  {
+    "name": "fresh-error-intercept",
+    "requests": [
+      "http://127.0.0.1:4535/api/albums",
+      "http://127.0.0.1:4535/api/albums",
+      "http://127.0.0.1:4535/api/albums"
+    ],
+    "text": "Albums\n\nLoading...",
+    "retry": 0
+  }
+]

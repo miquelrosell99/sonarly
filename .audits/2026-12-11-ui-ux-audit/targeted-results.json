@@ -1,0 +1,470 @@
+[
+  {
+    "name": "playback-verified",
+    "viewport": "1440",
+    "scheme": "dark",
+    "captures": [
+      "verified-player-playing--1440--dark.png",
+      "verified-now-playing-queue--1440--dark.png",
+      "verified-now-playing-lyrics--1440--dark.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "1440",
+    "scheme": "light",
+    "captures": [
+      "verified-player-playing--1440--light.png",
+      "verified-now-playing-queue--1440--light.png",
+      "verified-now-playing-lyrics--1440--light.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "1440",
+    "scheme": "oled",
+    "captures": [
+      "verified-player-playing--1440--oled.png",
+      "verified-now-playing-queue--1440--oled.png",
+      "verified-now-playing-lyrics--1440--oled.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "768",
+    "scheme": "dark",
+    "captures": [
+      "verified-player-playing--768--dark.png",
+      "verified-now-playing-queue--768--dark.png",
+      "verified-now-playing-lyrics--768--dark.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "768",
+    "scheme": "oled",
+    "captures": [
+      "verified-player-playing--768--oled.png",
+      "verified-now-playing-queue--768--oled.png",
+      "verified-now-playing-lyrics--768--oled.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "390",
+    "scheme": "dark",
+    "captures": [
+      "verified-player-playing--390--dark.png",
+      "verified-now-playing-queue--390--dark.png",
+      "verified-now-playing-lyrics--390--dark.png",
+      "text200-now-playing--390--dark.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "390",
+    "scheme": "light",
+    "captures": [
+      "verified-player-playing--390--light.png",
+      "verified-now-playing-queue--390--light.png",
+      "verified-now-playing-lyrics--390--light.png",
+      "text200-now-playing--390--light.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "playback-verified",
+    "viewport": "390",
+    "scheme": "oled",
+    "captures": [
+      "verified-player-playing--390--oled.png",
+      "verified-now-playing-queue--390--oled.png",
+      "verified-now-playing-lyrics--390--oled.png",
+      "text200-now-playing--390--oled.png"
+    ],
+    "checks": [
+      "Now Playing dialogs: 1"
+    ]
+  },
+  {
+    "name": "create-share-delete-verified",
+    "captures": [
+      "verified-playlist-created-toast--1440--dark.png",
+      "probe-failure-create-share-delete-verified--1440--dark.png"
+    ],
+    "checks": [],
+    "error": "locator.click: Error: strict mode violation: getByRole('button', { name: 'More actions' }) resolved to 2 elements:\n    1) <button type=\"button\" id=\"radix-:re:\" data-state=\"closed\" title=\"More actions\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"More actions\" class=\"inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background\">…</button> aka locator('#main-content').getByRole('button', { name: 'More actions' })\n    2) <button disabled type=\"button\" id=\"radix-:r6:\" data-state=\"closed\" title=\"More actions\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"More actions\" class=\"-m-1 inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 text-on-surface-varia…>…</button> aka getByRole('contentinfo').getByRole('button', { name: 'More actions' })\n\nCall log:\n  - waiting for getByRole('button', { name: 'More actions' })\n\n    at /tmp/sonarly-audit-targeted.mjs:85:62"
+  },
+  {
+    "name": "fresh-loading",
+    "captures": [
+      "verified-albums-loading--1440--dark.png"
+    ],
+    "checks": [
+      "Retry buttons: 0",
+      "Body text: Albums\nHold to shuffle\nAurora Tapes\nSvalbard Chorus • 2021\nAmbient\nHold to shuffle\nConcrete Bloom\nVantablack Choir • 2019\nPost-Rock\nHold to shuffle\nDigital Foliage\nMoss Algorithm • 2024\nIDM\nHold to shuffle\nFeral Geometry\nTessellate • 2023\nMath Rock\nHold to shuffle\nGlass Harmonics\nIridium Pool • 2023\nNeo-Classical\nHold to shuffle\nGrayscale Summer\nPond Society • 2018\nShoegaze\nHold to shuffle\nLow Orbit\nKeystone Division • 2023\nElectronic\nHold to shuffle\nMidnight Commute\nPlatform Nine • 2022\nLo-Fi\nH"
+    ]
+  },
+  {
+    "name": "fresh-error",
+    "captures": [
+      "verified-albums-error--1440--dark.png"
+    ],
+    "checks": [
+      "Retry buttons: 0",
+      "Body text: Albums\nHold to shuffle\nAurora Tapes\nSvalbard Chorus • 2021\nAmbient\nHold to shuffle\nConcrete Bloom\nVantablack Choir • 2019\nPost-Rock\nHold to shuffle\nDigital Foliage\nMoss Algorithm • 2024\nIDM\nHold to shuffle\nFeral Geometry\nTessellate • 2023\nMath Rock\nHold to shuffle\nGlass Harmonics\nIridium Pool • 2023\nNeo-Classical\nHold to shuffle\nGrayscale Summer\nPond Society • 2018\nShoegaze\nHold to shuffle\nLow Orbit\nKeystone Division • 2023\nElectronic\nHold to shuffle\nMidnight Commute\nPlatform Nine • 2022\nLo-Fi\nH"
+    ]
+  },
+  {
+    "name": "shell-focus-order",
+    "stops": [
+      {
+        "tag": "a",
+        "name": "Skip to content",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "button",
+        "name": "Toggle navigation",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Sonarly",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "button",
+        "name": "Library: All libraries",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "input",
+        "name": "Search",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Support Sonarly",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "AAAudit Admin",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Home",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Albums",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Tracks",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Album Artists",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Artists",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Genres",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Years",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Collapse playlists",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "All playlists",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Create playlist",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Drop target for dragged songsAudit Playlist",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Drop target for dragged songsLate Night Drive",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Drop target for dragged songsMorning Focus",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Low Orbit",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "a",
+        "name": "Keystone Division",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "a",
+        "name": "2023",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "a",
+        "name": "Electronic",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "button",
+        "name": "Play",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "View album",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Go to featured album 1",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "button",
+        "name": "Go to featured album 2",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "shadow": "none"
+      },
+      {
+        "tag": "button",
+        "name": "Scroll Most played right",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "name": "Hold to shuffle",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Low Orbit",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "button",
+        "name": "Rate 1 stars",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      }
+    ]
+  },
+  {
+    "name": "artist-link-accessible-names",
+    "snapshots": [
+      "- link \"Add favorite Rating\":\n  - /url: /artists/b4e497ad-12e5-45bb-97db-e25569dfd9cb\n  - button \"Add favorite\"\n  - group \"Rating\":\n    - button \"Rate 1 stars\"\n    - button \"Rate 2 stars\"\n    - button \"Rate 3 stars\"\n    - button \"Rate 4 stars\"\n    - button \"Rate 5 stars\"",
+      "- link \"Ada Vector\":\n  - /url: /artists/b4e497ad-12e5-45bb-97db-e25569dfd9cb",
+      "- link \"Add favorite Rating\":\n  - /url: /artists/9d770ea6-5a69-41a8-93b1-f819016d26f8\n  - button \"Add favorite\"\n  - group \"Rating\":\n    - button \"Rate 1 stars\"\n    - button \"Rate 2 stars\"\n    - button \"Rate 3 stars\"\n    - button \"Rate 4 stars\"\n    - button \"Rate 5 stars\"",
+      "- link \"Atlas Minor\":\n  - /url: /artists/9d770ea6-5a69-41a8-93b1-f819016d26f8",
+      "- link \"Add favorite Rating\":\n  - /url: /artists/5c4bb195-4a7c-4705-8952-d70e85c27a62\n  - button \"Add favorite\"\n  - group \"Rating\":\n    - button \"Rate 1 stars\"\n    - button \"Rate 2 stars\"\n    - button \"Rate 3 stars\"\n    - button \"Rate 4 stars\"\n    - button \"Rate 5 stars\"",
+      "- link \"Copper Veil\":\n  - /url: /artists/5c4bb195-4a7c-4705-8952-d70e85c27a62"
+    ]
+  },
+  {
+    "name": "touch-targets-/albums",
+    "targets": [
+      {
+        "name": "Shuffle play",
+        "rect": {
+          "width": 38,
+          "height": 38
+        },
+        "after": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "before": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "label": null
+      },
+      {
+        "name": "List view",
+        "rect": {
+          "width": 28,
+          "height": 28
+        },
+        "after": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "before": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "label": null
+      },
+      {
+        "name": "Grid view",
+        "rect": {
+          "width": 28,
+          "height": 28
+        },
+        "after": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "before": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "label": null
+      }
+    ]
+  },
+  {
+    "name": "touch-targets-/settings/playback",
+    "targets": []
+  },
+  {
+    "name": "touch-targets-/settings/sidebar",
+    "targets": [
+      {
+        "name": "Move up",
+        "rect": {
+          "width": 30,
+          "height": 30.71875
+        },
+        "after": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "before": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "label": null
+      },
+      {
+        "name": "Move down",
+        "rect": {
+          "width": 30,
+          "height": 30.71875
+        },
+        "after": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "before": {
+          "content": "none",
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto"
+        },
+        "label": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "requests": [
+    "http://127.0.0.1:4535/api/albums",
+    "http://127.0.0.1:4535/api/albums",
+    "http://127.0.0.1:4535/api/albums",
+    "http://127.0.0.1:4535/api/albums"
+  ],
+  "text": "Albums\n\nAudit injected failure\n\nTry again",
+  "retry": 1
+}

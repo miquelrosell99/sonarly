@@ -1,0 +1,287 @@
+[
+  {
+    "name": "modal-focus-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "Name autofocus, 12-stop trap, and invoker restoration pass"
+    ]
+  },
+  {
+    "name": "context-focus-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "{\"tag\":\"DIV\",\"text\":\"Hold to shuffleLow OrbitKeystone Division • 2023Electronic\",\"tabindex\":\"-1\"}"
+    ]
+  },
+  {
+    "name": "account-name-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "- button \"Account menu\": AA"
+    ]
+  },
+  {
+    "name": "artist-semantics-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "- link \"Ada Vector\":\n  - /url: /artists/b4e497ad-12e5-45bb-97db-e25569dfd9cb"
+    ]
+  },
+  {
+    "name": "touch-targets-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "Shuffle ::after {\"width\":\"48px\",\"height\":\"48px\",\"content\":\"\\\"\\\"\"}"
+    ]
+  },
+  {
+    "name": "headings-and-titles-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": []
+  },
+  {
+    "name": "plain-link-focus-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [],
+    "checks": [
+      "{\"width\":\"2px\",\"style\":\"solid\",\"color\":\"rgb(219, 130, 67)\"}"
+    ]
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-home--1440--dark.png",
+      "fixed-artists--1440--dark.png",
+      "fixed-tracks--1440--dark.png",
+      "fixed-settings-about--1440--dark.png",
+      "fixed-player-playing--1440--dark.png",
+      "fixed-now-playing--1440--dark.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "1440",
+    "scheme": "light",
+    "status": "pass",
+    "captures": [
+      "fixed-home--1440--light.png",
+      "fixed-artists--1440--light.png",
+      "fixed-tracks--1440--light.png",
+      "fixed-settings-about--1440--light.png",
+      "fixed-player-playing--1440--light.png",
+      "fixed-now-playing--1440--light.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "1440",
+    "scheme": "oled",
+    "status": "pass",
+    "captures": [
+      "fixed-home--1440--oled.png",
+      "fixed-artists--1440--oled.png",
+      "fixed-tracks--1440--oled.png",
+      "fixed-settings-about--1440--oled.png",
+      "fixed-player-playing--1440--oled.png",
+      "fixed-now-playing--1440--oled.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "768",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-home--768--dark.png",
+      "fixed-artists--768--dark.png",
+      "fixed-tracks--768--dark.png",
+      "fixed-settings-about--768--dark.png",
+      "fixed-player-playing--768--dark.png",
+      "fixed-now-playing--768--dark.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-home--390--dark.png",
+      "fixed-artists--390--dark.png",
+      "fixed-tracks--390--dark.png",
+      "fixed-settings-about--390--dark.png",
+      "fixed-player-playing--390--dark.png",
+      "fixed-now-playing--390--dark.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "390",
+    "scheme": "light",
+    "status": "pass",
+    "captures": [
+      "fixed-home--390--light.png",
+      "fixed-artists--390--light.png",
+      "fixed-tracks--390--light.png",
+      "fixed-settings-about--390--light.png",
+      "fixed-player-playing--390--light.png",
+      "fixed-now-playing--390--light.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "normal-surfaces-fixed",
+    "viewport": "390",
+    "scheme": "oled",
+    "status": "pass",
+    "captures": [
+      "fixed-home--390--oled.png",
+      "fixed-artists--390--oled.png",
+      "fixed-tracks--390--oled.png",
+      "fixed-settings-about--390--oled.png",
+      "fixed-player-playing--390--oled.png",
+      "fixed-now-playing--390--oled.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "text200-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-text200-home--390--dark.png",
+      "fixed-text200-player--390--dark.png",
+      "fixed-text200-now-playing--390--dark.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "text200-fixed",
+    "viewport": "390",
+    "scheme": "light",
+    "status": "pass",
+    "captures": [
+      "fixed-text200-home--390--light.png",
+      "fixed-text200-player--390--light.png",
+      "fixed-text200-now-playing--390--light.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "text200-fixed",
+    "viewport": "390",
+    "scheme": "oled",
+    "status": "pass",
+    "captures": [
+      "fixed-text200-home--390--oled.png",
+      "fixed-text200-player--390--oled.png",
+      "fixed-text200-now-playing--390--oled.png"
+    ],
+    "checks": []
+  },
+  {
+    "name": "track-covers-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-cover-tracks--1440--dark.png",
+      "fixed-cover-search--1440--dark.png",
+      "fixed-cover-artist--1440--dark.png",
+      "fixed-cover-genre--1440--dark.png",
+      "fixed-cover-playlist--1440--dark.png",
+      "fixed-cover-album-exception--1440--dark.png"
+    ],
+    "checks": [
+      "Track row height: 57px"
+    ]
+  },
+  {
+    "name": "topbar-large-text-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-topbar-normal--390--dark.png",
+      "fixed-topbar-text200--390--dark.png"
+    ],
+    "checks": [
+      "{\"client\":390,\"scroll\":390,\"brandWidth\":28,\"brandHeight\":28}"
+    ]
+  },
+  {
+    "name": "track-column-visibility-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-track-columns--1440--dark.png"
+    ],
+    "checks": [
+      "{\"client\":1152,\"scroll\":1153,\"right\":1416,\"lastCellRight\":1416,\"titleOverflow\":\"ellipsis\",\"fullTitle\":\"An Extraordinarily Long Track Title Designed to Test Wrapping, Truncation, and Playback Layouts\",\"titleClient\":507,\"titleScroll\":673}"
+    ]
+  },
+  {
+    "name": "track-column-visibility-fixed",
+    "viewport": "768",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-track-columns--768--dark.png"
+    ],
+    "checks": [
+      "{\"client\":480,\"scroll\":481,\"right\":744,\"lastCellRight\":744,\"titleOverflow\":\"ellipsis\",\"fullTitle\":\"An Extraordinarily Long Track Title Designed to Test Wrapping, Truncation, and Playback Layouts\",\"titleClient\":99,\"titleScroll\":673}"
+    ]
+  },
+  {
+    "name": "track-column-visibility-fixed",
+    "viewport": "390",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-track-columns--390--dark.png"
+    ],
+    "checks": [
+      "{\"client\":358,\"scroll\":358,\"right\":374,\"lastCellRight\":0,\"titleOverflow\":\"ellipsis\",\"fullTitle\":\"An Extraordinarily Long Track Title Designed to Test Wrapping, Truncation, and Playback Layouts\",\"titleClient\":110,\"titleScroll\":673}"
+    ]
+  },
+  {
+    "name": "topbar-desktop-fixed",
+    "viewport": "1440",
+    "scheme": "dark",
+    "status": "pass",
+    "captures": [
+      "fixed-topbar-desktop--1440--dark.png"
+    ],
+    "checks": []
+  }
+]

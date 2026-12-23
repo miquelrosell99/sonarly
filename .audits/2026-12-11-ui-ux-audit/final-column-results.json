@@ -1,0 +1,117 @@
+[
+  {
+    "viewport": "1440",
+    "client": 1152,
+    "scroll": 1152,
+    "scrollerClient": 1152,
+    "scrollerScroll": 1152,
+    "titleClient": 499,
+    "titleScroll": 673,
+    "titleOverflow": "ellipsis",
+    "headerFont": "14px",
+    "headers": [
+      {
+        "text": "Title",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Artist",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Album",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Duration",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Favorite",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Rating",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      }
+    ],
+    "documentClient": 1440,
+    "documentScroll": 1440
+  },
+  {
+    "viewport": "768",
+    "client": 640,
+    "scroll": 640,
+    "scrollerClient": 480,
+    "scrollerScroll": 640,
+    "titleClient": 243,
+    "titleScroll": 673,
+    "titleOverflow": "ellipsis",
+    "headerFont": "14px",
+    "headers": [
+      {
+        "text": "Title",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Artist",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Album",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Duration",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      }
+    ],
+    "documentClient": 768,
+    "documentScroll": 768
+  },
+  {
+    "viewport": "390",
+    "client": 640,
+    "scroll": 640,
+    "scrollerClient": 358,
+    "scrollerScroll": 640,
+    "titleClient": 187,
+    "titleScroll": 673,
+    "titleOverflow": "ellipsis",
+    "headerFont": "12px",
+    "headers": [
+      {
+        "text": "Title",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Artist",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Album",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      },
+      {
+        "text": "Duration",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis"
+      }
+    ],
+    "documentClient": 390,
+    "documentScroll": 390
+  }
+]

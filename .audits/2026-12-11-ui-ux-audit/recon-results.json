@@ -1,0 +1,6209 @@
+[
+  {
+    "name": "setup",
+    "viewport": "1440",
+    "scheme": "light",
+    "route": "/setup",
+    "file": "setup--1440--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 296
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 528,
+        "y": 376
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 726,
+        "y": 376
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 456
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 536
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 616
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 672
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "setup",
+    "viewport": "768",
+    "scheme": "light",
+    "route": "/setup",
+    "file": "setup--768--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 358
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 192,
+        "y": 438
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 390,
+        "y": 438
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 518
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 598
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 678
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 734
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "setup",
+    "viewport": "390",
+    "scheme": "light",
+    "route": "/setup",
+    "file": "setup--390--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 268
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 165,
+        "height": 40,
+        "x": 24,
+        "y": 348
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 165,
+        "height": 40,
+        "x": 201,
+        "y": 348
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 428
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 508
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 588
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 644
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "setup",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/setup",
+    "file": "setup--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 296
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 528,
+        "y": 376
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 726,
+        "y": 376
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 456
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 536
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 616
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 672
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "setup",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/setup",
+    "file": "setup--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 358
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 192,
+        "y": 438
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 186,
+        "height": 40,
+        "x": 390,
+        "y": 438
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 518
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 598
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 678
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 734
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "setup",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/setup",
+    "file": "setup--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/setup",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Welcome to Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 268
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 165,
+        "height": 40,
+        "x": 24,
+        "y": 348
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 165,
+        "height": 40,
+        "x": 201,
+        "y": 348
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 428
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 508
+      },
+      {
+        "name": "Confirm password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 588
+      },
+      {
+        "name": "Create account",
+        "tag": "button",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 644
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "1440",
+    "scheme": "light",
+    "route": "/login",
+    "file": "login--1440--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 442
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 522
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 578
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "768",
+    "scheme": "light",
+    "route": "/login",
+    "file": "login--768--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 504
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 584
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 640
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "390",
+    "scheme": "light",
+    "route": "/login",
+    "file": "login--390--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 414
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 494
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 550
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/login",
+    "file": "login--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 442
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 522
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 578
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/login",
+    "file": "login--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 504
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 584
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 192,
+        "y": 640
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/login",
+    "file": "login--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 414
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 494
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 342,
+        "height": 40,
+        "x": 24,
+        "y": 550
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "login-error",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/login",
+    "file": "login-error--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/login",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Sonarly"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "alert",
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Username",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 473
+      },
+      {
+        "name": "Password",
+        "tag": "input",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 553
+      },
+      {
+        "name": "Sign in",
+        "tag": "button",
+        "width": 384,
+        "height": 40,
+        "x": 528,
+        "y": 609
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "alert",
+        "live": null,
+        "text": "invalid credentials"
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/home",
+    "file": "empty-home--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/home",
+    "file": "empty-home--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/home",
+    "file": "empty-home--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-albums",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/albums",
+    "file": "empty-albums--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/albums",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Albums"
+      },
+      {
+        "level": 2,
+        "text": "Your library has no albums yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 970,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-albums",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/albums",
+    "file": "empty-albums--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/albums",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Albums"
+      },
+      {
+        "level": 2,
+        "text": "Your library has no albums yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 483,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-albums",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/albums",
+    "file": "empty-albums--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/albums",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Albums"
+      },
+      {
+        "level": 2,
+        "text": "Your library has no albums yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-tracks",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/tracks",
+    "file": "empty-tracks--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/tracks",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Your library has no tracks yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 970,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-tracks",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/tracks",
+    "file": "empty-tracks--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/tracks",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Your library has no tracks yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 483,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-tracks",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/tracks",
+    "file": "empty-tracks--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/tracks",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Your library has no tracks yet."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-playlists",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/playlists",
+    "file": "empty-playlists--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/playlists",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Playlists"
+      },
+      {
+        "level": 2,
+        "text": "No playlists yet. Create one to get started."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 970,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Create",
+        "tag": "button",
+        "width": 118,
+        "height": 40,
+        "x": 1298,
+        "y": 88
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-playlists",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/playlists",
+    "file": "empty-playlists--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/playlists",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Playlists"
+      },
+      {
+        "level": 2,
+        "text": "No playlists yet. Create one to get started."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Show filters",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 483,
+        "y": 16
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Create",
+        "tag": "button",
+        "width": 118,
+        "height": 40,
+        "x": 626,
+        "y": 88
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-playlists",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/playlists",
+    "file": "empty-playlists--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/playlists",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Playlists"
+      },
+      {
+        "level": 2,
+        "text": "No playlists yet. Create one to get started."
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Create",
+        "tag": "button",
+        "width": 118,
+        "height": 40,
+        "x": 256,
+        "y": 80
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-statistics",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/statistics",
+    "file": "empty-statistics--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/statistics",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Your Statistics"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Artists"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Genres"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "7 days",
+        "tag": "button",
+        "width": 75,
+        "height": 40,
+        "x": 1019,
+        "y": 93
+      },
+      {
+        "name": "30 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 1096,
+        "y": 93
+      },
+      {
+        "name": "90 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 1180,
+        "y": 93
+      },
+      {
+        "name": "Year",
+        "tag": "button",
+        "width": 61,
+        "height": 40,
+        "x": 1265,
+        "y": 93
+      },
+      {
+        "name": "All time",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 1328,
+        "y": 93
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-statistics",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/statistics",
+    "file": "empty-statistics--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/statistics",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Your Statistics"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Artists"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Genres"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "7 days",
+        "tag": "button",
+        "width": 75,
+        "height": 40,
+        "x": 418,
+        "y": 100
+      },
+      {
+        "name": "30 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 494,
+        "y": 100
+      },
+      {
+        "name": "90 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 579,
+        "y": 100
+      },
+      {
+        "name": "Year",
+        "tag": "button",
+        "width": 61,
+        "height": 40,
+        "x": 663,
+        "y": 100
+      },
+      {
+        "name": "All time",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 727,
+        "y": 100
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-statistics",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/statistics",
+    "file": "empty-statistics--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/statistics",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Your Statistics"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Artists"
+      },
+      {
+        "level": 3,
+        "text": "Top Rated Genres"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "7 days",
+        "tag": "button",
+        "width": 75,
+        "height": 40,
+        "x": 21,
+        "y": 133
+      },
+      {
+        "name": "30 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 98,
+        "y": 133
+      },
+      {
+        "name": "90 days",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 182,
+        "y": 133
+      },
+      {
+        "name": "Year",
+        "tag": "button",
+        "width": 61,
+        "height": 40,
+        "x": 267,
+        "y": 133
+      },
+      {
+        "name": "All time",
+        "tag": "button",
+        "width": 83,
+        "height": 40,
+        "x": 330,
+        "y": 133
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-settings-profile",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/settings/profile",
+    "file": "empty-settings-profile--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/settings/profile",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Settings"
+      },
+      {
+        "level": 3,
+        "text": "Profile"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": "Settings sections"
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Profile",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 140
+      },
+      {
+        "name": "Appearance",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 180
+      },
+      {
+        "name": "Library",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 220
+      },
+      {
+        "name": "Playback",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 260
+      },
+      {
+        "name": "Sidebar",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 300
+      },
+      {
+        "name": "About",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 340
+      },
+      {
+        "name": "Change avatar",
+        "tag": "button",
+        "width": 142,
+        "height": 40,
+        "x": 593,
+        "y": 231
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 433,
+        "height": 40,
+        "x": 513,
+        "y": 341
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 433,
+        "height": 40,
+        "x": 958,
+        "y": 341
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 878,
+        "height": 40,
+        "x": 513,
+        "y": 429
+      },
+      {
+        "name": "Save profile",
+        "tag": "button",
+        "width": 122,
+        "height": 40,
+        "x": 513,
+        "y": 493
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-settings-profile",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/settings/profile",
+    "file": "empty-settings-profile--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/settings/profile",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Settings"
+      },
+      {
+        "level": 3,
+        "text": "Profile"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": "Settings sections"
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Profile",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 140
+      },
+      {
+        "name": "Appearance",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 180
+      },
+      {
+        "name": "Library",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 220
+      },
+      {
+        "name": "Playback",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 260
+      },
+      {
+        "name": "Sidebar",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 300
+      },
+      {
+        "name": "About",
+        "tag": "a",
+        "width": 192,
+        "height": 36,
+        "x": 264,
+        "y": 340
+      },
+      {
+        "name": "Change avatar",
+        "tag": "button",
+        "width": 142,
+        "height": 40,
+        "x": 576,
+        "y": 249
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 97,
+        "height": 40,
+        "x": 513,
+        "y": 373
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 97,
+        "height": 40,
+        "x": 622,
+        "y": 373
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 206,
+        "height": 40,
+        "x": 513,
+        "y": 461
+      },
+      {
+        "name": "Save profile",
+        "tag": "button",
+        "width": 122,
+        "height": 40,
+        "x": 513,
+        "y": 525
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-settings-profile",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/settings/profile",
+    "file": "empty-settings-profile--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/settings/profile",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Settings"
+      },
+      {
+        "level": 3,
+        "text": "Profile"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Profile",
+        "tag": "a",
+        "width": 67,
+        "height": 40,
+        "x": 16,
+        "y": 132
+      },
+      {
+        "name": "Appearance",
+        "tag": "a",
+        "width": 103,
+        "height": 40,
+        "x": 91,
+        "y": 132
+      },
+      {
+        "name": "Library",
+        "tag": "a",
+        "width": 70,
+        "height": 40,
+        "x": 202,
+        "y": 132
+      },
+      {
+        "name": "Playback",
+        "tag": "a",
+        "width": 82,
+        "height": 40,
+        "x": 280,
+        "y": 132
+      },
+      {
+        "name": "Sidebar",
+        "tag": "a",
+        "width": 74,
+        "height": 40,
+        "x": 16,
+        "y": 180
+      },
+      {
+        "name": "About",
+        "tag": "a",
+        "width": 64,
+        "height": 40,
+        "x": 98,
+        "y": 180
+      },
+      {
+        "name": "Change avatar",
+        "tag": "button",
+        "width": 142,
+        "height": 40,
+        "x": 117,
+        "y": 340
+      },
+      {
+        "name": "Name",
+        "tag": "input",
+        "width": 152,
+        "height": 40,
+        "x": 37,
+        "y": 450
+      },
+      {
+        "name": "Surname",
+        "tag": "input",
+        "width": 152,
+        "height": 40,
+        "x": 201,
+        "y": 450
+      },
+      {
+        "name": "Email",
+        "tag": "input",
+        "width": 316,
+        "height": 40,
+        "x": 37,
+        "y": 538
+      },
+      {
+        "name": "Save profile",
+        "tag": "button",
+        "width": 122,
+        "height": 40,
+        "x": 37,
+        "y": 602
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-admin-status",
+    "viewport": "1440",
+    "scheme": "dark",
+    "route": "/admin/status",
+    "file": "empty-admin-status--1440--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/admin/status",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Admin panel"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Status",
+        "tag": "a",
+        "width": 66,
+        "height": 40,
+        "x": 264,
+        "y": 140
+      },
+      {
+        "name": "Users",
+        "tag": "a",
+        "width": 61,
+        "height": 40,
+        "x": 338,
+        "y": 140
+      },
+      {
+        "name": "Libraries",
+        "tag": "a",
+        "width": 81,
+        "height": 40,
+        "x": 407,
+        "y": 140
+      },
+      {
+        "name": "Media",
+        "tag": "a",
+        "width": 65,
+        "height": 40,
+        "x": 496,
+        "y": 140
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 71,
+        "height": 40,
+        "x": 569,
+        "y": 140
+      },
+      {
+        "name": "System Tasks",
+        "tag": "a",
+        "width": 111,
+        "height": 40,
+        "x": 648,
+        "y": 140
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-admin-status",
+    "viewport": "768",
+    "scheme": "dark",
+    "route": "/admin/status",
+    "file": "empty-admin-status--768--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/admin/status",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Admin panel"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Status",
+        "tag": "a",
+        "width": 66,
+        "height": 40,
+        "x": 264,
+        "y": 140
+      },
+      {
+        "name": "Users",
+        "tag": "a",
+        "width": 61,
+        "height": 40,
+        "x": 338,
+        "y": 140
+      },
+      {
+        "name": "Libraries",
+        "tag": "a",
+        "width": 81,
+        "height": 40,
+        "x": 407,
+        "y": 140
+      },
+      {
+        "name": "Media",
+        "tag": "a",
+        "width": 65,
+        "height": 40,
+        "x": 496,
+        "y": 140
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 71,
+        "height": 40,
+        "x": 569,
+        "y": 140
+      },
+      {
+        "name": "System Tasks",
+        "tag": "a",
+        "width": 111,
+        "height": 40,
+        "x": 264,
+        "y": 188
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-admin-status",
+    "viewport": "390",
+    "scheme": "dark",
+    "route": "/admin/status",
+    "file": "empty-admin-status--390--dark.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/admin/status",
+    "headings": [
+      {
+        "level": 2,
+        "text": "Admin panel"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Status",
+        "tag": "a",
+        "width": 66,
+        "height": 40,
+        "x": 16,
+        "y": 132
+      },
+      {
+        "name": "Users",
+        "tag": "a",
+        "width": 61,
+        "height": 40,
+        "x": 90,
+        "y": 132
+      },
+      {
+        "name": "Libraries",
+        "tag": "a",
+        "width": 81,
+        "height": 40,
+        "x": 159,
+        "y": 132
+      },
+      {
+        "name": "Media",
+        "tag": "a",
+        "width": 65,
+        "height": 40,
+        "x": 248,
+        "y": 132
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 71,
+        "height": 40,
+        "x": 16,
+        "y": 180
+      },
+      {
+        "name": "System Tasks",
+        "tag": "a",
+        "width": 111,
+        "height": 40,
+        "x": 95,
+        "y": 180
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "1440",
+    "scheme": "light",
+    "route": "/home",
+    "file": "empty-home--1440--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 33,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 65,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 196,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 576,
+        "height": 40,
+        "x": 432,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 1209,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 1253,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 372,
+        "height": 24,
+        "x": 534,
+        "y": 864
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 1168,
+        "y": 816
+      },
+      {
+        "name": "Rate 1 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1208,
+        "y": 819
+      },
+      {
+        "name": "Rate 2 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1234,
+        "y": 819
+      },
+      {
+        "name": "Rate 3 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1260,
+        "y": 819
+      },
+      {
+        "name": "Rate 4 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1286,
+        "y": 819
+      },
+      {
+        "name": "Rate 5 stars",
+        "tag": "button",
+        "width": 24,
+        "height": 24,
+        "x": 1312,
+        "y": 819
+      },
+      {
+        "name": "Volume",
+        "tag": "input",
+        "width": 56,
+        "height": 24,
+        "x": 1368,
+        "y": 860
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 1440,
+      "viewport": 1440
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "768",
+    "scheme": "light",
+    "route": "/home",
+    "file": "empty-home--768--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "aside",
+        "role": null,
+        "label": "Navigation"
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "nav",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Toggle navigation",
+        "tag": "button",
+        "width": 20,
+        "height": 36,
+        "x": 24,
+        "y": 14
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 107,
+        "height": 28,
+        "x": 52,
+        "y": 18
+      },
+      {
+        "name": "Library: All libraries",
+        "tag": "button",
+        "width": 168,
+        "height": 38,
+        "x": 183,
+        "y": 13
+      },
+      {
+        "name": "Search",
+        "tag": "input",
+        "width": 321,
+        "height": 40,
+        "x": 200,
+        "y": 12
+      },
+      {
+        "name": "Support Sonarly",
+        "tag": "button",
+        "width": 36,
+        "height": 36,
+        "x": 537,
+        "y": 14
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 163,
+        "height": 40,
+        "x": 581,
+        "y": 12
+      },
+      {
+        "name": "Home",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 76
+      },
+      {
+        "name": "Albums",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 114
+      },
+      {
+        "name": "Tracks",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 152
+      },
+      {
+        "name": "Album Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 190
+      },
+      {
+        "name": "Artists",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 228
+      },
+      {
+        "name": "Genres",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 266
+      },
+      {
+        "name": "Years",
+        "tag": "a",
+        "width": 215,
+        "height": 36,
+        "x": 12,
+        "y": 304
+      },
+      {
+        "name": "All playlists",
+        "tag": "a",
+        "width": 30,
+        "height": 31,
+        "x": 153,
+        "y": 364
+      },
+      {
+        "name": "Create playlist",
+        "tag": "button",
+        "width": 30,
+        "height": 31,
+        "x": 185,
+        "y": 364
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 163,
+        "height": 24,
+        "x": 303,
+        "y": 988
+      },
+      {
+        "name": "Add favorite",
+        "tag": "button",
+        "width": 32,
+        "height": 32,
+        "x": 632,
+        "y": 940
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 768,
+      "viewport": 768
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  },
+  {
+    "name": "empty-home",
+    "viewport": "390",
+    "scheme": "light",
+    "route": "/home",
+    "file": "empty-home--390--light.png",
+    "errors": [],
+    "title": "Sonarly",
+    "url": "http://127.0.0.1:4535/home",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Home"
+      },
+      {
+        "level": 2,
+        "text": "Most played"
+      },
+      {
+        "level": 2,
+        "text": "Random albums"
+      },
+      {
+        "level": 2,
+        "text": "Recently added"
+      },
+      {
+        "level": 2,
+        "text": "Recently played"
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "div",
+        "role": "status",
+        "label": ""
+      },
+      {
+        "tag": "header",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "main",
+        "role": null,
+        "label": ""
+      },
+      {
+        "tag": "footer",
+        "role": null,
+        "label": ""
+      }
+    ],
+    "unnamed": [],
+    "smallTargets": [
+      {
+        "name": "Skip to content",
+        "tag": "a",
+        "width": 1,
+        "height": 1,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "name": "Sonarly",
+        "tag": "a",
+        "width": 28,
+        "height": 28,
+        "x": 68,
+        "y": 18
+      },
+      {
+        "name": "AAAudit Admin",
+        "tag": "button",
+        "width": 48,
+        "height": 40,
+        "x": 310,
+        "y": 12
+      },
+      {
+        "name": "Seek",
+        "tag": "input",
+        "width": 37,
+        "height": 44,
+        "x": 177,
+        "y": 802
+      }
+    ],
+    "horizontalOverflow": {
+      "document": false,
+      "body": false,
+      "width": 390,
+      "viewport": 390
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "imagesWithoutAlt": [],
+    "textOverflow": []
+  }
+]

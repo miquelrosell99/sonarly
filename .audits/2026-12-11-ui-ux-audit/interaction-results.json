@@ -1,0 +1,433 @@
+[
+  {
+    "name": "playback-and-now-playing",
+    "viewport": "1440",
+    "status": "fail",
+    "checks": [],
+    "captures": [
+      "probe-failure-playback-and-now-playing--1440--dark.png"
+    ],
+    "errors": [],
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main').getByRole('button', { name: 'Play', exact: true })\n\n    at startPlayback (/tmp/sonarly-audit-interactions.mjs:61:81)\n    at async file:///tmp/sonarly-audit-interactions.mjs:83:3\n    at async run (/tmp/sonarly-audit-interactions.mjs:45:5)\n    at async file:///tmp/sonarly-audit-interactions.mjs:82:1"
+  },
+  {
+    "name": "create-share-delete-playlist",
+    "viewport": "1440",
+    "status": "fail",
+    "checks": [
+      "Initial focus: {\"tag\":\"button\",\"text\":\"Close\",\"id\":\"\",\"outline\":\"3px none rgb(171, 166, 160)\",\"boxShadow\":\"none\",\"borderBottom\":\"0px solid rgb(229, 231, 235)\",\"insideDialog\":true}"
+    ],
+    "captures": [
+      "interaction-create-playlist-modal--1440--dark.png",
+      "probe-failure-create-share-delete-playlist--1440--dark.png"
+    ],
+    "errors": [],
+    "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Create/. Input:\n\n'Skip to contentSonarlyAll librariesAAAudit AdminAll librariesHomeAlbumsTracksAlbum ArtistsArtistsGen'\n\n    at file:///tmp/sonarly-audit-interactions.mjs:116:10\n    at async run (file:///tmp/sonarly-audit-interactions.mjs:45:5)\n    at async file:///tmp/sonarly-audit-interactions.mjs:100:1"
+  },
+  {
+    "name": "smart-playlist-editor",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-convert-smart-confirm--1440--dark.png",
+      "interaction-smart-playlist-editor--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "mobile-create-playlist-modal",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-create-playlist-modal--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "mobile-create-playlist-modal",
+    "viewport": "390",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-create-playlist-modal--390--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "album-context-menu-keyboard",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [
+      "Menu focus after ArrowDown: {\"tag\":\"button\",\"text\":\"Shuffle play\",\"id\":\"\",\"outline\":\"2px solid rgba(0, 0, 0, 0)\",\"boxShadow\":\"none\",\"borderBottom\":\"0px solid rgb(229, 231, 235)\",\"insideDialog\":false}",
+      "Focus after Escape: {\"tag\":\"body\",\"text\":\"Skip to contentSonarlyAll librariesAAAudit AdminAll librariesHomeAlbumsTracksAlbum ArtistsArtistsGen\",\"id\":\"\",\"outline\":\"3px none rgb(244, 243, 241)\",\"boxShadow\":\"none\",\"borderBottom\":\"0px solid rgb(229, 231, 235)\",\"insideDialog\":false}"
+    ],
+    "captures": [
+      "interaction-album-context-menu--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "settings-appearance-save-and-preview",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [
+      "Theme/accent preview live, save persists, and fixture preferences restore to Auto/Copper"
+    ],
+    "captures": [
+      "interaction-appearance-blue-staged--1440--dark.png",
+      "interaction-appearance-blue-saved--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "upload-and-user-menu",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-user-menu--1440--dark.png",
+      "interaction-upload-modal--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "admin-user-form",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-admin-user-modal--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "mobile-navigation-and-touch",
+    "viewport": "390",
+    "status": "pass",
+    "checks": [
+      "Last header button ARIA snapshot: - button \"AA\""
+    ],
+    "captures": [
+      "interaction-mobile-navigation-drawer--390--dark.png",
+      "interaction-mobile-albums-touch--390--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "focus-walk-and-skip-link",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [
+      "First Tab is Skip to content and activates #main-content; 24 subsequent native Tab stops recorded with computed focus styles"
+    ],
+    "captures": [
+      "interaction-focus-skip-link--1440--dark.png",
+      "interaction-focus-stop-6--1440--dark.png",
+      "interaction-focus-stop-13--1440--dark.png",
+      "interaction-focus-stop-21--1440--dark.png"
+    ],
+    "errors": [],
+    "stops": [
+      {
+        "tag": "a",
+        "text": "Skip to content",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Rust Belt Hymns",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Foundry Workers Union",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "2017",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Americana",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Play",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "View album",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Go to featured album 1",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Go to featured album 2",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Go to featured album 3",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Scroll Most played right",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Hold to shuffle",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rust Belt Hymns",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rate 1 stars",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rate 2 stars",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rate 3 stars",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rate 4 stars",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rate 5 stars",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Rust Belt Hymns (hold to shuffle)",
+        "id": "",
+        "outline": "3px solid rgb(22, 20, 18)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Rust Belt Hymns",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Foundry Workers Union",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "2017",
+        "id": "",
+        "outline": "1px auto rgb(238, 238, 238)",
+        "boxShadow": "none",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "a",
+        "text": "Hold to shuffle",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      },
+      {
+        "tag": "button",
+        "text": "Paper Lanterns",
+        "id": "",
+        "outline": "2px solid rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "borderBottom": "0px solid rgb(229, 231, 235)",
+        "insideDialog": false
+      }
+    ]
+  },
+  {
+    "name": "text-zoom-200",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [
+      "home: {\"document\":false,\"main\":false}",
+      "albums: {\"document\":false,\"main\":false}",
+      "tracks: {\"document\":false,\"main\":false}",
+      "settings-appearance: {\"document\":false,\"main\":false}"
+    ],
+    "captures": [
+      "text200-home--1440--dark.png",
+      "text200-albums--1440--dark.png",
+      "text200-tracks--1440--dark.png",
+      "text200-settings-appearance--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "text-zoom-200",
+    "viewport": "390",
+    "status": "pass",
+    "checks": [
+      "home: {\"document\":false,\"main\":true}",
+      "albums: {\"document\":false,\"main\":false}",
+      "tracks: {\"document\":false,\"main\":false}",
+      "settings-appearance: {\"document\":false,\"main\":false}"
+    ],
+    "captures": [
+      "text200-home--390--dark.png",
+      "text200-albums--390--dark.png",
+      "text200-tracks--390--dark.png",
+      "text200-settings-appearance--390--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "loading-and-error-states",
+    "viewport": "1440",
+    "status": "fail",
+    "checks": [],
+    "captures": [
+      "interaction-albums-loading--1440--dark.png",
+      "interaction-albums-error--1440--dark.png",
+      "probe-failure-loading-and-error-states--1440--dark.png"
+    ],
+    "errors": [],
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///tmp/sonarly-audit-interactions.mjs:309:10\n    at async run (file:///tmp/sonarly-audit-interactions.mjs:45:5)\n    at async file:///tmp/sonarly-audit-interactions.mjs:297:1"
+  },
+  {
+    "name": "boot-offline-error",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [],
+    "captures": [
+      "interaction-boot-offline-error--1440--dark.png"
+    ],
+    "errors": []
+  },
+  {
+    "name": "reduced-motion",
+    "viewport": "1440",
+    "status": "pass",
+    "checks": [
+      "Computed animation and transition durations recorded with prefers-reduced-motion: reduce"
+    ],
+    "captures": [],
+    "errors": [],
+    "motion": []
+  },
+  {
+    "name": "locale-spanish-browser",
+    "viewport": "390",
+    "status": "pass",
+    "checks": [
+      "Login rendered with es-ES browser locale; visible copy remains consistently English"
+    ],
+    "captures": [
+      "interaction-login-es-locale--390--dark.png"
+    ],
+    "errors": []
+  }
+]
