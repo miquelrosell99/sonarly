@@ -10,11 +10,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
 	"github.com/miquelrosell99/sonarly/server/internal/audio"
 	"github.com/miquelrosell99/sonarly/server/internal/config"
+	"github.com/miquelrosell99/sonarly/server/internal/covercache"
 	"github.com/miquelrosell99/sonarly/server/internal/db"
 	"github.com/miquelrosell99/sonarly/server/internal/httpserver"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/admin"
@@ -86,7 +88,11 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 	// OpenSubsonic adapter all consult this one instance.
 	playlistPolicy := playlists.NewPolicy()
 
-	catalog.NewHandler(catalog.NewService(database, playlistPolicy), authMW).Routes(srv.Router())
+	coverCache := covercache.New(covercache.Config{
+		Dir:    filepath.Join(cfg.DataDir, "cache", "covers"),
+		Logger: log,
+	})
+	catalog.NewHandler(catalog.NewService(database, playlistPolicy), authMW, catalog.WithCoverCache(coverCache)).Routes(srv.Router())
 
 	playlists.NewHandler(playlists.NewService(database, playlistPolicy), authMW).Routes(srv.Router())
 
@@ -131,7 +137,7 @@ func mountRoutes(ctx context.Context, srv *httpserver.Server, database *sql.DB, 
 	// library path feeds getMusicFolders' basename fallback. The hook runs
 	// inside the group, after the shared session middleware it leans on for
 	// cookie identity.
-	opensubsonic.NewHandler(database, authMW, cfg.SessionSecret, cfg.LibraryPath, playbackService, playersTracker, playlists.NewService(database, playlistPolicy), opensubsonic.WithUsersService(usersService)).Routes(srv.Router())
+	opensubsonic.NewHandler(database, authMW, cfg.SessionSecret, cfg.LibraryPath, playbackService, playersTracker, playlists.NewService(database, playlistPolicy), opensubsonic.WithUsersService(usersService), opensubsonic.WithCoverCache(coverCache)).Routes(srv.Router())
 
 	// Library runtime (P4b): job queue, worker, filesystem watcher and
 	// scheduler, all context-driven so shutdown stops a scan between songs.

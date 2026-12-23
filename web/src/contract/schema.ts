@@ -4567,6 +4567,8 @@ export interface operations {
             query?: {
                 /** @description Playlist share token (anonymous access). */
                 share?: string;
+                /** @description Optional thumbnail max pixel dimension: positive integers are clamped to 32..1024 and served as a fit-downscaled JPEG (quality 85, no upscaling). Omitted, non-numeric, non-integer, or <= 0 values serve the original image bytes unchanged. */
+                size?: number;
             };
             header?: never;
             path: {

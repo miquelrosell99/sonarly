@@ -33,6 +33,8 @@ Under **Settings → Playback → Streaming quality** you can set your own trans
 
 Still admin-only: creating, deleting, or promoting/demoting accounts (roles and admin flag); assigning or revoking library access (`user_libraries`); personal-library upload quotas; and resetting another user's password or playback settings. Users never change their own `isAdmin` or `storageQuotaGb` through self-service endpoints.
 
+Cover art images (including resized thumbnails) are protected by the same library assignments: cached thumbnails are only served after the caller passes `user_libraries` scope or a playlist share-token check. The server stores disposable resized JPEG thumbnails in `<DataDir>/cache/covers/` (capped at 256 MiB and 4,096 files, least-recently-used evicted first, automatically invalidated when cover bytes change). Deleting files from that folder is always safe — missing thumbnails simply regenerate on the next request — and an unwritable cache folder never blocks cover art.
+
 ## Per-user private libraries
 
 Set `SONARLY_USER_LIBRARIES_PATH` to a dedicated bind-mounted folder to give every non-admin user an automatic personal library. The container binary leaves it unset (disabled); `docker/compose.yaml.example` enables it by default with container path `/media/users` and host bind source `USER_LIBRARIES_PATH` (default `./config/sonarly/user-libraries`):

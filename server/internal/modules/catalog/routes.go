@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/miquelrosell99/sonarly/server/internal/covercache"
 	"github.com/miquelrosell99/sonarly/server/internal/httpserver"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 )
@@ -23,18 +24,36 @@ const (
 	// default 4).
 	defaultGenreAlbumsLimit = 4
 	maxGenreAlbumsLimit     = 20
+	coverArtCacheControl    = "private, max-age=86400"
 )
 
 // Handler wires the catalog service to HTTP. Route handlers parse and
 // validate, the service enforces library scope, and the route layer maps
 // sentinel errors to the Go server error contract ({"error": "..."}).
 type Handler struct {
-	svc *Service
-	mw  *auth.Middleware
+	svc    *Service
+	mw     *auth.Middleware
+	covers *covercache.Cache
 }
 
-func NewHandler(svc *Service, mw *auth.Middleware) *Handler {
-	return &Handler{svc: svc, mw: mw}
+// Option configures optional catalog Handler dependencies.
+type Option func(*Handler)
+
+// WithCoverCache attaches the shared cover thumbnail cache. Without it the
+// handler still resizes and serves ETags but keeps no disk cache.
+func WithCoverCache(c *covercache.Cache) Option {
+	return func(h *Handler) { h.covers = c }
+}
+
+func NewHandler(svc *Service, mw *auth.Middleware, opts ...Option) *Handler {
+	h := &Handler{svc: svc, mw: mw}
+	for _, opt := range opts {
+		opt(h)
+	}
+	if h.covers == nil {
+		h.covers = covercache.New(covercache.Config{})
+	}
+	return h
 }
 
 // Routes registers the catalog endpoints. The reads sit behind session auth,
@@ -292,18 +311,17 @@ func (h *Handler) listYears(w http.ResponseWriter, r *http.Request) {
 // getCoverArt serves the blob. Anonymous callers authorize with the playback
 // route's share-token convention (`?share=`, mirroring /api/stream); the
 // service answers 401 without a token and 404 for a token that grants
-// nothing. The response is private-cacheable for a day: cover art changes
-// are rare and the id is content-addressed in practice.
+// nothing. The response is private-cacheable for a day and carries an ETag;
+// optional ?size= (32..1024) serves a fit-downscaled JPEG q85 without
+// upscaling. Scope/share authorization runs before any cache lookup.
 func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 	art, err := h.svc.GetCoverArt(r.Context(), identity(r), chi.URLParam(r, "id"), r.URL.Query().Get("share"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
 	}
-	w.Header().Set("Content-Type", coverArtContentType(art.Format))
-	w.Header().Set("Cache-Control", "private, max-age=86400")
-	w.WriteHeader(http.StatusOK)
-	w.Write(art.Data)
+	size, sizeOK := covercache.ParseSize(r.URL.Query().Get("size"))
+	h.covers.Write(w, r, art.Data, coverArtContentType(art.Format), coverArtCacheControl, size, sizeOK)
 }
 
 // getSongLyrics is GET /api/songs/{id}/lyrics (auth, library-scoped): the

@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/miquelrosell99/sonarly/server/internal/audio"
+	"github.com/miquelrosell99/sonarly/server/internal/covercache"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/library"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
@@ -164,12 +165,13 @@ func (h *Handler) probeSong(ctx context.Context, songID string) (filePath string
 	return filePath, activeFlag == 1, true
 }
 
-// coverArtHit serves one resolved cover art payload with the old cache header.
-func coverArtHit(w http.ResponseWriter, contentType string, data []byte) {
-	w.Header().Set("Cache-Control", coverArtCacheControl)
-	w.Header().Set("Content-Type", contentType)
-	w.WriteHeader(http.StatusOK)
-	w.Write(data)
+// coverArtHit serves one authorized, resolved cover art payload with the
+// pinned cache header plus ETag/If-None-Match negotiation and optional
+// fit-downscaled JPEG thumbnail when size is a valid positive integer.
+// Scope checks run before this helper, so cache hits never bypass scope.
+func (h *Handler) coverArtHit(w http.ResponseWriter, r *http.Request, contentType string, data []byte) {
+	size, sizeOK := covercache.ParseSize(r.URL.Query().Get("size"))
+	h.covers.Write(w, r, data, contentType, coverArtCacheControl, size, sizeOK)
 }
 
 // imageContentType is the pinned artist-image lookup: extension → MIME for
@@ -215,7 +217,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 			Error(w, r, CodeForbidden, "Cover art not found")
 			return
 		}
-		coverArtHit(w, format, data)
+		h.coverArtHit(w, r, format, data)
 		return
 	}
 
@@ -244,12 +246,12 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 		}
 		if songActiveCover.Valid && songActiveCover.String != "" {
 			if format, data, found := h.coverArtBlob(ctx, songActiveCover.String); found {
-				coverArtHit(w, format, data)
+				h.coverArtHit(w, r, format, data)
 				return
 			}
 		}
 		if picture := embeddedPicture(songFile); picture != nil {
-			coverArtHit(w, picture.MIMEType, picture.Data)
+			h.coverArtHit(w, r, picture.MIMEType, picture.Data)
 			return
 		}
 	}
@@ -312,7 +314,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 				Error(w, r, CodeGeneric, "internal error")
 				return
 			}
-			coverArtHit(w, "image/jpeg", jpegData)
+			h.coverArtHit(w, r, "image/jpeg", jpegData)
 			return
 		}
 		for _, a := range fallback {
@@ -352,7 +354,7 @@ func (h *Handler) getCoverArt(w http.ResponseWriter, r *http.Request) {
 		if info, err := os.Stat(localPath.String); err == nil && !info.IsDir() {
 			data, err := os.ReadFile(localPath.String)
 			if err == nil {
-				coverArtHit(w, imageContentType(localPath.String), data)
+				h.coverArtHit(w, r, imageContentType(localPath.String), data)
 				return
 			}
 		}
@@ -402,7 +404,7 @@ func (h *Handler) serveAlbumArt(w http.ResponseWriter, r *http.Request, ctx cont
 	}
 	if albumCover.Valid && albumCover.String != "" {
 		if format, data, found := h.coverArtBlob(ctx, albumCover.String); found {
-			coverArtHit(w, format, data)
+			h.coverArtHit(w, r, format, data)
 			return true, nil
 		}
 	}
@@ -414,7 +416,7 @@ func (h *Handler) serveAlbumArt(w http.ResponseWriter, r *http.Request, ctx cont
 		Scan(&firstSongFile)
 	if err == nil {
 		if picture := embeddedPicture(firstSongFile); picture != nil {
-			coverArtHit(w, picture.MIMEType, picture.Data)
+			h.coverArtHit(w, r, picture.MIMEType, picture.Data)
 			return true, nil
 		}
 	} else if !errors.Is(err, sql.ErrNoRows) {

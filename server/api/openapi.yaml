@@ -1342,6 +1342,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CoverArtId'
         - { name: share, in: query, schema: { type: string }, description: Playlist share token (anonymous access). }
+        - { name: size, in: query, schema: { type: integer }, description: 'Optional thumbnail max pixel dimension: positive integers are clamped to 32..1024 and served as a fit-downscaled JPEG (quality 85, no upscaling). Omitted, non-numeric, non-integer, or <= 0 values serve the original image bytes unchanged.' }
       responses:
         '200':
           description: The image bytes, private-cacheable for a day.

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/miquelrosell99/sonarly/server/internal/covercache"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/auth"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/playback"
 	"github.com/miquelrosell99/sonarly/server/internal/modules/players"
@@ -25,6 +26,7 @@ type Handler struct {
 	playlists   *playlists.Service
 	libraryPath string // config library root: getMusicFolders basename fallback (B1)
 	users       *users.Service
+	covers      *covercache.Cache
 }
 
 // Option configures optional Handler dependencies without widening NewHandler's
@@ -34,6 +36,12 @@ type Option func(*Handler)
 // WithUsersService attaches the users domain service (LoadAvatar) for getAvatar.
 func WithUsersService(svc *users.Service) Option {
 	return func(h *Handler) { h.users = svc }
+}
+
+// WithCoverCache attaches the shared cover thumbnail cache. Without it the
+// handler still resizes and serves ETags but keeps no disk cache.
+func WithCoverCache(c *covercache.Cache) Option {
+	return func(h *Handler) { h.covers = c }
 }
 
 // NewHandler builds the adapter. playback is the P5 StreamingService
@@ -53,6 +61,9 @@ func NewHandler(db *sql.DB, mw *auth.Middleware, sessionSecret, libraryPath stri
 	}
 	for _, opt := range opts {
 		opt(h)
+	}
+	if h.covers == nil {
+		h.covers = covercache.New(covercache.Config{})
 	}
 	return h
 }
