@@ -32,6 +32,11 @@ and Komodo `auto_update` redeploys; the manual path from the stacks folder:
 cd /etc/periphery/stacks/sonarly && docker compose pull && docker compose up -d
 ```
 
+Never overlap a manual compose recreate with Komodo `auto_update` (fixed
+`container_name: sonarly` rename collisions strand an unstarted container) —
+let Komodo finish or follow the pre-checks in
+[deployment](../../../../docs/developers/deployment.md#image-channels).
+
 Komodo's Redeploy is an optional equivalent (the stack's run directory is
 the stacks folder; it pulls `:nightly` too) — not required, and no longer
 the prescribed path (owner ruling 2026-10-28: the compose path is the
