@@ -7,7 +7,7 @@ export const SLEEP_TIMER_ENDED_MESSAGE = 'Sleep timer ended';
 /**
  * Watches the player store's sleep timer and pauses playback when a
  * minute-based timer expires. The end-of-track mode is handled in
- * AudioController's `ended` handler, where the track boundary is known.
+ * AudioController's track-boundary and fallback `ended` handlers.
  */
 export function useSleepTimer() {
   const { notify } = useNotification();

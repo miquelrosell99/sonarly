@@ -26,6 +26,11 @@ interface ContinuityCallbacks {
   cancelPendingSeek: () => void;
 }
 
+export interface PlaybackPositionAdapter {
+  getDuration(): number;
+  setPosition(seconds: number): void;
+}
+
 type WriteRecord = { songId: string; positionMs: number; atMs: number } | null;
 
 /**
@@ -39,6 +44,7 @@ type WriteRecord = { songId: string; positionMs: number; atMs: number } | null;
 export function usePlaybackContinuity(
   userId: string | undefined,
   audioRef: RefObject<HTMLAudioElement | null>,
+  adapterRef?: RefObject<PlaybackPositionAdapter | null>,
 ): ContinuityCallbacks {
   const userIdRef = useRef<string | undefined>(userId);
   userIdRef.current = userId;
@@ -46,6 +52,7 @@ export function usePlaybackContinuity(
   const lastPosRef = useRef<{ songId: string; positionMs: number } | null>(null);
   const lastBookmarkWriteRef = useRef<WriteRecord>(null);
   const metadataRef = useRef<{ songId: string; queueIndex: number; playSession: number } | null>(null);
+  const userSeekVersionRef = useRef(0);
 
   const helpers = useMemo(() => {
     const canTrack = () => Boolean(userIdRef.current) && !getShareToken();
@@ -77,8 +84,19 @@ export function usePlaybackContinuity(
     };
 
     const applySeekNow = (pending: PendingSeek) => {
-      const audio = audioRef.current;
       const state = usePlayer.getState();
+      const adapter = adapterRef?.current ?? null;
+      if (adapter) {
+        if (state.currentSong?.id !== pending.songId) return;
+        const seconds = resumeSecondsFromMs(pending.positionMs, adapter.getDuration() || state.duration || 0);
+        if (seconds === null) return;
+        adapter.setPosition(seconds);
+        state.setCurrentTime(seconds);
+        lastPosRef.current = { songId: pending.songId, positionMs: positionToMs(seconds) };
+        lastBookmarkWriteRef.current = { songId: pending.songId, positionMs: positionToMs(seconds), atMs: Date.now() };
+        return;
+      }
+      const audio = audioRef.current;
       if (!audio || state.currentSong?.id !== pending.songId) return;
       const seconds = resumeSecondsFromMs(pending.positionMs, audio.duration || state.duration || 0);
       if (seconds === null) return;
@@ -98,7 +116,7 @@ export function usePlaybackContinuity(
     };
 
     return { writeBookmark, flushBookmark, applySeekNow, scheduleSeek, canTrack };
-  }, [audioRef]);
+  }, [audioRef, adapterRef]);
 
   useEffect(() => {
     pendingSeekRef.current = null;
@@ -211,6 +229,7 @@ export function usePlaybackContinuity(
     }, QUEUE_CHECKPOINT_TICK_MS);
 
     const initialQueueKey = playerQueueSyncKey(usePlayer.getState());
+    const userSeekVersionAtStart = userSeekVersionRef.current;
     void (async () => {
       const data = await api<WirePlayQueueState>('/me/play-queue').catch(() => null);
       if (disposed) return;
@@ -226,7 +245,7 @@ export function usePlaybackContinuity(
           return;
         }
         const songs = alignQueueSongs(q.songIds, data.songs ?? []);
-        if (songs.length > 0) {
+        if (songs.length > 0 && userSeekVersionRef.current === userSeekVersionAtStart) {
           let currentIndex = q.currentSongId ? songs.findIndex((s) => s.id === q.currentSongId) : 0;
           if (currentIndex < 0) currentIndex = 0;
           const currentSong = songs[currentIndex];
@@ -246,7 +265,8 @@ export function usePlaybackContinuity(
             applying = false;
           }
           lastQueueKey = playerQueueSyncKey(usePlayer.getState());
-          if (audioRef.current) audioRef.current.currentTime = 0;
+          if (adapterRef?.current) adapterRef.current.setPosition(0);
+          else if (audioRef.current) audioRef.current.currentTime = 0;
           lastPosRef.current = { songId: currentSong.id, positionMs: q.positionMs };
           helpers.scheduleSeek({
             songId: currentSong.id,
@@ -269,7 +289,7 @@ export function usePlaybackContinuity(
         const localSession = usePlayer.getState().playSession;
         const songId = localSong.id;
         const bookmarks = await api<{ bookmarks: BookmarkRow[] }>('/bookmarks').catch(() => null);
-        if (disposed || !bookmarks) return;
+        if (disposed || !bookmarks || userSeekVersionRef.current !== userSeekVersionAtStart) return;
         const after = usePlayer.getState();
         if (playerQueueSyncKey(after) !== localKey || after.currentSong?.id !== songId) return;
         const bmMs = findBookmarkPositionMs(bookmarks.bookmarks ?? [], songId);
@@ -288,13 +308,13 @@ export function usePlaybackContinuity(
       if (pushTimer) clearTimeout(pushTimer);
       pendingSeekRef.current = null;
     };
-  }, [userId, audioRef, helpers]);
+  }, [userId, audioRef, adapterRef, helpers]);
 
   return useMemo<ContinuityCallbacks>(() => ({
     onLoadedMetadataRestore: () => {
       const audio = audioRef.current;
       const state = usePlayer.getState();
-      if (!audio || !state.currentSong) return;
+      if ((!audio && !adapterRef?.current) || !state.currentSong) return;
       metadataRef.current = { songId: state.currentSong.id, queueIndex: state.queueIndex, playSession: state.playSession };
       const pending = pendingSeekRef.current;
       pendingSeekRef.current = null;
@@ -314,7 +334,8 @@ export function usePlaybackContinuity(
       }
     },
     cancelPendingSeek: () => {
+      userSeekVersionRef.current += 1;
       pendingSeekRef.current = null;
     },
-  }), [audioRef, helpers]);
+  }), [audioRef, adapterRef, helpers]);
 }

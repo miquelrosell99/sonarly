@@ -8,9 +8,9 @@ import { api } from '../lib/api.js';
 
 const DEFAULT_THRESHOLD = 5;
 const DEFAULT_BATCH_SIZE = 10;
-// Mirror of the AudioController gapless-preload window: when the queued
-// tracks drain inside it, the batch request must already be in flight or the
-// preloader has nothing to warm and the transition stalls.
+// Auto DJ top-up horizon: when queued tracks drain inside this window, the
+// batch request starts early enough for candidates to be queued before the
+// current stretch of tracks ends.
 const GAPLESS_PRELOAD_SECONDS = 30;
 
 type AutoDjResponseSong = PlayerSong & { reason?: string };

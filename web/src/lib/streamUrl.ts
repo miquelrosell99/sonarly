@@ -32,12 +32,15 @@ export interface StreamUrlOptions {
   replayGainPreampDb?: number;
 }
 
-// Player stream URL (active deck and standby gapless deck). Every player URL
-// carries the per-tab `c` client identity and `transcodeFallback=0` so web
-// playback never silently receives original file bytes after a transcode
-// startup failure. Preload URLs add `preload=1`: the server skips now-playing
-// recording and streams direct bytes without spawning ffmpeg. Share-link
-// viewers use /api/stream with `share` (not `shareToken`).
+// Player stream URL (Web Audio engine byte fetches and progressive <audio>
+// fallback). Every player URL carries the per-tab `c` client identity and
+// `transcodeFallback=0` so web playback never silently receives original file
+// bytes after a transcode startup failure. Engine byte fetches (fetch +
+// decodeAudioData, current and prefetched next track) add `preload=1`: the
+// server skips RecordStream now-playing and streams direct bytes without
+// spawning ffmpeg. Progressive <audio> fallback loads omit `preload` so normal
+// server streaming/transcode and RecordStream apply. Share-link viewers use
+// /api/stream with `share` (not `shareToken`).
 export function streamUrl(songId: string, options?: StreamUrlOptions): string {
   const shareToken = getShareToken();
   const base = shareToken

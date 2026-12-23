@@ -37,7 +37,11 @@ export const LIMITS = {
   // 960 → 970 KiB (ReplayGain slice 5.1): Web Audio GainNode math/graph in the
   // entry player controller + lazy ReplayGain settings card push baseline
   // 960.5 KiB over the 960 KiB ceiling by 0.5 KiB. Entry/lazy limits unchanged.
-  total: 970 * 1024,
+  // 970 → 990 KiB (Web Audio sample-exact clock engine): scheduler/cache engine
+  // ships as its own lazy async chunk (~16.6 KiB) and controller glue adds
+  // ~4.8 KiB to entry (377.7 KiB < 380 KiB entry limit), taking total JS from
+  // 962.7 KiB to 984.1 KiB. Entry (380) and lazyChunk (350) limits unchanged.
+  total: 990 * 1024,
 };
 
 const VENDOR_RE = /^(react|tanstack|dnd-kit|wouter|zustand)-.+\.js$/;
