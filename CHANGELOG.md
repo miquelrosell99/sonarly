@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.44] - 2026-12-23
+
 ### Added
 
 - **feat(opensubsonic): make `getOpenSubsonicExtensions` publicly accessible per OpenSubsonic spec.** `/rest/getOpenSubsonicExtensions.view` now bypasses credential checks in `auth.Hook` (alongside the A8 share-token bypass, before `apiKey`/token validation so stale credentials never turn capability discovery into an auth error) and returns HTTP 200 `status:"ok"` with `[{"name":"transcodeOffset","versions":[1]}]` for anonymous and authenticated callers in JSON and XML. All other `/rest` endpoints keep their auth hook behavior (`ping`/`getUser` anonymous still answer code 10). Updated `QUIRKS.md` S3 and client/API docs.
