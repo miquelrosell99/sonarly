@@ -7,7 +7,9 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DIR/../.." && pwd)"
 PORT="${PORT:-4535}"
-IMAGE="${SONARLY_IMAGE:-ghcr.io/miquelrosell99/sonarly:2.1.1}"
+# Default to :nightly so captures track the current main UI; override
+# SONARLY_IMAGE to pin a release tag or a local `sonarly:local` build.
+IMAGE="${SONARLY_IMAGE:-ghcr.io/miquelrosell99/sonarly:nightly}"
 RUNTIME="$DIR/.runtime"
 LIB="$RUNTIME/library"
 DB="$RUNTIME/db"

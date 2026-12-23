@@ -10,15 +10,19 @@ Bulk-backfills genres for **active genreless catalog songs** (`genre` empty or N
 
 ### Usage
 
-Inside the running container (the binary is at `/app/sonarly`, not on `PATH` — run it with the container's environment or mount access):
+Inside the running container (the binary is at `/app/sonarly`, not on `PATH`). Run `exec` with `--user sonarly` so SQLite journal/WAL files and tag writes stay owned by the runtime user rather than root, and copy the mapping JSON to a path **inside the container** first:
 
 ```bash
+docker cp genres.json sonarly:/tmp/genres.json
+
 # Dry run (default — reads DB and prints the plan, writes nothing):
-docker compose exec sonarly /app/sonarly tag-genres -db /data/db/sonarly.db -map /path/to/genres.json
+docker compose exec --user sonarly sonarly /app/sonarly tag-genres -db /data/db/sonarly.db -map /tmp/genres.json
 
 # Apply (writes genre tags into files and persists to SQLite):
-docker compose exec sonarly /app/sonarly tag-genres -db /data/db/sonarly.db -map /path/to/genres.json -apply
+docker compose exec --user sonarly sonarly /app/sonarly tag-genres -db /data/db/sonarly.db -map /tmp/genres.json -apply
 ```
+
+Prefer running `-apply` with the server stopped (or a maintenance window) so the CLI's DB connection and the running server are not writing concurrently; back up first (see below).
 
 (If you run the binary on a host outside Docker, use the host path to the SQLite database and mount/mirror the file paths recorded in `file_path`, since targets are written using the `file_path` stored in the DB.)
 

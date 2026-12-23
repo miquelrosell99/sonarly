@@ -9,7 +9,7 @@ The server also serves the built React SPA at `/*` in production.
 
 ## Native REST API (`/api`)
 
-**Source of truth: [`server/api/openapi.yaml`](../server/api/openapi.yaml)** (OpenAPI 3.1, ~80 paths). Every native endpoint, its request/response schemas, and its error shapes are documented there. The Go router is coverage-tested against the spec in both directions (a chi.Walk test fails the build if a route is missing from the spec or vice versa), so the spec cannot drift from the implementation silently.
+**Source of truth: [`server/api/openapi.yaml`](../server/api/openapi.yaml)** (OpenAPI 3.1, 99 paths). Every native endpoint, its request/response schemas, and its error shapes are documented there. The Go router is coverage-tested against the spec in both directions (a chi.Walk test fails the build if a route is missing from the spec or vice versa), so the spec cannot drift from the implementation silently.
 
 Preview or validate the spec with [Redocly](https://redocly.com/):
 
@@ -27,19 +27,20 @@ npx @redocly/cli preview-docs server/api/openapi.yaml  # local preview server
 | Auth & profile | `POST /api/login`, `POST /api/logout`, `POST /api/setup`, `GET/PATCH /api/me`, `GET/PATCH /api/me/preferences`, `POST /api/me/avatar`, `GET /api/avatars/{id}` |
 | Catalog | `/api/songs`, `/api/albums`, `/api/artists`, `/api/genres` (+ tree), `/api/years`, `/api/search` (full-text), `/api/cover-art/{id}`, `/api/home`, `/api/suggestions` |
 | Playback | `GET /api/stream/{id}` (+ `?download=1` single-track download), `POST /api/download` (multi-track ZIP pack), `POST /api/songs/{id}/scrobble`, `/api/playback/auto-dj`, `/api/players`, bookmarks |
-| Playlists | `GET/POST /api/playlists` (static + smart), `GET/PUT/DELETE /api/playlists/{id}`, `POST /api/playlists/{id}/songs` (append — skips duplicates, existing order kept, new ids appended at the end), `GET /api/playlists/{id}/albums` (cover mosaic), share members (`POST /api/playlists/{id}/share`, `DELETE /api/playlists/{id}/share/{userId}`), share links (`POST` mint/regenerate with `allowDownload`, `PATCH` toggles download permission without rotating the token, `DELETE` clears), share-token guest access |
-
-Membership writes come in two shapes: `PUT /api/playlists/{id}` with `songIds` **replaces** the whole membership (smart playlists reject it), while `POST /api/playlists/{id}/songs` **appends** to it. Both require edit access (owner or `canEdit` share) and validate that every id is an active song inside the caller's library scope — one bad id fails the whole write with 400.
+| Playlists | `GET/POST /api/playlists` (static + smart), `GET/PUT/DELETE /api/playlists/{id}`, `POST /api/playlists/{id}/songs` (append — skips duplicates, existing order kept, new ids appended at the end), `GET /api/playlists/{id}/albums` (cover mosaic), share members (`POST /api/playlists/{id}/share`, `DELETE /api/playlists/{id}/share/{userId}`), share links (`POST /api/playlists/{id}/share-link` mint/regenerate with `allowDownload`, `PATCH /api/playlists/{id}/share-link` toggles download permission without rotating the token, `DELETE /api/playlists/{id}/share-link` clears), share-token guest access |
 | User data | `/api/favorites`, `/api/ratings` (0–5, half steps), listening statistics |
 | Library ops | `POST /api/scans`, `GET /api/scans/status`, `/api/ingest` (+ trigger), `/api/conflicts`, `/api/upload/sessions` (admin, or owner of the target personal library — creator-bound sessions, MP3/FLAC/OGG/M4A only, per-user `storage_quota_gb`), `/api/libraries` |
 | Admin | users CRUD, user↔library assignment, libraries CRUD, genres, media settings, system tasks (+ history, run), status, missing-files management, ingest runs |
 | Metadata | song/album tag editing, cover-art upload, MusicBrainz/LRCLIB proxies, artist images, artist refetch |
 | Realtime | `GET /api/events` (SSE job-event feed, session cookie only) |
 
+Membership writes come in two shapes: `PUT /api/playlists/{id}` with `songIds` **replaces** the whole membership (smart playlists reject it), while `POST /api/playlists/{id}/songs` **appends** to it. Both require edit access (owner or `canEdit` share) and validate that every id is an active song inside the caller's library scope — one bad id fails the whole write with 400.
+
 ### Authentication (`/api/*`)
 
 - Login via `POST /api/login` sets a signed session cookie (`HttpOnly`, `SameSite=Strict`, 7-day lifetime).
-- All `/api/*` routes require the session cookie, except: `POST /api/login`, `POST /api/logout`, `GET/POST /api/setup`, `GET /api/me`, and `GET /api/playlists/{id}` with a valid `shareToken`. Anonymous share-token viewers may also stream (`GET /api/stream/{id}?share=`) the linked playlist's songs, and download them once the link enables it (`?download=1` / `POST /api/download?shareToken=` — both require the playlist's `shareDownload` flag, else 404).
+- Ordinary `/api/*` routes require a valid session cookie or API key (anonymous callers without credentials get 401). Routes reachable without authentication are: `POST /api/login`, `POST /api/logout`, `GET /api/setup`, `POST /api/setup` (while zero users exist), `POST /api/signup` (answers 404 unless `SONARLY_SIGNUP_ENABLED=true`), `GET /api/avatars/{id}`, and anonymous `POST /api/client-errors`. Health probes `GET /health`, `GET /healthz`, `GET /ready` are also unauthenticated (outside `/api`).
+- Share-token grant routes additionally allow anonymous callers, checked by the playlist policy (missing or out-of-scope grants answer 404, not 403): `GET /api/playlists/{id}?shareToken=...`, `GET /api/playlists/{id}/albums?shareToken=...`, `GET`/`HEAD /api/stream/{id}?share=...` (also `?download=1` single-track download once `shareDownload` is enabled), `POST /api/download?shareToken=...` (ZIP pack, requires `shareDownload`), and `GET /api/cover-art/{id}?share=...`.
 - User API keys are an alternative credential on ordinary routes (`X-API-Key` header). `/api/events` accepts the session cookie only (EventSource cannot set headers).
 - Admin routes additionally require `is_admin`; content routes are scoped by library assignment (`user_libraries`).
 
@@ -56,7 +57,7 @@ Subsonic clients talk to `/rest/*`. Key properties:
 - **Format negotiation** via the `f` parameter (`json` default, `xml` supported).
 - **Coverage**: browsing/retrieval (`ping`, `getMusicFolders`, `getIndexes`, `getMusicDirectory`, `getAlbumList`/`2`, `getAlbum`, `getArtist`, `getSong`, `search2`/`search3`, `getGenres`, `getCoverArt`, `stream`, `download`, `getLyrics`, `getAlbumInfo`/`2`, …), starring/rating (`star`, `unstar`, `setRating`, `scrobble`), activity (`getNowPlaying`), and playlists (`getPlaylists`, `getPlaylist`, `createPlaylist`, `updatePlaylist`, `deletePlaylist`). Podcast/internet-radio endpoints return valid empty collections; `getBookmarks` returns an empty list.
 
-The full behavioral contract — auth edge cases, format negotiation, XML mapping, and 62 per-endpoint quirks pinned from production observation — is recorded in [`server/internal/modules/opensubsonic/QUIRKS.md`](../server/internal/modules/opensubsonic/QUIRKS.md) (an internal engineering record, kept for the curious and for future implementers; user docs never depend on it).
+The full behavioral contract — auth edge cases, format negotiation, XML mapping, and 62 per-endpoint quirks pinned from production observation — is recorded in [`server/internal/modules/opensubsonic/QUIRKS.md`](../server/internal/modules/opensubsonic/QUIRKS.md) (living engineering contract shared with adapter implementers).
 
 ## Contract code generation (web client)
 

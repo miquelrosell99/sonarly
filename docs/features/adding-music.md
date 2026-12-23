@@ -22,6 +22,19 @@ The catalog is kept in sync with disk three ways, all read-only toward your file
 
 Scanning never edits your files. Files that disappear from disk are marked inactive (they leave search and browsing) rather than deleted; play history and user data are kept.
 
+```mermaid
+flowchart TD
+  L["Library folder on disk"] --> W["Polling watcher (default 5 s)"]
+  L --> P["Periodic full scan (default 60 min)"]
+  M["Admin manual scan"] --> SC["Scanner (read-only toward audio files)"]
+  W --> SC
+  P --> SC
+  D["Ingest drop folder or browser upload"] --> V{"Validation and duplicate strategy"}
+  V -->|"valid"| ORG["Organize into library pattern"] --> SC
+  V -->|"invalid or missing title/artist/album"| R["review/ quarantine (30-day retention default)"]
+  SC --> DB[("SQLite catalog and FTS index")]
+```
+
 ## Not there yet
 
 - Scans never write tags, re-encode audio, or move files on their own — those happen only through the explicit tag editor, ingest organize step, or organize tool.

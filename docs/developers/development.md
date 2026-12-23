@@ -12,7 +12,7 @@ How to set up a working environment, run the tests, and make common kinds of cha
 
 ## Setup
 
-The repository has two parts: the Go server (`server/`) and the React web client (`web/`). For full-stack work run both — the server on port 3000 and the Vite dev server on 5173, which proxies `/api` and `/rest` to the server:
+The repository has two parts: the Go server (`server/`) and the React web client (`web/`). For full-stack work run both — the server on port 3000 (`SONARLY_ADDR=:3000` overrides the bare binary default `:8080`) and the Vite dev server on 5173, which proxies `/api` and `/rest` to `http://localhost:3000` by default (override target with `SONARLY_DEV_API`):
 
 ```bash
 pnpm install
@@ -20,6 +20,7 @@ pnpm install
 # Terminal 1 — Go server
 cd server
 SESSION_SECRET=$(openssl rand -hex 32) \
+SONARLY_ADDR=:3000 \
 SONARLY_LIBRARY_PATH=/path/to/music \
 SONARLY_INGEST_PATH=/path/to/ingest \
 go run ./cmd/sonarly
@@ -61,7 +62,7 @@ Web (from the repo root or `web/`):
 | `pnpm changelog:build` | Rebuild generated `docs/changelog/` month pages and index from fragment files |
 | `pnpm docs:check` | Verify changelog fragments are built and all root/docs relative Markdown links and anchors resolve |
 
-Repo-wide: `pnpm -r --parallel dev` runs server-adjacent tooling and web together where applicable; `pnpm build` / `pnpm test` at the root build/test all workspaces.
+Root `pnpm dev` (`pnpm -r --parallel dev`) runs only the `web` workspace's Vite dev server — `web` is the sole pnpm workspace package (`pnpm-workspace.yaml`), so the Go server is always started with `go run`/`go build` separately. Root `pnpm build` / `pnpm test` build and test all pnpm workspace packages.
 
 ## Tests
 
@@ -81,7 +82,7 @@ The request-parity and dual-run harnesses existed only during the 2026-09 server
 
 ### Adding a database migration
 
-1. Create the next numbered file in `server/internal/db/migrations/` (e.g. `0005_something.sql`). Migrations are plain SQL, executed in filename order, one transaction per file.
+1. Create the next numbered file in `server/internal/db/migrations/` (e.g. `0010_something.sql` after `0009`). Migrations are plain SQL, executed in filename order, one transaction per file.
 2. Applied filenames are recorded in the `schema_migrations` ledger table; **never edit an already-shipped migration** — fix forward.
 3. The files are embedded into the binary; a rebuild picks them up automatically.
 4. Update [db-schema.md](db-schema.md) if the schema reference changes.
@@ -99,7 +100,7 @@ The adapter preserves observed client behavior from the production system by des
 
 ## Where things are documented
 
-- Docs index: [README.md](../README.md) (this folder)
+- Docs index: [Documentation index](../README.md)
 - Architecture and data flow: [architecture.md](architecture.md)
 - API reference: [api.md](../api.md)
 - Database schema: [db-schema.md](db-schema.md)

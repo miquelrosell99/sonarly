@@ -8,6 +8,18 @@ Sonarly is a self-hosted music server. A single Go process serves three things:
 
 A DB-backed job queue with a single worker runs scanning, ingest, organize, and artist-image jobs. A pure-Go polling watcher detects library changes and queues coalesced resyncs; interval schedulers trigger periodic work.
 
+## Contents
+
+- [Repository layout](#repository-layout)
+- [Server modules](#server-modules-serverinternalmodules)
+- [Request pipeline](#request-pipeline)
+- [Database](#database)
+- [Background work](#background-work)
+- [Data flow](#data-flow)
+- [Web app](#web-app)
+- [Libraries and scoping](#libraries-and-scoping)
+- [OpenSubsonic compatibility](#opensubsonic-compatibility)
+
 ## Repository layout
 
 ```
@@ -47,12 +59,11 @@ The server is a modular monolith: each domain owns its package, its repository f
 | `system` | health probes (`/health`, `/healthz`, `/ready`) |
 | `auth` | sessions (SQLite store, signed cookie), login throttle, API keys, secret box for Subsonic passwords |
 | `users` | user CRUD, admin gates, profiles, preferences (allowlisted keys), avatars |
-| `catalog` | songs/albums/artists/genres/years read APIs, scoped by `user_libraries` |
+| `catalog` | songs/albums/artists/genres/years read APIs, scoped by `user_libraries`; serves `GET /api/cover-art/{id}` (grant-checked for anonymous share viewers) |
 | `library` | scanner (filesystem↔DB reconciliation), job queue with typed payloads, single-goroutine worker, polling watcher, schedulers; library CRUD/admin + `user_libraries` assignment and scope policy |
 | `ingest` | drop-folder import, validation, organize, duplicates, review quarantine |
 | `uploads` | chunked upload sessions with streaming reassembly + stale-session GC |
-| `tags` | metadata read/write (pure-Go reader; python3+mutagen writer) |
-| `coverart`/`artistimages` | embedded + cached artwork, artist image sync |
+| `tags` | tag-edit and cover-art write handlers (`tags/coverart.go`); tag reading in pure Go (`internal/audio`) and writing via python3+mutagen; embedded cover art cached in SQLite `cover_arts` |
 | `playlists` | static + smart playlists, one access policy, shares, share tokens; the whitelisting smart-playlist SQL compiler |
 | `search` | FTS5 prefix search, synced inside the write transactions |
 | `statistics`/`home`/`autodj` | listening stats, home aggregation, auto-dj scoring |
@@ -61,7 +72,8 @@ The server is a modular monolith: each domain owns its package, its repository f
 | `interactions` | favorites/ratings over the same junction rows the adapter writes |
 | `opensubsonic` | the full `/rest` adapter: envelope, auth hook, DTOs, ~40 endpoints |
 | `admin` | dashboard: system tasks (+history), status, missing files, ingest runs |
-| `suggestions`/`providers`/`artistimages` | autocomplete whitelist, MusicBrainz/LRCLIB proxies (rate-limited), artist image sync job |
+| `suggestions`/`providers` | autocomplete whitelist (`suggestions`), MusicBrainz/LRCLIB proxies (rate-limited, `providers`) |
+| `artistimages` | artist image/metadata sync job and admin routes |
 
 ## Request pipeline
 
@@ -69,7 +81,20 @@ The server is a modular monolith: each domain owns its package, its repository f
 - Middleware: request logging (slog), session resolution, per-route admin/scoping guards.
 - Native routes live in each module; errors serialize as JSON `{"error": "..."}` with a proper status code.
 - The `/rest` adapter runs its own envelope/auth layer but delegates to the same services — one policy and one data path for playlists, streams, and user data.
-- Static serving: existing files from `SONARLY_WEB_DIST` with cache headers; unmatched non-API routes fall back to `index.html`; `/api/*` and `/rest/*` are never intercepted.
+- Static serving: existing files from `SONARLY_WEB_DIST` on disk (`staticfs` serves the directory, not an embedded binary FS) with cache headers; unmatched extensionless non-API GET routes fall back to `index.html`; `/api/*` and `/rest/*` are never intercepted.
+
+```mermaid
+flowchart TD
+  B["Web browser"] --> API["Native /api (session cookie or X-API-Key)"]
+  C["Subsonic client"] --> SUB["OpenSubsonic /rest adapter (token+salt or apiKey)"]
+  API --> SVC["Domain module services + policy (user_libraries scope)"]
+  SUB --> SVC
+  SVC --> DB[("SQLite (WAL, single writer)")]
+  SVC --> Q["scan_jobs queue"]
+  Q --> W["Single-goroutine worker"]
+  W --> FS[("Music and ingest folders on disk")]
+  W --> DB
+```
 
 ## Database
 
@@ -88,7 +113,7 @@ The server is a modular monolith: each domain owns its package, its repository f
 - Metadata is *written* with a Python Mutagen subprocess (`tags` module) — an explicit user action, never part of scanning.
 - Scanning upserts songs and fills album-level fields only when empty, so user edits survive rescans. Files removed from disk are deactivated, not deleted.
 - Library organization renames files into a configurable pattern (default `{albumArtist}/({year}) {album}/{disc:00}{track:00} - {title}`), stored per library.
-- Audio files, cover art, and avatars live on the filesystem under `SONARLY_DATA_DIR`; everything else is in SQLite.
+- Audio files and companion cover images live on the filesystem in the library folders; embedded/cached cover art is stored as BLOBs in the SQLite `cover_arts` table. Avatars, artist images, and upload staging live on the filesystem under `SONARLY_DATA_DIR`; catalog metadata, sessions, and user state live in SQLite.
 
 ## Web app
 

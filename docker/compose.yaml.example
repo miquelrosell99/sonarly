@@ -1,16 +1,18 @@
-# Sonarly (Go rewrite) — compose example.
+# Sonarly all-in-one compose example.
 #
-# Copy to compose.yaml (gitignored at the repo root) and adjust. This is the
-# Sonarly service compose example. Copy to compose.yaml (gitignored at the
-# repo root) and adjust. The image builds from the repo root context
-# (docker/Dockerfile). The server migrates the database in place on first
-# boot — no export/import step.
+# Copy to compose.yaml at the repository root (gitignored there) and adjust:
+#   cp docker/compose.yaml.example compose.yaml
+# The image builds from the repo root context (docker/Dockerfile) when built
+# locally (`docker compose up -d --build`); plain `docker compose up -d` pulls
+# the published `image:` tag. The server migrates the database in place on
+# first boot — no export/import step.
 
 services:
   sonarly:
     # Image channels: :latest = latest stable semver release (tag-gated in the
-    # release workflow — prereleases never clobber it); :nightly = scheduled
-    # build of main's head (nightly-docker.yml). Pin :latest below = stable.
+    # release workflow — prereleases never clobber it); :nightly = main's head
+    # published per shippable push to main (publish-docker.yml). Immutable
+    # daily snapshots `nightly-YYYYMMDD` come from nightly-docker.yml.
     image: ghcr.io/miquelrosell99/sonarly:latest
     build:
       context: .
@@ -23,10 +25,11 @@ services:
     ports:
       - "${SONARLY_PORT:-4533}:3000"
     volumes:
-      # SQLite DB + server state (artist images, uploads). Same host path as
-      # the database file lives directly inside and is opened in place.
-      # Parameterized so a host can keep the live DB outside the checkout
-      # (fleet hosts point it at the stacks folder via .env); fresh hosts default repo-local.
+      # SQLite DB + server state (artist images, uploads, avatars). The SQLite
+      # file lives directly inside this bind mount and is opened in place.
+      # SONARLY_DATA_DIR here is the HOST bind source (default repo-local);
+      # the container SONARLY_DATA_DIR env below stays /data/db. Fleet hosts
+      # point this at the stacks folder via an absolute path in .env.
       - ${SONARLY_DATA_DIR:-./config/sonarly/data}:/data/db
       # Drop folder for ingest.
       - ${SONARLY_INGEST_PATH:-./config/sonarly/ingest}:/data/ingest
@@ -36,7 +39,6 @@ services:
       - ${MUSIC_LIBRARY_PATH:-${LIBRARY_MUSIC:-./config/sonarly/library}}:/media/music
       # Dedicated root for auto-created per-user private libraries: Sonarly
       # creates one <user-uuid> subfolder + library row per non-admin user.
-      # Leave SONARLY_USER_LIBRARIES_PATH unset (empty) to disable the feature.
       - ${USER_LIBRARIES_PATH:-./config/sonarly/user-libraries}:/media/users
     environment:
       - SONARLY_ADDR=:3000
@@ -52,15 +54,19 @@ services:
       - SONARLY_INGEST_PATH=/data/ingest
       # Built web client baked into the image; only override to serve a
       # custom build. A missing directory puts the server in API-only mode.
-      - SONARLY_WEB_DIST=/app/web-dist
-      # cadence (the image defaults already match these).
-      - SONARLY_SCAN_INTERVAL_MINUTES=60
-      - SONARLY_WATCH_POLL_INTERVAL=5
-      - SONARLY_ARTIST_IMAGE_INTERVAL_MINUTES=1440
-      - SONARLY_INGEST_INTERVAL_MINUTES=60
+      - SONARLY_WEB_DIST=${SONARLY_WEB_DIST:-/app/web-dist}
+      # Scan, watch, artist-image, ingest, review, and transcode tuning
+      # (defaults match the server defaults; set them in .env to override).
+      - SONARLY_SCAN_INTERVAL_MINUTES=${SONARLY_SCAN_INTERVAL_MINUTES:-60}
+      - SONARLY_WATCH_POLL_INTERVAL=${SONARLY_WATCH_POLL_INTERVAL:-5}
+      - SONARLY_ARTIST_IMAGE_INTERVAL_MINUTES=${SONARLY_ARTIST_IMAGE_INTERVAL_MINUTES:-1440}
+      - SONARLY_INGEST_INTERVAL_MINUTES=${SONARLY_INGEST_INTERVAL_MINUTES:-60}
+      - SONARLY_REVIEW_CLEANUP_INTERVAL_MINUTES=${SONARLY_REVIEW_CLEANUP_INTERVAL_MINUTES:-1440}
+      - SONARLY_REVIEW_RETENTION_DAYS=${SONARLY_REVIEW_RETENTION_DAYS:-30}
+      - SONARLY_TRANSCODE_CONCURRENCY=${SONARLY_TRANSCODE_CONCURRENCY:-2}
       # Public self-signup from the login screen (off by default; the link
       # and POST /api/signup only exist when set to true).
-      - SONARLY_SIGNUP_ENABLED=false
+      - SONARLY_SIGNUP_ENABLED=${SONARLY_SIGNUP_ENABLED:-false}
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
     restart: unless-stopped

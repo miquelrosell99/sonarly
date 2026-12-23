@@ -16,15 +16,15 @@ The database is a cache of what is on disk, built to make browsing and searching
 
 - Scanning, watching, and rescanning reconcile the catalog against the filesystem; nothing about the catalog is sacred.
 - Files removed from disk disappear from the catalog on the next scan — and only from the catalog.
-- Where to see it: [architecture.md](developers/architecture.md) (the scanner reconciles filesystem ↔ DB) and [db-schema.md](developers/db-schema.md) (SQLite holds metadata, not audio).
+- Where to see it: [Architecture runbook](developers/architecture.md) (the scanner reconciles filesystem ↔ DB) and [Database schema](developers/db-schema.md) (SQLite holds metadata, not audio).
 
 ## Scans are read-only toward your files
 
 A scan will never modify your audio files. Not to fix tags, not to embed cover art, not to "normalize" anything. The scanner deliberately avoids writing to your files because silent mutation is how music libraries get damaged.
 
-- The one write path to file tags is explicit: the tag editor in the UI, which you invoke yourself. It goes through a separate, audited writer (Mutagen), never through the scanner.
+- File tag writes are explicit actions you invoke: the tag editor in the UI (via the Mutagen-backed writer) or the operator CLI `sonarly tag-genres -apply` — never the scanner.
 - Organizing/renaming files is equally explicit: it runs only from the ingest pipeline or the organize tool, never as a side effect of playback or scanning.
-- Where to see it: [usage.md](features/adding-music.md#library-scanning) and [usage.md](features/administration.md#ingest-review-and-runs).
+- Where to see it: [Library scanning](features/adding-music.md#library-scanning) and [Ingest review and runs](features/administration.md#ingest-review-and-runs).
 
 ## Library-first browsing
 
@@ -32,14 +32,14 @@ Your collection is browsed the way music collectors think: by album, artist, gen
 
 - The home page surfaces your library back at you (recently added, featured albums); the catalog pages are the primary navigation, not an afterthought behind playlists.
 - Multiple libraries are real boundaries: a user's home, search, and streams only ever touch the libraries they are assigned.
-- Where to see it: [usage.md](features/browsing-and-search.md#browsing) and [usage.md](features/libraries-and-access.md#users-and-library-assignment).
+- Where to see it: [Browsing](features/browsing-and-search.md#browsing) and [Users and library assignment](features/libraries-and-access.md#users-and-library-assignment).
 
 ## OpenSubsonic is a compatibility promise
 
 Your music should play in the client you like, not just in our web UI. Sonarly implements the OpenSubsonic REST API at `/rest`, which means any Subsonic-compatible client — Feishin, Symphonium, Ultrasonic, DSub, and others — can talk to it.
 
 - This is a contract, maintained deliberately: response envelopes, auth behavior, and per-endpoint quirks are pinned so clients keep working.
-- Where to see it: [usage.md](features/subsonic-clients.md#subsonic-clients) and [api.md](api.md).
+- Where to see it: [Subsonic clients](features/subsonic-clients.md#subsonic-clients) and [api.md](api.md).
 
 ## Boring tech, operated simply
 
@@ -47,7 +47,7 @@ One container, one process, one database file. No external database server, no m
 
 - The server is a single Go binary with an embedded SQLite database; upgrades are "pull the new image, restart".
 - Backups are copying a folder: the SQLite file plus your music. Restoring is copying it back.
-- Where to see it: [installation.md](getting-started.md), [deployment.md](developers/deployment.md), and [faq.md](troubleshooting.md#why-sqlite).
+- Where to see it: [Getting started](getting-started.md), [Deployment runbook](developers/deployment.md), and [SQLite FAQ](troubleshooting.md#why-sqlite).
 
 ## Per-user libraries with real boundaries
 
@@ -55,4 +55,4 @@ Sonarly supports multiple people on one server, and library assignment is a secu
 
 - Every catalog query, search result, stream, and download is scoped to the libraries a user is assigned; admins bypass, everyone else is contained.
 - Each user's favorites, ratings, play counts, history, and playlists are their own, keyed by user everywhere.
-- Where to see it: [usage.md](features/libraries-and-access.md#users-and-library-assignment) and [db-schema.md](developers/db-schema.md).
+- Where to see it: [Users and library assignment](features/libraries-and-access.md#users-and-library-assignment) and [Database schema](developers/db-schema.md).

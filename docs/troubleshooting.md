@@ -9,7 +9,9 @@ Problem → cause → fix, ordered by how often each comes up in self-hosted set
 - **Cause:** `user libraries: ...` on startup when `SONARLY_USER_LIBRARIES_PATH` is enabled — the user libraries root is missing/unwritable (mount not configured, host folder owned by someone else) or overlaps another library root.
 - **Fix:** make sure the compose `volumes:` entry for `/media/users` (or your chosen container path) exists and its host folder (`USER_LIBRARIES_PATH`) is writable by `PUID`, and that no other library is registered at or above that path (or nesting non-child folders inside it). Sonarly intentionally never creates a missing root on the container filesystem.
 - **Cause:** the healthcheck fails while migrations run on first boot of a large database.
-- **Fix:** the check has a 15 s start period and retries; give first boot a minute. `curl -f http://localhost:4533/healthz` should return 200 once up (`/ready` also exists).
+- **Fix:** the check has a 15 s start period and retries; give first boot a minute. `curl -fsS http://localhost:4533/healthz` should return `{"status":"ok"}` once up (`/ready` also pings SQLite and returns `{"status":"ready"}`).
+- **Cause:** `docker compose up -d` fails to create/start the container because name `sonarly` or host port `4533` is already in use (e.g. a second checkout or an existing container on the same host).
+- **Fix:** set a different `SONARLY_PORT` in `.env` for a second stack and change or remove `container_name: sonarly` in your local `compose.yaml` — or manage the existing `sonarly` container instead of starting a duplicate against another data folder.
 
 ## Library stays empty after adding files
 
@@ -67,7 +69,7 @@ Problem → cause → fix, ordered by how often each comes up in self-hosted set
   - First scan of a large library is one-time; rescans use fast paths (mtime + checksum). Schedule it (`SONARLY_SCAN_INTERVAL_MINUTES`) for quiet hours.
   - Keep the database on local disk, not a network share — SQLite on NFS/SMB is the single biggest slowdown.
   - Long lists and grids are virtualized; if the UI feels heavy on an old device, the per-route lazy loading already limits what downloads — check browser dev tools for slow cover-art responses before blaming the app.
-  - Transcodes are capped at `SONARLY_TRANSCODE_CONCURRENCY` (default 2) to protect the CPU; clients that request a bitrate cap get ffmpeg, others stream the original file directly (see [faq.md](troubleshooting.md#how-does-transcoding-work)).
+  - Transcodes are capped at `SONARLY_TRANSCODE_CONCURRENCY` (default 2) to protect the CPU; clients that request a bitrate cap get ffmpeg, others stream the original file directly (see [transcoding FAQ](#how-does-transcoding-work)).
 
 ## Frequently asked questions
 
@@ -81,7 +83,7 @@ No — not on its own. Scans are strictly read-only: the scanner never writes ta
 
 ### How do multiple users and libraries work?
 
-An admin creates users and assigns each one one or more libraries — or enables automatic per-user private libraries via `SONARLY_USER_LIBRARIES_PATH`, which gives each non-admin user a private `<root>/<user-uuid>` library (auto-created and auto-healed, shown with a lock icon in the selector). The assignment is enforced everywhere — browsing, search, streaming, downloads, and Subsonic clients only ever see assigned libraries. Favorites, ratings, play counts, history, and playlists are per-user. Admins bypass the library restriction and can see statistics per user, so "private" means private from other regular users. See [usage.md](features/libraries-and-access.md#users-and-library-assignment).
+An admin creates users and assigns each one one or more libraries — or enables automatic per-user private libraries via `SONARLY_USER_LIBRARIES_PATH`, which gives each non-admin user a private `<root>/<user-uuid>` library (auto-created and auto-healed, shown with a lock icon in the selector). The assignment is enforced everywhere — browsing, search, streaming, downloads, and Subsonic clients only ever see assigned libraries. Favorites, ratings, play counts, history, and playlists are per-user. Admins bypass the library restriction and can see statistics per user, so "private" means private from other regular users. See [Users and library assignment](features/libraries-and-access.md#users-and-library-assignment).
 
 ### Can I migrate from Navidrome (or another Subsonic server)?
 
@@ -107,7 +109,7 @@ Yes — follow [Run without Docker (from source)](getting-started.md#run-without
 
 ### How do I back up?
 
-Stop the container (or use the SQLite `.backup` command for a live consistent snapshot) and copy the data folder (`./config/sonarly/data` in the default compose layout) plus your music. The catalog itself never needs backup — a scan rebuilds it from the files. See [troubleshooting.md](troubleshooting.md#sqlite-database-is-locked-and-how-to-back-up) and [deployment.md](developers/deployment.md#backup-and-rollback).
+Stop the container (or use the SQLite `.backup` command for a live consistent snapshot) and copy the data folder (`./config/sonarly/data` in the default compose layout) plus your music. The catalog itself never needs backup — a scan rebuilds it from the files. See [SQLite locks and backup](#sqlite-database-is-locked-and-how-to-back-up) and [deployment backup and rollback](developers/deployment.md#backup-and-rollback).
 
 ### Does playback gap across tracks work?
 

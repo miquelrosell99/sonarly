@@ -11,9 +11,9 @@ The sidebar is the front door:
 - **Album Artists / Artists** — album-artist view and track-artist view (with bios and images where available).
 - **Genres** — the genre tree, including sub-genres.
 - **Years** — browse by release year.
-- **Composers / Labels** — for classical and electronic collections.
+- **Composers / Labels** — for classical and electronic collections (hidden from the sidebar by default; enable them in Settings → Sidebar).
 
-Everything you see is scoped to the libraries assigned to you (see [admin: users](libraries-and-access.md#users-and-library-assignment)). If the library has more than one folder, the library selector at the top of the sidebar switches your view.
+Everything you see is scoped to the libraries assigned to you (see [admin: users](libraries-and-access.md#users-and-library-assignment)). If the server has multiple libraries, the library selector switches your view (in the top bar on desktop, or at the top of the sidebar drawer on narrow screens). "All libraries" shows everything in your assigned scope.
 
 Track lists show a small album thumbnail beside the title, after the track number. Album detail is the exception because its header already presents that album's cover. Fixed column widths (50% desktop / 40% compact for the title), inter-column padding, and ellipsis keep the remaining columns visible on long titles; hover the title for the full text. Below 1024px, favorite and rating move out of the row and remain available through the track detail and context actions so artist, album, and duration stay visible.
 

@@ -25,13 +25,13 @@ Run the server and web dev server in two terminals:
 ```bash
 # Terminal 1 — Go server (from the repo root)
 cd server
-SESSION_SECRET=$(openssl rand -hex 32) SONARLY_LIBRARY_PATH=/path/to/music go run ./cmd/sonarly
+SESSION_SECRET=$(openssl rand -hex 32) SONARLY_ADDR=:3000 SONARLY_LIBRARY_PATH=/path/to/music go run ./cmd/sonarly
 
 # Terminal 2 — web client (from the repo root)
 pnpm --filter @sonarly/web dev
 ```
 
-The web UI is at http://localhost:5173 (Vite proxies `/api` and `/rest` to the Go server on port 3000). See [docs/developers/development.md](docs/developers/development.md) for migrations, Docker builds, and the full workflow.
+The web UI is at http://localhost:5173 (Vite proxies `/api` and `/rest` to the Go server on port 3000 — `SONARLY_ADDR=:3000` is needed because the bare binary otherwise defaults to `:8080`, while Vite's target can be overridden with `SONARLY_DEV_API`). See [docs/developers/development.md](docs/developers/development.md) for migrations, Docker builds, and the full workflow.
 
 ### Build traps
 
@@ -90,8 +90,8 @@ Examples:
 
 - **Docs in the same pass:** behavior, model, API/CLI, or UX changes update their canonical page in the same commit. A rule lives in one home (`docs/features/<feature>.md` for features, `docs/configuration.md` for env vars, `docs/api.md`/`docs/cli.md` for machine surfaces); other pages link rather than duplicate. Keep `docs/feature-status.md` Today/Designed rows in sync.
 - **Person-facing `docs/` only:** internal proposals go in `docs/.plans/YYYY-MM-DD-HHMM-<slug>/` (gitignored or deleted once shipped — never Markdown-linked from docs or changelogs), and shipped plans are removed once recorded in `docs/changelog/` and durable docs.
-- **One changelog fragment per change — never edit root `CHANGELOG.md`:** create `docs/changelog/entries/YYYY-MM/YYYY-MM-DD-NNNN-short-slug.md` (`NNNN` = `0001` for the day's first entry, else next unused number). Body is a single top-level `- **type(scope): what changed.**` bullet (no `#`/`##` headings; a `  - Verification:` sub-bullet is welcome). Then run `pnpm changelog:build` and stage your fragment **together with** regenerated `docs/changelog/YYYY-MM.md` and `docs/changelog/README.md`. Never hand-edit generated pages.
-- **Gate before pushing docs/changelog edits:** `pnpm docs:check` must pass locally and in CI. Never link to `.plans/` or `.audits/` from Markdown files — `scripts/check_docs_links.mjs` rejects them.
+- **One changelog fragment per change — never edit root `CHANGELOG.md`:** create `docs/changelog/entries/YYYY-MM/YYYY-MM-DD-NNNN-short-slug.md` (`NNNN` = `0001` for the day's first entry, else next unused number above the day's max — higher `NNNN` sorts higher within the day; folder month must match filename month). Body is a single top-level `- **type(scope): what changed.**` bullet ending with a newline (no `#`/`##` headings; a `  - Verification:` sub-bullet is expected). Then run `pnpm changelog:build` and stage your fragment **together with** regenerated `docs/changelog/YYYY-MM.md` and `docs/changelog/README.md`. Never hand-edit generated pages.
+- **Gate before pushing docs/changelog edits:** `pnpm docs:check` (or `node scripts/changelog.mjs && node scripts/check_docs_links.mjs` — dependency-free, no install needed) must pass locally and in CI. Never link to `.plans/` or `.audits/` from Markdown files — `scripts/check_docs_links.mjs` rejects them. Use descriptive link labels for the target page, never retired filenames like `usage.md`/`ux.md`. Keep native ` ```mermaid ` blocks parse-verified and true to shipped code.
 - **Cutting a release:** on a green `main` with fragments built and `pnpm docs:check` clean, create and push an annotated `git tag -a vX.Y.Z -m "vX.Y.Z"`. `release-docker.yml` publishes GHCR tags `:vX.Y.Z`, `:X.Y.Z`, `:X.Y`, and `:latest` (stable tags only); there is no `[Unreleased]` heading to rename.
 
 ## Pull request process and branch strategy

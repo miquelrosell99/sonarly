@@ -6,8 +6,8 @@ How the web app is laid out, themed, operated by keyboard, and kept fast on larg
 
 The app is a full-height shell with four regions:
 
-- **Sidebar (left).** Navigation (Home, Albums, Tracks, Album Artists, Artists, Genres, Years, Composers, Labels), the library selector at the top when multiple libraries exist, and your playlists (right-click or long-press a playlist for play/shuffle/edit/share/delete). On narrow screens the sidebar becomes a drawer opened from the top bar.
-- **Top bar.** Logo/wordmark, the search box, and the user menu (statistics, upload, settings, logout). It stays minimal; navigation lives in the sidebar.
+- **Sidebar (left).** Navigation links (Home, Albums, Tracks, Album Artists, Artists, Genres, and Years enabled by default; Composers and Labels can be enabled in Settings → Sidebar), and your playlists (right-click or long-press a playlist for play/shuffle/edit/share/delete). On narrow screens (`<768px`) the sidebar becomes a drawer opened from the top bar's menu button, and carries the library selector at the top of the drawer.
+- **Top bar.** Menu toggle, Sonarly logo/wordmark link, the library selector on desktop (`md` and up), centered search box (a search icon button links to `/search` below `640px`), an optional dismissible sponsor heart button, the players/devices dropdown, and the account menu (Statistics, Upload when you can upload to at least one library, Settings, Admin for admins, Log out).
 - **Main area.** The scrollable content region. Every page renders here; a "skip to content" link is the first focus stop. Hub routes and detail pages carry distinct document titles for browser tabs, history, and screen-reader orientation.
 - **Player bar (bottom, persistent).** Full-width progress scrubber, album thumbnail, centered transport (previous, play/pause, next, shuffle, repeat), and volume plus track actions on the right. On compact screens the controls stack and wrap with a content-driven height so enlarged text remains readable. Expanding the bar opens the Now Playing overlay — a large hero with the cover, favorite/rating controls, and Queue / Lyrics tabs.
 
@@ -22,7 +22,7 @@ The app is a full-height shell with four regions:
 |---|---|
 | ![Home in dark mode](../img/screenshots/dark/home.jpg) | ![Now Playing in dark mode](../img/screenshots/dark/now-playing.jpg) |
 
-Light-mode variants: [img/screenshots/light/](../img/screenshots/light).
+Light-mode variants: [light screenshots directory](../img/screenshots/light/).
 
 ## Keyboard access
 

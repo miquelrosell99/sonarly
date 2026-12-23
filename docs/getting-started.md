@@ -26,33 +26,46 @@ cp docker/compose.yaml.example compose.yaml
 docker compose up -d
 ```
 
-Then open `http://localhost:4533` (change the host port with `SONARLY_PORT`).
+Then open `http://localhost:4533` (change the host port with `SONARLY_PORT`). Verify the server and database are up:
 
-> The compose file references the published image `ghcr.io/miquelrosell99/sonarly:latest`. To build from source instead, run:
->
-> ```bash
-> docker build -f docker/Dockerfile \
->   --build-arg SONARLY_VERSION=$(git describe --tags --always) \
->   -t ghcr.io/miquelrosell99/sonarly:local .
-> ```
->
-> and update the image name in `compose.yaml`. The build context must be the repo root.
+```bash
+curl -fsS http://localhost:4533/healthz   # expected: {"status":"ok"}
+curl -fsS http://localhost:4533/ready     # expected: {"status":"ready"}
+```
+
+Plain `docker compose up -d` pulls the published `ghcr.io/miquelrosell99/sonarly:latest` image (the `build:` block in the compose example is only used when building). To build the current checkout instead, run:
+
+```bash
+docker compose up -d --build
+```
+
+Or build manually with the repo root as context and point `image:` at the tag you build:
+
+```bash
+docker build -f docker/Dockerfile \
+  --build-arg SONARLY_VERSION=$(git describe --tags --always) \
+  -t sonarly:local .
+# then set `image: sonarly:local` in compose.yaml (and remove or leave its build block unused)
+docker compose up -d
+```
 
 ### docker run (no compose)
 
 If you prefer a plain container:
 
 ```bash
+mkdir -p ./config/sonarly/data ./config/sonarly/ingest
 docker run -d --name sonarly \
   -p 4533:3000 \
   -e SESSION_SECRET=$(openssl rand -hex 32) \
-  -e SONARLY_LIBRARY_PATH=/media/music \
-  -v ./config/sonarly/data:/data/db \
-  -v /path/to/music:/media/music \
-  -v ./config/sonarly/ingest:/data/ingest \
+  -v "$PWD/config/sonarly/data:/data/db" \
+  -v /absolute/path/to/music:/media/music \
+  -v "$PWD/config/sonarly/ingest:/data/ingest" \
   --restart unless-stopped \
   ghcr.io/miquelrosell99/sonarly:latest
 ```
+
+`-v` bind-mount sources must be **absolute paths** (relative `./...` strings are treated by Docker as named volumes). The image already defaults `SONARLY_LIBRARY_PATH=/media/music`, `SONARLY_DB_PATH=/data/db/sonarly.db`, `SONARLY_DATA_DIR=/data/db`, and `SONARLY_INGEST_PATH=/data/ingest`. Automatic per-user private libraries are **off** in this bare `docker run` command because the image leaves `SONARLY_USER_LIBRARIES_PATH` unset — the compose example enables them by mounting `/media/users` and setting `SONARLY_USER_LIBRARIES_PATH=/media/users`. Add `-e SONARLY_USER_LIBRARIES_PATH=/media/users -v /absolute/host/users:/media/users` to opt in.
 
 ## First-boot setup wizard
 
@@ -61,7 +74,7 @@ On first visit the app redirects to `/setup`:
 ![The first-boot setup wizard](img/screenshots/dark/setup-wizard.jpg)
 
 1. Choose the admin username and password. This is the first user account; more users are added later from the admin panel.
-2. Log in. The server seeds the default library from `SONARLY_LIBRARY_PATH` and enqueues the first scan automatically.
+2. Log in. The default library from `SONARLY_LIBRARY_PATH` is seeded at server boot and the initial scan is queued at startup (coalesced with any scan left pending from a previous run).
 3. Music appearing in the UI means the library path is mounted correctly; if the library is empty, check the mount (see [troubleshooting.md](troubleshooting.md)).
 
 The setup wizard only appears while the server has zero users. After that, `/setup` is closed.
@@ -79,17 +92,34 @@ Settings changes are staged: pick what you want on each tab, then confirm with *
 | `/data/db` (`SONARLY_DATA_DIR`) | The SQLite database (`sonarly.db`) plus server-owned state: avatars, artist images, upload staging |
 | `/media/music` (`SONARLY_LIBRARY_PATH`) | Your music library — bind-mounted from the host, never copied |
 | `/data/ingest` (`SONARLY_INGEST_PATH`) | Drop folder for ingest (per-library subfolders inside) |
+| `/media/users` (`SONARLY_USER_LIBRARIES_PATH`, compose default) | Auto-created per-user private libraries (`<user-uuid>` folders); absent if you disable the feature |
 
-Back up the `/data/db` folder (database + state) and, as always, your music folder itself. Everything Sonarly knows how to rebuild — the catalog, search index, artwork cache — is rebuilt by a scan, so a backup only needs the database file and anything you uploaded (avatars).
+Back up the whole `/data/db` folder (the database plus non-rebuildable state such as avatars under `/data/db/avatars/` and server-owned files) and, as always, your music folder itself. The catalog and search index are rebuilt by a scan.
 
 Permissions: the container runs as a non-root user whose UID/GID follow the `PUID`/`PGID` variables (default `1000:1000`). The entrypoint creates `/data/db` and `/data/ingest` and makes them writable; the library mount only needs read access unless you use tag editing or organize (then it needs write access for the same UID/GID). See [deployment.md](developers/deployment.md#permissions-puidpgid) for details.
 
 ## Run without Docker (from source)
 
-Yes. The server is a single Go binary: `cd server && go build ./cmd/sonarly`, set `SESSION_SECRET` and `SONARLY_LIBRARY_PATH`, and run it; build the web client with pnpm and point `SONARLY_WEB_DIST` at the output, or run API-only. ffmpeg is needed for transcoding, python3 + Mutagen for tag writes. See [development.md](developers/development.md).
+Yes. Build the web client, then run the Go server pointing `SONARLY_WEB_DIST` at it (or omit `SONARLY_WEB_DIST` / point it at a missing folder for API-only mode). The bare binary defaults to `:8080`, so set `SONARLY_ADDR` explicitly for port 3000:
+
+```bash
+pnpm install
+pnpm --filter @sonarly/web build
+
+cd server
+SESSION_SECRET=$(openssl rand -hex 32) \
+SONARLY_ADDR=:3000 \
+SONARLY_LIBRARY_PATH=/path/to/music \
+SONARLY_DB_PATH="$PWD/data/sonarly.db" \
+SONARLY_DATA_DIR="$PWD/data" \
+SONARLY_WEB_DIST=../web/dist \
+go run ./cmd/sonarly
+```
+
+The server opens (and migrates) SQLite on boot; without `SONARLY_DB_PATH`/`SONARLY_DATA_DIR` overrides they default to `./data/sonarly.db` and `./data` relative to the working directory. ffmpeg is needed for transcoding and python3 + Mutagen for tag writes. See the [development runbook](developers/development.md).
 
 ## What to read next
 
-- [configuration.md](configuration.md) — every environment variable
-- [usage.md](README.md) — adding music, browsing, playlists, clients
-- [deployment.md](developers/deployment.md) — upgrades, backup and rollback, health checks
+- [Configuration](configuration.md) — every environment variable
+- [Documentation index](README.md#features) — feature guides for adding music, browsing, playlists, smart playlists, libraries, and clients
+- [Deployment runbook](developers/deployment.md) — upgrades, backup and rollback, health checks

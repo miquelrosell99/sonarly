@@ -12,7 +12,7 @@ Please report security issues privately rather than opening a public exploit rep
 - **Private reporting status — gap to know about:** GitHub's *private vulnerability reporting* feature is **currently disabled** on this repository (verified via the GitHub API `private-vulnerability-reporting` endpoint returning `enabled: false`), so the "Report a vulnerability" form is not available until the maintainer enables it. No dedicated security email address is published.
 - **Until then, to request a private channel:** open a minimal issue at https://github.com/miquelrosell99/sonarly/issues asking the maintainer to enable GitHub private vulnerability reporting or arrange a private contact — **without** exploit details, proof-of-concept code, tokens, or sensitive host paths in the issue body. The maintainer can then enable private reporting so you can submit full reproduction steps and the affected version/commit privately.
 
-Helpful details once on a private channel: affected tag/commit or image digest, configuration (auth mode, reverse proxy/HTTPS settings), clear reproduction steps, and impact (which user or data boundary is crossed).
+Helpful details once on a private channel: affected tag/commit or image digest, configuration (auth mode, reverse proxy/HTTPS settings), clear reproduction steps, and impact (which user or data boundary is crossed). Responses are best-effort by the maintainer; there is no fixed response-time SLA or paid bounty program.
 
 ## Scope
 
@@ -40,5 +40,14 @@ These boundaries define what a vulnerability looks like here (facts from the cod
 - **SQL injection resistance:** all SQL is parameterized; dynamic fragments come only from fixed whitelists, LIKE metacharacters are escaped, and the smart-playlist compiler whitelists fields with bound values.
 - **Runtime privilege drop:** the container entrypoint creates/adjusts a non-root user from `PUID`/`PGID` and drops privileges via `su-exec`.
 - **Unauthenticated probes:** `/health`, `/healthz`, `/ready` are unauthenticated by design for container healthchecks and load balancers and must not leak internal state.
+
+## Deployment hygiene
+
+- Serve behind HTTPS and set `SESSION_COOKIE_SECURE=true` when exposing Sonarly beyond a trusted LAN (`false` is the default for plain-HTTP self-hosting).
+- Generate `SESSION_SECRET` once (`openssl rand -hex 32`), keep it out of git, and do not rotate it casually (it seals stored Subsonic passwords and signs sessions).
+- Keep `PUID`/`PGID` aligned with your bind-mount owner rather than running workloads as host root; the entrypoint drops to that non-root UID via `su-exec`.
+- Leave public self-signup (`SONARLY_SIGNUP_ENABLED`) off unless you intend to accept untrusted registrations; pair open signups with per-user library upload quotas (`storageQuotaGb`) and least-privilege host bind-mount permissions.
+
+See [docs/configuration.md](docs/configuration.md) and [docs/developers/deployment.md](docs/developers/deployment.md) for the canonical variable and permission rules.
 
 If you enable GitHub private vulnerability reporting later, update this file in the same change so the reporting instructions match reality.

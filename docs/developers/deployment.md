@@ -1,6 +1,6 @@
 # Deploying Sonarly
 
-Sonarly runs as a single Docker container: the Go server, the built web UI, SQLite, ffmpeg, and the tag writer all ship in one image. This document covers production operation — installing, updating, backing up, rolling back, permissions, and health checks. For the first-install walkthrough see [installation.md](../getting-started.md); for the full variable reference see [configuration.md](../configuration.md).
+Sonarly runs as a single Docker container: the Go server, the built web UI, SQLite, ffmpeg, and the tag writer all ship in one image. This document covers production operation — installing, updating, backing up, rolling back, permissions, and health checks. For the first-install walkthrough see the [getting-started guide](../getting-started.md); for the full variable reference see [configuration.md](../configuration.md).
 
 ## Requirements
 
@@ -18,13 +18,13 @@ cp docker/compose.yaml.example compose.yaml
 docker compose up -d
 ```
 
-The compose file runs the published image `ghcr.io/miquelrosell99/sonarly:latest` and applies database migrations automatically on boot — upgrades need no export/import step. First visit to `http://localhost:4533` runs the setup wizard.
+Plain `docker compose up -d` pulls and runs the published image `ghcr.io/miquelrosell99/sonarly:latest` and applies database migrations automatically on boot — upgrades need no export/import step. (`docker compose up -d --build` builds from the local checkout instead.) First visit to `http://localhost:4533` runs the setup wizard.
 
 ### Volumes
 
 | Host path | Container path | Purpose |
 |-----------|----------------|---------|
-| `./config/sonarly/data` | `/data/db` | SQLite database and server-owned state (avatars, artist images, upload staging) |
+| `${SONARLY_DATA_DIR:-./config/sonarly/data}` (host `.env` value) | `/data/db` | SQLite database and server-owned state (avatars, artist images, upload staging) |
 | `${SONARLY_INGEST_PATH:-./config/sonarly/ingest}` | `/data/ingest` | Drop folder for ingest (per-library subfolders inside) |
 | `${MUSIC_LIBRARY_PATH:-${LIBRARY_MUSIC:-./config/sonarly/library}}` | `/media/music` | The music library. Read-only is sufficient for scanning/streaming; tag editing and organize need write access. |
 | `${USER_LIBRARIES_PATH:-./config/sonarly/user-libraries}` | `/media/users` | Dedicated root for auto-created per-user private libraries (`<user-uuid>` subfolders). Only used when `SONARLY_USER_LIBRARIES_PATH` is non-empty. |
@@ -64,10 +64,11 @@ Symptoms of a mismatch: "permission denied" writing the database or uploading fi
 
 ## Health check
 
-The image declares a container `HEALTHCHECK` against `GET /healthz`; liveness probes are also available at `/health` and `/ready`. From the host:
+The image declares a container `HEALTHCHECK` against `GET /healthz`. `/health` and `/healthz` are process liveness probes returning `{"status":"ok"}`; `/ready` pings SQLite and returns `{"status":"ready"}` (or HTTP 503 `{"error":"database not ready"}`). From the host:
 
 ```bash
-curl -f http://localhost:4533/healthz
+curl -fsS http://localhost:4533/healthz   # {"status":"ok"}
+curl -fsS http://localhost:4533/ready     # {"status":"ready"}
 ```
 
 Compose/orchestrator status (`docker ps` showing `healthy`) follows the same check. If the check fails on first boot, give migrations a minute before investigating — the check has a 15 s start period and retries.

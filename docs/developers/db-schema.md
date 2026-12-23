@@ -1,6 +1,6 @@
 # Sonarly Database Schema
 
-Sonarly uses **SQLite** via `modernc.org/sqlite` (pure Go). The database file defaults to `${SONARLY_DATA_DIR}/sonarly.db` (`/data/db/sonarly.db` in the image). Migrations run automatically on startup from the embedded files in `server/internal/db/migrations/`.
+Sonarly uses **SQLite** via `modernc.org/sqlite` (pure Go). The database file is `SONARLY_DB_PATH` — default `./data/sonarly.db` in bare `config.Load` and `/data/db/sonarly.db` in the image/compose (independent of `SONARLY_DATA_DIR`, which defaults to `./data` and holds avatars/artist images/upload staging). Migrations run automatically on startup from the embedded files in `server/internal/db/migrations/`.
 
 This document reflects the schema produced by migrations **0001–0009**:
 
@@ -15,6 +15,18 @@ This document reflects the schema produced by migrations **0001–0009**:
 | `0007_song_codec.sql` | `songs.codec` (TEXT, NULL = not yet probed) + `songs.atmos` (INTEGER NOT NULL DEFAULT 0 — true Dolby Atmos, E-AC-3 JOC) |
 | `0008_user_library_owner.sql` | `libraries.owner_user_id` → `users(id)` `ON DELETE SET NULL` + partial UNIQUE index `idx_libraries_owner_user` (one managed library per user) |
 | `0009_user_storage_quota.sql` | `users.storage_quota_gb` (REAL NOT NULL DEFAULT 0 — personal library upload quota in decimal GB, 0 = disabled) + `upload_sessions.user_id` → `users(id)` `ON DELETE CASCADE` with index |
+
+## Contents
+
+- [Conventions](#conventions)
+- [Identity and settings](#identity-and-settings)
+- [Catalog](#catalog)
+- [Libraries](#libraries)
+- [Per-user interaction state](#per-user-interaction-state)
+- [Playlists](#playlists)
+- [Listening history and bookmarks](#listening-history-and-bookmarks)
+- [Background jobs and uploads](#background-jobs-and-uploads)
+- [Full-text search](#full-text-search-0003--0004)
 
 ## Conventions
 
@@ -43,7 +55,7 @@ Authenticated accounts.
 | `subsonic_password_encrypted` | `TEXT` | AES-GCM-sealed password used for Subsonic token derivation (key derived from `SESSION_SECRET`) |
 | `name` / `surname` / `email` | `TEXT` | Optional profile fields |
 | `avatar_path` | `TEXT` | Filename of the avatar stored under `SONARLY_DATA_DIR/avatars/` |
-| `max_bitrate_kbps` / `transcode_format` | `TEXT`/`INTEGER` | Per-user playback preferences |
+| `max_bitrate_kbps` / `transcode_format` | `INTEGER`/`TEXT` | Per-user playback preferences |
 | `hide_explicit` / `blur_explicit_titles` / `blur_explicit_covers` | `INTEGER` | Explicit-content preferences |
 
 ### `sessions` / `api_keys`
@@ -58,7 +70,7 @@ Key-value server settings (`key`, `value`, `updated_at`) and per-user preference
 
 ### `artists`, `labels`
 
-`id`, `name` (`COLLATE NOCASE`, unique case-insensitively), `active`, image URL/local path, `musicbrainz_*` ids, `bio`, `external_urls`. `genres` is the same minus images, plus `parent_id` (self-reference, `ON DELETE SET NULL`) for the genre tree.
+`id`, `name` (`COLLATE NOCASE`, unique case-insensitively), `active`, image URL/local path, `musicbrainz_artist_ids` (on `artists`) / `musicbrainz_label_ids` (on `labels`), `bio`, `external_urls`. Image columns are prefixed per table (`artist_image_url`/`artist_image_local_path` on `artists`, `label_image_url`/`label_image_local_path` on `labels`). `genres` is narrower: `id`, `name` (unique case-insensitively via `idx_genres_name_unique`), `active`, and `parent_id` (self-reference, `ON DELETE SET NULL`) for the genre tree.
 
 ### `cover_arts`
 
