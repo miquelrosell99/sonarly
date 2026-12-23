@@ -69,7 +69,6 @@ describe('Tracks', () => {
       'Duration column',
       'Favorite column',
       'Rating column',
-      'Row Index column',
       'Title (combined) column',
       'Title (artist) column',
       'Album Artist column',
@@ -116,6 +115,22 @@ describe('Tracks', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByRole('columnheader', { name: 'Genre' })).toBeTruthy();
     expect(screen.getByText('Jazz')).toBeTruthy();
+  });
+
+  it('opens a song context menu on right click', async () => {
+    renderWithQueryClient(
+      <Router>
+        <Tracks user={user} />
+      </Router>,
+    );
+    await waitFor(() => expect(screen.getByText('Track One')).toBeTruthy());
+
+    const row = screen.getByText('Track One').closest('tr');
+    expect(row).not.toBeNull();
+    fireEvent.contextMenu(row!);
+
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Add to playlist' })).toBeTruthy();
   });
 
   it('drops its cache when the library:changed prefixes are invalidated (SSE contract)', async () => {

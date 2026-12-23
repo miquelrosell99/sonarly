@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, useMemo } from 'react';
-import { useLocation } from 'wouter';
+import { useLocation, useSearch } from 'wouter';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/Icon.js';
 import { Input } from '../../components/ui/input.js';
@@ -22,11 +22,24 @@ interface SearchBoxProps {
   filters?: FilterDefinition[];
   filtersOpen?: boolean;
   onToggleFilters?: () => void;
+  /** Focus the input on mount (used by the /search page's own search field). */
+  autoFocus?: boolean;
+  /** The Ctrl+K hint is hidden when another search field is already visible nearby. */
+  showShortcutHint?: boolean;
+  /** Set when rendered on /search itself: the results query owns the current
+      ?q=, so the preview only fetches for edited text instead of duplicating
+      the results request and flashing an empty dropdown on mount. */
+  resultsPage?: boolean;
 }
 
-export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: SearchBoxProps) {
+export function SearchBox({ filters, filtersOpen = false, onToggleFilters, autoFocus = false, showShortcutHint = true, resultsPage = false }: SearchBoxProps) {
   const [, setLocation] = useLocation();
-  const [inputValue, setInputValue] = useState('');
+  const urlQuery = new URLSearchParams(useSearch()).get('q') ?? '';
+  // Only the results page seeds its input from the URL; TopBar on other
+  // pages starts empty so navigation from /search doesn't leak a stale
+  // query into a fresh search (and doesn't auto-open the preview).
+  const [inputValue, setInputValue] = useState(resultsPage ? urlQuery : '');
+  const [editedByUser, setEditedByUser] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const hasFilters = filters && filters.length > 0;
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
@@ -40,7 +53,26 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
   const selectedLibraryId = useLibraryStore((state) => state.selectedLibraryId);
   // F12b: one shared ['search','preview',…] family; the /search results page
   // adopts the same entry as its initial data instead of re-downloading.
-  const { data } = useSearchPreview(debouncedQuery, selectedLibraryId);
+  // On /search the results query already covers the current ?q= — fetching
+  // the preview for it again would duplicate the request and flash an empty
+  // "No results" dropdown on mount. Preview only kicks in for edited text,
+  // never for text synced from the URL (avoids stale previews on navigation).
+  const previewQuery = resultsPage && !editedByUser ? '' : debouncedQuery;
+  const { data } = useSearchPreview(previewQuery, selectedLibraryId);
+
+  // The /search page owns ?q=: navigating directly (bookmark, share link,
+  // back/forward) or switching result type must reflect in the input rather
+  // than leaving the previous placeholder/typed text behind.
+  useEffect(() => {
+    if (resultsPage) {
+      setInputValue(urlQuery);
+      setEditedByUser(false);
+    }
+  }, [urlQuery, resultsPage]);
+
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   const items = useMemo<ResultItem[]>(() => {
     if (!data) return [];
@@ -109,7 +141,7 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
       if (e.key === 'ArrowDown') {
         if (!navigating && !inputFocused) return;
         e.preventDefault();
-        if (!isOpen && debouncedQuery.length > 0) {
+        if (!isOpen && previewQuery.length > 0) {
           setIsOpen(true);
         }
         setHighlightedIndex((prev) => {
@@ -130,15 +162,28 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
       }
 
       if (e.key === 'Enter') {
-        if (!navigating || highlightedIndex < 0 || highlightedIndex >= items.length) return;
-        e.preventDefault();
-        navigate(items[highlightedIndex].href);
+        if (navigating && highlightedIndex >= 0 && highlightedIndex < items.length) {
+          e.preventDefault();
+          navigate(items[highlightedIndex].href);
+          return;
+        }
+        // Enter with no highlighted suggestion always reaches the full
+        // results page — previously it was a silent no-op.
+        const trimmed = inputValue.trim();
+        if (trimmed.length > 0) {
+          e.preventDefault();
+          setIsOpen(false);
+          setHighlightedIndex(-1);
+          setLocation(`/search?q=${encodeURIComponent(trimmed)}&type=songs`);
+          inputRef.current?.blur();
+        }
+        return;
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, items, highlightedIndex, debouncedQuery.length]);
+  }, [isOpen, items, highlightedIndex, debouncedQuery.length, inputValue, previewQuery]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -152,10 +197,10 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
   }, [isOpen]);
 
   useEffect(() => {
-    if (debouncedQuery.length > 0) {
+    if (previewQuery.length > 0) {
       setIsOpen(true);
     }
-  }, [debouncedQuery]);
+  }, [previewQuery]);
 
   const navigate = (href: string) => {
     setIsOpen(false);
@@ -189,7 +234,10 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
           type="text"
           variant="boxed"
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            setEditedByUser(true);
+          }}
           onFocus={() => {
             if (debouncedQuery.length > 0) setIsOpen(true);
           }}
@@ -219,7 +267,7 @@ export function SearchBox({ filters, filtersOpen = false, onToggleFilters }: Sea
             <Icon name="mdi-filter-variant" size={18} />
           </button>
         )}
-        {!hasFilters && (
+        {!hasFilters && showShortcutHint && (
           <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-item border border-outline bg-surface px-1.5 py-0.5 text-2xs text-on-surface-variant sm:block">
             Ctrl+K
           </kbd>

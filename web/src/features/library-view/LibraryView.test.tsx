@@ -331,15 +331,24 @@ describe('LibraryView', () => {
     expect(screen.getByText('Gamma').closest('tr')?.previousElementSibling?.textContent).toBe('Group B');
   });
 
+  it('renders a layout skeleton while loading instead of a Loading... spinner', () => {
+    renderView({ isLoading: true });
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(document.querySelector('[role="status"]')).toBeTruthy();
+    expect(screen.queryByText('Loading...')).toBeNull();
+  });
+
   it('uses custom index labels when getIndexLabel is provided', () => {
     renderView({
       onPlay: vi.fn(),
       getIndexLabel: (item) => (item.id === '2' ? 5 : undefined),
     });
     const rows = screen.getAllByRole('row');
-    expect(rows[1].textContent).toContain('01');
-    expect(rows[2].textContent).toContain('05');
-    expect(rows[3].textContent).toContain('03');
+    expect(rows[1].textContent).toContain('1');
+    expect(rows[2].textContent).toContain('5');
+    expect(rows[3].textContent).toContain('3');
   });
 });
 

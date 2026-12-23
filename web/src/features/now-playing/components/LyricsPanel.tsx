@@ -302,13 +302,20 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
           </div>
         </div>
       ) : mode === 'dynamic' && plainLyrics ? (
-        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-on-surface-variant">
-          <p className="text-sm">This track has plain lyrics only.</p>
-          {user.isAdmin && (
-            <button type="button" onClick={() => setEditorOpen(true)} className="text-sm text-primary hover:underline">
-              Sync lyrics to enable dynamic mode
-            </button>
-          )}
+        <div className="flex h-full flex-col">
+          <div className="flex flex-col items-center gap-1 px-4 pb-2 pt-1 text-center text-on-surface-variant">
+            <p className="text-xs">Plain lyrics — not time-synced</p>
+            {user.isAdmin && (
+              <button type="button" onClick={() => setEditorOpen(true)} className="text-sm text-primary hover:underline">
+                Sync lyrics to enable dynamic mode
+              </button>
+            )}
+          </div>
+          <div ref={containerRef} className="flex-1 overflow-y-auto overflow-x-hidden px-2" style={lyricsMaskStyle}>
+            <p className="mx-auto max-w-prose whitespace-pre-wrap break-words py-4 text-center leading-relaxed text-on-surface">
+              {plainLyrics}
+            </p>
+          </div>
           {editorModal}
           {fetchModal}
         </div>

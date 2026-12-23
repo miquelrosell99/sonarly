@@ -144,7 +144,7 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
             content: (
               <span>
                 {album.artistId ? (
-                  <Link href={`/artists/${album.artistId}`} className="hover:text-on-surface-variant">
+                  <Link href={`/artists/${album.artistId}`} className="hover:text-primary">
                     {album.artistName ?? 'Unknown artist'}
                   </Link>
                 ) : (
@@ -153,7 +153,7 @@ export function AlbumCard({ album: initialAlbum, user }: { album: Album; user: U
                 {album.year !== undefined && album.year !== null && (
                   <>
                     {' • '}
-                    <Link href={`/years/${album.year}`} className="hover:text-on-surface-variant">
+                    <Link href={`/years/${album.year}`} className="hover:text-primary">
                       {album.year}
                     </Link>
                   </>

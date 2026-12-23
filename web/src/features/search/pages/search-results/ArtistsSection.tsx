@@ -11,7 +11,7 @@ export function ArtistsSection({ page, artists }: { page: SearchPageState; artis
       key: 'name',
       header: 'Name',
       render: (artist) => (
-        <Link href={`/artists/${artist.id}`} className="hover:text-on-surface-variant">
+        <Link href={`/artists/${artist.id}`} className="hover:text-primary">
           {artist.name}
         </Link>
       ),

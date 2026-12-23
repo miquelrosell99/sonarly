@@ -103,7 +103,7 @@ export function RecentSongCard({
           fields={[
             {
               content: song.artistId ? (
-                <Link href={`/artists/${song.artistId}`} className="hover:text-on-surface-variant">
+                <Link href={`/artists/${song.artistId}`} className="hover:text-primary">
                   {song.artistName ?? 'Unknown artist'}
                 </Link>
               ) : (
@@ -112,7 +112,7 @@ export function RecentSongCard({
             },
             {
               content: song.albumId ? (
-                <Link href={`/albums/${song.albumId}`} className="hover:text-on-surface-variant">
+                <Link href={`/albums/${song.albumId}`} className="hover:text-primary">
                   {song.albumName ?? '-'}
                 </Link>
               ) : (

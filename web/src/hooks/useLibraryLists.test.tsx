@@ -143,7 +143,7 @@ describe('useSearchResults (preview adoption)', () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockApi).toHaveBeenCalledWith('/search?q=beta&type=albums');
+    expect(mockApi).toHaveBeenCalledWith('/search?q=beta&type=albums&limit=50');
   });
 
   it('fetches when the query changes away from the previewed one', async () => {
@@ -161,7 +161,7 @@ describe('useSearchResults (preview adoption)', () => {
 
     rerender({ query: 'alphabet' });
 
-    await waitFor(() => expect(mockApi).toHaveBeenCalledWith('/search?q=alphabet&type=songs'));
+    await waitFor(() => expect(mockApi).toHaveBeenCalledWith('/search?q=alphabet&type=songs&limit=50'));
   });
 });
 

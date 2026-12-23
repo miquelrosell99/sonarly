@@ -11,6 +11,8 @@ Manual playlists, smart rule lists, and how playlists are shared with users, the
 
 ![The Playlists page](../img/screenshots/dark/playlists.jpg)
 
+- **Empty playlists** disable **Play** and show `This playlist is empty` with a **Browse tracks** button to add songs. **Playlist type** uses a `primary-container` selected segment (Standard or Smart), and Create validates the name inline instead of a muddy disabled accent button.
+
 ## Not there yet
 
 - Guest share-token links grant access only to the shared playlist's tracks — not to other library content or account features.

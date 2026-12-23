@@ -1,9 +1,20 @@
 import { it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Router } from 'wouter';
+import { Router, useLocation, useSearch } from 'wouter';
 import { SearchBox } from './SearchBox.js';
 import * as apiModule from '../../lib/api.js';
+
+function LocationProbe() {
+  const [path] = useLocation();
+  const search = useSearch();
+  return (
+    <>
+      <div data-testid="path">{path}</div>
+      <div data-testid="search">{search}</div>
+    </>
+  );
+}
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -12,6 +23,7 @@ function renderSearchBox() {
     <QueryClientProvider client={queryClient}>
       <Router>
         <SearchBox />
+        <LocationProbe />
       </Router>
     </QueryClientProvider>,
   );
@@ -47,6 +59,20 @@ it('renders at most 5 items per category and a More link when more exist', async
 
   expect(screen.queryAllByText(/Song \d/).length).toBe(5);
   expect(screen.getByText('More songs')).toBeTruthy();
+});
+
+it('navigates to full results on Enter with no highlighted suggestion', async () => {
+  vi.spyOn(apiModule, 'api').mockResolvedValue({ songs: [], albums: [], artists: [], playlists: [] });
+
+  renderSearchBox();
+  const input = screen.getByLabelText('Search');
+  fireEvent.change(input, { target: { value: 'velvet' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+
+  expect(screen.getByTestId('path').textContent).toBe('/search');
+  const params = new URLSearchParams(screen.getByTestId('search').textContent ?? '');
+  expect(params.get('q')).toBe('velvet');
+  expect(params.get('type')).toBe('songs');
 });
 
 it('wires the combobox to its listbox and keeps options out of the tab order (audit F27d)', async () => {

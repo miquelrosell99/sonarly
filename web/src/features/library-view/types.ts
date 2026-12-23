@@ -36,6 +36,8 @@ export interface LibraryViewProps<T> {
   getFavorite?: (item: T) => boolean | undefined;
   getRating?: (item: T) => number | undefined;
   renderContextMenu?: (item: T, children: ReactNode, selectedItems: T[]) => ReactNode;
+  /** Trailing overflow action per row (e.g. a "..." dropdown for touch/discovery). */
+  renderRowActions?: (item: T) => ReactNode;
   emptyMessage?: string;
   /** Extra explanation line under the empty message (e.g. an upload pointer). */
   emptyDescription?: string;

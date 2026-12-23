@@ -248,7 +248,7 @@ describe('SearchResults', () => {
       playlists: [],
     });
 
-    const loc = memoryLocation({ path: '/search?q=alpha&type=songs' });
+    const loc = memoryLocation({ path: '/search?q=alpha&type=songs&limit=50' });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <Router hook={loc.hook}>
@@ -264,15 +264,15 @@ describe('SearchResults', () => {
       expect(screen.getByText('Songs matching "alpha"')).toBeTruthy();
     });
     expect(apiSpy).toHaveBeenCalledTimes(1);
-    expect(apiSpy).toHaveBeenLastCalledWith('/search?q=alpha&type=songs');
+    expect(apiSpy).toHaveBeenLastCalledWith('/search?q=alpha&type=songs&limit=50');
 
-    loc.navigate('/search?q=beta&type=songs');
+    loc.navigate('/search?q=beta&type=songs&limit=50');
 
     await waitFor(() => {
       expect(screen.getByText('Songs matching "beta"')).toBeTruthy();
     });
     expect(apiSpy).toHaveBeenCalledTimes(2);
-    expect(apiSpy).toHaveBeenLastCalledWith('/search?q=beta&type=songs');
+    expect(apiSpy).toHaveBeenLastCalledWith('/search?q=beta&type=songs&limit=50');
   });
 
   it('drops its cache when the library:changed prefixes are invalidated (SSE contract)', async () => {

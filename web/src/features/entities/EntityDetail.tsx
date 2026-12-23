@@ -78,7 +78,7 @@ export function EntityDetail({
   );
 
   return (
-    <div className={cn(className)}>
+    <div className={cn('flex flex-col gap-8', className)}>
       {header}
       {children}
     </div>

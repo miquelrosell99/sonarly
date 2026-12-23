@@ -6,7 +6,12 @@ import { useTheme } from './stores/themeStore.js';
 import { NotificationProvider } from './contexts/NotificationContext.js';
 import './index.css';
 
-const queryClient = new QueryClient();
+// Bounded retry (one retry): surfaces render an inline error + recovery
+// within a couple of seconds instead of sitting on "Loading" through the
+// default three-backoff retries.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1 } },
+});
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

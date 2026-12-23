@@ -39,7 +39,7 @@ export function Years() {
       key: 'year',
       header: 'Year',
       render: (entry) => (
-        <Link href={`/years/${entry.year}`} className="hover:text-on-surface-variant">
+        <Link href={`/years/${entry.year}`} className="hover:text-primary">
           {entry.year}
         </Link>
       ),

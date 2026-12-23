@@ -57,7 +57,9 @@ function NotificationItem({
 
     let enter: Animation | undefined;
     let bar: Animation | undefined;
-    if (!reducedMotion.current) {
+    // WAAPI is unavailable in non-browser runtimes (e.g. jsdom tests): toasts
+    // still render and dismiss without the enter/exit animation.
+    if (!reducedMotion.current && typeof card.animate === 'function') {
       enter = card.animate(
         [
           { opacity: 0, transform: 'translateX(1rem) scale(0.96)' },
@@ -66,10 +68,12 @@ function NotificationItem({
         { duration: ENTER_MS, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
       );
 
-      bar = progress.animate(
-        [{ width: '100%' }, { width: '0%' }],
-        { duration: DISMISS_MS, easing: 'linear', fill: 'forwards' }
-      );
+      bar = typeof progress.animate === 'function'
+        ? progress.animate(
+            [{ width: '100%' }, { width: '0%' }],
+            { duration: DISMISS_MS, easing: 'linear', fill: 'forwards' },
+          )
+        : undefined;
     }
 
     const timeout = setTimeout(() => setExiting(true), DISMISS_MS);
@@ -89,6 +93,10 @@ function NotificationItem({
     }
     const card = cardRef.current;
     if (!card) return;
+    if (typeof card.animate !== 'function') {
+      onDone();
+      return;
+    }
     const exit = card.animate(
       [
         { opacity: 1, transform: 'translateX(0) scale(1)' },
@@ -142,7 +150,7 @@ function NotificationItem({
   );
 }
 
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
+export function NotificationProvider({ children, silent = false }: { children: React.ReactNode; silent?: boolean }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
   const notify = useCallback((message: string, type: NotificationType = 'info') => {
@@ -165,7 +173,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     <NotificationContext.Provider value={{ notify }}>
       {children}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
-        {notifications.map((n) => (
+        {!silent && notifications.map((n) => (
           <NotificationItem key={n.id} notification={n} onDone={() => remove(n.id)} />
         ))}
       </div>

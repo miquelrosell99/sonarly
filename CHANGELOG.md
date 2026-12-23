@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+### Fixed
+
+- **fix(web): make detail Play a real catalog pill and make search work end-to-end (including phones).** `PlayButton`'s default variant and the sponsor link now compose the catalog `Button` instead of the deleted `.btn` class, so detail-page `Play` is an accent pill with hover/press/focus/loading states. `/search` renders its own search field (auto-focused when empty), URL `?q=` sync with the top bar, `Enter` to full results with no highlighted suggestion, result-type tabs with counts, and 50-per-category result lists (up from 5).
+  - Verification: new `PlayButton.test.tsx` catalog-pill regression and `SearchBox.test.tsx` Enter-to-results regression; full `pnpm -r build` and `pnpm test` (123 files passed, 1 skipped; 969 tests passed, 11 skipped, token-drift included).
+- **fix(web): repair touch artwork, context actions, and detail/table layout.** Touch cards show play/favorite over clean art with a hover-only scrim (no permanent 50% black cover), the playing badge sits bottom-left instead of overlapping the Play circle, inline Play overlay stays off touch row numbers, and drag handles, queue actions, and `LibrarySelector` meet the 48px touch floor. `/tracks` rows gain `...` and right-click song menus; the duplicate `Row Index` column is removed. Album detail drops constant Album/Artist columns, durations right-align in mono, table headers and the column-config gear hide on empty lists, and row indices render unpadded. Artist page sections separate by 32px so album cards no longer collide with `Tracks`. Links now give a copper hover signal instead of silent or dimming hovers.
+  - Verification: `Tracks.test.tsx` right-click song-menu regression and `LibraryView.test.tsx` index-label updates; full web suite green.
+- **fix(web): real empty/loading states and consistent control registers.** Empty playlists disable Play and offer a `Browse tracks` CTA; Lyrics `Dynamic` mode shows plain lyrics with a sync hint instead of a blank panel; `LibraryView` shows layout skeletons after 300 ms and TanStack Query uses one bounded retry so errors surface promptly. Checkboxes use 4px `rounded-popover` squares instead of circles; `Playlist type` uses `primary-container` with concentric radii, and Create validates inline instead of a muddy disabled accent. Toast animations are WAAPI-safe (jsdom), and a `silent` `NotificationProvider` variant supports tests.
+  - Verification: `LibraryView.test.tsx` skeleton regression, `SearchResults.test.tsx` (type tabs + 50-limit URLs), full `pnpm -r build`, `pnpm test` (969 passed), `go build/vet/test ./... -count=1`, and `pnpm docs:check` green. Live seeded-backend captures at 1440/768/390 recorded in the internal audit report.
+
 ## [3.1.45] - 2026-12-23
 
 ### Changed

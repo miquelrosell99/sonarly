@@ -243,6 +243,9 @@ export function useSearchPreview(query: string, libraryId: string | null) {
  * applies to every later key change.
  */
 export function useSearchResults(query: string, type: SearchType, libraryId: string | null) {
+  // Results pages are full lists, not the 5-per-category preview cap — the
+  // envelope always carries all four categories, so tabs can show counts.
+  const limit = 50;
   const queryClient = useQueryClient();
   const previewState = queryClient.getQueryState(['search', 'preview', { q: query, libraryId }]);
   const preview = previewState?.data as SearchResultsResponse | undefined;
@@ -251,7 +254,7 @@ export function useSearchResults(query: string, type: SearchType, libraryId: str
     queryKey: ['search', 'results', { q: query, type, libraryId }],
     queryFn: () =>
       api<SearchResultsResponse>(
-        `/search?q=${encodeURIComponent(query)}&type=${type}${libraryId ? `&libraryId=${encodeURIComponent(libraryId)}` : ''}`,
+        `/search?q=${encodeURIComponent(query)}&type=${type}&limit=${limit}${libraryId ? `&libraryId=${encodeURIComponent(libraryId)}` : ''}`,
       ),
     enabled: query.trim().length > 0,
     staleTime: LIBRARY_LIST_STALE_TIME,

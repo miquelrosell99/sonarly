@@ -76,14 +76,11 @@ export function SponsorButton() {
         className="max-w-md"
         footer={
           <div className="flex items-center justify-between gap-3">
-            <a
-              href={SPONSOR_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn whitespace-nowrap"
-            >
-              Open sponsors
-            </a>
+            <Button asChild className="whitespace-nowrap">
+              <a href={SPONSOR_URL} target="_blank" rel="noopener noreferrer">
+                Open sponsors
+              </a>
+            </Button>
             <div className="flex items-center gap-2">
               <Button variant="ghost" className="whitespace-nowrap" onClick={handleDontShowAgain}>
                 Don&apos;t show again

@@ -120,7 +120,10 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setError('Enter a playlist name.');
+      return;
+    }
     save.mutate();
   };
 
@@ -141,7 +144,7 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
           <Button variant="ghost" onClick={handleClose} disabled={save.isPending || loadingPlaylist}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={save.isPending || loadingPlaylist || !name.trim()}>
+          <Button onClick={handleSubmit} disabled={save.isPending || loadingPlaylist} aria-disabled={!name.trim()}>
             {save.isPending ? 'Saving…' : isEditing ? 'Save' : 'Create'}
           </Button>
         </div>
@@ -185,7 +188,7 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
           </div>
           <div>
             <span className="mb-1.5 block text-sm font-medium text-on-surface-variant">Playlist type</span>
-            <div role="group" aria-label="Playlist type" className="inline-flex rounded-input border border-outline bg-surface p-1">
+            <div role="group" aria-label="Playlist type" className="inline-flex rounded-input bg-surface-container-high p-1">
               {(['standard', 'smart'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -194,9 +197,9 @@ export function CreatePlaylistModal({ open, onClose, editingPlaylistId }: Create
                   onClick={() => requestModeSwitch(mode)}
                   disabled={save.isPending || loadingPlaylist}
                   className={cn(
-                    'rounded-input px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50',
+                    'rounded-item px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50',
                     isSmart === (mode === 'smart')
-                      ? 'bg-primary text-on-primary'
+                      ? 'bg-primary-container text-on-primary-container'
                       : 'text-on-surface-variant hover:text-on-surface',
                   )}
                 >

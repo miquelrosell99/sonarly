@@ -13,7 +13,7 @@ export function AlbumsSection({ page, albums }: { page: SearchPageState; albums:
       header: 'Title',
       render: (album) => (
         <ExplicitTitle explicit={album.explicit} blur={blurExplicitTitles}>
-          <Link href={`/albums/${album.id}`} className="hover:text-on-surface-variant">
+          <Link href={`/albums/${album.id}`} className="hover:text-primary">
             {album.name}
           </Link>
         </ExplicitTitle>

@@ -292,6 +292,7 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
             <PlayButton
               onPlay={() => playSongs(displayEntries, 0, undefined, queueContext)}
               onShufflePlay={() => shufflePlay(displayEntries, queueContext)}
+              disabled={displayEntries.length === 0}
             >
               Play
             </PlayButton>
@@ -373,6 +374,8 @@ export function PlaylistDetail({ user, underlay }: PlaylistDetailProps) {
             icon="mdi-playlist-music"
             title="This playlist is empty"
             description="Add songs from any track, album, artist, or search page using the context menu."
+            actionLabel="Browse tracks"
+            onAction={() => setLocation('/tracks')}
           />
         }
       />

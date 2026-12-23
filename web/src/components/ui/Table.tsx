@@ -163,9 +163,10 @@ export function Table<T>({
   return (
     <div className="overflow-x-auto" onKeyDown={selectable ? handleContainerKeyDown : undefined}>
       <table className={cn('w-full min-w-[640px] text-left text-sm', className)}>
+        {(rows.length > 0 || empty === undefined) && (
         <thead className="border-b border-outline text-xs text-on-surface-variant sm:text-sm">
           <tr>
-            {onPlay && <th className="w-12 py-2 px-2 text-center font-medium" aria-hidden />}
+            {onPlay && <th className="w-12 py-2 px-2 text-center font-medium" aria-label="Track number">#</th>}
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -177,6 +178,7 @@ export function Table<T>({
             ))}
           </tr>
         </thead>
+        )}
         <tbody className="divide-y divide-outline">
           {groups.map((group, groupIndex) => (
             <Fragment key={group.key ?? `group-${groupIndex}`}>

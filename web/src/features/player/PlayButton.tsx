@@ -1,6 +1,7 @@
 import { type PointerEvent, type MouseEvent } from 'react';
 import { cn } from '../../lib/cn.js';
 import { Icon } from '../../components/ui/Icon.js';
+import { Button } from '../../components/ui/button.js';
 import { useClickAndHold } from '../../hooks/useClickAndHold.js';
 
 export interface PlayButtonProps {
@@ -155,12 +156,9 @@ function PlayButtonContent({
   }
 
   return (
-    <button
+    <Button
       {...baseProps}
-      className={cn(
-        'btn group relative inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:min-h-12',
-        className,
-      )}
+      className={cn('group relative', className)}
       onClick={handleClick}
       {...(handlers ? pointerHandlers(handlers) : {})}
     >
@@ -174,7 +172,7 @@ function PlayButtonContent({
           Hold to shuffle
         </span>
       )}
-    </button>
+    </Button>
   );
 }
 

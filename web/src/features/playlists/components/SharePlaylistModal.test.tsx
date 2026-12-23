@@ -12,6 +12,8 @@ vi.mock('../../../lib/api.js', () => ({
 const mockNotify = vi.hoisted(() => ({ notify: vi.fn() }));
 
 vi.mock('../../../contexts/NotificationContext.js', () => ({
+  NotificationProvider: ({ children }: { children: unknown }) => children,
+
   useNotification: () => mockNotify,
 }));
 

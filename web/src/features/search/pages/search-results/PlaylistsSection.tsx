@@ -11,7 +11,7 @@ export function PlaylistsSection({ page, playlists }: { page: SearchPageState; p
       key: 'name',
       header: 'Name',
       render: (playlist) => (
-        <Link href={`/playlists/${playlist.id}`} className="hover:text-on-surface-variant">
+        <Link href={`/playlists/${playlist.id}`} className="hover:text-primary">
           {playlist.name}
         </Link>
       ),

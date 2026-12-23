@@ -115,16 +115,16 @@ Recorded per `design-system/identity/procedure.md` — the palette's hue directi
 ### Card hover action-reveal scrim (`bg-black/50`)
 
 - **Rule**: Checklist §2 — zero hardcoded paint outside the token file; SKILL.md default 6 "no tinted overlays" on surfaces.
-- **Decision**: `Card.tsx:75` renders a `bg-black/50` scrim over the cover on hover to legibility-mask the revealed action buttons.
-- **Rationale**: A scrim is a legibility tool over photographic cover art (the art itself is untokenizable); black at 50% is the neutral choice that works across all themes and accents. The registered card-grid recipe covers the zoom/fill/metadata anatomy; this registers the scrim that rides with it.
+- **Decision**: `Card.tsx:75` renders a `bg-black/50` scrim over the cover **on hover or focus only** (fine pointers) to legibility-mask the revealed action buttons. On touch (`hover: none`), play/favorite actions show over clean artwork with **no scrim at rest** — the scrim never pins a 50% black layer over mobile artwork.
+- **Rationale**: A scrim is a legibility tool over photographic cover art (the art itself is untokenizable); black at 50% is the neutral choice that works across all themes and accents. The registered card-grid recipe covers the zoom/fill/metadata anatomy; this registers the scrim that rides with it. On touch, artwork must stay the hero, so the scrim is hover-only while action buttons remain reachable.
 - **Scope**: component — the Card hover action-reveal only.
-- **Ruled**: 2026-10-18 audit.
+- **Ruled**: 2026-10-18 audit; narrowed to fine pointers 2026-12-23 after live 390px probes showed every cover dimmed at rest on touch.
 - **Review trigger**: card redesign; introduction of a `--scrim` token (then convert).
 
 ### Card grid-item recipe (cover radius, cover-only hover zoom, hover fill, metadata size)
 
 - **Rule**: `design-system/law/patterns.md` card grid + `machinery/audit.md` §2.5 grid-item anatomy — fleet card = 12px cover radius, hover border hairline→outline without scale above 1.02, metadata 12px muted.
-- **Decision**: Sonarly cards (`web/src/features/entities/Card.tsx`) use `rounded-card` (20px) covers with a cover-only `group-hover/card:scale-105` zoom, a `bg-surface` full-item hover fill, and 14px (`text-sm`) metadata (`font-semibold` title). The card frame itself carries the fleet level-1 `shadow-card` at rest (aligned 2026-12-23; shadows never grow on hover, and the scale applies to the cover only, never the card frame).
+- **Decision**: Sonarly cards (`web/src/features/entities/Card.tsx`) use `rounded-card` (20px) covers with a cover-only `group-hover/card:scale-105` zoom, a `bg-surface` full-item hover fill, and 14px (`text-sm`) metadata (`font-semibold` title). The card frame itself carries the fleet level-1 `shadow-card` at rest (aligned 2026-12-23; shadows never grow on hover, and the scale applies to the cover only, never the card frame). Touch anatomy (aligned 2026-12-23): the playing badge sits bottom-left on touch so it never overlaps the Play circle; inline row Play overlay on `ListRow`/`Table` `#` cells stays hidden on touch so the 48px target never overlaps the track number; sortable drag handles use real 48px coarse boxes with a matching `w-12` cell; and the hover scrim is fine-pointer-only (see its own entry).
 - **Rationale**: Canonical project doc `docs/developers/design-language.md` documents the 20px cover + hover zoom anatomy; the Signal Archive identity treats the cover as the card's visual anchor.
 - **Scope**: component — `Card.tsx` and surfaces rendered through it (all card grids).
 - **Ruled**: 2026-10-15 audit; canonical doc predates the register.

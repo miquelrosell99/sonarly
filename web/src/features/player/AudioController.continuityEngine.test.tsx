@@ -6,8 +6,11 @@ import { usePlayer, resetPlayer, type PlayerSong } from '../../stores/playerStor
 import { api } from '../../lib/api.js';
 import type { WirePlayQueueState } from './continuity.js';
 
-vi.mock('../../lib/api.js', () => ({ api: vi.fn() }));
+vi.mock('../../lib/api.js', () => ({
+  NotificationProvider: ({ children }: { children: unknown }) => children, api: vi.fn() }));
 vi.mock('../../contexts/NotificationContext.js', () => ({
+  NotificationProvider: ({ children }: { children: unknown }) => children,
+
   useNotification: () => ({ notify: vi.fn() }),
 }));
 vi.mock('../../hooks/useAutoDj.js', () => ({ useAutoDj: vi.fn() }));

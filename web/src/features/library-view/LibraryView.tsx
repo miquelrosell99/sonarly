@@ -1,5 +1,7 @@
 import { Icon } from '../../components/ui/Icon.js';
 import { PageState } from '../shell/PageState.js';
+import { GridPageSkeleton, ListPageSkeleton } from '../shell/Skeletons.js';
+import { useDelayedVisible } from '../../hooks/useDelayedVisible.js';
 import { useScrollParent } from '../../components/ui/useScrollParent.js';
 import { usePersistentViewMode } from '../../hooks/usePersistentViewMode.js';
 import {
@@ -34,6 +36,7 @@ export function LibraryView<T>({
   getFavorite,
   getRating,
   renderContextMenu,
+  renderRowActions,
   emptyMessage = 'No items found.',
   emptyDescription,
   emptyAction,
@@ -118,11 +121,15 @@ export function LibraryView<T>({
 
   const errorText = error instanceof Error ? error.message : error ?? null;
 
+  // Loading choreography (design-system 2.6): nothing below 300 ms, then a
+  // layout-shaped skeleton grid/list instead of a spinner in an empty page.
+  const showSkeleton = useDelayedVisible(!!isLoading, 300);
+
   if (isLoading) {
     return (
       <div>
         {title && <h1 className="mb-4 font-display text-lg font-semibold tracking-tight">{title}</h1>}
-        <PageState loading>{null}</PageState>
+        {showSkeleton ? (viewMode === 'grid' ? <GridPageSkeleton /> : <ListPageSkeleton />) : null}
       </div>
     );
   }
@@ -159,6 +166,7 @@ export function LibraryView<T>({
     getFavorite,
     getRating,
     renderContextMenu,
+    renderRowActions,
     playingId,
     scrollParent,
     virtualizeThreshold,

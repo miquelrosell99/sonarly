@@ -2,6 +2,8 @@ import { useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
 import { LibraryView, type LibraryViewCardField } from '../../library-view/index.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
+import { SongContextMenu } from '../../search/pages/search-results/contextMenus.js';
+import { TrackActionsMenu } from '../../entities/TrackActionsMenu.js';
 import { usePlayActions } from '../../../hooks/usePlayActions.js';
 import { useFavoriteActions } from '../../../hooks/useFavoriteActions.js';
 import { useFilterParams } from '../../../hooks/useFilterParams.js';
@@ -131,6 +133,12 @@ export function Tracks({ user }: TracksProps) {
       }
       disableRowShuffle
       playingId={playingId}
+      renderContextMenu={(_track, children, selectedItems) => (
+        <SongContextMenu songs={selectedItems} onEdit={() => {}} isAdmin={user.isAdmin}>
+          {children}
+        </SongContextMenu>
+      )}
+      renderRowActions={(track) => <TrackActionsMenu song={track} />}
       onFavorite={handleFavorite}
       onRate={handleRate}
       getFavorite={(track) => track.starred}

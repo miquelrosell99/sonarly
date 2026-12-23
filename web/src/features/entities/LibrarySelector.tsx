@@ -74,7 +74,7 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
         aria-expanded={open}
         aria-label={`Library: ${label}`}
         title={label}
-        className="flex w-full items-center gap-2 rounded-input border border-outline bg-surface px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:border-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-12 w-full items-center gap-2 rounded-input border border-outline bg-surface px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:border-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Icon name="mdi-music-box-multiple" size={18} className="shrink-0 text-on-surface-variant" />
         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
@@ -97,7 +97,7 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
             aria-selected={selectedLibraryId === null}
             onClick={() => { onSelect(null); setOpen(false); }}
             className={cn(
-              'flex w-full items-center rounded-item px-3 py-2 text-left text-sm transition',
+              'flex min-h-12 w-full items-center rounded-item px-3 py-2 text-left text-sm transition',
               selectedLibraryId === null
                 ? 'text-primary'
                 : 'text-on-surface hover:bg-surface-container-high focus-visible:bg-surface-container-high',
@@ -117,7 +117,7 @@ export function LibrarySelector({ libraries, selectedLibraryId, onSelect, error 
               aria-selected={selectedLibraryId === library.id}
               onClick={() => { onSelect(library.id); setOpen(false); }}
               className={cn(
-                'flex w-full items-center rounded-item px-3 py-2 text-left text-sm transition',
+                'flex min-h-12 w-full items-center rounded-item px-3 py-2 text-left text-sm transition',
                 selectedLibraryId === library.id
                   ? 'text-primary'
                   : 'text-on-surface hover:bg-surface-container-high focus-visible:bg-surface-container-high',

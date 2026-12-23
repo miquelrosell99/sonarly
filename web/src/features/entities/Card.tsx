@@ -70,12 +70,20 @@ export function Card({
           >
             <div className="transition duration-300 group-hover/card:scale-105">{cover}</div>
             {isPlaying && (
-              <div className="pointer-events-none absolute bottom-2 right-2 z-20 rounded-full bg-background/80 p-1.5 text-primary opacity-100 transition-opacity duration-200 group-hover/card:opacity-0">
+              // On touch the Play circle is always visible bottom-right, so
+              // the playing badge lives bottom-left instead of overlapping it.
+              <div className="pointer-events-none absolute bottom-2 left-2 z-20 rounded-full bg-background/80 p-1.5 text-primary opacity-100 transition-opacity duration-200 group-hover/card:opacity-0 md:left-auto md:right-2">
                 <PlayingIndicator size={16} />
               </div>
             )}
           </Link>
-          <div className="hover-reveal pointer-events-none absolute inset-0 flex flex-col justify-between bg-black/50 opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100">
+          {/* Hover-only legibility scrim: never pinned on touch — touch gets
+              the actions over clean artwork, not a 50% black cover. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-card bg-black/50 opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100"
+          />
+          <div className="hover-reveal pointer-events-none absolute inset-0 flex flex-col justify-between opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100">
             {(favorite || rating) && (
               <div className="pointer-events-auto flex items-start justify-between p-2">
                 {favorite ? (
@@ -106,7 +114,7 @@ export function Card({
         </div>
       ) : null}
       <div className={cn('space-y-0.5 px-1', !cover && 'rounded-card border border-outline bg-surface p-3')}>
-        <Link href={href} className="line-clamp-2 break-words text-sm font-semibold text-on-surface hover:text-on-surface-variant">
+        <Link href={href} className="line-clamp-2 break-words text-sm font-semibold text-on-surface hover:text-primary">
           {title}
         </Link>
         {fields?.map((field, idx) => {
@@ -114,7 +122,7 @@ export function Card({
           return (
             <div key={idx} className="line-clamp-1 text-sm text-on-surface-variant">
               {field.href ? (
-                <Link href={field.href} className="hover:text-on-surface-variant">
+                <Link href={field.href} className="hover:text-primary">
                   {field.content}
                 </Link>
               ) : (

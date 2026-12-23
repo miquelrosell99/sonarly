@@ -12,6 +12,16 @@ describe('PlayButton', () => {
     vi.useRealTimers();
   });
 
+  it('renders the default variant as a catalog accent pill (no retired .btn class)', () => {
+    render(<PlayButton onPlay={vi.fn()}>Play</PlayButton>);
+
+    const button = screen.getByRole('button', { name: 'Play' });
+    expect(button.className).toContain('bg-primary');
+    expect(button.className).toContain('rounded-button');
+    expect(button.className).toContain('text-primary-foreground');
+    expect(button.className).not.toContain('btn ');
+  });
+
   it('calls onPlay on quick click', () => {
     const onPlay = vi.fn();
     const onShufflePlay = vi.fn();

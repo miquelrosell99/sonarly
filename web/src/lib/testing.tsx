@@ -5,6 +5,7 @@
 import { type ReactElement } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NotificationProvider } from '../contexts/NotificationContext.js';
 
 export function createTestQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -13,7 +14,13 @@ export function createTestQueryClient(): QueryClient {
 export function renderWithQueryClient(ui: ReactElement, queryClient = createTestQueryClient()) {
   return {
     queryClient,
-    ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>),
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        {/* Real context with a no-op toast host so async toasts never
+            duplicate inline status text/controls in page-test assertions. */}
+        <NotificationProvider silent>{ui}</NotificationProvider>
+      </QueryClientProvider>,
+    ),
   };
 }
 

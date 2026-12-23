@@ -49,13 +49,13 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
           className="line-clamp-2 break-words font-display text-2xl font-semibold tracking-tight text-on-surface sm:text-4xl md:text-5xl lg:text-6xl"
           title={album.name}
         >
-          <Link href={`/albums/${album.id}`} className="hover:text-on-surface-variant">
+          <Link href={`/albums/${album.id}`} className="hover:text-primary">
             {album.name}
           </Link>
         </h3>
         <p className="truncate text-base text-on-surface-variant sm:text-lg">
           {album.artistId ? (
-            <Link href={`/artists/${album.artistId}`} className="hover:text-on-surface-variant">
+            <Link href={`/artists/${album.artistId}`} className="hover:text-primary">
               {album.artistName ?? 'Unknown artist'}
             </Link>
           ) : (
@@ -64,7 +64,7 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
           {album.year !== undefined && album.year !== null && (
             <>
               {' • '}
-              <Link href={`/years/${album.year}`} className="hover:text-on-surface-variant">
+              <Link href={`/years/${album.year}`} className="hover:text-primary">
                 {album.year}
               </Link>
             </>
@@ -72,7 +72,7 @@ function FeaturedAlbumSlide({ album, active }: FeaturedAlbumSlideProps) {
           {album.genre && (
             <>
               {' • '}
-              <Link href={`/genres/${encodeURIComponent(album.genre)}`} className="hover:text-on-surface-variant">
+              <Link href={`/genres/${encodeURIComponent(album.genre)}`} className="hover:text-primary">
                 {album.genre}
               </Link>
             </>

@@ -9,6 +9,8 @@ vi.mock('../../lib/api.js', () => ({
   api: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../contexts/NotificationContext.js', () => ({
+  NotificationProvider: ({ children }: { children: unknown }) => children,
+
   useNotification: () => ({ notify: vi.fn() }),
 }));
 vi.mock('../../hooks/useAutoDj.js', () => ({ useAutoDj: vi.fn() }));

@@ -279,6 +279,10 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
       .filter((disc): disc is number => disc !== undefined && disc !== null),
   );
   const hasMultipleDiscs = discNumbers.size > 1;
+  // Album detail repeats the same album (and usually the same artist) on
+  // every row — drop constant columns so Title and Duration can breathe.
+  const singleAlbumArtist =
+    new Set((detail?.songs ?? []).map((s) => s.artistId ?? s.artistName ?? '').filter(Boolean)).size <= 1;
 
   return (
     <EntityDetail
@@ -358,6 +362,8 @@ export function Album({ user, underlay }: { user: User; underlay?: UnderlayParam
       <SongTable
         songs={detail?.songs ?? []}
         showCover={false}
+        showAlbum={false}
+        showArtist={!singleAlbumArtist}
         playingId={playingId}
         blurExplicit={blurExplicitTitles}
         onPlay={handlePlay}

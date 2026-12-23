@@ -92,7 +92,6 @@ export function SongTable<T extends SongListItem>({
     {
       key: 'title',
       header: 'Title',
-      className: 'w-2/5 md:w-1/2',
       render: (s) => (
         <span className="flex min-w-0 items-center gap-3">
           {showCover && <TrackCover coverArt={s.coverArt} albumCoverArt={s.albumCoverArt} />}
@@ -124,7 +123,7 @@ export function SongTable<T extends SongListItem>({
             {entries.map((artist, index) => (
               <span key={artist.id ?? `artist-${index}`}>
                 {artist.id ? (
-                  <Link href={`/artists/${artist.id}`} className="hover:text-on-surface-variant">
+                  <Link href={`/artists/${artist.id}`} className="hover:text-primary">
                     {artist.name}
                   </Link>
                 ) : (
@@ -146,7 +145,7 @@ export function SongTable<T extends SongListItem>({
       render: (s) =>
         s.albumName ? (
           s.albumId ? (
-            <Link href={`/albums/${s.albumId}`} className="hover:text-on-surface-variant">
+            <Link href={`/albums/${s.albumId}`} className="hover:text-primary">
               {s.albumName}
             </Link>
           ) : (
@@ -161,13 +160,15 @@ export function SongTable<T extends SongListItem>({
   columns.push({
     key: 'duration',
     header: 'Duration',
-    className: 'w-24',
+    className: 'w-24 text-right',
     render: (s) => (
       <span className="font-mono tabular-nums">{s.duration ? formatDuration(s.duration) : '-'}</span>
     ),
   });
 
-  const indexPad = Math.max(2, String(songs.length).length);
+  // Track and row numbers render unpadded (mono) — 3-digit zero-padded
+  // indices read like database IDs rather than a music catalog.
+  const indexPad = 0;
 
   const columnConfig = useColumnConfig(
     columnConfigKey,
@@ -181,8 +182,11 @@ export function SongTable<T extends SongListItem>({
 
   return (
     <div>
-      {columnConfigKey && (
-        <div className="mb-2 flex justify-end">
+      {columnConfigKey && songs.length > 0 && (
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-xs font-medium text-on-surface-variant">
+            {songs.length} track{songs.length === 1 ? '' : 's'}
+          </span>
           <ColumnConfigModal
             entries={columnConfig.entries}
             onSave={columnConfig.save}

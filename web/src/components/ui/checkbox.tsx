@@ -1,6 +1,6 @@
 // shadcn catalog + the app primitive, per components/shadcn-bridge.md.
 //
-// CheckboxControl is the shadcn catalog copy, NORMALIZED: rounded-item
+// CheckboxControl is the shadcn catalog copy, NORMALIZED: rounded-popover (4px)
 // corners, no default shadow, focus ring ring-2/offset-1 from --ring; the
 // chrome check icon rides the fleet Icon primitive (mdi sprite), not lucide.
 //
@@ -24,7 +24,7 @@ const CheckboxControl = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "hit-area grid place-content-center peer h-4 w-4 shrink-0 rounded-item border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+      "hit-area grid place-content-center peer h-4 w-4 shrink-0 rounded-popover border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
       className
     )}
     {...props}
@@ -78,7 +78,7 @@ export function Checkbox({
         disabled={disabled}
         checked={indeterminate ? 'indeterminate' : (checked ?? false)}
         onCheckedChange={(state) => onCheckedChange?.(state === true)}
-        className="h-5 w-5 rounded-input border-outline bg-surface data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
+        className="h-5 w-5 rounded-popover border-outline bg-surface data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
         {...props}
       >
         <CheckboxPrimitive.Indicator className="grid place-content-center text-current">

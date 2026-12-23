@@ -28,6 +28,8 @@ interface ListRowProps {
   favorite?: ListRowActionFavorite;
   rating?: ListRowActionRating;
   onContextMenu?: (e: React.MouseEvent) => void;
+  /** Trailing overflow action (e.g. a "..." dropdown) for discoverability on touch. */
+  rowActions?: ReactNode;
   sortable?: boolean;
   sortableRef?: React.Ref<HTMLTableRowElement>;
   sortableStyle?: React.CSSProperties;
@@ -69,6 +71,7 @@ export function ListRow({
   favorite,
   rating,
   onContextMenu,
+  rowActions,
   sortable = false,
   sortableRef,
   sortableStyle,
@@ -138,12 +141,12 @@ export function ListRow({
       onDragEnd={onDragEnd}
     >
       {sortable && (
-        <td className="w-8 whitespace-nowrap py-2 pr-2">
+        <td className="w-8 whitespace-nowrap py-2 pr-2 [@media(pointer:coarse)]:w-12">
           <button
             type="button"
             {...dragHandleProps}
             aria-label="Drag to reorder"
-            className="flex h-6 w-6 cursor-grab items-center justify-center text-on-surface-variant opacity-0 transition hover:text-on-surface group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+            className="flex h-6 w-6 cursor-grab items-center justify-center text-on-surface-variant opacity-0 transition hover:text-on-surface group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing touch-48"
           >
             <Icon name="mdi-drag-vertical" size={18} />
           </button>
@@ -172,7 +175,9 @@ export function ListRow({
             )}
           </span>
           {onPlay && (
-            <span className="hover-reveal pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-focus-within/play:opacity-100 group-hover/play:opacity-100">
+            // Desktop hover/focus only: on touch a 48px Play overlay would sit
+            // permanently on top of the track number, so the number stays clean.
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-focus-within/play:opacity-100 group-hover/play:opacity-100">
               <span className="pointer-events-auto">
                 <PlayButton
                   variant="inline"
@@ -208,6 +213,9 @@ export function ListRow({
         >
           <StarRating rating={rating.value} onRate={rating.onRate} />
         </td>
+      )}
+      {rowActions && (
+        <td className="w-12 py-2 pr-2 text-right">{rowActions}</td>
       )}
     </tr>
   );

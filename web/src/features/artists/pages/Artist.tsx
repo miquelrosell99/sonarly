@@ -307,7 +307,7 @@ export function Artist({ user }: { user: User }) {
                   fields={[
                     {
                       content: album.year !== undefined && album.year !== null && (
-                        <Link href={`/years/${album.year}`} className="hover:text-on-surface-variant">
+                        <Link href={`/years/${album.year}`} className="hover:text-primary">
                           {album.year}
                         </Link>
                       ),

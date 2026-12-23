@@ -135,10 +135,18 @@ Implementation: `web/src/hooks/useDominantColor.ts` samples cover art via an off
 
 - **Underline register is the default**: transparent, no box, straight bottom hairline at rest; focus paints a 2px accent underline — the underline is the focus indicator (no focus ring on fields).
 - **Boxed variant** (`variant="boxed"`) is reserved for dense toolbar rows (search) and compact in-row edits — the TopBar search box, comboboxes, filter panel, and inline rename/edit fields.
+- **Checkbox** (`components/ui/checkbox.tsx`): 4px `rounded-popover` corners so the box reads as a square checkbox, not a circle/radio (previously `rounded-input` 12px on a 20px box rendered as a circle).
+- **Segmented controls**: active segments use `primary-container` + `on-primary-container` (selected-container register) inside a borderless connected track (`rounded-input p-1` with `rounded-item` inner buttons), not solid accent boxes. `CreatePlaylistModal`'s `Playlist type` follows this register; `SearchResults` uses `TabNav` for result-type tabs with per-category counts.
 
 ### Interaction conventions
 
-- Hover-only overlays (card actions, row play buttons) must also carry `group-focus-within/...:opacity-100` and the `.hover-reveal` utility, which forces visibility on touch devices (`@media (hover: none)`).
+- Hover-only overlays (card actions, row play buttons) must also carry `group-focus-within/...:opacity-100` and the `.hover-reveal` utility, which forces visibility on touch devices (`@media (hover: none)`). Exceptions: the full-cover `bg-black/50` scrim and the inline row Play overlay on `ListRow`/`Table` `#` cells are fine-pointer-only, so touch never gets a dimmed cover or a Play button covering the track number. On touch the playing badge sits bottom-left to avoid overlapping the Play circle, and sortable drag handles use real 48px coarse boxes with a matching `w-12` cell.
+- Track and row numbers render unpadded in mono (`1`, `2`, …) — never 3-digit zero-padded ledger IDs. `#` headers label the number cell; durations right-align in IBM Plex Mono. The built-in `#` column owns row numbering (no duplicate `Row Index` opt-in column).
+- Detail/table layout: `SongTable` omits the constant `Album` column on album detail (and `Artist` when the whole album shares one artist); table headers and the column-config gear row hide on empty lists; the gear row shows a track count when present. `EntityDetail` children separate by `gap-8` (32px) so the albums carousel on artist pages never collides with the Tracks section heading.
+- `LibraryView` loading renders a layout-shaped skeleton after a 300 ms delay (`useDelayedVisible`) instead of a spinner in an empty page; TanStack Query uses one bounded retry so errors surface promptly with a `Try again` action. `renderRowActions` adds a trailing overflow slot per row (`TrackActionsMenu` on `/tracks`), and `renderContextMenu` wires right-click song menus.
+- `NotificationProvider` accepts a `silent` prop (no toast host) for tests/embedded use, and toast enter/exit animations guard `Element.animate` so non-browser runtimes (jsdom) don't crash.
+- `SearchBox` variants: `resultsPage` (URL `?q=` sync with preview only for edited text), `autoFocus`, `showShortcutHint={false}`. `SearchResults` renders `TabNav` for result-type tabs with per-category counts (50-result cap shown as `N+`).
+- `LibrarySelector` trigger/options and `QueueList` action buttons (`Auto DJ`, `Save as playlist`, `Clear queue`) carry `min-h-12` (48px touch floor).
 - A global `prefers-reduced-motion` dampener in `index.css` zeroes transition/animation durations; JS-driven animations (WAAPI, rAF count-ups, intervals) must check the media query themselves.
 - Durations, counters, and timestamps use `font-mono` (IBM Plex Mono); page titles and section headers use `font-display` (Bricolage Grotesque).
 

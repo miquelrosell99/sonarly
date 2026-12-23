@@ -46,31 +46,28 @@ export function createSongColumns<T extends Song>({
       <div className="flex min-w-0 items-center gap-3">
         <TrackCover coverArt={song.coverArt} albumCoverArt={song.albumCoverArt} />
         <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
-          <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
+          <Link href={`/tracks/${song.id}`} className="hover:text-primary">
             {song.title}
           </Link>
         </ExplicitTitle>
       </div>
-    ), 'w-2/5 md:w-1/2'),
-    column('rowIndex', 'Row Index', (_song, index) => (
-      <span className="font-mono tabular-nums">{index + 1}</span>
-    ), 'w-20'),
+    )),
     column('titleCombined', 'Title (combined)', (song) => (
       <div className="flex min-w-0 items-center gap-3">
         <TrackCover coverArt={song.coverArt} albumCoverArt={song.albumCoverArt} />
         <span className="min-w-0">
           <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
-            <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
+            <Link href={`/tracks/${song.id}`} className="hover:text-primary">
               {song.title}
             </Link>
           </ExplicitTitle>
           <span className="block truncate text-xs font-normal text-on-surface-variant">{artistName(song)}</span>
         </span>
       </div>
-    ), 'w-2/5 md:w-1/2'),
+    )),
     column('titleArtist', 'Title (artist)', (song) => (
       <ExplicitTitle title={song.title} explicit={song.explicit} blur={blurExplicitTitles} className="block min-w-0 truncate">
-        <Link href={`/tracks/${song.id}`} className="hover:text-on-surface-variant">
+        <Link href={`/tracks/${song.id}`} className="hover:text-primary">
           {song.title}
         </Link>
         <span className="font-normal text-on-surface-variant"> — {artistName(song)}</span>
@@ -80,7 +77,7 @@ export function createSongColumns<T extends Song>({
     column('album', 'Album', (song) => (
       song.albumName ? (
         song.albumId ? (
-          <Link href={`/albums/${song.albumId}`} className="hover:text-on-surface-variant">
+          <Link href={`/albums/${song.albumId}`} className="hover:text-primary">
             {song.albumName}
           </Link>
         ) : song.albumName
@@ -98,7 +95,7 @@ export function createSongColumns<T extends Song>({
     column('totalDiscs', 'Total Discs', (song) => text(song.totalDiscs), 'w-24'),
     column('duration', 'Duration', (song) => (
       <span className="font-mono tabular-nums">{song.duration ? formatDuration(song.duration) : '-'}</span>
-    ), 'w-24'),
+    ), 'w-24 text-right'),
     column('bitDepth', 'Bit Depth', (song) => text(song.bitsPerSample), 'w-24'),
     column('bitRate', 'Bit Rate', (song) => song.bitRate ? `${song.bitRate} kbps` : '-', 'w-24'),
     column('sampleRate', 'Sample Rate', (song) => song.sampleRate ? `${song.sampleRate} Hz` : '-', 'w-28'),

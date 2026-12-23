@@ -394,7 +394,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
             aria-pressed={autoDjEnabled}
             title="Auto DJ (right-click for mode)"
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+              'inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               autoDjEnabled
                 ? 'bg-primary-container text-on-primary-container'
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
@@ -407,7 +407,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
         <button
           type="button"
           onClick={() => setSaveModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Icon name="mdi-playlist-plus" size={14} />
           Save as playlist
@@ -419,7 +419,7 @@ export function QueueList({ title, showHeader = true, className }: QueueListProp
               clearQueue();
               notify('Queue cleared', 'info');
             }}
-            className="rounded-full px-3 py-2 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-12 items-center rounded-full px-3 py-2 text-xs font-medium text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Clear queue
           </button>

@@ -30,6 +30,8 @@ export interface LibraryListProps<T> {
   getFavorite?: (item: T) => boolean | undefined;
   getRating?: (item: T) => number | undefined;
   renderContextMenu?: (item: T, children: ReactNode, selectedItems: T[]) => ReactNode;
+  /** Trailing overflow action per row (e.g. a "..." dropdown for touch/discovery). */
+  renderRowActions?: (item: T) => ReactNode;
   getRowClassName?: (item: T) => string;
   getIndexLabel?: (item: T, index: number) => ReactNode;
   groupBy?: (item: T) => string | undefined;
@@ -67,6 +69,7 @@ export function LibraryList<T>({
   scrollParent,
   virtualizeThreshold,
   selection,
+  renderRowActions,
 }: LibraryListProps<T>) {
   const { selectable, selectedIds, handleRowSelect, handleRowActivate, handleContainerKeyDown } = selection;
 
@@ -88,7 +91,8 @@ export function LibraryList<T>({
     onReorder(next);
   };
 
-  const indexPad = Math.max(2, String(data.length).length);
+  // Unpadded mono row numbers (no 3-digit zero-padded ledger IDs).
+  const indexPad = 0;
 
   const rowIndexMap = new Map<T, number>();
   data.forEach((item, idx) => rowIndexMap.set(item, idx));
@@ -110,7 +114,7 @@ export function LibraryList<T>({
   }
 
   const groupHeaderColSpan =
-    (sortable ? 1 : 0) + 1 + columns.length + (onFavorite ? 1 : 0) + (onRate ? 1 : 0);
+    (sortable ? 1 : 0) + 1 + columns.length + (onFavorite ? 1 : 0) + (onRate ? 1 : 0) + (renderRowActions ? 1 : 0);
 
   // The dnd-sortable list (queue editor) and grouped lists keep the
   // unwindowed renderer: dnd and group headers do not survive windowing.
@@ -183,6 +187,7 @@ export function LibraryList<T>({
         className={getRowClassName?.(item)}
         indexPad={indexPad}
         indexLabel={indexLabel}
+        rowActions={renderRowActions?.(item)}
       >
         {columns.map((col) => (
           <td key={col.key} className={cn('truncate py-2 pr-4 sm:pr-6', col.className)}>
@@ -211,6 +216,7 @@ export function LibraryList<T>({
           ))}
           {onFavorite && <th className="hidden w-10 py-2 pr-4 font-medium lg:table-cell" aria-label="Favorite" />}
           {onRate && <th className="hidden w-32 py-2 pr-4 font-medium lg:table-cell" aria-label="Rating" />}
+          {renderRowActions && <th className="w-12 py-2 pr-2 font-medium" aria-label="Actions" />}
         </tr>
       </thead>
       {useVirtualRows ? (
