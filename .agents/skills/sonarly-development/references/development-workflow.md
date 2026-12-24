@@ -38,9 +38,10 @@ cd server && go build ./... && go vet ./... && go test ./... -count=1
 
 ## Release flow (user-facing changes)
 
-1. Record the change in root `CHANGELOG.md` under `## [Unreleased]` inside the
-   matching `### Added` / `Changed` / `Fixed` (etc.) group (`- **type(scope): ...**`
-   bullet + `  - Verification:` sub-bullet). Verify with `pnpm docs:check`.
+1. Use the `changelog` skill to record one concise, impact-first bullet in root
+   `CHANGELOG.md` under `## [Unreleased]` inside the matching `### Added` /
+   `Changed` / `Fixed` (etc.) group. Never add per-change Verification/Files
+   sections; routine proof stays in PRs/CI. Verify with `pnpm docs:check`.
 2. Push `main`. When cutting a release tag `vX.Y.Z`, make a
    `chore(release): vX.Y.Z` commit that promotes `[Unreleased]` to
    `## [X.Y.Z] - YYYY-MM-DD` (leaving a fresh empty `## [Unreleased]`) on green

@@ -19,7 +19,7 @@ const GROUP_SET = new Set(CHANGELOG_GROUPS);
 const GROUP_ORDER = ['Added', 'Changed', 'Fixed', 'Removed', 'Security', 'Deprecated'];
 const VERSION_HEADING = /^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})$/;
 const MONTH_HEADING = /^## (\d{4})-(\d{2})$/;
-const SEMVER = /^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+const SEMVER = /^(?:[a-z][a-z0-9-]*-)?v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
 function isCalendarDate(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -106,8 +106,13 @@ export function checkChangelog(rootDir, { relDir = 'docs/changelog' } = {}) {
     if (/^# /.test(line) || !current) continue;
     const h3 = /^### (.+?)\s*$/.exec(line);
     if (h3) {
+      if (/^(Verification|Files)$/i.test(h3[1])) problems.push(`${current?.raw || 'CHANGELOG.md'}: per-change "${h3[1]}" sections belong in PRs/CI, not the changelog`);
       current.groups.push({ title: h3[1], bullets: 0 });
       inGroup = true;
+      continue;
+    }
+    if (/\b(?:Verification|Files):/i.test(line)) {
+      problems.push(`${current?.raw || 'CHANGELOG.md'}: per-change "${line.trim()}" belongs in PRs/CI, not the changelog`);
       continue;
     }
     if (/^\[[^\]]+\]:\s*\S+/.test(line.trim())) continue; // link reference definition
@@ -366,28 +371,157 @@ export function foldFragmentArchive(rootDir, { relDir = 'docs/changelog', write 
   return { ok: problems.length === 0, problems, fragmentCount: fragments.length, bulletCount: summaryBulletCount, monthCount: months.length, content };
 }
 
+export function initChangelog(rootDir) {
+  const file = path.join(rootDir, 'CHANGELOG.md');
+  if (fs.existsSync(file)) throw new Error('CHANGELOG.md already exists');
+  const content = `# Changelog\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).\nAll notable changes to this project are documented in this file.\n\n## [Unreleased]\n`;
+  fs.writeFileSync(file, content);
+  return content;
+}
+
+export function addChangelogEntry(rootDir, { group, text }) {
+  const entry = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!entry) throw new Error('entry text is required');
+  if (/^(Verification|Files):/i.test(entry)) throw new Error('Verification/Files entries belong in PRs/CI, not the changelog');
+  const selectedGroup = group || classifyGroup('', entry);
+  if (!GROUP_SET.has(selectedGroup)) throw new Error(`unknown group ${selectedGroup}`);
+  const file = path.join(rootDir, 'CHANGELOG.md');
+  if (!fs.existsSync(file)) initChangelog(rootDir);
+  const content = fs.readFileSync(file, 'utf8');
+  const marker = /^## \[Unreleased\][ \t]*$/m.exec(content);
+  if (!marker) throw new Error('missing ## [Unreleased]');
+  const bodyStart = marker.index + marker[0].length;
+  const rest = content.slice(bodyStart);
+  const nextVersion = /^## /m.exec(rest);
+  const unreleasedBody = nextVersion ? rest.slice(0, nextVersion.index) : rest;
+  const tail = nextVersion ? rest.slice(nextVersion.index) : '';
+  const heading = `### ${selectedGroup}`;
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let updatedBody;
+  if (new RegExp(`^${escaped}[ \t]*$`, 'm').test(unreleasedBody)) {
+    updatedBody = unreleasedBody.replace(new RegExp(`(${escaped}[ \t]*\n)`), `$1\n- ${entry}\n`);
+  } else {
+    updatedBody = `${unreleasedBody.replace(/\s*$/, '')}\n\n${heading}\n\n- ${entry}\n\n`;
+  }
+  const updated = `${content.slice(0, bodyStart)}${updatedBody}${tail}`;
+  fs.writeFileSync(file, updated);
+  return updated;
+}
+
+export function releaseChangelog(rootDir, { version, date }) {
+  if (!SEMVER.test(version)) throw new Error(`invalid semantic version: ${version}`);
+  const releaseDate = date || new Date().toISOString().slice(0, 10);
+  if (!isCalendarDate(releaseDate)) throw new Error(`invalid calendar date: ${releaseDate}`);
+  const file = path.join(rootDir, 'CHANGELOG.md');
+  if (!fs.existsSync(file)) throw new Error('missing CHANGELOG.md');
+  const content = fs.readFileSync(file, 'utf8');
+  if (new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]`, 'm').test(content)) {
+    throw new Error(`${version} already has a release heading`);
+  }
+  const marker = /^## \[Unreleased\][ \t]*$/m.exec(content);
+  if (!marker) throw new Error('missing ## [Unreleased]');
+  const rest = content.slice(marker.index + marker[0].length);
+  const next = /^## /m.exec(rest);
+  const body = (next ? rest.slice(0, next.index) : rest).trim();
+  if (!body) throw new Error('Unreleased has no changes to release');
+  const tail = next ? rest.slice(next.index) : rest;
+  const before = content.slice(0, marker.index);
+  const updated = `${before}## [Unreleased]\n\n## [${version}] - ${releaseDate}\n\n${body}\n\n${tail.replace(/^\s+/, '')}`;
+  fs.writeFileSync(file, updated);
+  return updated;
+}
+
+export function normalizeChangelog(rootDir, { write = false } = {}) {
+  const file = path.join(rootDir, 'CHANGELOG.md');
+  if (!fs.existsSync(file)) throw new Error('missing CHANGELOG.md');
+  const source = fs.readFileSync(file, 'utf8');
+  const kept = [];
+  let fence = null;
+  let removed = 0;
+  let skipContinuation = false;
+  for (const line of source.replace(/\r\n/g, '\n').split('\n')) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (marker) {
+      const char = marker[1][0];
+      if (!fence) fence = char;
+      else if (fence === char) fence = null;
+      kept.push(line);
+      continue;
+    }
+    if (fence) {
+      kept.push(line);
+      continue;
+    }
+    if (/^#{1,6}\s+(Verification|Files)\b/i.test(line)) {
+      removed += 1;
+      skipContinuation = true;
+      continue;
+    }
+    if (skipContinuation && line.trim() !== '' && !/^\s*#{1,6}\s+/.test(line) && !/^-\s+/.test(line)) {
+      removed += 1;
+      continue;
+    }
+    skipContinuation = false;
+    if (/^\s*-\s+(Verification|Files):/i.test(line)) {
+      removed += 1;
+      skipContinuation = true;
+      continue;
+    }
+    const inline = line.match(/\s+(?:\*\*)?(?:Verification|Files)(?:\*\*)?:\s*/i);
+    if (inline) {
+      const prefix = line.slice(0, inline.index).trimEnd();
+      if (prefix) kept.push(prefix);
+      removed += 1;
+      skipContinuation = true;
+      continue;
+    }
+    kept.push(line);
+  }
+  const content = kept.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s+$/g, '') + '\n';
+  if (write) fs.writeFileSync(file, content);
+  return { content, removed };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
+  const command = args.includes('--fold') ? 'fold' : (args[0]?.startsWith('--') ? 'check' : (args[0] || 'check'));
+  const commandArgs = command === 'check' ? args : args.slice(1);
   const flag = (name) => {
-    const i = args.indexOf(name);
-    return i !== -1 ? args[i + 1] : null;
+    const i = commandArgs.indexOf(name);
+    return i !== -1 ? commandArgs[i + 1] : null;
   };
   const root = path.resolve(flag('--root') || process.cwd());
-  const relDir = flag('--dir') || 'docs/changelog';
-  if (args.includes('--fold')) {
-    const res = foldFragmentArchive(root, { relDir, write: args.includes('--write'), gitRef: flag('--from') });
-    if (!res.ok) {
-      for (const p of res.problems) console.error(`error: ${p}`);
-      process.exit(1);
+  try {
+    if (command === 'init') {
+      initChangelog(root);
+      console.log('changelog init: OK (created CHANGELOG.md)');
+    } else if (command === 'add') {
+      addChangelogEntry(root, { group: flag('--group'), text: flag('--text') });
+      console.log('changelog add: OK');
+    } else if (command === 'release') {
+      const version = flag('--version');
+      if (!version) throw new Error('--version is required');
+      releaseChangelog(root, { version, date: flag('--date') });
+      console.log(`changelog release: OK (${version})`);
+    } else if (command === 'normalize') {
+      const write = commandArgs.includes('--write');
+      const result = normalizeChangelog(root, { write });
+      console.log(`changelog normalize: OK (${result.removed} Verification/Files bullets removed${write ? ', wrote CHANGELOG.md' : ', dry run'})`);
+    } else if (command === 'fold') {
+      const relDir = flag('--dir') || 'docs/changelog';
+      const res = foldFragmentArchive(root, { relDir, write: commandArgs.includes('--write'), gitRef: flag('--from') });
+      if (!res.ok) throw new Error(res.problems.join('\n'));
+      console.log(`changelog fold: OK (${res.fragmentCount} fragments summarized into ${res.bulletCount} bullets across ${res.monthCount} months${commandArgs.includes('--write') ? ', wrote CHANGELOG.md' : ', dry run'} — remove ${relDir}/ with git rm -r next)`);
+    } else if (command === 'check') {
+      const res = checkChangelog(root, { relDir: flag('--dir') || 'docs/changelog' });
+      if (!res.ok) throw new Error(res.problems.join('\n'));
+      console.log(`changelog gate: OK (Keep a Changelog, ${res.versionCount} released versions)`);
+    } else {
+      throw new Error(`unknown command ${command}; use init, add, release, normalize, fold, or check`);
     }
-    console.log(`changelog fold: OK (${res.fragmentCount} fragments summarized into ${res.bulletCount} bullets across ${res.monthCount} months${args.includes('--write') ? ', wrote CHANGELOG.md' : ', dry run'} — remove ${relDir}/ with git rm -r next)`);
-  } else {
-    const res = checkChangelog(root, { relDir });
-    if (!res.ok) {
-      for (const p of res.problems) console.error(`error: ${p}`);
-      process.exit(1);
-    }
-    console.log(`changelog gate: OK (Keep a Changelog, ${res.versionCount} released versions)`);
+  } catch (error) {
+    console.error(`error: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
   }
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkChangelog, foldFragmentArchive, summarizeBody } from './changelog.mjs';
+import { addChangelogEntry, checkChangelog, foldFragmentArchive, initChangelog, normalizeChangelog, releaseChangelog, summarizeBody } from './changelog.mjs';
 
 function tmpDir(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-test-'));
@@ -21,8 +21,7 @@ test('valid Keep a Changelog with Unreleased, version sections, and monthly summ
   writeChangelog(root, [
     '# Changelog', '',
     '## [Unreleased]', '',
-    '### Added', '', '- **feat(x): thing.** Details.',
-    '  - Verification: `pnpm test` green.', '',
+    '### Added', '', '- **feat(x): thing.** Details.', '',
     '### Fixed', '', '- Fixed a bug.', '',
     '## [1.2.0] - 2026-12-01', '',
     '### Changed', '', '- Changed default port.', '',
@@ -117,3 +116,63 @@ test('missing-dash legacy fragments summarize their paragraph instead of failing
 });
 assert.equal(summarizeBody('**Track-list cover thumbnails:** body.'), 'Track-list cover thumbnails.')
 
+
+test('per-change Verification and Files entries are rejected', (t) => {
+  const root = tmpDir(t);
+  writeChangelog(root, [
+    '# Changelog', '',
+    '## [Unreleased]', '',
+    '### Added', '', '- **feat(x): thing.** Details.',
+    '  - Verification: `pnpm test` green.',
+  ].join('\n'));
+  assert.match(checkChangelog(root).problems.join('\n'), /belongs in PRs\/CI/);
+});
+
+test('init, add, release, and normalize produce a human-first current changelog', (t) => {
+  const root = tmpDir(t);
+  initChangelog(root);
+  addChangelogEntry(root, { group: 'Added', text: 'Standardize the UI on React Aria and one kit, reducing component drift.' });
+  addChangelogEntry(root, { group: 'Fixed', text: 'Preserve current content during background refresh.' });
+  let content = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.match(content, /### Added\n\n- Standardize the UI/);
+  assert.match(content, /### Fixed\n\n- Preserve current content/);
+
+  releaseChangelog(root, { version: 'web-v1.2.0', date: '2026-12-23' });
+  content = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.match(content, /^## \[Unreleased\]\s*$/m);
+  assert.match(content, /## \[web-v1.2.0\] - 2026-12-23/);
+  assert.deepEqual(checkChangelog(root).problems, []);
+
+  fs.appendFileSync(path.join(root, 'CHANGELOG.md'), '### Changed\n\n- **docs(x): example.**\n  - Verification: tests.\n');
+  const normalized = normalizeChangelog(root, { write: true });
+  assert.equal(normalized.removed, 1);
+  assert.ok(!normalized.content.includes('Verification:'));
+  assert.deepEqual(checkChangelog(root).problems, []);
+});
+
+test('release rejects empty Unreleased and duplicate versions', (t) => {
+  const root = tmpDir(t);
+  initChangelog(root);
+  assert.throws(() => releaseChangelog(root, { version: '1.0.0', date: '2026-12-23' }), /no changes/);
+  addChangelogEntry(root, { text: 'Document the current architecture.' });
+  releaseChangelog(root, { version: '1.0.0', date: '2026-12-23' });
+  addChangelogEntry(root, { text: 'Clarify the release workflow.' });
+  assert.throws(() => releaseChangelog(root, { version: '1.0.0', date: '2026-12-23' }), /already has/);
+});
+
+test('add inserts into Unreleased, never into a later released group with the same heading', (t) => {
+  const root = tmpDir(t);
+  writeChangelog(root, [
+    '# Changelog', '',
+    '## [Unreleased]', '',
+    '## [1.0.0] - 2026-12-23', '',
+    '### Changed', '', '- Existing released change.', '',
+  ].join('\n'));
+  addChangelogEntry(root, { group: 'Changed', text: 'A brand new unreleased change.' });
+  const content = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  const unreleasedPart = content.split('## [Unreleased]')[1].split('## [1.0.0]')[0];
+  const releasedPart = content.split('## [1.0.0]')[1];
+  assert.match(unreleasedPart, /- A brand new unreleased change\./);
+  assert.doesNotMatch(releasedPart, /brand new unreleased/);
+  assert.deepEqual(checkChangelog(root).problems, []);
+});
