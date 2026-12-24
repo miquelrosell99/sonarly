@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+## [3.1.47] - 2026-12-24
+
 ### Changed
 
 - Standardized the web interface on React Aria and one shared component kit, improving keyboard, touch, and loading behavior across library, playback, editing, and administration flows.
