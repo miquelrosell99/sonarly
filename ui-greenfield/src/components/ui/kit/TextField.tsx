@@ -1,8 +1,6 @@
 import type { InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
-import {
-  Input, Label, TextArea, TextField as AriaTextField,
-} from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { Input, Label, TextArea, TextField as AriaTextField } from 'react-aria-components';
+import { cn } from '@/lib/cn';
 import './TextField.css';
 
 type BaseFieldProps = {

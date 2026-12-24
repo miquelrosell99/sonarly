@@ -1,4 +1,4 @@
-import { useDelayedLoading } from '@/hooks/useDelayedLoading';
+import { useDelayedLoading } from './useDelayedLoading';
 import './Skeleton.css';
 
 export type DelayedSkeletonProps = {

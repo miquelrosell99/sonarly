@@ -1,0 +1,22 @@
+/* Select trigger & label on token registers (Select.tsx). */
+.kit-select { display: flex; min-width: 0; flex-direction: column; gap: var(--spacing-1); }
+.kit-select__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--md-sys-color-on-surface-variant); }
+.kit-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-height: var(--control-height-md);
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline);
+  border-radius: var(--radius-input);
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  position: relative;
+}
+.kit-select__trigger[data-hovered] { background-color: var(--md-sys-color-hover-overlay); }
+.kit-select__trigger[data-pressed] { background-color: var(--md-sys-color-pressed-overlay); }
+.kit-select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

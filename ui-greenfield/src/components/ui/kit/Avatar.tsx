@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { getInitials } from '@/utils/initials';
-import { cn } from '@/utils/cn';
+import { getInitials } from '@/lib/initials';
+import { cn } from '@/lib/cn';
 import './Avatar.css';
 
 export type AvatarProps = {

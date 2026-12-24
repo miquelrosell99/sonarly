@@ -1,12 +1,10 @@
 # Sonarly UI Greenfield
 
-A standalone, greenfield React implementation of Sonarly's **Media Library** UI, built 100% on the `interface-design-library` skill (RosellRamos) LAW with **Signal Archive** identity from `../brand-identity/sonarly` and **zero unregistered rule deviations**.
-
-Built alongside — and without modifying — Sonarly's production `web/` app.
+A standalone greenfield implementation of Sonarly's **Media Library** UI, built on the `interface-design-library` skill LAW with **Signal Archive** identity from `../brand-identity/sonarly` (zero visual-law deviations) and structured per `app-development` feature-centric vertical slices. Built alongside — and without modifying — Sonarly's production `web/` app.
 
 ## Quick start
 
-Requires Node 22+ and Chromium for Playwright (already cached on this workstation). System `pnpm` may be v9; run via `npx --yes pnpm@12.30.1` (the pinned `packageManager`):
+Requires Node 22+ and Chromium for Playwright (preinstalled on fleet hosts). System pnpm may be v9; run via `npx --yes pnpm@12.30.1`:
 
 ```bash
 cd ui-greenfield
@@ -14,11 +12,11 @@ npx --yes pnpm@12.30.1 install
 npx --yes pnpm@12.30.1 dev
 ```
 
-Open <http://127.0.0.1:43131> (override port with `SONARLY_UI_PORT`).
+Open <http://127.0.0.1:43131> (`SONARLY_UI_PORT` overrides the port).
 
-Useful URL parameters (mirrored by the pre-paint bootstrap and runtime resolver):
+URL parameters (mirrored by the pre-paint bootstrap and runtime resolver):
 - `?theme=light|dark|oled` and `?accent=copper|monochrome|green|purple|blue` — preview identity combinations on any route.
-- `?demo=worst-case` — dev-only hostile fixture dataset (diacritics, RTL, CJK, ZWJ emoji, long unbroken strings, literal XSS strings rendered as data).
+- `?demo=worst-case` — dev-only hostile fixture dataset (diacritics, RTL, CJK, ZWJ emoji, long unbroken strings, literal XSS strings rendered as text data).
 
 ## Routes
 
@@ -31,29 +29,29 @@ Useful URL parameters (mirrored by the pre-paint bootstrap and runtime resolver)
 - `/settings/appearance` (theme segmented control + 5-swatch accent picker), `/settings/playback`, `/settings/library` (simulated scan with progress), `/settings/account` (profile form validation + reset confirmation)
 - `/__design-bridge-fixture` — computed-behavior design bridge fixture used by Playwright
 
-Keyboard shortcuts: `Ctrl/Cmd+K` opens the search & command palette (desktop auto-focus in search field, arrow keys + Enter to run, Escape to close). First Tab on any page focuses the skip link.
+Keyboard shortcuts: `Ctrl/Cmd+K` opens the search & command palette (desktop auto-focus in search field, arrow keys + Enter to run, Escape to close). First Tab focuses the skip link.
 
-## Architecture & governance
+## Structure and governance
 
-- **Kit:** `src/components/ui/kit/` is the only public component layer (React Aria Components sourced from shadcn `--base aria` `aria-vega`, normalized to generated tokens; Lucide icons only via kit `Icon`). Features import only the kit.
-- **Tokens:** `scripts/build-brand.mjs` (versioned adapter `sonarly-signal-archive-adapter@1`) reads the brand kit, cross-checks `tokens.css` against `palette.json`, and drives the skill's unmodified `build-tokens.mjs` (vendored under `scripts/idl/` at skill v2.1.0) to emit `variables.css`, Dart theme, `parity_matrix.json`, swatch tokens, appearance metadata, pre-paint bootstrap, and `provenance.json`. Never edit generated files by hand.
-- **Data:** TanStack Query in `src/api/` owns catalog, playlists, favorites, and profile server-style state with optimistic mutations and rollback; Zustand in `src/stores/` owns cross-cutting playback queue/transport state. Pure types/formatters live in `src/domain/`.
-- **Appearance:** single runtime writer in `src/features/appearance/appearance.ts`; `index.html` pre-paint bootstrap is verified equal across a 110-case matrix by `appearance.test.ts`.
+- **Vertical slices:** `src/features/{library,playlists,player,command-palette,settings,shell}` own their pages, components, `domain/` rules/fixtures, `api/` TanStack Query adapters, and colocated tests/CSS. `src/App.tsx` is the thin provider/router composition root; `src/main.tsx` only mounts.
+- **Shared layer:** `src/components/ui/kit/` holds the only business-agnostic primitive layer (React Aria sourced via shadcn `aria-vega`, absorbed into concrete PascalCase leaves with co-located CSS — no `index.ts` barrel). `src/lib/` holds technical adapters only (appearance resolver/writer/context, `cn`, grapheme-safe initials, generic hooks). `src/stores/playerStore.ts` is the global Zustand playback queue store.
+- **Enforced boundaries:** `scripts/gates/check-module-boundaries.mjs` checks layer-bucket bans, feature context assignment, `shared -> features -> application` direction, `ALLOWED_CROSS` + `PUBLIC_LEAVES` cross-context edges, kit-leaf-only imports, foundation imports inside kit, and zero barrels — backed by `node:test` gate tests. Oxlint (`oxlint`) enforces no `any`, no non-null `!` assertions in production code, and hooks rules; `tsconfig.json` enables `noUncheckedIndexedAccess`.
+- **Brand pipeline:** `scripts/build-brand.ts` (typed TS run via `tsx`, `sonarly-signal-archive-adapter@1`) reads the brand kit, cross-checks `tokens.css` against `palette.json`, and drives the skill's unmodified `build-tokens.mjs` (vendored under `scripts/idl/`) to emit `variables.css`, Dart theme, `parity_matrix.json`, swatch tokens, appearance metadata (`src/styles/generated/appearance-meta.ts`), pre-paint bootstrap, and `provenance.json`. Never edit generated files by hand.
 
 Docs:
-- [`AGENTS.md`](AGENTS.md) — contributor/agent rules and commands
+- [`AGENTS.md`](AGENTS.md) — quick reference, stack, structure, architecture, and commands
 - [`docs/design-language.md`](docs/design-language.md) — composition axes, token pipeline, and surface registers
 - [`.agents/design-overrides.md`](.agents/design-overrides.md) — registered identity decisions (rule deviations: 0)
 
 ## Verification commands
 
-```bash
-npx --yes pnpm@12.30.1 build                 # brand + covers generation, tsc --noEmit, vite build
-npx --yes pnpm@12.30.1 test                  # brand/cover/token freshness + Vitest unit & parity tests
-npx --yes pnpm@12.30.1 tokens:check          # skill build-tokens.mjs --check
-npx --yes pnpm@12.30.1 exec playwright test  # 14 browser specs (bridge computed, flows, reflow, touch, RTL, worst-case)
-npx --yes pnpm@12.30.1 run audit:design      # skill audit.mjs -> artifacts/design-audit.md
-node ~/.agents/skills/app-development/scripts/stack.mjs audit .
-```
+Run inside `ui-greenfield/` (use `npx --yes pnpm@12.30.1` for `pnpm` below):
 
-Visual evidence lives in `artifacts/captures/` (canonical viewport matrix via skill `scripts/idl/capture-ui.mjs` + overlay/state captures via `node scripts/capture-states.mjs`).
+- `pnpm test` — brand/cover/token freshness + structure gate tests + boundary gate + Oxlint + Vitest.
+- `pnpm typecheck` — `tsc --noEmit` over `src`, `scripts/*.ts`, and configs (`noUncheckedIndexedAccess`).
+- `pnpm lint` — Oxlint TypeScript/React rules.
+- `pnpm test:e2e` — Playwright computed bridge and user-flow/environment suites (auto-starts Vite on 43131).
+- `pnpm build` — brand/cover generation + typecheck + production Vite build.
+- `pnpm run audit:design` — interface-design-library `audit.mjs` report into `artifacts/design-audit.md`.
+
+Visual evidence lives in gitignored `artifacts/captures/` (skill `capture-ui.mjs` matrix plus `npx --yes tsx scripts/capture-states.ts` for overlay states).

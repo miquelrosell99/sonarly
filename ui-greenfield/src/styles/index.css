@@ -2,6 +2,7 @@
 @import "./generated/variables.css";
 @import "./generated/accent-swatches.css";
 @import "./app-tokens.css";
+@import "./page-layout.css";
 
 @theme inline {
   --color-background: var(--md-sys-color-background);
@@ -128,49 +129,3 @@
 .skip-link:focus-visible {
   transform: translateY(0);
 }
-
-.kit-select { display: flex; min-width: 0; flex-direction: column; gap: var(--spacing-1); }
-.kit-select__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--md-sys-color-on-surface-variant); }
-.kit-select__trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-3);
-  min-height: var(--control-height-md);
-  padding: var(--spacing-1) var(--spacing-3);
-  border: var(--shape-hairline) solid var(--md-sys-color-outline);
-  border-radius: var(--radius-input);
-  background-color: transparent;
-  color: var(--md-sys-color-on-surface);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  position: relative;
-}
-.kit-select__trigger[data-hovered] { background-color: var(--md-sys-color-hover-overlay); }
-.kit-select__trigger[data-pressed] { background-color: var(--md-sys-color-pressed-overlay); }
-.kit-select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.kit-confirm__description { margin: 0; color: var(--md-sys-color-on-surface); max-inline-size: 52ch; line-height: var(--line-height-body); overflow-wrap: anywhere; }
-
-@media (max-width: 839px) {
-  :root {
-    --player-bar-height: 96px;
-  }
-}
-
-@media (max-width: 599px) {
-  :root {
-    --chrome-bottom-offset: calc(var(--player-bar-height) + var(--bottom-nav-height) + var(--spacing-4));
-  }
-}
-
-.command-palette { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
-.command-palette__hint { margin: 0; font-size: var(--font-size-xs); color: var(--md-sys-color-on-surface-variant); }
-.command-modal .kit-modal__body { padding-top: var(--spacing-2); }
-
-.dialog-note { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--font-size-xs); line-height: var(--line-height-body); }
-.add-playlist-summary { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
-.add-playlist-summary__title { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
-.add-playlist-preview { display: flex; flex-wrap: wrap; gap: var(--spacing-1); }
-.picker-list__actions .playerbar__time { font-size: var(--font-size-xs); }

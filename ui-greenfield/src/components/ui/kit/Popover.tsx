@@ -1,5 +1,5 @@
 import { Popover as AriaPopover, type PopoverProps as AriaPopoverProps } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Popover.css';
 
 export type PopoverProps = Omit<AriaPopoverProps, 'className'> & { className?: string };

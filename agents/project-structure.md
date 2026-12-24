@@ -51,6 +51,10 @@
 │       │                  #   composed into one persisted store)
 │       ├── contexts/     # React context providers (notifications)
 │       └── lib/          # utilities and the canonical API client (api.ts)
+├── ui-greenfield/          # standalone experimental Media Library SPA prototype
+│                           #   (own package; not in product web build or Docker image);
+│                           #   feature slices + shared->features boundary gate in its
+│                           #   own scripts/gates/, wired by its package.json test scripts
 ├── compose.yaml            # production deployment (gitignored; copy from docker/compose.yaml.example)
 ├── .env.example            # required env vars
 └── AGENTS.md               # agent instructions entry point

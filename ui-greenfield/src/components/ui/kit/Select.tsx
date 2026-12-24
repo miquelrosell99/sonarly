@@ -1,7 +1,8 @@
 import { Button as AriaButton, Label, ListBox, ListBoxItem, Select as AriaSelect, SelectValue } from 'react-aria-components';
 import { Icon } from './Icon';
 import { Popover } from './Popover';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
+import './Select.css';
 
 export type SelectOption = { id: string; label: string }
 

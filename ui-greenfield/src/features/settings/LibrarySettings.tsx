@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, Progress, Switch, useToast } from '@/components/ui/kit';
-import { formatCount } from '@/domain/library';
-import { useCatalog } from '@/api/libraryQueries';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { Button } from '@/components/ui/kit/Button';
+import { Card } from '@/components/ui/kit/Card';
+import { Progress } from '@/components/ui/kit/Progress';
+import { Switch } from '@/components/ui/kit/Switch';
+import { useToast } from '@/components/ui/kit/Toast';
+import { formatCount } from '@/features/library/domain/format';
+import { useCatalog } from '@/features/library/api/catalogQueries';
+import { useLocalStorage } from '@/lib/useLocalStorage';
 import './Settings.css';
 
 export function LibrarySettings() {

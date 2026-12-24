@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Autocomplete as AriaAutocomplete, ListBox, ListBoxItem } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Popover.css';
 
 export type CollectionItem = { id: string; label: string; textValue?: string; description?: string; trailing?: ReactNode };

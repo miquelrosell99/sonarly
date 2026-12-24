@@ -1,0 +1,4 @@
+.dialog-note { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--font-size-xs); line-height: var(--line-height-body); }
+.add-playlist-summary { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
+.add-playlist-summary__title { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
+.add-playlist-preview { display: flex; flex-wrap: wrap; gap: var(--spacing-1); }

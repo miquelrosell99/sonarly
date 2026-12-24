@@ -43,3 +43,5 @@
 .picker-list__item { border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant); min-width: 0; }
 .picker-list__actions { display: inline-flex; align-items: center; gap: var(--spacing-3); }
 .picker-duration { display: inline; }
+
+.picker-list__actions .playerbar__time { font-size: var(--font-size-xs); }

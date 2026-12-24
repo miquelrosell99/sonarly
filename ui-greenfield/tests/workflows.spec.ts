@@ -1,20 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
-
-async function contrastInPage(page: Page, fg: string, bg: string): Promise<number> {
-  return page.evaluate(([f, b]) => {
-    const sample = (c: string) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1; canvas.height = 1;
-      const ctx = canvas.getContext('2d')!;
-      ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
-      const d = ctx.getImageData(0, 0, 1, 1).data;
-      const ch = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
-      return 0.2126 * ch(d[0]) + 0.7152 * ch(d[1]) + 0.0722 * ch(d[2]);
-    };
-    const [l1, l2] = [sample(f), sample(b)].sort((x, y) => y - x);
-    return (l1 + 0.05) / (l2 + 0.05);
-  }, [fg, bg]);
-}
+import { expect, test } from '@playwright/test';
 
 test('primary playback flow: play album from card, transport, seek, queue remove with Undo', async ({ page }) => {
   const errors: string[] = [];

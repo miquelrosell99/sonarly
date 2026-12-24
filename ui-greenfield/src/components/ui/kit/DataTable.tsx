@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-  Cell, Column, Row, Table, TableBody, TableHeader,
-  type Selection, type SortDescriptor,
-} from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { Cell, Column, Row, Table, TableBody, TableHeader, type Selection, type SortDescriptor } from 'react-aria-components';
+import { cn } from '@/lib/cn';
 import './Table.css';
 
 export type TableSelection = Selection;

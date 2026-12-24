@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
-import {
-  Dialog, Heading, Modal as AriaModal, ModalOverlay,
-} from 'react-aria-components';
+import { Dialog, Heading, Modal as AriaModal, ModalOverlay } from 'react-aria-components';
 import { Button } from './Button';
 import { Icon } from './Icon';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Modal.css';
 
 export type ModalProps = {

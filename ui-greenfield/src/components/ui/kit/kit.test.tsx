@@ -1,7 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Button, DelayedSkeleton, TextField } from './index';
+import { Button } from '@/components/ui/kit/Button';
+import { DelayedSkeleton } from '@/components/ui/kit/Skeleton';
+import { TextField } from '@/components/ui/kit/TextField';
 
 describe('kit leaf contracts (testing-discipline boundaries)', () => {
   beforeEach(() => { vi.useFakeTimers(); });

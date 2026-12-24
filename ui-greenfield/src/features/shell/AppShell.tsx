@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Avatar, BottomNav, Button, Icon, Link, Menu, Modal, SearchInput, SidebarNav, ToggleButton, type NavItem,
-} from '@/components/ui/kit';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { usePlaylists, useProfile } from '@/api/libraryQueries';
-import { useLibraryDialogs } from '@/app/LibraryDialogsContext';
-import { CommandPalette } from '@/app/CommandPalette';
+import { Avatar } from '@/components/ui/kit/Avatar';
+import { BottomNav, SidebarNav, type NavItem } from '@/components/ui/kit/SidebarNav';
+import { Button } from '@/components/ui/kit/Button';
+import { Icon } from '@/components/ui/kit/Icon';
+import { Link } from '@/components/ui/kit/Link';
+import { Menu } from '@/components/ui/kit/Menu';
+import { Modal } from '@/components/ui/kit/Modal';
+import { SearchInput } from '@/components/ui/kit/SearchInput';
+import { ToggleButton } from '@/components/ui/kit/ToggleButton';
+import { useLocalStorage } from '@/lib/useLocalStorage';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import { usePlaylists } from '@/features/playlists/api/playlistQueries';
+import { useProfile } from '@/features/settings/api/profileQueries';
+import { usePlaylistDialogs } from '@/features/playlists/components/PlaylistDialogs';
+import { CommandPalette } from '@/features/command-palette/CommandPalette';
 import { PlayerBar } from '@/features/player/PlayerBar';
 import './AppShell.css';
 
@@ -37,7 +44,7 @@ export function AppShell() {
 
   const { data: playlists = [] } = usePlaylists();
   const { data: profile } = useProfile();
-  const { openCreatePlaylist } = useLibraryDialogs();
+  const { openCreatePlaylist } = usePlaylistDialogs();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -60,8 +67,9 @@ export function AppShell() {
   const path = location.pathname;
   const isFavoritesView = path === '/tracks' && searchParams.get('favorites') === '1';
 
+  const homeItem: NavItem = { id: 'home', label: 'Home', href: '/', icon: 'home', active: path === '/' };
   const navItems: NavItem[] = [
-    { id: 'home', label: 'Home', href: '/', icon: 'home', active: path === '/' },
+    homeItem,
     { id: 'albums', label: 'Albums', href: '/albums', icon: 'disc', active: path.startsWith('/albums') },
     { id: 'tracks', label: 'Tracks', href: '/tracks', icon: 'music', active: path === '/tracks' && !isFavoritesView },
     { id: 'artists', label: 'Artists', href: '/artists', icon: 'mic', active: path.startsWith('/artists') },
@@ -70,7 +78,7 @@ export function AppShell() {
   ];
 
   const bottomItems: NavItem[] = [
-    navItems[0],
+    homeItem,
     { id: 'albums-b', label: 'Albums', href: '/albums', icon: 'disc', active: path.startsWith('/albums') },
     { id: 'playlists-b', label: 'Playlists', href: '/playlists', icon: 'listMusic', active: path.startsWith('/playlists') },
     { id: 'tracks-b', label: 'Tracks', href: '/tracks', icon: 'music', active: path === '/tracks' },

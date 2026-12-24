@@ -1,7 +1,9 @@
-import { Card, SegmentedControl, SwatchPicker } from '@/components/ui/kit';
-import { APPEARANCE_ACCENTS } from '@/generated/appearance-meta';
-import { useAppearance } from '@/features/appearance/AppearanceContext';
-import type { AccentId, AppearanceMode } from '@/features/appearance/appearance';
+import { Card } from '@/components/ui/kit/Card';
+import { SegmentedControl } from '@/components/ui/kit/SegmentedControl';
+import { SwatchPicker } from '@/components/ui/kit/SwatchPicker';
+import { APPEARANCE_ACCENTS } from '@/styles/generated/appearance-meta';
+import { useAppearance } from '@/lib/appearanceContext';
+import type { AccentId, AppearanceMode } from '@/lib/appearance';
 import './Settings.css';
 
 export function AppearanceSettings() {

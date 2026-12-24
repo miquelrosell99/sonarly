@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, ConfirmationModal, TextField, useToast } from '@/components/ui/kit';
-import { useProfile, useSaveProfile } from '@/api/libraryQueries';
-import { useAppearance } from '@/features/appearance/AppearanceContext';
+import { Button } from '@/components/ui/kit/Button';
+import { Card } from '@/components/ui/kit/Card';
+import { ConfirmationModal } from '@/components/ui/kit/ConfirmationModal';
+import { TextField } from '@/components/ui/kit/TextField';
+import { useToast } from '@/components/ui/kit/Toast';
+import { useProfile, useSaveProfile } from '@/features/settings/api/profileQueries';
+import { useAppearance } from '@/lib/appearanceContext';
 import './Settings.css';
 
 export function AccountSettings() {

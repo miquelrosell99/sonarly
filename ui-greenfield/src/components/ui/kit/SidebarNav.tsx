@@ -1,9 +1,7 @@
-import {
-  Button as AriaButton, Disclosure, DisclosurePanel, Link as AriaLink,
-} from 'react-aria-components';
+import { Button as AriaButton, Disclosure, DisclosurePanel, Link as AriaLink } from 'react-aria-components';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './SidebarNav.css';
 
 export type NavItem = {
@@ -60,7 +58,7 @@ export function SidebarNav({ label, items, sections = [], collapsed = false }: S
             <AriaButton slot="trigger" className="kit-nav-section__trigger">
               <span className="kit-nav-section__chevron" aria-hidden="true"><Icon name="chevronRight" size={14} /></span>
               <span className="kit-nav-section__label">{section.label}</span>
-              <span className="kit-nav__badge">{numberFormat.format(section.items.length)}</span>
+              {section.items.length > 0 ? <span className="kit-nav__badge">{numberFormat.format(section.items.length)}</span> : null}
             </AriaButton>
             {section.onCreate ? (
               <Button variant="ghost" size="icon" className="kit-nav-section__create" aria-label={section.createLabel ?? `New ${section.label.toLowerCase()}`} onPress={section.onCreate}>

@@ -48,3 +48,15 @@
   /* Floating notification offset above persistent chrome (overridden on compact) */
   --chrome-bottom-offset: calc(var(--player-bar-height) + var(--spacing-4));
 }
+
+@media (max-width: 839px) {
+  :root {
+    --player-bar-height: 96px;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --chrome-bottom-offset: calc(var(--player-bar-height) + var(--bottom-nav-height) + var(--spacing-4));
+  }
+}

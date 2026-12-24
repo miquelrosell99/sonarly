@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Button.css';
 
 const buttonVariants = cva('kit-btn', {

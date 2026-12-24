@@ -5,6 +5,10 @@ All notable changes to this project are documented in this file. Add new entries
 
 ## [Unreleased]
 
+### Added
+
+- Added a standalone ui-greenfield prototype of Sonarly's music library UI organized into feature-centric slices with enforced architecture and lint gates.
+
 ### Changed
 
 - Simplified changelog guidance to produce concise, user-focused entries and removed per-change verification sections.

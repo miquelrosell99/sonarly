@@ -1,5 +1,8 @@
-import { Card, Select, Slider, Switch } from '@/components/ui/kit';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { Card } from '@/components/ui/kit/Card';
+import { Select } from '@/components/ui/kit/Select';
+import { Slider } from '@/components/ui/kit/Slider';
+import { Switch } from '@/components/ui/kit/Switch';
+import { useLocalStorage } from '@/lib/useLocalStorage';
 import './Settings.css';
 
 type PlaybackPrefs = {

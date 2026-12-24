@@ -23,7 +23,7 @@ identity decisions. The identity decisions below are **decisions, not deviations
 
 ### Brand accent Echo Copper and curated five-swatch picker
 - **Rule**: `law/constitution.md` default 4 — brand accent + Monochrome + 3 curated hues in the five-swatch picker; `identity/palettes.md` preset table.
-- **Decision**: Brand default **Echo Copper** (`#9b541c` / `#ffffff` on-primary in light; `#db8342` / `#150e07` in dark and OLED). Picker holds exactly five labeled swatch circles: Echo Copper, Monochrome (ink/paper pair `#231a11`/`#eeece6` light, `#f4f3f1`/`#171513` dark), Green, Purple, and Blue (fleet curated pairs from `scripts/palettes.mjs` `ACCENTS`). Every on-primary/primary pair is machine-verified ≥4.5:1 in light, dark, and OLED by `scripts/build-brand.mjs`.
+- **Decision**: Brand default **Echo Copper** (`#9b541c` / `#ffffff` on-primary in light; `#db8342` / `#150e07` in dark and OLED). Picker holds exactly five labeled swatch circles: Echo Copper, Monochrome (ink/paper pair `#231a11`/`#eeece6` light, `#f4f3f1`/`#171513` dark), Green, Purple, and Blue (fleet curated pairs from `scripts/palettes.mjs` `ACCENTS`). Every on-primary/primary pair is machine-verified ≥4.5:1 in light, dark, and OLED by `scripts/build-brand.ts`.
 - **Rationale**: Echo Copper is Signal Archive's single brand signal ("one thin copper signal"); curated hues come from the fleet preset table rather than a free color wheel.
 - **Scope**: global
 - **Ruled**: 2026-12-24, agent session (greenfield adoption)

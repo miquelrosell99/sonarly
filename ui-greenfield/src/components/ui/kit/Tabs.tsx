@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Tab, TabList, TabPanel, Tabs as AriaTabs } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Tabs.css';
 
 export type TabItem = { id: string; label: ReactNode; content?: ReactNode }

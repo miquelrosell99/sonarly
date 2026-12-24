@@ -1,11 +1,4 @@
-import {
-  AlertCircle, ArrowLeft, Calendar, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
-  Clock, Command, Disc3, FolderOpen, GripVertical, HardDrive, Heart, Home, Info, ListEnd, ListMusic,
-  ListPlus, Loader2, LogOut, Mic2, MoreHorizontal, Music, PanelLeft, Pause, Pencil, Play, Plus,
-  Repeat, Repeat1, RotateCcw, Search, Settings, Shuffle, SkipBack, SkipForward, SlidersHorizontal,
-  Star, Tag, Trash2, User, Users, Volume2, VolumeX, X, LayoutGrid, List, Sun, Moon, Monitor,
-  type LucideIcon,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Calendar, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, Command, Disc3, FolderOpen, GripVertical, HardDrive, Heart, Home, Info, ListEnd, ListMusic, ListPlus, Loader2, LogOut, Mic2, MoreHorizontal, Music, PanelLeft, Pause, Pencil, Play, Plus, Repeat, Repeat1, RotateCcw, Search, Settings, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Star, Tag, Trash2, User, Users, Volume2, VolumeX, X, LayoutGrid, List, Sun, Moon, Monitor, type LucideIcon } from 'lucide-react';
 
 const icons = {
   alertCircle: AlertCircle, arrowLeft: ArrowLeft, calendar: Calendar, check: Check,

@@ -1,6 +1,6 @@
 import { Label, Radio, RadioGroup } from 'react-aria-components';
 import { Icon, type IconName } from './Icon';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './SegmentedControl.css';
 
 export type SegmentOption = {

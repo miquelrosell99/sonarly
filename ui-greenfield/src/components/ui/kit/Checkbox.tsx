@@ -1,6 +1,6 @@
 import { Checkbox as AriaCheckbox } from 'react-aria-components';
 import { Icon } from './Icon';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Checkbox.css';
 
 export type CheckboxProps = {

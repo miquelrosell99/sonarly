@@ -1,7 +1,5 @@
-import {
-  Label, Slider as AriaSlider, SliderFill, SliderOutput, SliderThumb, SliderTrack,
-} from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { Label, Slider as AriaSlider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from 'react-aria-components';
+import { cn } from '@/lib/cn';
 import './Slider.css';
 
 export type SliderProps = {
@@ -37,7 +35,7 @@ export function Slider({
         <div className="kit-slider__header">
           <Label className="kit-slider__label">{label}</Label>
           <SliderOutput className="kit-slider__output">
-            {({ state }) => formatValue ? formatValue(state.values[0]) : `${state.values[0]}%`}
+            {({ state }) => formatValue ? formatValue(state.values[0] ?? value) : `${state.values[0] ?? value}%`}
           </SliderOutput>
         </div>
       ) : null}

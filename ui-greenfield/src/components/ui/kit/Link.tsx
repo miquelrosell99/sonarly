@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link as AriaLink, type LinkProps as AriaLinkProps } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Link.css';
 
 export type LinkProps = Omit<AriaLinkProps, 'className' | 'children'> & {

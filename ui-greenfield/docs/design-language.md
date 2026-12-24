@@ -16,14 +16,14 @@ Authoritative governing law is the `interface-design-library` skill (RosellRamos
 
 ```
 brand-identity/sonarly (sets/B/palette.json + kit/B/tokens/tokens.css + kit/B/logo/*)
-  ↓  scripts/build-brand.mjs (adapter sonarly-signal-archive-adapter@1, cross-checks tokens.css vs palette.json)
+  ↓  scripts/build-brand.ts (adapter sonarly-signal-archive-adapter@1, cross-checks tokens.css vs palette.json)
 skill's unmodified scripts/build-tokens.mjs (--palette signal-archive --stack b --default-accent copper)
   ↓
   • src/styles/generated/variables.css     (Material You role ladder, shape, elevation, motion, shadcn aliases)
   • src/styles/generated/fleet_theme.g.dart (cross-runtime Flutter theme from the same data)
   • src/styles/generated/parity_matrix.json (resolved role hex matrix per accent × mode)
   • src/styles/generated/accent-swatches.css (swatch custom properties + fixed --brand-mark-copper logo constant)
-  • src/generated/appearance-meta.ts       (validated accent IDs/names & defaults for the runtime seam)
+  • src/styles/generated/appearance-meta.ts       (validated accent IDs/names & defaults for the runtime seam)
   • index.html pre-paint bootstrap         (mirror of resolveAppearanceAttributes, parity-tested)
   • public/brand/*                         (sha256-verified brand logos/favicons)
   • src/styles/generated/provenance.json   (input/output sha256 provenance + 45 computed contrast checks)

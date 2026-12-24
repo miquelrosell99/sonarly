@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Track } from '@/domain/library';
+import type { Track } from '@/features/library/domain/types';
 
 export type QueueItem = { queueId: string; track: Track };
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -133,7 +133,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     tick: () => {
       const s = get();
       if (!s.isPlaying || s.currentIndex < 0 || s.queue[s.currentIndex] === undefined) return;
-      const current = s.queue[s.currentIndex].track;
+      const currentItem = s.queue[s.currentIndex];
+      if (!currentItem) return;
+      const current = currentItem.track;
       const nextPos = s.positionSec + 1;
       if (nextPos >= current.durationSec) {
         if (s.repeat === 'one') {
@@ -164,7 +166,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
     cycleRepeat: () => {
       const order: RepeatMode[] = ['off', 'all', 'one'];
-      const repeat = order[(order.indexOf(get().repeat) + 1) % order.length];
+      const repeat = order[(order.indexOf(get().repeat) + 1) % order.length] ?? 'off';
       set({ repeat });
       persistPrefs({ volume: get().volume, shuffle: get().shuffle, repeat });
     },
@@ -216,5 +218,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 });
 
 export function selectCurrentTrack(state: PlayerState): Track | null {
-  return state.currentIndex >= 0 && state.queue[state.currentIndex] ? state.queue[state.currentIndex].track : null;
+  const item = state.queue[state.currentIndex];
+  return item ? item.track : null;
 }

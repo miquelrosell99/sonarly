@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ToggleButton as AriaToggleButton, type ToggleButtonProps as AriaToggleButtonProps } from 'react-aria-components';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Button.css';
 
 export type ToggleButtonProps = Omit<AriaToggleButtonProps, 'className' | 'children'> & {

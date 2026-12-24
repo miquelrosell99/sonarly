@@ -16,7 +16,7 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {
-    command: 'node scripts/build-brand.mjs && node scripts/build-covers.mjs && vite --host 127.0.0.1 --port 43131 --strictPort',
+    command: './node_modules/.bin/vite --host 127.0.0.1 --port 43131 --strictPort',
     url: 'http://127.0.0.1:43131',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,

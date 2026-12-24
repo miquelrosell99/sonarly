@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Menu as AriaMenu, MenuItem, MenuTrigger } from 'react-aria-components';
 import { Icon, type IconName } from './Icon';
 import { Popover } from './Popover';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './Menu.css';
 
 export type MenuActionItem = {

@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { SidebarNav, type NavItem } from '@/components/ui/kit';
+import { SidebarNav, type NavItem } from '@/components/ui/kit/SidebarNav';
 import './Settings.css';
 
 export function SettingsLayout() {

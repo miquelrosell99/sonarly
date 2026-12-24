@@ -1,0 +1,120 @@
+/* Album card grid per law/patterns.md card grid registers. */
+/* Album grid per law/patterns.md card grid: cover thumb 12px (--radius-input),
+   hairline -> outline on hover, no scale, no shadow growth, 14px/12px metadata. */
+
+.album-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+
+
+
+@media (min-width: 600px) {
+  .album-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    gap: var(--spacing-3);
+  }
+}
+
+
+@media (min-width: 840px) {
+  .album-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cover-card-min)), 1fr));
+    gap: var(--spacing-4);
+  }
+}
+
+
+
+.album-card { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
+
+
+
+.album-card__art { position: relative; border-radius: var(--radius-input); }
+
+
+
+.album-card__cover-link {
+  display: block;
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+
+
+.album-card__cover-link[data-hovered] {
+  border-color: var(--md-sys-color-outline);
+}
+
+
+
+.album-card__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+
+
+.album-card__play {
+  position: absolute;
+  inset-inline-end: var(--spacing-3);
+  inset-block-end: var(--spacing-3);
+}
+
+
+
+@media (hover: hover) and (pointer: fine) {
+  .album-card__play { opacity: 0; transition: opacity var(--motion-short) var(--easing-standard); }
+  .album-card:hover .album-card__play,
+  .album-card:focus-within .album-card__play { opacity: 1; }
+}
+
+
+
+.album-card__text { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 0; padding-inline: var(--spacing-0-5); }
+
+
+.album-card__title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--md-sys-color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.album-card__meta {
+  font-size: var(--font-size-xs);
+  color: var(--md-sys-color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+.catalog-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-3);
+}
+
+
+.catalog-section-header__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--md-sys-color-on-surface);
+  line-height: var(--line-height-heading);
+}

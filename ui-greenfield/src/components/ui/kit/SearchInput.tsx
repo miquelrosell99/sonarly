@@ -1,8 +1,6 @@
-import {
-  Button as AriaButton, Group, Input, SearchField,
-} from 'react-aria-components';
+import { Button as AriaButton, Group, Input, SearchField } from 'react-aria-components';
 import { Icon } from './Icon';
-import { cn } from '@/utils/cn';
+import { cn } from '@/lib/cn';
 import './SearchInput.css';
 
 export type SearchInputProps = {

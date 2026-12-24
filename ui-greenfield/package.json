@@ -5,16 +5,18 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "brand": "node scripts/build-brand.mjs && node scripts/build-covers.mjs",
-    "brand:check": "node scripts/build-brand.mjs --check && node scripts/build-covers.mjs --check",
+    "brand": "tsx scripts/build-brand.ts && tsx scripts/build-covers.ts",
+    "brand:check": "tsx scripts/build-brand.ts --check && tsx scripts/build-covers.ts --check",
     "tokens:check": "node scripts/idl/scripts/build-tokens.mjs --check --palette signal-archive --stack b --default-accent copper --palette-data src/styles/generated/palette.json --accents src/styles/generated/accents.json --out src/styles/generated",
-    "dev": "node scripts/build-brand.mjs && node scripts/build-covers.mjs && vite",
-    "build": "node scripts/build-brand.mjs && node scripts/build-covers.mjs && tsc --noEmit && vite build",
+    "dev": "pnpm brand && vite",
+    "build": "pnpm brand && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/build-brand.mjs --check && node scripts/build-covers.mjs --check && vitest run",
+    "lint": "oxlint -c .oxlintrc.json src scripts tests",
+    "test:gates": "node --test scripts/gates/*.test.mjs && node scripts/gates/check-module-boundaries.mjs",
+    "test": "pnpm brand:check && pnpm tokens:check && pnpm test:gates && pnpm typecheck && pnpm lint && vitest run",
     "test:e2e": "playwright test",
-    "audit:design": "node scripts/run-skill-audit.mjs"
+    "audit:design": "tsx scripts/run-skill-audit.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.9",
@@ -41,8 +43,10 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "jsdom": "31.3.0",
+    "oxlint": "1.99.0",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
-import {
-  Button, EmptyState, Icon, Link, ListRow, Menu, Modal, Slider, ToggleButton, useToast,
-} from '@/components/ui/kit';
-import { formatDuration, formatTrackCount } from '@/domain/library';
-import { useCatalog, useFavorites, useToggleFavorite } from '@/api/libraryQueries';
+import { Button } from '@/components/ui/kit/Button';
+import { EmptyState } from '@/components/ui/kit/EmptyState';
+import { Icon } from '@/components/ui/kit/Icon';
+import { Link } from '@/components/ui/kit/Link';
+import { ListRow } from '@/components/ui/kit/ListRow';
+import { Menu } from '@/components/ui/kit/Menu';
+import { Modal } from '@/components/ui/kit/Modal';
+import { Slider } from '@/components/ui/kit/Slider';
+import { ToggleButton } from '@/components/ui/kit/ToggleButton';
+import { useToast } from '@/components/ui/kit/Toast';
+import { formatDuration, formatTrackCount } from '@/features/library/domain/format';
+import { useCatalog, useFavorites, useToggleFavorite } from '@/features/library/api/catalogQueries';
 import { selectCurrentTrack, usePlayerStore } from '@/stores/playerStore';
 import './PlayerBar.css';
 
