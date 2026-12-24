@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Sal de Mar cover">
+  <title>Sal de Mar</title>
+  <rect width="600" height="600" fill="#f4e6d4"/><rect x="60" y="60" width="240" height="240" fill="#b83b2e"/><path d="M300 60 H540 V300 A240 240 0 0 1 300 60 Z" fill="#225a52"/><path d="M60 300 H300 V540 A240 240 0 0 1 60 300 Z" fill="#e4a93c"/><circle cx="420" cy="420" r="120" fill="#b83b2e"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#f4e6d4" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#f4e6d4">SA-005</text>
+</svg>

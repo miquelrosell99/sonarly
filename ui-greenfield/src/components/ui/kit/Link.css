@@ -1,0 +1,10 @@
+.kit-link {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: var(--radius-item);
+  font-weight: var(--font-weight-medium);
+}
+.kit-link[data-hovered] { text-decoration-thickness: 2px; }
+.kit-link--quiet { color: var(--md-sys-color-on-surface); text-decoration: none; font-weight: var(--font-weight-semibold); }
+.kit-link--quiet[data-hovered] { text-decoration: underline; }

@@ -1,0 +1,14 @@
+/* Card — discrete content object: surface step + hairline + M3 level-1 at rest.
+   Never grows shadow on hover; never nests inside another card. */
+.kit-card {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-1);
+  padding: var(--spacing-4);
+  min-width: 0;
+}
+
+.kit-card--pad-none { padding: 0; }
+.kit-card--pad-comfortable { padding: var(--spacing-6); }

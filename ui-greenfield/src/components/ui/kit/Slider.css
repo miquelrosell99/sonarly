@@ -1,0 +1,64 @@
+/* Slider — React Aria Slider normalized to tokens, 48px grab track, tabular output. */
+
+.kit-slider {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.kit-slider__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.kit-slider__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--md-sys-color-on-surface); }
+.kit-slider__output { font-family: var(--font-family-mono); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+
+.kit-slider__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--button-min-height);
+  touch-action: pan-x;
+}
+
+.kit-slider--compact .kit-slider__track { height: var(--control-height-md); }
+
+.kit-slider__rail {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--spacing-1);
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+  overflow: hidden;
+}
+
+.kit-slider__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background-color: var(--md-sys-color-primary);
+  border-radius: var(--radius-full);
+}
+
+.kit-slider__thumb {
+  width: var(--icon-thumb-sm);
+  height: var(--icon-thumb-sm);
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-primary);
+  border: var(--spacing-0-5) solid var(--md-sys-color-surface);
+  box-shadow: var(--elevation-1);
+}
+
+.kit-slider__thumb[data-hovered],
+.kit-slider__thumb[data-dragging] {
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.kit-slider[data-disabled] { opacity: var(--disabled-content-opacity); }

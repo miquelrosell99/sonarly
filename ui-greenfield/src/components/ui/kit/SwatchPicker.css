@@ -1,0 +1,38 @@
+.kit-swatch-field { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.kit-swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
+
+.kit-swatch-radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-min-height);
+  height: var(--button-min-height);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.kit-swatch {
+  display: block;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radius-full);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline);
+  transition: transform var(--motion-short) var(--easing-standard), box-shadow var(--motion-short) var(--easing-standard);
+}
+
+.kit-swatch-radio[data-hovered] .kit-swatch {
+  box-shadow: 0 0 0 var(--spacing-0-5) var(--md-sys-color-surface);
+}
+
+.kit-swatch-radio[data-selected] .kit-swatch {
+  box-shadow:
+    0 0 0 var(--spacing-0-5) var(--md-sys-color-surface),
+    0 0 0 var(--spacing-1) var(--md-sys-color-primary);
+}
+
+.kit-swatch-radio[data-focus-visible] {
+  outline: var(--size-border-focus) solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.kit-swatch-field__selected { margin: 0; font-size: var(--font-size-xs); color: var(--md-sys-color-on-surface-variant); }

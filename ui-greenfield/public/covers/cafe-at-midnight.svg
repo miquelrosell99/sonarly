@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Café at Midnight cover">
+  <title>Café at Midnight</title>
+  <rect width="600" height="600" fill="#f4e6d4"/><circle cx="270" cy="290" r="190" fill="#b83b2e"/><circle cx="310" cy="270" r="128" fill="#225a52"/><circle cx="286" cy="292" r="58" fill="#f4e6d4"/><rect x="70" y="470" width="460" height="6" fill="#e4a93c"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#f4e6d4" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#f4e6d4">SA-016</text>
+</svg>

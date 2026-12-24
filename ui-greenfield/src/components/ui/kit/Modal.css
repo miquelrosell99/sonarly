@@ -1,0 +1,139 @@
+/* Modal dialog — level-3 elevation + scrim token, 16px dialog radius.
+   Compact (<600dp per rulings.mjs): morphs into bottom sheet, 28px top-only radius.
+   One overlay/Escape authority: React Aria ModalOverlay/Modal/Dialog. */
+
+.kit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-4);
+  background-color: var(--md-sys-color-scrim);
+  overscroll-behavior: contain;
+}
+
+.kit-modal-overlay[data-entering] {
+  animation: kit-fade-in var(--motion-short) var(--easing-standard);
+}
+
+.kit-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--dialog-max-width);
+  max-height: calc(100dvh - var(--spacing-12));
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.kit-modal--lg { max-width: var(--dialog-max-width-lg); }
+
+.kit-modal[data-entering] {
+  animation: kit-modal-enter var(--motion-medium) var(--easing-decelerate);
+}
+
+.kit-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: inherit;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--elevation-3);
+  overflow: hidden;
+  outline-style: none;
+}
+
+.kit-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-4) var(--spacing-2) var(--spacing-6);
+}
+
+.kit-modal__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  color: var(--md-sys-color-on-surface);
+}
+
+.kit-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-6) var(--spacing-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  font-size: var(--font-size-sm);
+}
+
+.kit-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-6) var(--spacing-5);
+  border-top: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+}
+
+@media (max-width: 599px) {
+  .kit-modal-overlay { align-items: flex-end; padding: 0; }
+
+  .kit-modal, .kit-modal--lg {
+    max-width: none;
+    width: 100%;
+    max-height: calc(100dvh - var(--topbar-height));
+  }
+  .kit-dialog {
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    border-bottom: 0;
+  }
+
+  .kit-modal__header { padding-inline: var(--spacing-4); }
+  .kit-modal__body {
+    padding-inline: var(--spacing-4);
+    padding-bottom: calc(var(--spacing-4) + env(safe-area-inset-bottom));
+  }
+  .kit-modal__footer {
+    padding-inline: var(--spacing-4);
+    padding-bottom: calc(var(--spacing-4) + env(safe-area-inset-bottom));
+  }
+  .kit-modal__footer > .kit-btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-modal[data-entering] {
+    animation: kit-fade-in var(--motion-short) linear;
+  }
+}
+
+@keyframes kit-modal-enter {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.kit-modal--fade[data-entering] {
+  animation: kit-fade-in var(--motion-short) linear;
+}
+
+.kit-modal-overlay > button[aria-label="Dismiss"] {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--spacing-1);
+  height: var(--spacing-1);
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

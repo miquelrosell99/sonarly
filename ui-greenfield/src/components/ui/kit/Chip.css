@@ -1,0 +1,37 @@
+.kit-chip {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  max-inline-size: 100%;
+  min-height: var(--control-height-md);
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-chip[data-hovered] { background-color: var(--md-sys-color-hover-overlay); }
+.kit-chip[data-pressed] { background-color: var(--md-sys-color-pressed-overlay); }
+
+.kit-chip[data-selected],
+.kit-chip[data-selected][data-hovered] {
+  background-color: var(--md-sys-color-primary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (pointer: coarse) {
+  .kit-chip { min-height: var(--button-min-height); }
+}

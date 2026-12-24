@@ -1,0 +1,17 @@
+.kit-tooltip {
+  z-index: var(--z-tooltip);
+  max-inline-size: 20rem;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-popover);
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  box-shadow: var(--elevation-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+.kit-tooltip[data-entering] {
+  animation: kit-fade-in var(--motion-short) var(--easing-standard);
+}

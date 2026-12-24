@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Notes from the Summer Margin cover">
+  <title>Notes from the Summer Margin</title>
+  <rect width="600" height="600" fill="#efe9df"/><rect x="60" y="60" width="240" height="240" fill="#3f6d8e"/><path d="M300 60 H540 V300 A240 240 0 0 1 300 60 Z" fill="#e2a448"/><path d="M60 300 H300 V540 A240 240 0 0 1 60 300 Z" fill="#c9553d"/><circle cx="420" cy="420" r="120" fill="#3f6d8e"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#efe9df" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#efe9df">SA-010</text>
+</svg>

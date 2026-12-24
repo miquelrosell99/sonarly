@@ -1,0 +1,25 @@
+.settings-layout { display: flex; flex-direction: column; gap: var(--spacing-6); min-width: 0; }
+.settings-layout__nav { flex: 0 0 auto; min-width: 0; border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant); padding-bottom: var(--spacing-2); }
+.settings-layout__nav .kit-nav { padding: 0; gap: 0; }
+.settings-layout__content { flex: 1 1 auto; min-width: 0; }
+
+@media (min-width: 840px) {
+  .settings-layout { flex-direction: row; align-items: flex-start; gap: var(--spacing-8); }
+  .settings-layout__nav { width: var(--sidebar-width); border-bottom: 0; border-inline-end: var(--shape-hairline) solid var(--md-sys-color-outline-variant); padding-inline-end: var(--spacing-4); padding-bottom: 0; }
+  .settings-layout__content { max-width: 46rem; }
+}
+
+.settings-section { display: flex; flex-direction: column; gap: var(--spacing-6); min-width: 0; }
+.settings-card { display: flex; flex-direction: column; gap: var(--spacing-4); }
+.settings-card__header { display: flex; flex-direction: column; gap: var(--spacing-1); }
+.settings-card__title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); color: var(--md-sys-color-on-surface); line-height: var(--line-height-heading); }
+.settings-card__desc { margin: 0; font-size: var(--font-size-sm); color: var(--md-sys-color-on-surface-variant); max-inline-size: 65ch; line-height: var(--line-height-body); }
+.settings-stack { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.settings-divider { border: 0; border-top: var(--shape-hairline) solid var(--md-sys-color-outline-variant); margin: var(--spacing-1) 0; }
+
+.kv-list { margin: 0; display: flex; flex-direction: column; gap: var(--spacing-2); }
+.kv-list__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-sm); }
+.kv-list__dt { color: var(--md-sys-color-on-surface-variant); }
+.kv-list__dd { margin: 0; color: var(--md-sys-color-on-surface); font-family: var(--font-family-mono); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }

@@ -1,0 +1,50 @@
+/* App-level token extensions derived from law/spec.md §6–§7 and rulings.mjs SCALES
+   (values the skill's starter generator does not emit). Token values only; no
+   component consumes literal sizes. Imported as a token file in audit.mjs. */
+:root {
+  /* spec.md §6 headline/display ramp (rem-based, scale is law) */
+  --font-size-headline-md: 1.75rem;
+  --font-size-headline-lg: 2rem;
+  --line-height-heading: 1.2;
+  --line-height-body: 1.45;
+  --tracking-section-label: 0.06em;
+  --tracking-display: -0.02em;
+
+  /* spec.md §6 spacing scale half-step and 40/48px rungs */
+  --spacing-0-5: 2px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+
+  /* rulings.mjs SCALES.disabled + spec.md §8 button height / state values */
+  --disabled-content-opacity: 0.38;
+  --control-height-sm: 2rem;
+  --control-height-md: 2.5rem;
+  --control-height-lg: 3rem;
+  --icon-thumb-sm: 1.5rem;
+
+  /* spec.md §7 compact bottom navigation bar (80dp), player bar, indicator */
+  --bottom-nav-height: 80px;
+  --player-bar-height: 84px;
+  --size-nav-indicator: 3px;
+  --size-border-focus: 2px;
+
+  /* Component geometry on token scale */
+  --avatar-size: 2.25rem;
+  --cover-list-size: 3rem;
+  --cover-card-min: 11.25rem;
+  --cover-hero-size: 15rem;
+  --trigger-width: 12rem;
+  --dialog-max-width: 32rem;
+  --dialog-max-width-lg: 44rem;
+  --toast-max-width: 24rem;
+  --overlay-max-height: 20rem;
+  --content-max-width: 112rem;
+  --sidebar-rail-label-size: var(--font-size-2xs);
+
+  /* Skeleton shimmer / spinner timing (reduced-motion overrides via variables.css) */
+  --motion-skeleton: 1400ms;
+  --motion-spin: 800ms;
+
+  /* Floating notification offset above persistent chrome (overridden on compact) */
+  --chrome-bottom-offset: calc(var(--player-bar-height) + var(--spacing-4));
+}

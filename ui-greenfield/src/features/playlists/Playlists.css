@@ -1,0 +1,45 @@
+.playlist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--spacing-4);
+}
+
+.playlist-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  text-decoration: none;
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--radius-input);
+}
+
+.playlist-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.detail-hero > .playlist-mosaic { width: min(100%, 13rem); flex: 0 0 auto; }
+@media (min-width: 600px) {
+  .detail-hero > .playlist-mosaic { width: var(--cover-hero-size); }
+}
+.playlist-mosaic img { width: 100%; height: 100%; object-fit: cover; }
+.playlist-mosaic--placeholder { display: flex; align-items: center; justify-content: center; color: var(--md-sys-color-on-surface-variant); }
+
+.playlist-card__body { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 0; }
+.playlist-card__title { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--md-sys-color-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playlist-card__meta { font-size: var(--font-size-xs); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+.playlist-detail__desc { margin: 0; color: var(--md-sys-color-on-surface); font-size: var(--font-size-sm); max-inline-size: 65ch; text-wrap: pretty; }
+
+.picker-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.picker-list__item { border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant); min-width: 0; }
+.picker-list__actions { display: inline-flex; align-items: center; gap: var(--spacing-3); }
+.picker-duration { display: inline; }

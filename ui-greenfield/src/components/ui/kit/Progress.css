@@ -1,0 +1,27 @@
+.kit-progress { display: block; width: 100%; }
+.kit-progress__track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--spacing-1);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+}
+.kit-progress__bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  transform-origin: left center;
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-primary);
+  transition: transform var(--motion-medium) var(--easing-standard);
+}
+.kit-progress__bar[data-indeterminate] {
+  animation: kit-progress-slide var(--motion-skeleton) var(--easing-standard) infinite;
+}
+@keyframes kit-progress-slide {
+  from { transform: translateX(-100%) scaleX(0.3); }
+  to { transform: translateX(100%) scaleX(0.3); }
+}

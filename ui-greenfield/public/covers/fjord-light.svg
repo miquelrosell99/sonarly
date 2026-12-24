@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Fjord Light cover">
+  <title>Fjord Light</title>
+  <rect width="600" height="600" fill="#d9e4e3"/><rect x="0" y="140" width="600" height="70" fill="#2d5f66"/><rect x="0" y="230" width="600" height="24" fill="#f2efe9"/><rect x="0" y="275" width="600" height="110" fill="#183a40"/><circle cx="300" cy="330" r="92" fill="#d9e4e3"/><circle cx="300" cy="330" r="64" fill="#2d5f66"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#d9e4e3" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#d9e4e3">SA-007</text>
+</svg>

@@ -1,0 +1,291 @@
+/**
+ * RosellRamos Design System — GENERATED starter tokens (v2.1.0).
+ * Do NOT edit by hand: this file is built by scripts/build-tokens.mjs from
+ * scripts/rulings.mjs (the LAW) + scripts/palettes.mjs (this preset: Signal Archive (brand-identity set B)).
+ * Regenerate after editing either. Copy to src/styles/variables.css and import
+ * from index.css BEFORE component CSS.
+ *
+ * Palette preset: Signal Archive (brand-identity set B) — Warm archival paper by day, Archive Ink by night, pure-black OLED.
+ * Type stack: Stack B — media/creative. Both are IDENTITY decisions: record the choice in
+ * the project's design-overrides register (identity/procedure.md). The
+ * ARCHITECTURE below is law and stays exactly as-is across every app.
+ *
+ * Dark-first mechanics: :root is dark; [data-theme='light'] overrides;
+ * [data-theme='oled'] selects the pure-black ground; [data-accent] swaps the seed.
+ * Color tokens follow Material You roles (law/spec.md). [data-accent] presets
+ * set ONLY primary + on-primary; every other primary role derives via
+ * color-mix below — one source of truth, no accent track.
+ *
+ * The shadcn alias layer at the bottom of :root wires the component catalog
+ * to these roles (components/shadcn-bridge.md) — do not remove it.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Ground & surfaces — signal-archive dark identity data. Neutral roles
+     are independent of the active accent; style and accent live on other axes. */
+  --md-sys-color-background: #171513;
+  --md-sys-color-on-background: #f4f3f1;
+  --md-sys-color-surface: #322920;
+  --md-sys-color-on-surface: #f4f3f1;
+  --md-sys-color-surface-variant: #493f35;
+  --md-sys-color-surface-bright: #493f35;
+  --md-sys-color-on-surface-variant: #d7d3cf;
+  --md-sys-color-surface-dim: #150e07;
+  --md-sys-color-surface-container-lowest: #150e07;
+  --md-sys-color-surface-container-low: #231a11;
+  --md-sys-color-surface-container: #322920;
+  --md-sys-color-surface-container-high: #493f35;
+  --md-sys-color-surface-container-highest: #5d534a;
+  --md-sys-color-outline: #5d534a;
+  --md-sys-color-outline-variant: #493f35;
+
+  /* Rules (hairlines) */
+  --md-sys-color-outline: #5d534a;
+  --md-sys-color-outline-variant: #493f35;
+
+  /* Primary — the active seed. [data-accent] blocks below override only
+     primary + on-primary; the rest derive here. */
+  --md-sys-color-primary: #db8342;
+  --md-sys-color-on-primary: #150e07;
+  --md-sys-color-primary-container: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
+  --md-sys-color-on-primary-container: color-mix(in srgb, var(--md-sys-color-primary) 72%, #f4f3f1);
+  --md-sys-color-primary-hover: color-mix(in srgb, var(--md-sys-color-primary) 85%, white);
+  --md-sys-color-primary-pressed: color-mix(in srgb, var(--md-sys-color-primary) 68%, white);
+  --md-sys-color-inverse-primary: color-mix(in srgb, var(--md-sys-color-primary) 50%, #5c544c);
+
+  /* Secondary — quiet accents (filter chips, secondary actions) */
+  --md-sys-color-secondary: #d7d3cf;
+  --md-sys-color-on-secondary: #171513;
+  --md-sys-color-secondary-container: #493f35;
+  --md-sys-color-on-secondary-container: #f4f3f1;
+
+  /* Semantic — fixed palettes, never derived from the seed */
+  --md-sys-color-error: #ef5550;
+  --md-sys-color-on-error: #171513;
+  --md-sys-color-error-soft: color-mix(in srgb, var(--md-sys-color-error) 12%, transparent);
+  --md-sys-color-error-container: color-mix(in srgb, var(--md-sys-color-error) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-error-container: #f4f3f1;
+  --md-sys-color-warning: #f28b3f;
+  --md-sys-color-on-warning: #171513;
+  --md-sys-color-warning-soft: color-mix(in srgb, var(--md-sys-color-warning) 12%, transparent);
+  --md-sys-color-warning-container: color-mix(in srgb, var(--md-sys-color-warning) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-warning-container: #f4f3f1;
+  --md-sys-color-success: #29b672;
+  --md-sys-color-on-success: #171513;
+  --md-sys-color-success-soft: color-mix(in srgb, var(--md-sys-color-success) 12%, transparent);
+  --md-sys-color-success-container: color-mix(in srgb, var(--md-sys-color-success) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-success-container: #f4f3f1;
+  --md-sys-color-info: #7ab5e3;
+  --md-sys-color-on-info: #171513;
+  --md-sys-color-info-soft: color-mix(in srgb, var(--md-sys-color-info) 12%, transparent);
+  --md-sys-color-info-container: color-mix(in srgb, var(--md-sys-color-info) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-info-container: #f4f3f1;
+  --md-sys-color-error-hover: color-mix(in srgb, --md-sys-color-error 85%, white);
+
+  /* Elevation tint + shadow + scrim */
+  --md-sys-color-surface-tint: var(--md-sys-color-primary);
+  --md-sys-color-shadow: rgb(0 0 0 / 50%);
+  --md-sys-color-scrim: rgb(0 0 0 / 70%);
+
+  /* State overlays — M3 state layers (law/spec.md §4) */
+  --md-sys-color-hover-overlay: rgb(255 255 255 / 8%);
+  --md-sys-color-focus-overlay: rgb(255 255 255 / 10%);
+  --md-sys-color-pressed-overlay: rgb(255 255 255 / 10%);
+
+  /* Typography — Stack B — media/creative; swap the faces per app, keep the scale */
+  --font-family-base: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-content: 'Newsreader', georgia, serif;
+  --font-family-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-2xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+
+  /* Shape — the M3 corner scale (law/spec.md §5) */
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-dialog: 16px;
+  --radius-button-lg: 9999px;
+  --radius-button-sm: 9999px;
+  --radius-input: 12px;
+  --radius-item: 8px;
+  --radius-popover: 4px;
+  --radius-badge: 9px;
+  --radius-full: 9999px;
+  --shape-hairline: 1px;
+
+  /* Elevation — M3 levels 0–5, theme-independent (law/spec.md §5) */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+  --elevation-2: 0 1px 2px 0 rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  --elevation-3: 0 1px 3px 0 rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%);
+  --elevation-4: 0 2px 3px 0 rgb(0 0 0 / 30%), 0 6px 10px 4px rgb(0 0 0 / 15%);
+  --elevation-5: 0 4px 4px 0 rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%);
+
+  /* Spacing & layout */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --sidebar-width: 240px;
+  --sidebar-rail-width: 56px;
+  --panel-width: 320px;
+  --topbar-height: 64px;
+  --button-min-height: 48px;
+
+  /* Z-index scale (law/spec.md) */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-popover: 600;
+  --z-overlay: 1000;
+  --z-modal-backdrop: 10000;
+  --z-modal: 10001;
+  --z-floating-above-modal: 10002;
+  --z-tooltip: 10003;
+  --z-skip-link: 99999;
+
+  /* Motion */
+  --motion-short: 150ms;
+  --motion-medium: 250ms;
+  --motion-long: 400ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-decelerate: cubic-bezier(0, 0, 0, 1);
+  --easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --easing-tactile: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Focus ring */
+  --shadow-focus-ring: 0 0 0 2px var(--md-sys-color-primary);
+
+  /* shadcn alias layer — catalog theme keys as aliases of the roles above.
+     --accent is shadcn's HOVER surface (not the fleet accent) and maps to
+     the hover overlay per the bridge spec. */
+  --background: var(--md-sys-color-background);
+  --foreground: var(--md-sys-color-on-surface);
+  --card: var(--md-sys-color-surface);
+  --card-foreground: var(--md-sys-color-on-surface);
+  --popover: var(--md-sys-color-surface-container);
+  --popover-foreground: var(--md-sys-color-on-surface);
+  --primary: var(--md-sys-color-primary);
+  --primary-foreground: var(--md-sys-color-on-primary);
+  --secondary: var(--md-sys-color-secondary-container);
+  --secondary-foreground: var(--md-sys-color-on-secondary-container);
+  --muted: var(--md-sys-color-surface-container);
+  --muted-foreground: var(--md-sys-color-on-surface-variant);
+  --accent: var(--md-sys-color-hover-overlay);
+  --accent-foreground: var(--md-sys-color-on-surface);
+  --destructive: var(--md-sys-color-error);
+  --destructive-foreground: var(--md-sys-color-on-error);
+  --border: var(--md-sys-color-outline-variant);
+  --input: var(--md-sys-color-outline);
+  --ring: var(--md-sys-color-primary);
+  --radius: var(--radius-card);
+}
+
+/* Seed presets — the curated 5-swatch picker (identity/palettes.md). Each
+   sets ONLY primary/on-primary; dark variants are the light seed lightened
+   ~L+20% with on-primary tuned ≥4.5:1. */
+[data-accent='copper'] { --md-sys-color-primary: #db8342; --md-sys-color-on-primary: #150e07; }
+[data-accent='monochrome'] { --md-sys-color-primary: #f4f3f1; --md-sys-color-on-primary: #171513; }
+[data-accent='green'] { --md-sys-color-primary: #6da789; --md-sys-color-on-primary: #140e08; }
+[data-accent='purple'] { --md-sys-color-primary: #a06ee0; --md-sys-color-on-primary: #140e08; }
+[data-accent='blue'] { --md-sys-color-primary: #6d99c2; --md-sys-color-on-primary: #140e08; }
+
+[data-theme='light'] {
+  color-scheme: light;
+  /* Light neutral roles come from palette data, never from the accent. */
+  --md-sys-color-background: #eeece6;
+  --md-sys-color-on-background: #231a11;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-on-surface: #231a11;
+  --md-sys-color-surface-variant: #e4e2dc;
+  --md-sys-color-surface-bright: #e4e2dc;
+  --md-sys-color-on-surface-variant: #5d534a;
+  --md-sys-color-surface-dim: #e4e2dc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #fcfaf8;
+  --md-sys-color-surface-container: #f4f3f1;
+  --md-sys-color-surface-container-high: #e4e2dc;
+  --md-sys-color-surface-container-highest: #d7d3cf;
+  --md-sys-color-outline: #cfcbc1;
+  --md-sys-color-outline-variant: #d7d3cf;
+  --md-sys-color-primary: #9b541c;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: color-mix(in srgb, var(--md-sys-color-primary) 11%, var(--md-sys-color-surface));
+  --md-sys-color-on-primary-container: color-mix(in srgb, var(--md-sys-color-primary) 25%, #231a11);
+  --md-sys-color-primary-hover: color-mix(in srgb, var(--md-sys-color-primary) 85%, black);
+  --md-sys-color-primary-pressed: color-mix(in srgb, var(--md-sys-color-primary) 68%, black);
+  --md-sys-color-secondary: #5d534a;
+  --md-sys-color-onSecondary: #eeece6;
+  --md-sys-color-secondaryContainer: #e4e2dc;
+  --md-sys-color-onSecondaryContainer: #231a11;
+  --md-sys-color-error: #c0392b;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-soft: color-mix(in srgb, var(--md-sys-color-error) 12%, transparent);
+  --md-sys-color-error-container: color-mix(in srgb, var(--md-sys-color-error) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-error-container: #231a11;
+  --md-sys-color-warning: #8f6216;
+  --md-sys-color-on-warning: #ffffff;
+  --md-sys-color-warning-soft: color-mix(in srgb, var(--md-sys-color-warning) 12%, transparent);
+  --md-sys-color-warning-container: color-mix(in srgb, var(--md-sys-color-warning) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-warning-container: #231a11;
+  --md-sys-color-success: #3d7253;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-soft: color-mix(in srgb, var(--md-sys-color-success) 12%, transparent);
+  --md-sys-color-success-container: color-mix(in srgb, var(--md-sys-color-success) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-success-container: #231a11;
+  --md-sys-color-info: #2a628f;
+  --md-sys-color-on-info: #ffffff;
+  --md-sys-color-info-soft: color-mix(in srgb, var(--md-sys-color-info) 12%, transparent);
+  --md-sys-color-info-container: color-mix(in srgb, var(--md-sys-color-info) 30%, var(--md-sys-color-surface));
+  --md-sys-color-on-info-container: #231a11;
+  --md-sys-color-hover-overlay: rgb(0 0 0 / 8%);
+  --md-sys-color-focus-overlay: rgb(0 0 0 / 10%);
+  --md-sys-color-pressed-overlay: rgb(0 0 0 / 10%);
+  --md-sys-color-scrim: rgb(0 0 0 / 50%);
+}
+
+/* Light seed variants */
+[data-theme='light'][data-accent='copper'] { --md-sys-color-primary: #9b541c; --md-sys-color-on-primary: #ffffff; }
+[data-theme='light'][data-accent='monochrome'] { --md-sys-color-primary: #231a11; --md-sys-color-on-primary: #eeece6; }
+[data-theme='light'][data-accent='green'] { --md-sys-color-primary: #2e5e46; --md-sys-color-on-primary: #ffffff; }
+[data-theme='light'][data-accent='purple'] { --md-sys-color-primary: #6d3bb8; --md-sys-color-on-primary: #ffffff; }
+[data-theme='light'][data-accent='blue'] { --md-sys-color-primary: #3d6a96; --md-sys-color-on-primary: #ffffff; }
+
+[data-theme='oled'] {
+  color-scheme: dark;
+  /* OLED is a theme mode: dark accent roles plus the pure-black neutral ladder. */
+  --md-sys-color-background: #000000;
+  --md-sys-color-on-background: #f4f3f1;
+  --md-sys-color-surface: #150e07;
+  --md-sys-color-on-surface: #f4f3f1;
+  --md-sys-color-surface-variant: #231a11;
+  --md-sys-color-surface-bright: #493f35;
+  --md-sys-color-on-surface-variant: #d7d3cf;
+  --md-sys-color-surface-dim: #150e07;
+  --md-sys-color-surface-container-lowest: #000000;
+  --md-sys-color-surface-container-low: #150e07;
+  --md-sys-color-surface-container: #231a11;
+  --md-sys-color-surface-container-high: #322920;
+  --md-sys-color-surface-container-highest: #493f35;
+  --md-sys-color-outline: #5d534a;
+  --md-sys-color-outline-variant: #322920;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

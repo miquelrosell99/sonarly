@@ -1,0 +1,57 @@
+{
+  "copper": {
+    "name": "Echo Copper",
+    "light": [
+      "#9b541c",
+      "#ffffff"
+    ],
+    "dark": [
+      "#db8342",
+      "#150e07"
+    ]
+  },
+  "monochrome": {
+    "name": "Monochrome",
+    "light": [
+      "#231a11",
+      "#eeece6"
+    ],
+    "dark": [
+      "#f4f3f1",
+      "#171513"
+    ]
+  },
+  "green": {
+    "name": "Green",
+    "light": [
+      "#2e5e46",
+      "#ffffff"
+    ],
+    "dark": [
+      "#6da789",
+      "#140e08"
+    ]
+  },
+  "purple": {
+    "name": "Purple",
+    "light": [
+      "#6d3bb8",
+      "#ffffff"
+    ],
+    "dark": [
+      "#a06ee0",
+      "#140e08"
+    ]
+  },
+  "blue": {
+    "name": "Blue",
+    "light": [
+      "#3d6a96",
+      "#ffffff"
+    ],
+    "dark": [
+      "#6d99c2",
+      "#140e08"
+    ]
+  }
+}

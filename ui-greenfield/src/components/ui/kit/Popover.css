@@ -1,0 +1,88 @@
+/* Floating popover / listbox — surface-container-low + M3 level-2, 4px menu radius
+   (constitution: menu containers ride level 2 on surface-container-low). */
+
+.kit-popover {
+  z-index: var(--z-floating-above-modal);
+  min-width: var(--trigger-width, 12rem);
+  max-width: min(calc(100vw - var(--spacing-8)), 22rem);
+  padding: var(--spacing-1);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--radius-popover);
+  box-shadow: var(--elevation-2);
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+
+/* High-frequency overlays: opacity-only enter, zero spatial motion */
+.kit-popover[data-entering] {
+  animation: kit-fade-in var(--motion-short) var(--easing-standard);
+}
+
+.kit-listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-0-5);
+  max-height: var(--overlay-max-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline-style: none;
+}
+
+.kit-listbox [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-height: var(--control-height-md);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-popover);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  position: relative;
+}
+
+.kit-listbox [role="option"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--md-sys-color-hover-overlay);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kit-listbox [role="option"][data-hovered]::before { opacity: 1; }
+.kit-listbox [role="option"][data-pressed]::before { opacity: 1; background-color: var(--md-sys-color-pressed-overlay); }
+
+.kit-listbox [role="option"][data-selected] {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (pointer: coarse) {
+  .kit-listbox [role="option"] { min-height: var(--button-min-height); }
+}
+
+@keyframes kit-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.kit-option-list-wrap {
+  max-height: calc(var(--overlay-max-height) * 1.6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--radius-item);
+}
+
+.kit-option-list__item { justify-content: flex-start; }
+
+.kit-option-list__text { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 0; }
+.kit-option-list__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-option-list__meta { font-size: var(--font-size-xs); color: var(--md-sys-color-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-option-list__empty { padding: var(--spacing-4); text-align: center; color: var(--md-sys-color-on-surface-variant); font-size: var(--font-size-sm); }

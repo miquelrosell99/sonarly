@@ -1,0 +1,90 @@
+/* Text fields — underline register default (spec.md §8 owner ruling):
+   transparent, straight hairline, 2px accent underline + accent label on focus.
+   Boxed variant reserved for dense toolbar rows and in-row edits. */
+
+.kit-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.kit-field__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: color var(--motion-short) var(--easing-standard);
+}
+
+.kit-field__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  padding: var(--spacing-1) 0;
+  border: 0;
+  border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+  transition: border-color var(--motion-short) var(--easing-standard);
+}
+
+/* Underline IS the focus indicator (spec.md §8): no box ring on the bare input */
+.kit-field__input[data-focus-visible],
+.kit-field__input:focus-visible {
+  outline-style: none;
+  border-bottom: var(--size-border-focus) solid var(--md-sys-color-primary);
+  padding-bottom: var(--spacing-0-5);
+}
+
+.kit-field:has(.kit-field__input[data-focus-visible]) .kit-field__label,
+.kit-field:focus-within .kit-field__label {
+  color: var(--md-sys-color-primary);
+}
+
+.kit-field__input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+
+.kit-field__textarea {
+  resize: vertical;
+  min-height: calc(var(--control-height-lg) * 2);
+}
+
+.kit-field__description {
+  font-size: var(--font-size-xs);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.kit-field__error {
+  font-size: var(--font-size-xs);
+  color: var(--md-sys-color-error);
+}
+
+.kit-field:has([aria-invalid="true"]) .kit-field__input,
+.kit-field__input[aria-invalid="true"] {
+  border-bottom-color: var(--md-sys-color-error);
+}
+
+/* Boxed toolbar variant */
+.kit-field--boxed .kit-field__input {
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  border-radius: var(--radius-input);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.kit-field--boxed .kit-field__input[data-focus-visible],
+.kit-field--boxed .kit-field__input:focus-visible {
+  background-color: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-primary);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.kit-field--boxed .kit-field__input[aria-invalid="true"] {
+  border-color: var(--md-sys-color-error);
+}
+
+.kit-field[data-disabled] {
+  opacity: var(--disabled-content-opacity);
+}

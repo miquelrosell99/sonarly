@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Velvet Circuit cover">
+  <title>Velvet Circuit</title>
+  <rect width="600" height="600" fill="#f2e8dc"/><circle cx="270" cy="290" r="190" fill="#d95d39"/><circle cx="310" cy="270" r="128" fill="#1d1b19"/><circle cx="286" cy="292" r="58" fill="#f2e8dc"/><rect x="70" y="470" width="460" height="6" fill="#f2b84b"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#f2e8dc" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#f2e8dc">SA-001</text>
+</svg>

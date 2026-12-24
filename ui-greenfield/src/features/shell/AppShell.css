@@ -1,0 +1,104 @@
+/* App Shell A on ground: flat 64px topbar, solid ground sidebar with 1px hairline,
+   content directly on ground, persistent bottom player bar. M3 size classes. */
+
+.shell {
+  min-height: 100dvh;
+  background-color: var(--md-sys-color-background);
+}
+
+.shell__topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  height: var(--topbar-height);
+  padding-inline: var(--spacing-4);
+  background-color: var(--md-sys-color-background);
+  border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+}
+
+.shell__topbar-left { display: flex; align-items: center; gap: var(--spacing-2); flex: 0 0 auto; min-width: 0; }
+.shell__dock-toggle { display: none; }
+
+.brand-lockup { display: inline-flex; align-items: center; gap: var(--spacing-2); text-decoration: none; color: var(--md-sys-color-on-surface); border-radius: var(--radius-item); }
+.brand-lockup__wordmark { display: none; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-display); }
+.brand-mark { display: block; flex: 0 0 auto; }
+.brand-mark__echo { fill: var(--brand-mark-copper); }
+
+.shell__topbar-search { flex: 1 1 auto; min-width: 0; max-width: 34rem; margin-inline: auto; }
+
+.shell__topbar-right { display: flex; align-items: center; gap: var(--spacing-1); flex: 0 0 auto; }
+.shell__topbar-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border-radius: var(--radius-full);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.shell__topbar-settings[data-hovered] { background-color: var(--md-sys-color-hover-overlay); color: var(--md-sys-color-on-surface); }
+.shell__avatar-link { display: none; border-radius: var(--radius-full); }
+
+.shell__body { min-width: 0; }
+
+.shell__main {
+  min-width: 0;
+  padding: var(--spacing-5) var(--spacing-4) calc(var(--player-bar-height) + var(--bottom-nav-height) + var(--spacing-12));
+  outline-style: none;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
+.shell__sidebar { display: none; }
+
+@media (min-width: 600px) {
+  .shell__topbar { padding-inline: var(--spacing-6); gap: var(--spacing-4); }
+  .shell__dock-toggle { display: inline-flex; }
+  .brand-lockup__wordmark { display: inline; }
+
+  .shell__body--with-nav { display: flex; align-items: flex-start; }
+  .shell__sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    width: var(--sidebar-rail-width);
+    position: sticky;
+    top: var(--topbar-height);
+    height: calc(100dvh - var(--topbar-height) - var(--player-bar-height));
+    background-color: var(--md-sys-color-background);
+    border-inline-end: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+    overflow: hidden;
+  }
+  .shell__sidebar:not(.shell__sidebar--rail) { width: var(--sidebar-width); }
+  .shell__sidebar--rail .kit-nav { padding-inline: var(--spacing-1); }
+
+  .shell__sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+  .shell__sidebar-footer {
+    flex: 0 0 auto;
+    padding: var(--spacing-2);
+    border-top: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  }
+  .shell__profile-link { display: flex; align-items: center; gap: var(--spacing-2); min-height: var(--control-height-md); padding-inline: var(--spacing-1); text-decoration: none; color: var(--md-sys-color-on-surface); border-radius: var(--radius-item); }
+  .shell__profile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
+
+  .shell__main {
+    flex: 1 1 auto;
+    padding: var(--spacing-6) var(--spacing-6) calc(var(--player-bar-height) + var(--spacing-12));
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 840px) {
+  .shell__topbar-settings { display: none; }
+}
+
+@media (max-width: 599px) {
+  .shell__topbar { padding-inline: var(--spacing-3); gap: var(--spacing-2); }
+  .shell__topbar-search .kit-search__kbd { display: none; }
+}

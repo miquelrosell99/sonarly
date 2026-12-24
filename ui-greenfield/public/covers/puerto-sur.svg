@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Puerto Sur cover">
+  <title>Puerto Sur</title>
+  <rect width="600" height="600" fill="#efe7d8"/><rect x="60" y="60" width="240" height="240" fill="#1e2f3d"/><path d="M300 60 H540 V300 A240 240 0 0 1 300 60 Z" fill="#c4552d"/><path d="M60 300 H300 V540 A240 240 0 0 1 60 300 Z" fill="#8fa3ad"/><circle cx="420" cy="420" r="120" fill="#1e2f3d"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#efe7d8" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#efe7d8">SA-015</text>
+</svg>

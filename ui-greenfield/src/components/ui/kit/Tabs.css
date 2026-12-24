@@ -1,0 +1,51 @@
+.kit-tabs { display: flex; flex-direction: column; min-width: 0; }
+
+.kit-tablist {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+}
+
+.kit-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex: 0 0 auto;
+  min-height: var(--control-height-md);
+  padding: var(--spacing-1) var(--spacing-1);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.kit-tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: var(--size-border-focus);
+  background-color: transparent;
+  border-radius: var(--radius-full);
+}
+
+.kit-tab[data-hovered] { color: var(--md-sys-color-on-surface); }
+.kit-tab[data-pressed] { color: var(--md-sys-color-on-surface); }
+
+.kit-tab[data-selected] {
+  color: var(--md-sys-color-on-surface);
+  font-weight: var(--font-weight-semibold);
+}
+.kit-tab[data-selected]::after { background-color: var(--md-sys-color-primary); }
+
+.kit-tabpanel { padding-block-start: var(--spacing-4); outline-style: none; }
+
+@media (pointer: coarse) {
+  .kit-tab { min-height: var(--button-min-height); padding-inline: var(--spacing-2); }
+}

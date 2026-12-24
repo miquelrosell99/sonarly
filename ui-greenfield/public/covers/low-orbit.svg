@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Low Orbit cover">
+  <title>Low Orbit</title>
+  <rect width="600" height="600" fill="#17242d"/><path d="M0 0 H420 A420 420 0 0 1 0 420 Z" fill="#e68a3c"/><circle cx="420" cy="420" r="90" fill="#d7e2e8"/><rect x="0" y="450" width="600" height="150" fill="#2f5368"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#17242d" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#17242d">SA-002</text>
+</svg>

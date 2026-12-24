@@ -1,0 +1,66 @@
+.kit-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-item);
+}
+
+.kit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  color: var(--md-sys-color-on-surface);
+}
+
+.kit-table__th {
+  height: var(--control-height-lg);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.kit-table__th[data-allows-sorting] { cursor: pointer; }
+.kit-table__th[data-hovered] { color: var(--md-sys-color-on-surface); }
+
+.kit-table__th-label { display: inline-flex; align-items: center; gap: var(--spacing-1); }
+.kit-table__th[aria-sort="ascending"] .kit-table__th-label::after,
+.kit-table__th[aria-sort="descending"] .kit-table__th-label::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-inline: var(--spacing-0-5) solid transparent;
+}
+.kit-table__th[aria-sort="ascending"] .kit-table__th-label::after {
+  border-block-end: var(--spacing-1) solid var(--md-sys-color-primary);
+}
+.kit-table__th[aria-sort="descending"] .kit-table__th-label::after {
+  border-block-start: var(--spacing-1) solid var(--md-sys-color-primary);
+}
+
+.kit-table__td {
+  height: var(--control-height-lg);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-bottom: var(--shape-hairline) solid var(--md-sys-color-outline-variant);
+  text-align: start;
+  vertical-align: middle;
+  color: var(--md-sys-color-on-surface);
+  max-width: 28rem;
+}
+
+.kit-table__cell--end {
+  text-align: end;
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kit-table__row { cursor: default; position: relative; }
+.kit-table__row[data-hovered] { background-color: var(--md-sys-color-hover-overlay); }
+.kit-table__row[data-selected] { background-color: var(--md-sys-color-surface-container-high); }
+.kit-table__row[data-selected][data-hovered] { background-color: var(--md-sys-color-surface-container-high); }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Where the Horizon Bends cover">
+  <title>Where the Horizon Bends</title>
+  <rect width="600" height="600" fill="#17242d"/><rect x="0" y="140" width="600" height="70" fill="#e68a3c"/><rect x="0" y="230" width="600" height="24" fill="#d7e2e8"/><rect x="0" y="275" width="600" height="110" fill="#2f5368"/><circle cx="300" cy="330" r="92" fill="#17242d"/><circle cx="300" cy="330" r="64" fill="#e68a3c"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#17242d" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#17242d">SA-014</text>
+</svg>

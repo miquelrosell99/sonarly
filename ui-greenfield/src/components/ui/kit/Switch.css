@@ -1,0 +1,64 @@
+/* Switch — React Aria Switch renders a single wrapping <label>, so the visible
+   label and track share one hit target with zero dead zones (web-behavior §1). */
+
+.kit-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--control-height-md);
+  cursor: pointer;
+  color: var(--md-sys-color-on-surface);
+  user-select: none;
+}
+
+.kit-switch__track {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: var(--control-height-md);
+  height: var(--spacing-6);
+  padding: var(--spacing-0-5);
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+  border: var(--shape-hairline) solid var(--md-sys-color-outline);
+  transition: background-color var(--motion-short) var(--easing-standard), border-color var(--motion-short) var(--easing-standard);
+}
+
+.kit-switch__thumb {
+  display: block;
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  margin-inline-start: var(--spacing-0-5);
+  border-radius: var(--radius-full);
+  background-color: var(--md-sys-color-on-surface-variant);
+  transition: transform var(--motion-short) var(--easing-standard), background-color var(--motion-short) var(--easing-standard);
+}
+
+.kit-switch[data-selected] .kit-switch__track {
+  background-color: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+}
+.kit-switch[data-selected] .kit-switch__thumb {
+  background-color: var(--md-sys-color-on-primary);
+  transform: translateX(var(--spacing-3));
+}
+
+.kit-switch[data-focus-visible] .kit-switch__track,
+.kit-switch:focus-visible .kit-switch__track {
+  outline: var(--size-border-focus) solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.kit-switch__text { display: flex; min-width: 0; flex-direction: column; gap: var(--spacing-0-5); }
+.kit-switch__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+.kit-switch__description { font-size: var(--font-size-xs); color: var(--md-sys-color-on-surface-variant); }
+
+.kit-switch[data-disabled] { opacity: var(--disabled-content-opacity); cursor: not-allowed; }
+
+@media (pointer: coarse) {
+  .kit-switch { min-height: var(--button-min-height); }
+}
+
+[dir="rtl"] .kit-switch[data-selected] .kit-switch__thumb {
+  transform: translateX(calc(-1 * var(--spacing-3)));
+}

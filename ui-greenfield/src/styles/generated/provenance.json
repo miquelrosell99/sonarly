@@ -1,0 +1,353 @@
+{
+  "schema": "sonarly/brand-provenance@1",
+  "adapter": {
+    "id": "sonarly-signal-archive-adapter",
+    "version": 1
+  },
+  "skillVersion": "2.1.0",
+  "stack": "b",
+  "palette": "signal-archive",
+  "brandKit": "brand-identity/sonarly (Signal Archive, set B)",
+  "inputs": {
+    "../brand-identity/sonarly/sets/B/palette.json": "fb26ecc2a6b428938f29f47c182b4465a912d8c544f09b50eea7261224ca294c",
+    "../brand-identity/sonarly/kit/B/tokens/tokens.css": "6e2711400153ba9926d8d5409c87a043520ad6c3c86ad2e1c18af8fb65b7e5dc",
+    "../brand-identity/sonarly/kit/B/logo/manifest.json": "5482d423d37125b88d6d3e04fab07cf8814ae878e1bd53ae9c9ec1fa576c2056",
+    "scripts/build-brand.mjs": "250eca3c5cce62b30275f8936fc6b3429f5ac0f905086f547bf13fb02f93e25b",
+    "scripts/idl/scripts/build-tokens.mjs": "177f9da2f083d37f545d973d513ba380e964ee6f029a7a55fe1bca3866d26546",
+    "scripts/idl/scripts/rulings.mjs": "c14a02e5c0c9c70a7960147db0dcbf37eb92c83b6fc5a61b22276dbc2cea71f0",
+    "scripts/idl/scripts/palettes.mjs": "21fbd360a5ea1676385b1946f92f1397b56d4fd672ace6b79ea82cd4ead9e357"
+  },
+  "outputs": {
+    "src/styles/generated/variables.css": "dc845b0a0fa369308d3e8a67741b512f56f3b7be9702e5e890b809298c10222c",
+    "src/styles/generated/fleet_theme.g.dart": "fd9a068d37144790466f644c5964607172a66b37fbd1de2fc8a27a78514370b9",
+    "src/styles/generated/parity_matrix.json": "6580a12852c6ca99dd09c55b82fb50bbdbb504cfba2915e9d92c209316e4521a",
+    "src/styles/generated/palette.json": "bf4bbd8f14012ab9b9c0f7aaf2e0d7015468cf60dfc5a7087bb9f3390bb64ca0",
+    "src/styles/generated/accents.json": "d508933d59e6755062f3aaa97d765ed2d1719a34752990efb4fb2114cf4e432f",
+    "src/styles/generated/accent-swatches.css": "ea50f6907257f9bd1badc2cf47c536a6b2adb0c85722e5522bab90388a81b02c",
+    "src/generated/appearance-meta.ts": "54e7beaa3bcebd61beee9c04711c09b7e20f1ff5f530b98c1aec8297f92b0161",
+    "index.html": "c3830ebb2c21a3d45290fc393148a4e4c750921861e60821741dea4b38ccf034",
+    "public/brand/master-symbol.svg": "c93e36198a070a68b872c4769bfd8ede84ae0581dbbbab8ee509d0215d8726a5",
+    "public/brand/master-symbol-small.svg": "a51d063b5d84f21ecc746781a4d82efac4fb57f4d51db0c8e885c8752c8a12af",
+    "public/brand/master-wordmark.svg": "d9ec0c332440b01d5f410251be8d824b0601b06cb1668f9bc4661ca7d8acf1c9",
+    "public/brand/full-color.svg": "1f54a1c9281019c888641b628c0c5392470759ebd9aed4fd6e87062036c263a2",
+    "public/brand/full-color-dark.svg": "949b64f27546bc6cb9603a62555033f25cf92ad12f5d91c773e49ba2d29d3980",
+    "public/brand/app-icon-512.svg": "cddecf25cb80cd56a55c2a712b3c93973f4d802d5c2d52395327c41226e11c4e"
+  },
+  "contrast": [
+    {
+      "label": "light onSurface/background",
+      "fg": "#231a11",
+      "bg": "#eeece6",
+      "ratio": 14.48,
+      "pass": true
+    },
+    {
+      "label": "light onSurface/surface",
+      "fg": "#231a11",
+      "bg": "#ffffff",
+      "ratio": 17.11,
+      "pass": true
+    },
+    {
+      "label": "light onSurface/surfaceVariant",
+      "fg": "#231a11",
+      "bg": "#e4e2dc",
+      "ratio": 13.21,
+      "pass": true
+    },
+    {
+      "label": "light onSurface/surfaceContainer",
+      "fg": "#231a11",
+      "bg": "#f4f3f1",
+      "ratio": 15.43,
+      "pass": true
+    },
+    {
+      "label": "light onSurface/surfaceContainerHigh",
+      "fg": "#231a11",
+      "bg": "#e4e2dc",
+      "ratio": 13.21,
+      "pass": true
+    },
+    {
+      "label": "light onSurface/surfaceContainerHighest",
+      "fg": "#231a11",
+      "bg": "#d7d3cf",
+      "ratio": 11.5,
+      "pass": true
+    },
+    {
+      "label": "light onSurfaceVariant/background",
+      "fg": "#5d534a",
+      "bg": "#eeece6",
+      "ratio": 6.34,
+      "pass": true
+    },
+    {
+      "label": "light onSurfaceVariant/surface",
+      "fg": "#5d534a",
+      "bg": "#ffffff",
+      "ratio": 7.5,
+      "pass": true
+    },
+    {
+      "label": "light onSurfaceVariant/surfaceVariant",
+      "fg": "#5d534a",
+      "bg": "#e4e2dc",
+      "ratio": 5.79,
+      "pass": true
+    },
+    {
+      "label": "light onSurfaceVariant/surfaceContainerHigh",
+      "fg": "#5d534a",
+      "bg": "#e4e2dc",
+      "ratio": 5.79,
+      "pass": true
+    },
+    {
+      "label": "light accent copper on-primary/primary",
+      "fg": "#ffffff",
+      "bg": "#9b541c",
+      "ratio": 5.71,
+      "pass": true
+    },
+    {
+      "label": "light accent monochrome on-primary/primary",
+      "fg": "#eeece6",
+      "bg": "#231a11",
+      "ratio": 14.48,
+      "pass": true
+    },
+    {
+      "label": "light accent green on-primary/primary",
+      "fg": "#ffffff",
+      "bg": "#2e5e46",
+      "ratio": 7.48,
+      "pass": true
+    },
+    {
+      "label": "light accent purple on-primary/primary",
+      "fg": "#ffffff",
+      "bg": "#6d3bb8",
+      "ratio": 7.08,
+      "pass": true
+    },
+    {
+      "label": "light accent blue on-primary/primary",
+      "fg": "#ffffff",
+      "bg": "#3d6a96",
+      "ratio": 5.68,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/background",
+      "fg": "#f4f3f1",
+      "bg": "#171513",
+      "ratio": 16.42,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/surface",
+      "fg": "#f4f3f1",
+      "bg": "#322920",
+      "ratio": 12.85,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/surfaceVariant",
+      "fg": "#f4f3f1",
+      "bg": "#493f35",
+      "ratio": 9.26,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/surfaceContainer",
+      "fg": "#f4f3f1",
+      "bg": "#322920",
+      "ratio": 12.85,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/surfaceContainerHigh",
+      "fg": "#f4f3f1",
+      "bg": "#493f35",
+      "ratio": 9.26,
+      "pass": true
+    },
+    {
+      "label": "dark onSurface/surfaceContainerHighest",
+      "fg": "#f4f3f1",
+      "bg": "#5d534a",
+      "ratio": 6.76,
+      "pass": true
+    },
+    {
+      "label": "dark onSurfaceVariant/background",
+      "fg": "#d7d3cf",
+      "bg": "#171513",
+      "ratio": 12.23,
+      "pass": true
+    },
+    {
+      "label": "dark onSurfaceVariant/surface",
+      "fg": "#d7d3cf",
+      "bg": "#322920",
+      "ratio": 9.57,
+      "pass": true
+    },
+    {
+      "label": "dark onSurfaceVariant/surfaceVariant",
+      "fg": "#d7d3cf",
+      "bg": "#493f35",
+      "ratio": 6.9,
+      "pass": true
+    },
+    {
+      "label": "dark onSurfaceVariant/surfaceContainerHigh",
+      "fg": "#d7d3cf",
+      "bg": "#493f35",
+      "ratio": 6.9,
+      "pass": true
+    },
+    {
+      "label": "dark accent copper on-primary/primary",
+      "fg": "#150e07",
+      "bg": "#db8342",
+      "ratio": 6.68,
+      "pass": true
+    },
+    {
+      "label": "dark accent monochrome on-primary/primary",
+      "fg": "#171513",
+      "bg": "#f4f3f1",
+      "ratio": 16.42,
+      "pass": true
+    },
+    {
+      "label": "dark accent green on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#6da789",
+      "ratio": 6.88,
+      "pass": true
+    },
+    {
+      "label": "dark accent purple on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#a06ee0",
+      "ratio": 5.29,
+      "pass": true
+    },
+    {
+      "label": "dark accent blue on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#6d99c2",
+      "ratio": 6.37,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/background",
+      "fg": "#f4f3f1",
+      "bg": "#000000",
+      "ratio": 18.94,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/surface",
+      "fg": "#f4f3f1",
+      "bg": "#150e07",
+      "ratio": 17.25,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/surfaceVariant",
+      "fg": "#f4f3f1",
+      "bg": "#231a11",
+      "ratio": 15.43,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/surfaceContainer",
+      "fg": "#f4f3f1",
+      "bg": "#231a11",
+      "ratio": 15.43,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/surfaceContainerHigh",
+      "fg": "#f4f3f1",
+      "bg": "#322920",
+      "ratio": 12.85,
+      "pass": true
+    },
+    {
+      "label": "oled onSurface/surfaceContainerHighest",
+      "fg": "#f4f3f1",
+      "bg": "#493f35",
+      "ratio": 9.26,
+      "pass": true
+    },
+    {
+      "label": "oled onSurfaceVariant/background",
+      "fg": "#d7d3cf",
+      "bg": "#000000",
+      "ratio": 14.11,
+      "pass": true
+    },
+    {
+      "label": "oled onSurfaceVariant/surface",
+      "fg": "#d7d3cf",
+      "bg": "#150e07",
+      "ratio": 12.85,
+      "pass": true
+    },
+    {
+      "label": "oled onSurfaceVariant/surfaceVariant",
+      "fg": "#d7d3cf",
+      "bg": "#231a11",
+      "ratio": 11.5,
+      "pass": true
+    },
+    {
+      "label": "oled onSurfaceVariant/surfaceContainerHigh",
+      "fg": "#d7d3cf",
+      "bg": "#322920",
+      "ratio": 9.57,
+      "pass": true
+    },
+    {
+      "label": "oled accent copper on-primary/primary",
+      "fg": "#150e07",
+      "bg": "#db8342",
+      "ratio": 6.68,
+      "pass": true
+    },
+    {
+      "label": "oled accent monochrome on-primary/primary",
+      "fg": "#171513",
+      "bg": "#f4f3f1",
+      "ratio": 16.42,
+      "pass": true
+    },
+    {
+      "label": "oled accent green on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#6da789",
+      "ratio": 6.88,
+      "pass": true
+    },
+    {
+      "label": "oled accent purple on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#a06ee0",
+      "ratio": 5.29,
+      "pass": true
+    },
+    {
+      "label": "oled accent blue on-primary/primary",
+      "fg": "#140e08",
+      "bg": "#6d99c2",
+      "ratio": 6.37,
+      "pass": true
+    }
+  ]
+}

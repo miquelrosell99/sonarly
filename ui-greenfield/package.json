@@ -1,0 +1,50 @@
+{
+  "name": "@sonarly/ui-greenfield",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "brand": "node scripts/build-brand.mjs && node scripts/build-covers.mjs",
+    "brand:check": "node scripts/build-brand.mjs --check && node scripts/build-covers.mjs --check",
+    "tokens:check": "node scripts/idl/scripts/build-tokens.mjs --check --palette signal-archive --stack b --default-accent copper --palette-data src/styles/generated/palette.json --accents src/styles/generated/accents.json --out src/styles/generated",
+    "dev": "node scripts/build-brand.mjs && node scripts/build-covers.mjs && vite",
+    "build": "node scripts/build-brand.mjs && node scripts/build-covers.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build-brand.mjs --check && node scripts/build-covers.mjs --check && vitest run",
+    "test:e2e": "playwright test",
+    "audit:design": "node scripts/run-skill-audit.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-virtual": "3.15.4",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.8",
+    "tailwind-merge": "3.7.3",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "31.3.0",
+    "shadcn": "4.24.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

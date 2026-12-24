@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="La marea baja cover">
+  <title>La marea baja</title>
+  <rect width="600" height="600" fill="#e9e5dd"/><rect x="0" y="140" width="600" height="70" fill="#315c4c"/><rect x="0" y="230" width="600" height="24" fill="#c67b45"/><rect x="0" y="275" width="600" height="110" fill="#1f2a26"/><circle cx="300" cy="330" r="92" fill="#e9e5dd"/><circle cx="300" cy="330" r="64" fill="#315c4c"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#e9e5dd" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#e9e5dd">SA-006</text>
+</svg>

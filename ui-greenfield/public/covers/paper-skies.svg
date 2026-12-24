@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Paper Skies cover">
+  <title>Paper Skies</title>
+  <rect width="600" height="600" fill="#f5ead6"/><path d="M0 0 H420 A420 420 0 0 1 0 420 Z" fill="#6d8c54"/><circle cx="420" cy="420" r="90" fill="#a34a28"/><rect x="0" y="450" width="600" height="150" fill="#3b3428"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#f5ead6" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#f5ead6">SA-018</text>
+</svg>

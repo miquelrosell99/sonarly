@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Orchard Ghosts cover">
+  <title>Orchard Ghosts</title>
+  <rect width="600" height="600" fill="#f5ead6"/><polygon points="0,0 260,0 60,600 0,600" fill="#6d8c54"/><polygon points="300,0 420,0 220,600 100,600" fill="#a34a28"/><polygon points="470,0 600,0 600,210 270,600 250,600" fill="#3b3428" opacity="0.92"/>
+  <rect x="24" y="24" width="552" height="552" fill="none" stroke="#f5ead6" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="48" y="566" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="2" fill="#f5ead6">SA-009</text>
+</svg>
