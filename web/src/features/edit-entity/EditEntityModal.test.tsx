@@ -23,7 +23,7 @@ beforeEach(() => {
   global.fetch = vi.fn(async (input) => {
     const url = typeof input === 'string' ? input : input.url;
     if (url.includes('/lyrics')) {
-      return jsonResponse({ lyrics: null, syncedLyrics: null });
+      return jsonResponse({ lyrics: { lyrics: null, syncedLyrics: null } });
     }
     return new Response('Not found', { status: 404 });
   }) as unknown as typeof fetch;
@@ -553,7 +553,7 @@ describe('EditEntityModal', () => {
 
   it('seeds lyrics from the lyrics endpoint when the song row carries none', async () => {
     global.fetch = vi.fn(async () =>
-      jsonResponse({ lyrics: 'Stored lyrics text', syncedLyrics: '[00:01.00]one' }),
+      jsonResponse({ lyrics: { lyrics: 'Stored lyrics text', syncedLyrics: '[00:01.00]one' } }),
     ) as unknown as typeof fetch;
     render(
       <EditEntityModal
@@ -593,7 +593,7 @@ describe('EditEntityModal', () => {
 
     const textarea = screen.getByPlaceholderText('Add lyrics...') as HTMLInputElement;
     fireEvent.change(textarea, { target: { value: 'Typed first' } });
-    resolveLyrics(jsonResponse({ lyrics: 'Stored lyrics text', syncedLyrics: null }));
+    resolveLyrics(jsonResponse({ lyrics: { lyrics: 'Stored lyrics text', syncedLyrics: null } }));
 
     await waitFor(() => expect((textarea as HTMLInputElement).value).toBe('Typed first'));
   });

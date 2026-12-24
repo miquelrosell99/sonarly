@@ -140,6 +140,7 @@ export interface AudioControllerProps {
   replayGainMode?: ReplayGainMode;
   replayGainPreampDb?: number;
   engineFactory?: AudioEngineFactory;
+  autoDjEnabled?: boolean;
 }
 
 const SCROBBLE_MIN_FRACTION = 0.5;
@@ -152,6 +153,7 @@ export function AudioController({
   replayGainMode = 'off',
   replayGainPreampDb = 0,
   engineFactory,
+  autoDjEnabled = true,
 }: AudioControllerProps = {}) {
   const fallbackAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -210,7 +212,7 @@ export function AudioController({
   const setDuration = usePlayer((state) => state.setDuration);
   const setCurrentTime = usePlayer((state) => state.setCurrentTime);
 
-  useAutoDj();
+  useAutoDj(autoDjEnabled);
   useSleepTimer();
   const continuity = usePlaybackContinuity(userId, audioRef, adapterRef);
   const continuityRef = useRef(continuity);

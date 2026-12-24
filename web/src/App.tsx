@@ -283,12 +283,15 @@ function AppInner() {
     // whole query cache so the next account on this browser profile never
     // sees the previous account's starred flags, ratings, or preferences.
     const handler = () => {
+      // Anonymous share-link guests have no session: stray 401s must not clear
+      // or strand in-flight public playlist queries.
+      if (!user && getShareToken()) return;
       queryClient.clear();
       setUser(null);
     };
     window.addEventListener('sonarly:unauthorized', handler);
     return () => window.removeEventListener('sonarly:unauthorized', handler);
-  }, [queryClient]);
+  }, [queryClient, user]);
 
   useEffect(() => {
     // Log unhandled promise rejections (e.g. fire-and-forget fetches) without

@@ -24,7 +24,7 @@ export function GuestPlaylist({ underlay }: { underlay?: UnderlayParams }) {
         <PlaylistDetail user={null} underlay={underlay} />
       </main>
       <PlayerBar />
-      <AudioController />
+      <AudioController autoDjEnabled={false} />
     </div>
   );
 }

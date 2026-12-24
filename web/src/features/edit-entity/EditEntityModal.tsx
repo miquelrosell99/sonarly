@@ -96,7 +96,10 @@ export function EditEntityModal({
     !isMulti && entityType === 'song' && activeEntities[0] ? String(activeEntities[0].id) : null;
   const lyricsQuery = useQuery({
     queryKey: ['lyrics', singleSongId],
-    queryFn: () => api<{ lyrics?: string | null; syncedLyrics?: string | null }>(`/songs/${singleSongId}/lyrics`),
+    queryFn: () =>
+      api<{ lyrics?: { lyrics?: string | null; syncedLyrics?: string | null } }>(`/songs/${singleSongId}/lyrics`).then(
+        (res) => res.lyrics ?? {},
+      ),
     enabled: open && singleSongId !== null,
     staleTime: 60_000,
   });
@@ -186,7 +189,7 @@ export function EditEntityModal({
   const footer = (
     <div className="flex justify-between gap-4">
       <div className="flex gap-2">
-        {!readOnly && !isMulti && entityType !== 'artist' && (
+        {!readOnly && !isMulti && entityType !== 'artist' && onDelete && (
           <Button variant="danger" onPress={handleDelete} isDisabled={deleting || saving}>
             Delete
           </Button>

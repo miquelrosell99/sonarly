@@ -8,7 +8,7 @@ afterEach(() => cleanup());
 vi.mock('../../../lib/api.js', () => ({
   api: vi.fn((path: string, opts?: unknown) => {
     if (path === '/songs/1/lyrics' && !opts) {
-      return Promise.resolve({ lyrics: '', syncedLyrics: '[00:01.00] hello' });
+      return Promise.resolve({ lyrics: { lyrics: '', syncedLyrics: '[00:01.00] hello' } });
     }
     if (path.startsWith('/lrclib/search')) {
       return Promise.resolve({

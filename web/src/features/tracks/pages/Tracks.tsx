@@ -1,6 +1,12 @@
+import { useState } from 'react';
 import { useLocation } from 'wouter';
 import type { Song, User } from '../../../types';
 import { LibraryView } from '../../library-view/LibraryView.js';
+import { EditEntityModal } from '../../edit-entity/EditEntityModal.js';
+import { SyncedLyricsEditor } from '../../songs/components/SyncedLyricsEditor.js';
+import { api } from '../../../lib/api.js';
+import { useLibraryMutation } from '../../../hooks/useLibraryMutation.js';
+import { patchToPlayerSong } from '../../../lib/songPatch.js';
 import { type LibraryViewCardField } from '../../library-view/types.js';
 import { ExplicitTitle } from '../../entities/ExplicitTitle.js';
 import { SongContextMenu } from '../../search/pages/search-results/contextMenus.js';
@@ -33,6 +39,9 @@ export function Tracks({ user }: TracksProps) {
   const selectedLibraryId = useLibraryStore((state) => state.selectedLibraryId);
   const { data, isLoading, error, refetch, patchItem } = useSongsList({ libraryId: selectedLibraryId });
   const tracks: Track[] = data?.songs ?? [];
+  const [songEditing, setSongEditing] = useState<Track[] | null>(null);
+  const [syncEditing, setSyncEditing] = useState<Track | null>(null);
+  const songMutation = useLibraryMutation('song');
 
   const artist = get('artist');
   const album = get('album');
@@ -67,6 +76,44 @@ export function Tracks({ user }: TracksProps) {
 
   const handleShufflePlay = (tracks: Track[]) => {
     shufflePlay(tracks);
+  };
+
+  const handleSongSave = async (patched: Record<string, unknown>) => {
+    if (!songEditing || songEditing.length !== 1) return;
+    if (await songMutation.run(() => api(`/songs/${songEditing[0].id}/tags`, { method: 'PUT', body: JSON.stringify(patched) }))) {
+      if (songEditing[0].id === usePlayer.getState().currentSong?.id) {
+        usePlayer.getState().updateCurrentSong(patchToPlayerSong(patched));
+      }
+      setSongEditing(null);
+      refetch();
+    }
+  };
+
+  const handleSongSaveMany = async (patched: Record<string, unknown>) => {
+    if (!songEditing || songEditing.length < 2) return;
+    if (
+      await songMutation.run(() =>
+        api('/songs/tags', {
+          method: 'PUT',
+          body: JSON.stringify({ ids: songEditing.map((t) => t.id), tags: patched }),
+        }),
+      )
+    ) {
+      const currentId = usePlayer.getState().currentSong?.id;
+      if (currentId && songEditing.some((t) => t.id === currentId)) {
+        usePlayer.getState().updateCurrentSong(patchToPlayerSong(patched));
+      }
+      setSongEditing(null);
+      refetch();
+    }
+  };
+
+  const handleSongDelete = async () => {
+    if (!songEditing || songEditing.length !== 1) return;
+    if (await songMutation.run(() => api(`/songs/${songEditing[0].id}`, { method: 'DELETE' }))) {
+      setSongEditing(null);
+      refetch();
+    }
   };
 
   const handleFavorite = async (track: Track, starred: boolean) => {
@@ -114,6 +161,7 @@ export function Tracks({ user }: TracksProps) {
   ];
 
   return (
+    <>
     <LibraryView
       title="Tracks"
       viewModeKey="tracks"
@@ -136,7 +184,7 @@ export function Tracks({ user }: TracksProps) {
       disableRowShuffle
       playingId={playingId}
       renderContextMenu={(_track, children, selectedItems) => (
-        <SongContextMenu songs={selectedItems} onEdit={() => {}} isAdmin={user.isAdmin}>
+        <SongContextMenu songs={selectedItems} onEdit={() => setSongEditing(selectedItems)} isAdmin={user.isAdmin}>
           {children}
         </SongContextMenu>
       )}
@@ -154,5 +202,34 @@ export function Tracks({ user }: TracksProps) {
       emptyAction={hasActiveFilters ? { label: 'Clear filters', onClick: () => setLocation('/tracks') } : undefined}
       onRetry={() => void refetch()}
     />
+    {songEditing && songEditing.length > 0 && (
+      <EditEntityModal
+        open
+        entityType="song"
+        entities={songEditing.map((song) => ({ ...song, artist: song.artistName, album: song.albumName }))}
+        entity={songEditing.length === 1 ? { ...songEditing[0], artist: songEditing[0].artistName, album: songEditing[0].albumName } : undefined}
+        onClose={() => setSongEditing(null)}
+        onSave={handleSongSave}
+        onSaveMany={handleSongSaveMany}
+        onDelete={songEditing.length === 1 ? handleSongDelete : undefined}
+        onEditSyncedLyrics={songEditing.length === 1 ? () => setSyncEditing(songEditing[0]) : undefined}
+        saving={songMutation.isPending}
+        deleting={songMutation.isPending}
+      />
+    )}
+    {syncEditing && (
+      <SyncedLyricsEditor
+        songId={syncEditing.id}
+        title={syncEditing.title}
+        artistName={syncEditing.artistName}
+        duration={syncEditing.duration}
+        onClose={() => setSyncEditing(null)}
+        onSaved={() => {
+          setSyncEditing(null);
+          void refetch();
+        }}
+      />
+    )}
+    </>
   );
 }

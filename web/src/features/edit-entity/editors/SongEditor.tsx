@@ -94,7 +94,7 @@ export function SongEditor({
             <span className="text-sm text-on-surface-variant">
               {syncedLinesCount} synced lines
             </span>
-            {!readOnly && !isMulti && (
+            {!readOnly && !isMulti && onEditSyncedLyrics && (
               <Button variant="ghost" onPress={onEditSyncedLyrics}>
                 Edit Synced Lyrics
               </Button>

@@ -22,6 +22,11 @@ node ~/.agents/skills/app-development/scripts/stack.mjs audit web
 # Playwright kit bridge computed-behavior spec (needs Vite dev server; CI runs it in design-bridge-e2e)
 PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm --filter @sonarly/web test:e2e
 
+# Full real-backend Playwright suite (13 scenarios, no mocked catalog/player/share data).
+# full-server.mjs builds fresh web/dist, compiles the Go server, seeds a temp copy of
+# seed-library.sh music into a temp DB/library on port 3100, and cleans up on SIGTERM.
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3100 pnpm --filter @sonarly/web exec playwright test -c playwright.full.config.ts
+
 # Build the web client (tsc + vite build + bundle budget)
 pnpm -r build
 

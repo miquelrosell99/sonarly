@@ -52,8 +52,10 @@ export function LyricsPanel({ user, activeTab = 'lyrics' }: LyricsPanelProps) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['lyrics', songId],
     queryFn: async () => {
-      const res = await api<{ lyrics?: string; syncedLyrics?: { time: number; text: string }[] }>(`/songs/${songId}/lyrics`);
-      return res;
+      const res = await api<{
+        lyrics?: { lyrics?: string; syncedLyrics?: { time: number; text: string }[] | string };
+      }>(`/songs/${songId}/lyrics`);
+      return res.lyrics ?? {};
     },
     enabled: activeTab === 'lyrics' && !!songId,
     staleTime: 60_000,

@@ -229,7 +229,7 @@ export function PlayerBar({ user }: PlayerBarProps) {
     { starred: currentSong?.starred, rating: currentSong?.rating },
   );
 
-  const { data: preferences } = usePreferences();
+  const { data: preferences } = usePreferences({ enabled: Boolean(user) });
   const autoDjEnabled = preferences?.autoDjEnabled ?? false;
   const autoDjMode = preferences?.autoDjMode ?? 'smart';
   const updatePreferences = useUpdatePreferences();

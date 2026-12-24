@@ -35,14 +35,14 @@ function collectPendingDjIds(): string[] {
     .map((song) => song.id);
 }
 
-export function useAutoDj() {
+export function useAutoDj(enabled = true) {
   const currentSong = usePlayer((state) => state.currentSong);
   const queue = usePlayer((state) => state.queue);
   const queueIndex = usePlayer((state) => state.queueIndex);
   const addToQueue = usePlayer((state) => state.addToQueue);
   const removeAutoDjItems = usePlayer((state) => state.removeAutoDjItems);
 
-  const { data: preferences } = usePreferences();
+  const { data: preferences } = usePreferences({ enabled });
   const { notify } = useNotification();
   const refreshNonce = useAutoDjUi((state) => state.refreshNonce);
   const setFetching = useAutoDjUi((state) => state.setFetching);

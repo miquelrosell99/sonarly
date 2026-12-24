@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
 
       rolldownOptions: {
         output: {
-          advancedChunks: {
+          codeSplitting: {
             groups: [
               { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'tanstack', test: /[\\/]node_modules[\\/]@tanstack[\\/]/ },

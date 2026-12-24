@@ -17,4 +17,5 @@ compose.yaml
 /backups/
 brand-identity.work/
 web/test-results/
+web/test-results-full/
 web/playwright-report/

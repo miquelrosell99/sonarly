@@ -4,9 +4,10 @@ import type { UserPreferences } from '../types';
 import { api } from '../lib/api.js';
 import { useTheme } from '../stores/themeStore.js';
 
-export function usePreferences() {
+export function usePreferences(options?: { enabled?: boolean }) {
   return useQuery<{ preferences: UserPreferences }, Error, UserPreferences>({
     queryKey: ['me', 'preferences'],
+    enabled: options?.enabled ?? true,
     queryFn: () => api('/me/preferences'),
     select: (data) => data.preferences,
     // Same 30s freshness convention as the library lists (audit F29); the

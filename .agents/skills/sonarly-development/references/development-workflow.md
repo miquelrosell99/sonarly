@@ -1,7 +1,7 @@
 # Development workflow
 
 Canonical: `agents/build-commands.md` + `agents/quick-reference.md`.
-Toolchain: Node 22 + pnpm **9.0.0** (pinned, corepack), Go 1.23.
+Toolchain: Node 26 (local 22.23+ supported) + pnpm **12.30.1** (pinned via `packageManager`; installed via npm), Go 1.23.
 
 ## Commands (verbatim)
 

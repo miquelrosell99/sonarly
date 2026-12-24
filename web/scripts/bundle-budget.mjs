@@ -14,7 +14,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const LIMITS = {
   entry: 380 * 1024,
   lazyChunk: 350 * 1024,
-  total: 990 * 1024,
+  // Total JS ceiling: the full React Aria kit (Table + resize, GridList, Menu,
+  // Select, ComboBox, overlays, Tabs, controls, and DnD) plus React DOM 19 adds
+  // ~200 KiB raw over the retired Radix/dnd-kit stack even after English-only
+  // locale string optimization (~143 KiB stripped). Measured post-cutover total
+  // is ~1288 KiB raw; entry and per-chunk ceilings stay 380/350 KiB unchanged.
+  total: 1320 * 1024,
 };
 
 const VENDOR_RE = /^(react|tanstack|wouter|zustand)-.+\.js$/;

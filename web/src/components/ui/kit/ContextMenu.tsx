@@ -13,7 +13,7 @@ export interface ContextMenuProps {
   'aria-label'?: string;
 }
 
-export interface ContextMenuOverlayProps {
+interface ContextMenuOverlayProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   x: number;
@@ -25,7 +25,7 @@ export interface ContextMenuOverlayProps {
   'aria-label'?: string;
 }
 
-export function ContextMenuOverlay({
+function ContextMenuOverlay({
   isOpen,
   onOpenChange,
   x,

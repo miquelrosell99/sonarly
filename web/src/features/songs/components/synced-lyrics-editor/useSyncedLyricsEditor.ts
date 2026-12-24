@@ -58,16 +58,17 @@ export function useSyncedLyricsEditor({ songId, title, artistName, duration, onC
   const toEditLines = (synced: SyncedLyricLine[]): EditLine[] =>
     sortByTime(synced.map((l) => ({ id: nextIdRef.current++, time: l.time, text: l.text })));
 
-  // Load existing lyrics. The server answers {lyrics, syncedLyrics} with
-  // both as nullable strings — syncedLyrics in LRC text.
+  // Load existing lyrics. The server answers an envelope {lyrics: {lyrics, syncedLyrics}}
+  // with both inner fields nullable strings (syncedLyrics in LRC text).
   useEffect(() => {
     setLoading(true);
     setLoadError(null);
-    api<{ lyrics?: string | null; syncedLyrics?: string | null }>(`/songs/${songId}/lyrics`)
+    api<{ lyrics?: { lyrics?: string | null; syncedLyrics?: string | null } }>(`/songs/${songId}/lyrics`)
       .then((res) => {
-        setLyrics(res.lyrics ?? '');
+        const inner = res.lyrics ?? {};
+        setLyrics(inner.lyrics ?? '');
         // The wire shape is LRC text; normalize before edit.
-        const loaded = toEditLines(normalizeSyncedLyrics(res.syncedLyrics));
+        const loaded = toEditLines(normalizeSyncedLyrics(inner.syncedLyrics));
         setLines(loaded);
         // Start the tape just before the first line so existing lyrics are
         // visible on open instead of an empty viewport at 0:00.

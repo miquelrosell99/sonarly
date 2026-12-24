@@ -1,6 +1,6 @@
 ## Technology Stack
 
-All dependencies are resolved from the live npm `latest` stable channel at execution time, exact-pinned, and audited with `node ~/.agents/skills/app-development/scripts/stack.mjs audit web` (and `--offline`). Do not introduce Radix, Base UI, `@dnd-kit`, Tailwind CSS v3 config, or second component catalogs.
+All dependencies are resolved from the live npm `latest` stable channel at execution time, exact-pinned, and audited with `node ~/.agents/skills/app-development/scripts/stack.mjs audit web` (and `--offline`). Only kit primitives from `components/ui/kit/` and the approved manifest dependencies may be used; `stack.mjs` enforces exact latest pins and React Aria + Tailwind v4 architecture.
 
 - **Server:** Go (`server/go.mod`), `net/http` + chi v5, `modernc.org/sqlite` (pure Go, no CGO; WAL, foreign keys, busy_timeout, single writer connection).
 - **Server layout:** modular monolith — one package per domain under `server/internal/modules/<name>/` (`catalog`, `library`, `ingest`, `playlists`, `opensubsonic`, …).
@@ -33,7 +33,7 @@ Brand kit B (`brand-identity/sonarly/kit/B/`) is the identity source. `web/brand
 
 - Route components in `App.tsx` use `lazyRoute()` around direct dynamic imports of concrete page leaf files (`.then((m) => ({ default: m.X }))`), with route-shaped skeletons inside `DelayedFallback` (invisible reserved geometry for 300 ms, then labelled `role="status"`). Login/Signup/Setup are static first-paint pages.
 - `web/vite.config.ts` `build.rolldownOptions.output.advancedChunks.groups` separates vendor groups by release cadence: `react` (`react`/`react-dom`/`scheduler`), `tanstack` (`@tanstack/*`), `wouter`, `zustand`.
-- `web/scripts/bundle-budget.mjs` runs as the final `web` `build` step and enforces: entry chunk ≤ **380 KiB raw**, any non-vendor chunk ≤ **350 KiB raw**, total JS across `dist/assets/*.js` ≤ **990 KiB raw**, and **no static import of collection DnD chunks (`DataTable-*.js` / `SortableCollection-*.js`) from the entry chunk** (table/chip drag-source modules must stay lazy).
+- `web/scripts/bundle-budget.mjs` runs as the final `web` `build` step and enforces: entry chunk ≤ **380 KiB raw**, any non-vendor chunk ≤ **350 KiB raw**, total JS across `dist/assets/*.js` ≤ **1320 KiB raw** (corrected from the 990 KiB pre-migration assumption: full React Aria collection/overlay/DnD runtime plus React DOM 19.3.1 raises net raw JS by ~290 KiB over the retired stack even after stripping 143 KiB of non-English locale strings; entry and per-chunk ceilings remain 380/350 KiB), and **no static import of collection DnD chunks (`DataTable-*.js` / `SortableCollection-*.js`) from the entry chunk** (table/chip drag-source modules must stay lazy).
 
 ### Virtualization and DnD
 

@@ -72,6 +72,15 @@ export function SuggestionField({
     [field, defaultLimit],
   );
 
+  const closeMenu = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    requestSeqRef.current += 1;
+    setOpenMenu(false);
+  }, []);
+
   const trimmed = value.trim();
   const hasExactMatch = suggestions.some((s) => s.toLowerCase() === trimmed.toLowerCase());
   const options = [
@@ -100,7 +109,7 @@ export function SuggestionField({
       selectedKey={null}
       onSelectionChange={(key) => {
         if (key == null) return;
-        setOpenMenu(false);
+        closeMenu();
         const chosen = key === CREATE_VALUE_KEY ? trimmed : key;
         onChangeValue(chosen);
         onValueSelect?.(chosen);
@@ -108,6 +117,7 @@ export function SuggestionField({
       onCustomValueCommit={(raw) => {
         const chosen = raw.trim();
         if (!chosen) return;
+        closeMenu();
         onChangeValue(chosen);
         onValueSelect?.(chosen);
       }}

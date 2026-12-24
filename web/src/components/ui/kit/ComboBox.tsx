@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useContext, useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import {
   ComboBox as RACComboBox,
   Input as RACInput,
@@ -95,7 +95,6 @@ export function ComboBox({
   'aria-label': ariaLabel,
 }: ComboBoxProps) {
   const { contains } = useFilter({ sensitivity: 'base' });
-  const [, setMenuOpen] = useState(false);
   const internalInputRef = useRef<HTMLInputElement | null>(null);
 
   const visibleOptions = shouldFilter ? options.filter((o) => contains(o.textValue, inputValue)) : options;
@@ -118,14 +117,22 @@ export function ComboBox({
     </ListBoxItem>
   );
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDownCapture = (e: KeyboardEvent<HTMLInputElement>) => {
     onInputKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === 'Enter' && onCustomValueCommit && !e.defaultPrevented) {
+    if (e.defaultPrevented) {
+      e.stopPropagation();
+      return;
+    }
+    // Custom Enter commit runs in capture before RAC useComboBox prevents default
+    // for closed-menu / custom-value Enter. When an option is highlighted
+    // (aria-activedescendant set), let RAC select that option normally.
+    if (e.key === 'Enter' && onCustomValueCommit) {
       const trimmed = inputValue.trim();
       const activeDescendant = e.currentTarget.getAttribute('aria-activedescendant');
       if (trimmed && (!activeDescendant || activeDescendant === '')) {
         e.preventDefault();
+        e.stopPropagation();
+        onOpenChangeProp?.(false);
         onCustomValueCommit(trimmed);
       }
     }
@@ -144,7 +151,7 @@ export function ComboBox({
       onInputChange={onInputChange}
       selectedKey={selectedKey}
       onSelectionChange={(key) => onSelectionChange?.(key == null ? null : String(key))}
-      onOpenChange={(open) => { setMenuOpen(open); onOpenChangeProp?.(open); }}
+      onOpenChange={onOpenChangeProp}
       allowsCustomValue={allowsCustomValue}
       isDisabled={isDisabled}
       isInvalid={isInvalid}
@@ -163,7 +170,7 @@ export function ComboBox({
           aria-label={label == null ? ariaLabel : undefined}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          onKeyDown={handleKeyDown}
+          onKeyDownCapture={handleKeyDownCapture}
           onFocus={onFocus}
           onBlur={onBlur}
           className={cn(
@@ -230,7 +237,7 @@ function ComboBoxOpenSync({ isOpenProp, hasItems }: { isOpenProp?: boolean; hasI
     if (isOpenProp && !state.isOpen && (changed || hasItems)) {
       state.open(null, 'manual');
     } else if (!isOpenProp && state.isOpen && changed) {
-      state.close();
+      state.setOpen(false);
     }
   }, [isOpenProp, hasItems, state, state?.isOpen]);
   return null;

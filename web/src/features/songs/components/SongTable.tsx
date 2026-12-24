@@ -194,7 +194,8 @@ export function SongTable<T extends SongListItem>({
       minWidth: 40,
       maxWidth: 72,
       resizable: false,
-      className: 'w-12 py-2 px-2 text-center',
+      truncate: false,
+      className: 'w-12 py-2 px-2 pr-1 text-center',
       render: (song, index) => {
         const isPlaying = playingId !== undefined && playingId === song.id;
         const indexLabel = getIndexLabel?.(song, index);

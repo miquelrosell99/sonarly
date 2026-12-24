@@ -1,5 +1,7 @@
-node_modules
-dist
+**/node_modules
+**/dist
+.audits
+web/test-results*
 .git
 .superpowers
 .worktrees

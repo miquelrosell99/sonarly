@@ -5,6 +5,7 @@ import { defineConfig } from '@playwright/test';
 //   PLAYWRIGHT_BASE_URL=http://localhost:4173 pnpm test:e2e
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/full-stack.spec.ts',
   timeout: 30_000,
   retries: 0,
   use: {

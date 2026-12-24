@@ -34,7 +34,7 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 describe('LyricsPanel', () => {
   it('shows empty state for non-admin when no lyrics exist', async () => {
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song' } as any], 0);
-    mockApi.mockResolvedValue({ lyrics: undefined, syncedLyrics: undefined });
+    mockApi.mockResolvedValue({ lyrics: { lyrics: undefined, syncedLyrics: undefined } });
 
     render(<LyricsPanel user={mockUser} />, { wrapper: Wrapper });
     await waitFor(() => expect(screen.getByText('No lyrics for this track.')).toBeTruthy());
@@ -43,7 +43,7 @@ describe('LyricsPanel', () => {
 
   it('shows add lyrics link for admin when no lyrics exist', async () => {
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song' } as any], 0);
-    mockApi.mockResolvedValue({ lyrics: undefined, syncedLyrics: undefined });
+    mockApi.mockResolvedValue({ lyrics: { lyrics: undefined, syncedLyrics: undefined } });
 
     render(<LyricsPanel user={adminUser} />, { wrapper: Wrapper });
     await waitFor(() => expect(screen.getByText('Add lyrics')).toBeTruthy());
@@ -53,12 +53,14 @@ describe('LyricsPanel', () => {
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song', duration: 120 } as any], 0);
     usePlayer.getState().setCurrentTime(15);
     mockApi.mockResolvedValue({
-      lyrics: 'Line one\nLine two\nLine three',
-      syncedLyrics: [
-        { time: 0, text: 'Line one' },
-        { time: 10, text: 'Line two' },
-        { time: 20, text: 'Line three' },
-      ],
+      lyrics: {
+        lyrics: 'Line one\nLine two\nLine three',
+        syncedLyrics: [
+          { time: 0, text: 'Line one' },
+          { time: 10, text: 'Line two' },
+          { time: 20, text: 'Line three' },
+        ],
+      },
     });
 
     render(<LyricsPanel user={mockUser} />, { wrapper: Wrapper });
@@ -70,12 +72,14 @@ describe('LyricsPanel', () => {
   it('switches to static mode and shows plain lyrics', async () => {
     usePlayer.getState().playQueue([{ id: 's1', title: 'Song', duration: 120 } as any], 0);
     mockApi.mockResolvedValue({
-      lyrics: 'Line one\nLine two\nLine three',
-      syncedLyrics: [
-        { time: 0, text: 'Line one' },
-        { time: 10, text: 'Line two' },
-        { time: 20, text: 'Line three' },
-      ],
+      lyrics: {
+        lyrics: 'Line one\nLine two\nLine three',
+        syncedLyrics: [
+          { time: 0, text: 'Line one' },
+          { time: 10, text: 'Line two' },
+          { time: 20, text: 'Line three' },
+        ],
+      },
     });
 
     render(<LyricsPanel user={mockUser} />, { wrapper: Wrapper });

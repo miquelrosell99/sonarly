@@ -14,7 +14,7 @@ import type { OverlayAuthorityValue } from './overlayContracts.js';
 
 const OverlayAuthorityContext = createContext<OverlayAuthorityValue | null>(null);
 
-export const OverlayLayerContext = createContext<{ id: string; layerEl: HTMLDivElement | null }>({
+const OverlayLayerContext = createContext<{ id: string; layerEl: HTMLDivElement | null }>({
   id: '',
   layerEl: null,
 });

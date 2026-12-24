@@ -155,3 +155,28 @@ describe('Tracks', () => {
     });
   });
 });
+
+describe('Tracks metadata editing from context menu', () => {
+  it('opens the edit dialog when Edit is chosen on a track context menu', async () => {
+    window.localStorage.clear();
+    mockApi.mockImplementation(async (path: string) => {
+      if (path === '/songs') {
+        return { songs: [{ id: 'song-1', title: 'Track One', artistName: 'Artist A', albumName: 'Album A', duration: 60 }] };
+      }
+      if (path === '/suggestions') return { suggestions: [] };
+      return {};
+    });
+    const adminUser = { ...user, isAdmin: true };
+    renderWithQueryClient(
+      <Router>
+        <Tracks user={adminUser} />
+      </Router>,
+    );
+    await screen.findByText('Track One');
+    fireEvent.contextMenu(screen.getByText('Track One').closest('tr') as HTMLElement);
+    const editItem = await screen.findByRole('menuitem', { name: 'Edit' });
+    fireEvent.click(editItem);
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    expect(within(screen.getByRole('dialog')).getByLabelText('Title')).toBeTruthy();
+  });
+});

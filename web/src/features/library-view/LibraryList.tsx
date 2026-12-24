@@ -78,6 +78,7 @@ export function LibraryList<T>({
       minWidth: 36,
       maxWidth: 56,
       resizable: false,
+      truncate: false,
       className: 'w-10 py-2 pl-2 pr-1',
       render: () => (
         <Button
@@ -101,7 +102,8 @@ export function LibraryList<T>({
     minWidth: 40,
     maxWidth: 72,
     resizable: false,
-    className: 'relative w-12 whitespace-nowrap px-2 text-center',
+    truncate: false,
+    className: 'relative w-12 whitespace-nowrap px-2 pr-1 text-center',
     render: (item, index) => {
       const isPlaying = playingId !== undefined && playingId === getId(item);
       const indexLabel = getIndexLabel?.(item, index);
@@ -159,6 +161,7 @@ export function LibraryList<T>({
       minWidth: 36,
       maxWidth: 64,
       resizable: false,
+      truncate: false,
       className: 'hidden w-10 py-2 pr-4 lg:table-cell',
       render: (item) => {
         const starred = getFavorite?.(item);
@@ -185,6 +188,7 @@ export function LibraryList<T>({
       minWidth: 96,
       maxWidth: 200,
       resizable: false,
+      truncate: false,
       className: 'hidden w-32 py-2 pr-4 lg:table-cell',
       render: (item) => {
         const rating = getRating?.(item);
@@ -211,6 +215,7 @@ export function LibraryList<T>({
       minWidth: 44,
       maxWidth: 72,
       resizable: false,
+      truncate: false,
       className: 'w-12 py-2 pr-2 text-right',
       render: (item) => renderRowActions(item),
     });

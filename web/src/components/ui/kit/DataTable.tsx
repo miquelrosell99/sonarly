@@ -27,6 +27,7 @@ export interface DataTableColumn<T> {
   className?: string;
   ariaLabel?: string;
   resizable?: boolean;
+  truncate?: boolean;
 }
 
 type BodyItem<T> =
@@ -334,7 +335,8 @@ export function DataTable<T>({
                 <Cell
                   key={col.id}
                   className={cn(
-                    'truncate py-2 pr-4 sm:pr-6',
+                    'py-2 pr-4 sm:pr-6',
+                    col.truncate !== false && 'truncate',
                     colIdx === primaryColIdx && 'font-semibold',
                     colIdx === primaryColIdx && isPlaying && 'text-primary',
                     col.className,

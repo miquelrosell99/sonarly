@@ -8,7 +8,7 @@
 #     --build-arg SONARLY_VERSION=$(git describe --tags --always) -t sonarly:local .
 #
 # Stages:
-#   web-builder    node:26.15.1-alpine  — builds web into web/dist
+#   web-builder    node:26.15.1-alpine (pnpm via npm -g) — builds web/dist
 #   server-builder golang:1.23-alpine — builds the Go binary (pure Go, CGO off)
 #   runtime        alpine          — ffmpeg + python3/mutagen + su-exec, non-root
 
@@ -18,7 +18,7 @@
 FROM node:26.15.1-alpine AS web-builder
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@12.30.1 --activate
+RUN npm install --global pnpm@12.30.1
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY web/package.json web/
@@ -26,6 +26,7 @@ COPY web/package.json web/
 RUN pnpm install --frozen-lockfile
 
 COPY web web
+COPY brand-identity brand-identity
 
 # --filter <pkg>... (trailing dots) builds the package and its workspace deps.
 RUN pnpm --filter @sonarly/web... build
